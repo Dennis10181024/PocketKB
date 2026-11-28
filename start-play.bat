@@ -1,10 +1,8 @@
 @echo off
-chcp 65001 >nul
 cd /d "%~dp0"
 where node.exe >nul 2>nul
 if errorlevel 1 (
-  echo 找不到 Node.js。請先安裝 Node.js LTS，再重新雙擊 start-play.bat。
-  echo 下載網址：https://nodejs.org/
+  echo [PocketKB] Node.js not found. Please install Node.js LTS from https://nodejs.org/ and run start-play.bat again.
   pause
   exit /b 1
 )
