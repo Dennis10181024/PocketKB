@@ -30,7 +30,8 @@ internal class ChoiceRuntime(
     private val severity = mapOf("NONE" to 0, "MILD" to 1, "MODERATE" to 2, "SEVERE" to 3)
     private val grades = mapOf("NONE" to "無傷", "MILD" to "輕傷", "MODERATE" to "中度傷勢・需送醫", "SEVERE" to "重傷・需住院")
     private val labels = mapOf("SAFE_RESCUE" to "安全待救獲救", "DELAYED_RESCUE" to "延誤後獲救",
-        "SELF_EVACUATION" to "安全撤離", "DELAYED_EVACUATION" to "延誤撤離", "CRITICAL_FAILURE" to "危急失敗")
+        "SELF_EVACUATION" to "安全撤離", "DELAYED_EVACUATION" to "延誤撤離", "CRITICAL_RESCUE" to "危急後獲救", "CRITICAL_FAILURE" to "危急失敗")
+    private val descentPenalty = mapOf("correct" to 0, "misconception" to 1, "risk_or_delay" to 2)
 
     internal class Session internal constructor(val id: String, internal var data: MutablePackObject)
     private data class Turn(
@@ -208,6 +209,12 @@ internal class ChoiceRuntime(
         }
 
         private fun chosen(rule: PackObject) = ctx.pick(rule.rows("cases"))?.get("result")?.obj() ?: rule.getValue("normal").obj()
+
+        private fun withInjury(result: PackObject, incident: PackObject?): PackObject {
+            if (incident == null || state.rows("injuries").any { it["id"] == incident["id"] }) return result
+            val effect = result.effect()
+            return result + ("effect" to (effect + ("injuries" to (effect.rows("injuries") + incident))))
+        }
         private fun action(ref: PackObject) = actions.getValue(ref.text("kind")).getValue(ref.text("id"))
         private fun phase(name: String): Boolean {
             var skip = false
@@ -229,10 +236,10 @@ internal class ChoiceRuntime(
                 val rule = action(fatal)
                 turn.next = state.number("clock")
                 turn.hazards.add(fatal.text("id"))
-                impact(fatal.text("id"), rule, chosen(rule), fatal = true)
                 val downhill = rule["downhill"]?.obj()
+                impact(fatal.text("id"), rule, withInjury(chosen(rule), downhill?.get("entryInjury")?.obj()), fatal = true)
                 if (downhill != null) {
-                    state["downhill"] = mapOf("hazardId" to fatal.text("id"), "index" to 0, "mitigated" to true)
+                    state["downhill"] = mapOf("hazardId" to fatal.text("id"), "index" to 0, "penalty" to 0)
                     state["decisionId"] = downhill.getValue("decisions").list().first()
                     return
                 }
@@ -249,7 +256,9 @@ internal class ChoiceRuntime(
             }
             val blocked = available.flatMap { action(it).rows("blocks") }.map { it.actionPath() }.toSet()
             turn.hazards.addAll(available.map { it.text("id") })
-            for (ref in available) impact(ref.text("id"), action(ref), chosen(action(ref)))
+            val descent = state["downhill"]?.obj()?.let { actions.getValue("hazard").getValue(it.text("hazardId")).getValue("downhill").obj() }
+            val extra = descent?.takeIf { descentPenalty.getValue(option.text("class")) > 0 }?.get("severeInjury")?.obj()
+            for (ref in available) impact(ref.text("id"), action(ref), withInjury(chosen(action(ref)), extra))
             var applied = available.size == hazards.size
             for (ref in steps.filter { it["kind"] != "hazard" }) {
                 val rule = action(ref)
@@ -286,11 +295,11 @@ internal class ChoiceRuntime(
                 val route = hazard.getValue("downhill").obj()
                 val steps = route.getValue("decisions").list()
                 val index = progress.number("index") + 1
-                val mitigated = progress.flag("mitigated") && applied && option["safety"] == "safe"
-                state["downhill"] = progress + mapOf("index" to index, "mitigated" to mitigated)
+                val penalty = progress.number("penalty") + descentPenalty.getValue(option.text("class"))
+                state["downhill"] = progress + mapOf("index" to index, "penalty" to penalty)
                 state["clock"] = turn.next
                 if (index < steps.size) state["decisionId"] = steps[index]
-                else end(endings.getValue(if (mitigated) route.text("mitigatedEndingId") else hazard.text("fatalEndingId")), hazardId)
+                else end(endings.getValue(if (penalty < 2) route.text("mitigatedEndingId") else hazard.text("fatalEndingId")), hazardId)
                 return
             }
             phase("afterActions")
@@ -511,7 +520,8 @@ internal class ChoiceRuntime(
             mapOf("decisionId" to point["decisionId"], "optionId" to point["optionId"], "eventId" to pointImpact?.get("id"),
                 "optionText" to point["text"], "outcome" to direct, "tip" to (prefix+better.text("text")+"」"+(reason?.let { " $it" } ?: "")))
         } else null
-        val type = ctx.pick(rule.rows("labels"))?.get("text") as? String ?: labels.getValue(ending.text("type"))
+        val heading = ctx.pick(rule.rows("labels"))?.get("text") as? String ?: labels.getValue(ending.text("type"))
+        val type = if (ending["type"] == "CRITICAL_RESCUE") "危急後獲救｜$heading" else heading
         val grade = grades[ending.text("injury")]
         val injuryText = worst?.let { (if (it["subject"] == "player") "" else it.text("subjectName")+"的")+it.text("label") }
         val result = buildString {
@@ -521,7 +531,13 @@ internal class ChoiceRuntime(
             if (delays.isNotEmpty()) append("撤離或救援延誤：").append(delays.joinToString("、")).append("。")
         }
         val summary = ctx.pick(rule.rows("summaries"))?.get("text") as? String
-        val parts = if (ending["type"] == "CRITICAL_FAILURE") listOf(summary ?: type) else listOfNotNull(
+        val downhillGood = history.filter { it["decisionId"] in downhillNodes && it["optionClass"] == "correct" }.map { it["text"] }
+        val descent = state["downhill"]?.obj()
+        val parts = if (descent != null && point != null) listOfNotNull(
+            "因為選擇「"+point.text("text")+"」而受困或受傷",
+            "受困後做對的事有助減輕後果，先前造成的傷害仍須處理".takeIf { downhillGood.isNotEmpty() },
+            "後續失誤使情況惡化".takeIf { descent.number("penalty") > 0 },
+        ) else if (ending["type"] == "CRITICAL_FAILURE") listOf(summary ?: type) else listOfNotNull(
             delays.firstOrNull()?.let { "最早因"+it+"造成延誤" }, worst?.text("label")?.let { "過程中出現"+it })
         val sourceIds = (dangers+improvements+good).flatMap { it.getValue("sourceIds").list() } +
             ((pointImpact?.get("sourceIds") ?: point?.get("sourceIds")) as? List<*>).orEmpty()
@@ -547,7 +563,7 @@ internal class ChoiceRuntime(
                 "outcome" to (row.rows("impacts").firstOrNull { it.flag("direct") }?.get("outcome")
                     ?: row.getValue("actionLines").list().firstOrNull() ?: "")) } +
                 mapOf("action" to type, "safe" to "安全路徑會先避開造成受困或延誤的選擇。", "outcome" to ""),
-            "downhillGood" to history.filter { it["decisionId"] in downhillNodes && it["optionClass"] == "correct" }.map { it["text"] })
+            "downhillGood" to downhillGood)
         return mapOf("attempt" to data["attempt"], "type" to type, "injury" to grade, "injuries" to injuries, "delays" to delays,
             "result" to result, "summary" to if (parts.isNotEmpty()) parts.joinToString("，").removeSuffix("。")+"。" else summary ?: "本場未記錄傷勢或延誤。",
             "good" to good, "improvements" to improvements, "encountered" to history.map { it["decisionId"] }.distinct(), "dangers" to dangers,

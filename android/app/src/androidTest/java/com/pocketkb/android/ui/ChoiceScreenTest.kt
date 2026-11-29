@@ -46,7 +46,7 @@ class ChoiceScreenTest {
             rule.onNodeWithTag("choice_$id").performClick()
         }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("受困電梯，等待救援").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithTag("choice_grade").assertCountEquals(0)
+        rule.onNodeWithTag("choice_grade").assertTextContains("重傷", substring = true)
         capture("step52-fatal")
         val list = rule.onNode(hasScrollAction())
         list.performScrollToNode(hasTestTag("choice_retry"))

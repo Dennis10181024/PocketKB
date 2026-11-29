@@ -262,6 +262,8 @@
 
     lookup(decisions,pack.initial.decisionId,'initial decision');
     narration(pack.initial.openingNarration);
+    const gradedFatalEndings=new Set();
+    const descentDecisions=new Set();
     for(const [kind,list] of Object.entries(lists)) for(const action of list.values()){
       provenance(action.sourceIds);
       condition(action.when,'active');
@@ -273,13 +275,24 @@
       if(action.downhill){
         const down=action.downhill;
         const mitigation=lookup(endings,down.mitigatedEndingId,'downhill ending');
-        if(kind!=='hazard'||!action.fatalEndingId||mitigation.phase!=='downhill'||mitigation.type!=='DELAYED_RESCUE')
+        if(kind!=='hazard'||!action.fatalEndingId||mitigation.phase!=='downhill'||mitigation.type!=='CRITICAL_RESCUE'||
+          mitigation.injury!=='fromInjuries'||lookup(endings,action.fatalEndingId,'ending').injury!=='fromInjuries')
           fail('Invalid downhill route');
+        gradedFatalEndings.add(action.fatalEndingId);
+        if(!['MODERATE','SEVERE'].includes(down.entryInjury.severity)||down.severeInjury.severity!=='SEVERE'||
+          down.entryInjury.id===down.severeInjury.id||[down.entryInjury,down.severeInjury].some(i=>i.subject!=='player'))
+          fail('Invalid downhill injury floor');
         for(const id of down.decisions){
           const decision=lookup(decisions,id,'downhill decision');
-          if(id===pack.initial.decisionId||pack.beats.some(beat=>beat.decisionId===id)||
+          if(descentDecisions.has(id)||decision.options.length!==3||decision.options.some(o=>o.class==='partial')||
+            id===pack.initial.decisionId||pack.beats.some(beat=>beat.decisionId===id)||
             decision.options.some(option=>option.steps.some(step=>step.kind==='hazard'&&
               lookup(lists.hazard,step.id,'hazard').fatalEndingId)))fail('Invalid downhill decision');
+          for(const option of decision.options.filter(o=>o.class!=='correct')){
+            const hazard=option.steps.find(s=>s.kind==='hazard');
+            if(!hazard||!step(hazard).normal.effect.delay)fail('Missing downhill consequence: '+option.id);
+          }
+          descentDecisions.add(id);
         }
       }
       if(action.blocks && kind!=='hazard')fail('Only hazards can block other steps');
@@ -347,7 +360,9 @@
     for(const ending of endings.values()){
       condition(ending.when,'active');
       narration(ending.narration);
-      if(ending.phase==='fatal'&&(ending.type!=='CRITICAL_FAILURE'||ending.injury!=='NOT_ASSESSED'))fail('Invalid fatal ending');
+      if(ending.phase==='fatal'&&(ending.type!=='CRITICAL_FAILURE'||ending.injury!==
+        (gradedFatalEndings.has(ending.id)?'fromInjuries':'NOT_ASSESSED')))fail('Invalid fatal ending');
+      if(ending.type==='CRITICAL_RESCUE'&&ending.phase!=='downhill')fail('Critical rescue must follow a downhill route');
       for(const row of [...(ending.labels||[]),...(ending.summaries||[]),...(ending.causes||[])]){
         condition(row.when,'ending');text(row.text);
       }
@@ -363,6 +378,10 @@
       text(pack.review.companion.safe);
       text(pack.review.companion.unsafe);
     }
+    const roles=pack.presentation.narrationRoles;
+    if((descentDecisions.size||roles)&&(!roles||roles[pack.initial.openingNarration]!=='opening'||
+      Object.keys(roles).length!==Object.keys(pack.presentation.narration).length||
+      Object.keys(pack.presentation.narration).some(id=>!Object.hasOwn(roles,id))))fail('Incomplete narration roles');
     for(const variants of Object.values(pack.presentation.narration))for(const item of variants)text(item);
     for(const projections of [pack.presentation.look,pack.presentation.askCompanion,pack.presentation.idle]){
       if(projections.at(-1).when.always!==true)fail('Projection requires a final default');

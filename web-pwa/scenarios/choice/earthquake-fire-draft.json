@@ -3,7 +3,7 @@
   "meta": {
     "id": "earthquake_fire_draft",
     "title": "震後樓道裡的焦味",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "hazard": "earthquake_fire",
     "skeletonVersion": "draft-choice-5.5",
     "sources": [
@@ -613,15 +613,9 @@
           "narration": "hazard_quakefire_smoke_act_risk",
           "effect": {
             "set": {},
-            "injuries": [
-              {
-                "id": "smoke_stairwell",
-                "label": "濃煙吸入後呼吸不適",
-                "severity": "MODERATE",
-                "subject": "player"
-              }
-            ],
-            "add": {}
+            "injuries": [],
+            "add": {},
+            "delay": "視線遭濃煙遮蔽，撤離與定位延後"
           }
         },
         "fatalEndingId": "quakefire_smoke_act_risk_ending",
@@ -630,7 +624,19 @@
             "quakefire_smoke_act_risk_d1",
             "quakefire_smoke_act_risk_d2"
           ],
-          "mitigatedEndingId": "quakefire_smoke_act_risk_assisted"
+          "mitigatedEndingId": "quakefire_smoke_act_risk_assisted",
+          "entryInjury": {
+            "id": "quakefire_smoke_act_risk_entry",
+            "subject": "player",
+            "label": "在濃煙樓梯間呼吸不適",
+            "severity": "MODERATE"
+          },
+          "severeInjury": {
+            "id": "quakefire_smoke_act_risk_worse",
+            "subject": "player",
+            "label": "在濃煙樓梯間呼吸不適加重",
+            "severity": "SEVERE"
+          }
         }
       },
       {
@@ -758,7 +764,7 @@
           "always": true
         },
         "review": {
-          "why": "阻止同伴進入可避免增加受困者。",
+          "why": "先處理次要事項，讓外界較晚取得位置或現況。",
           "tip": "當下可以改成「我停住腳步，用手機通報困在樓梯間。」繼續前進會讓退路和可呼吸環境更難確認。",
           "eligibleWhen": {
             "always": true
@@ -766,7 +772,9 @@
           "priority": 2
         },
         "normal": {
-          "effect": {},
+          "effect": {
+            "delay": "受困後延後通報或定位"
+          },
           "narration": "quakefire_smoke_act_risk_d1_myth"
         }
       },
@@ -779,15 +787,20 @@
           "always": true
         },
         "review": {
-          "why": "確認通訊合理，但不能停留在準備階段。",
-          "tip": "當下可以改成「我停住腳步，用手機通報困在樓梯間。」繼續前進會讓退路和可呼吸環境更難確認。",
+          "why": "繼續深入增加濃煙暴露。",
+          "tip": "受困時，停住腳步，用手機通報困在樓梯間。",
           "eligibleWhen": {
             "always": true
           },
           "priority": 2
         },
         "normal": {
-          "effect": {},
+          "effect": {
+            "delay": "繼續深入增加濃煙暴露",
+            "add": {
+              "exposure.harm": 1
+            }
+          },
           "narration": "quakefire_smoke_act_risk_d1_risk"
         }
       },
@@ -800,7 +813,7 @@
           "always": true
         },
         "review": {
-          "why": "安全位置的同伴可提供最後可辨識位置。",
+          "why": "先處理次要事項，讓外界較晚取得位置或現況。",
           "tip": "當下可以改成「我留在原處，用手機說出受困位置。」固定位置和持續回應有助於定位。",
           "eligibleWhen": {
             "always": true
@@ -808,7 +821,9 @@
           "priority": 2
         },
         "normal": {
-          "effect": {},
+          "effect": {
+            "delay": "受困後延後通報或定位"
+          },
           "narration": "quakefire_smoke_act_risk_d2_myth"
         }
       },
@@ -821,15 +836,20 @@
           "always": true
         },
         "review": {
-          "why": "節省電量可延長聯絡，但必須遵守回報安排。",
-          "tip": "當下可以改成「我留在原處，用手機說出受困位置。」固定位置和持續回應有助於定位。",
+          "why": "深入濃煙，加重暴露。",
+          "tip": "受困時，停步、按通話鍵、說出樓梯的位置。",
           "eligibleWhen": {
             "always": true
           },
           "priority": 2
         },
         "normal": {
-          "effect": {},
+          "effect": {
+            "delay": "深入濃煙，加重暴露",
+            "add": {
+              "exposure.harm": 1
+            }
+          },
           "narration": "quakefire_smoke_act_risk_d2_risk"
         }
       }
@@ -962,7 +982,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_cover_ok"
+          "narration": "principle_quakefire_cover_act_ok"
         },
         {
           "id": "quakefire_cover_myth",
@@ -980,7 +1000,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_cover_myth"
+          "narration": "hazard_quakefire_cover_act_myth"
         },
         {
           "id": "quakefire_cover_risk",
@@ -998,7 +1018,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_cover_risk"
+          "narration": "hazard_quakefire_cover_act_risk"
         }
       ]
     },
@@ -1027,7 +1047,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_assess_ok"
+          "narration": "principle_quakefire_assess_act_ok"
         },
         {
           "id": "quakefire_assess_myth",
@@ -1045,7 +1065,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_assess_myth"
+          "narration": "hazard_quakefire_assess_act_myth"
         },
         {
           "id": "quakefire_assess_risk",
@@ -1063,7 +1083,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_assess_risk"
+          "narration": "hazard_quakefire_assess_act_risk"
         }
       ]
     },
@@ -1092,7 +1112,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_gas_ok"
+          "narration": "principle_quakefire_gas_act_ok"
         },
         {
           "id": "quakefire_gas_myth",
@@ -1110,7 +1130,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_gas_myth"
+          "narration": "hazard_quakefire_gas_act_myth"
         },
         {
           "id": "quakefire_gas_risk",
@@ -1128,7 +1148,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_gas_risk"
+          "narration": "hazard_quakefire_gas_act_risk"
         }
       ]
     },
@@ -1157,7 +1177,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_route_ok"
+          "narration": "principle_quakefire_route_act_ok"
         },
         {
           "id": "quakefire_route_myth",
@@ -1175,7 +1195,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_route_myth"
+          "narration": "hazard_quakefire_route_act_myth"
         },
         {
           "id": "quakefire_route_risk",
@@ -1193,7 +1213,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_route_risk"
+          "narration": "hazard_quakefire_route_act_risk"
         }
       ]
     },
@@ -1222,7 +1242,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_smoke_ok"
+          "narration": "principle_quakefire_smoke_act_ok"
         },
         {
           "id": "quakefire_smoke_myth",
@@ -1240,7 +1260,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_smoke_myth"
+          "narration": "hazard_quakefire_smoke_act_myth"
         },
         {
           "id": "quakefire_smoke_risk",
@@ -1258,7 +1278,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_smoke_risk"
+          "narration": "hazard_quakefire_smoke_act_risk"
         }
       ]
     },
@@ -1287,7 +1307,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_after_ok"
+          "narration": "principle_quakefire_after_act_ok"
         },
         {
           "id": "quakefire_after_myth",
@@ -1305,7 +1325,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_after_myth"
+          "narration": "hazard_quakefire_after_act_myth"
         },
         {
           "id": "quakefire_after_risk",
@@ -1323,7 +1343,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_after_risk"
+          "narration": "hazard_quakefire_after_act_risk"
         }
       ]
     },
@@ -1352,7 +1372,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_call_ok"
+          "narration": "principle_quakefire_call_act_ok"
         },
         {
           "id": "quakefire_call_myth",
@@ -1370,7 +1390,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_call_myth"
+          "narration": "hazard_quakefire_call_act_myth"
         },
         {
           "id": "quakefire_call_risk",
@@ -1388,7 +1408,7 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_quakefire_call_risk"
+          "narration": "hazard_quakefire_call_act_risk"
         }
       ]
     },
@@ -1419,7 +1439,7 @@
         },
         {
           "id": "quakefire_smoke_act_risk_d1_myth",
-          "text": "我靠邊停步、喊怡安的名字，再聽她在哪。",
+          "text": "我等房內的人先幫忙打電話求援。",
           "class": "misconception",
           "safety": "unsafe",
           "sourceIds": [
@@ -1437,7 +1457,7 @@
         },
         {
           "id": "quakefire_smoke_act_risk_d1_risk",
-          "text": "我看手機畫面還有幾格通訊訊號。",
+          "text": "我收起手機、繼續往下走，再摸黑尋出口。",
           "class": "risk_or_delay",
           "safety": "unsafe",
           "sourceIds": [
@@ -1464,7 +1484,7 @@
       "options": [
         {
           "id": "quakefire_smoke_act_risk_d2_ok",
-          "text": "我留在原處，用手機說出受困位置。",
+          "text": "我停步、按通話鍵、說出樓梯的位置。",
           "class": "correct",
           "safety": "safe",
           "sourceIds": [
@@ -1482,7 +1502,7 @@
         },
         {
           "id": "quakefire_smoke_act_risk_d2_myth",
-          "text": "我請怡安待在房內、關門，再核對房號。",
+          "text": "我調暗手機螢幕，留在原地等人。",
           "class": "misconception",
           "safety": "unsafe",
           "sourceIds": [
@@ -1500,7 +1520,7 @@
         },
         {
           "id": "quakefire_smoke_act_risk_d2_risk",
-          "text": "我先把手機螢幕調暗一點省電。",
+          "text": "我掛斷電話、站起、摸牆，再往樓下快走。",
           "class": "risk_or_delay",
           "safety": "unsafe",
           "sourceIds": [
@@ -1580,7 +1600,7 @@
       "when": {
         "always": true
       },
-      "injury": "NOT_ASSESSED",
+      "injury": "fromInjuries",
       "narration": "end_quakefire_smoke_act_risk_ending",
       "labels": [
         {
@@ -1670,7 +1690,7 @@
     },
     {
       "id": "quakefire_smoke_act_risk_assisted",
-      "type": "DELAYED_RESCUE",
+      "type": "CRITICAL_RESCUE",
       "phase": "downhill",
       "when": {
         "always": true
@@ -1718,316 +1738,202 @@
         "傍晚，我把講義攤在同學怡安租屋處的桌上，和她一起趕作業。套房的門通往大樓內側走道，門邊的掛勾忽然左右亂響，水杯緊接著碰到書本。我感覺椅子在腳下滑了一下，才發現地板正一陣一陣地晃。怡安的手還停在桌面，我看見門和桌子間的距離沒有變，眼前卻一直晃動。"
       ],
       "principle_quakefire_cover_act_ok": [
-        "我能聽見離身體最近的動靜。我貼低身體抓牢桌腳，杯子從遠一點落下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "近處的聲音每響一下，我都聽得很清楚。我躲在桌面下，聽見上方的杯子落到外側地面。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_cover_ok": [
-        "我能聽見離身體最近的動靜。我貼低身體抓牢桌腳，杯子從遠一點落下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "近處的聲音每響一下，我都聽得很清楚。我躲在桌面下，聽見上方的杯子落到外側地面。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_cover_act_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。杯子撞到我的前臂，另一個滑到腳邊。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我手伸在架子下時，掉落物擦過手臂。"
-      ],
-      "option_quakefire_cover_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。杯子撞到我的前臂，另一個滑到腳邊。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我手伸在架子下時，掉落物擦過手臂。"
-      ],
-      "hazard_quakefire_cover_act_risk": [
-        "我能聽見離身體最近的動靜。鑰匙從桌上滑下去，門邊也有物品砸落。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。走向門口時腳下有碎片，怡安跟不上來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_cover_risk": [
-        "我能聽見離身體最近的動靜。鑰匙從桌上滑下去，門邊也有物品砸落。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。走向門口時腳下有碎片，怡安跟不上來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_cover": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我看到杯子沿層板滑動，地面仍在搖。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。置物架上有東西落下，牆面也發出聲響。"
-      ],
-      "ask_quakefire_cover": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安的手抓在椅背上，還沒伏低。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "近處的聲音每響一下，我都聽得很清楚。怡安朝我看過來，桌面也開始動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "我貼低身體抓牢桌腳，杯子從遠一點落下。",
+        "我躲在桌面下，聽見上方的杯子落到外側地面。"
       ],
       "principle_quakefire_assess_act_ok": [
-        "我朝身邊看去，先分辨近處聲音的方向。我和怡安確認眼前路況，才知道哪一側還能看清楚。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我先確認同伴能回話，再看前面有沒有一條真正可行的路。"
-      ],
-      "option_quakefire_assess_ok": [
-        "我朝身邊看去，先分辨近處聲音的方向。我和怡安確認眼前路況，才知道哪一側還能看清楚。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我先確認同伴能回話，再看前面有沒有一條真正可行的路。"
-      ],
-      "hazard_quakefire_assess_act_myth": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安忙著穿過散落物時滑了一下，手背擦到牆。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安踢到地面的物品，撐住牆時手背擦傷。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_assess_myth": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安忙著穿過散落物時滑了一下，手背擦到牆。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安踢到地面的物品，撐住牆時手背擦傷。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_assess_act_risk": [
-        "我聽著身邊的動靜，肩膀還繃著。我花了時間在東西堆裡找，走道的聲音還在變。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。我回身找東西時，怡安在門邊多等了一輪。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_assess_risk": [
-        "我聽著身邊的動靜，肩膀還繃著。我花了時間在東西堆裡找，走道的聲音還在變。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。我回身找東西時，怡安在門邊多等了一輪。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "scene_quakefire_assess": [
-        "我聽著身邊的動靜，肩膀還繃著。搖晃停下後，我聽到走道另一端傳出火警聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。一股焦味從走道另一側傳來，地面有掉落的小物。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_assess": [
-        "我聽著身邊的動靜，肩膀還繃著。搖晃停下後，我聽到走道另一端傳出火警聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。一股焦味從走道另一側傳來，地面有掉落的小物。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "ask_quakefire_assess": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安低頭看腳邊，問我們能看清楚多遠。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。怡安抬手指向走道，遠端情況仍看不清。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "我和怡安確認眼前路況，才知道哪一側還能看清楚。",
+        "我先確認同伴能回話，再看前面有沒有一條真正可行的路。"
       ],
       "principle_quakefire_gas_act_ok": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安收回手，我跟她拉開與廚房的距離。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。我和怡安一起走往目視未被煙擋住的前側。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_gas_ok": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安收回手，我跟她拉開與廚房的距離。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。我和怡安一起走往目視未被煙擋住的前側。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_gas_act_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。開關聲很清楚，味道依然讓我無法確認裡面。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。怡安按過燈後，我們仍停在氣味附近判斷。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_gas_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。開關聲很清楚，味道依然讓我無法確認裡面。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。怡安按過燈後，我們仍停在氣味附近判斷。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_gas_act_risk": [
-        "我聽著身邊的動靜，肩膀還繃著。我到一半聞到味道更強，又得退回前側。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我一靠近廚房，氣味更明顯，怡安等我退回。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_gas_risk": [
-        "我聽著身邊的動靜，肩膀還繃著。我到一半聞到味道更強，又得退回前側。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我一靠近廚房，氣味更明顯，怡安等我退回。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "scene_quakefire_gas": [
-        "我聽著身邊的動靜，肩膀還繃著。廚房附近聞得到刺鼻氣味，前側走道視線仍清楚。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。有一股陌生氣味從廚房傳來，廚房開關在氣味較重的一側。"
-      ],
-      "look_quakefire_gas": [
-        "我聽著身邊的動靜，肩膀還繃著。廚房附近聞得到刺鼻氣味，前側走道視線仍清楚。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。有一股陌生氣味從廚房傳來，廚房開關在氣味較重的一側。"
-      ],
-      "ask_quakefire_gas": [
-        "我聽著身邊的動靜，肩膀還繃著。怡安的手停在燈開關旁，想看清廚房。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安說可先開燈看一眼，我們離廚房還有一段。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "怡安收回手，我跟她拉開與廚房的距離。",
+        "我和怡安一起走往目視未被煙擋住的前側。"
       ],
       "principle_quakefire_route_act_ok": [
-        "我聽著身旁的動靜。我朝前側走，邊走邊看有沒有新的煙。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我保持離未知方向的距離，先看前側可走的部分。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_route_ok": [
-        "我聽著身旁的動靜。我朝前側走，邊走邊看有沒有新的煙。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我保持離未知方向的距離，先看前側可走的部分。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_route_act_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。內側的刺激性氣味讓我咳了幾聲，腳步慢下來。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我剛往內側走一小段就開始咳，退回時要先喘氣。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_route_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。內側的刺激性氣味讓我咳了幾聲，腳步慢下來。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我剛往內側走一小段就開始咳，退回時要先喘氣。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_route_act_risk": [
-        "我聽著身旁的動靜。路線圖沒有煙況，我們留在岔口更久。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我研究舊圖時，樓梯間的聲音又變了一次。"
-      ],
-      "option_quakefire_route_risk": [
-        "我聽著身旁的動靜。路線圖沒有煙況，我們留在岔口更久。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我研究舊圖時，樓梯間的聲音又變了一次。"
-      ],
-      "scene_quakefire_route": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我從安全距離看到前側樓梯門還清楚，內側已經一片暗。",
-        "我循著眼前的光影辨認近處的輪廓。近的一側路面仍能辨認，另一方向遠端煙影在移動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_route": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我從安全距離看到前側樓梯門還清楚，內側已經一片暗。",
-        "我循著眼前的光影辨認近處的輪廓。近的一側路面仍能辨認，另一方向遠端煙影在移動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "ask_quakefire_route": [
-        "我聽著身邊的動靜，肩膀還繃著。怡安問以前常走的內側是不是更快。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。怡安指向平常出入的方向，那頭現在有煙。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "我朝前側走，邊走邊看有沒有新的煙。",
+        "我保持離未知方向的距離，先看前側可走的部分。"
       ],
       "principle_quakefire_smoke_act_ok": [
-        "我聽著身旁的動靜。我退入房內把門帶上，外側的煙和我們隔開。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。門在我身後合上，我的位置先離開了煙線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_smoke_ok": [
-        "我聽著身旁的動靜。我退入房內把門帶上，外側的煙和我們隔開。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。門在我身後合上，我的位置先離開了煙線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_smoke_act_myth": [
-        "我聽著身旁的動靜。煙沒有立刻變薄，我持續咳嗽，胸口緊得不好說話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。我在門邊吸到更多煙，只能暫退，呼吸仍不舒服。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_smoke_myth": [
-        "我聽著身旁的動靜。煙沒有立刻變薄，我持續咳嗽，胸口緊得不好說話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。我在門邊吸到更多煙，只能暫退，呼吸仍不舒服。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_smoke_act_risk": [
-        "我聽著身旁的動靜。視線很快被煙淹沒，牆邊也看不到下一步。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我剛進入樓梯間，接著幾乎不見手邊任何東西。"
-      ],
-      "end_quakefire_smoke_act_risk_ending": [
-        "我聽著身邊的動靜，肩膀還繃著。我沿牆只走了一小段，前方與身後都看不見，氣味愈來愈刺，原先的門也找不到了。",
-        "我循著眼前的光影辨認近處的輪廓。樓梯間的煙蓋住視線，我伸手卻找不到可回去的方向，呼吸開始變得困難。"
-      ],
-      "option_quakefire_smoke_risk": [
-        "我聽著身旁的動靜。視線很快被煙淹沒，牆邊也看不到下一步。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我剛進入樓梯間，接著幾乎不見手邊任何東西。"
-      ],
-      "scene_quakefire_smoke": [
-        "我聽著身旁的動靜。原本看得到的樓梯方向突然變暗，煙往回捲上來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。樓梯門的另一側迅速起煙，我仍能回到房門內。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_smoke": [
-        "我聽著身旁的動靜。原本看得到的樓梯方向突然變暗，煙往回捲上來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。樓梯門的另一側迅速起煙，我仍能回到房門內。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "ask_quakefire_smoke": [
-        "我聽著身旁的動靜。怡安指著較清楚的那一側，問要不要先離開煙線。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安朝房間方向招手，我仍看得到後方可行處。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "我退入房內把門帶上，外側的煙和我們隔開。",
+        "門在我身後合上，我的位置先離開了煙線。"
       ],
       "principle_quakefire_after_act_ok": [
-        "我能聽見離身體最近的動靜。桌腳往前滑了一點，我抓住後維持住掩護。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我把頭縮在遮蔽下，直到新的搖晃變小。"
-      ],
-      "option_quakefire_after_ok": [
-        "我能聽見離身體最近的動靜。桌腳往前滑了一點，我抓住後維持住掩護。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我把頭縮在遮蔽下，直到新的搖晃變小。"
-      ],
-      "hazard_quakefire_after_act_myth": [
-        "光線落在眼前，我先讓視線停在看得清楚的地方。靠窗時玻璃發出裂聲，我們多花時間才退回。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。支架抖了一下，怡安和我被迫移回較內側。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_after_myth": [
-        "光線落在眼前，我先讓視線停在看得清楚的地方。靠窗時玻璃發出裂聲，我們多花時間才退回。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。支架抖了一下，怡安和我被迫移回較內側。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_after_act_risk": [
-        "我能聽見離身體最近的動靜。搖晃讓桌邊更不好走，我多等一輪才穩住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "近處的聲音每響一下，我都聽得很清楚。我被晃動打斷，還要轉回附近才有掩護。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_after_risk": [
-        "我能聽見離身體最近的動靜。搖晃讓桌邊更不好走，我多等一輪才穩住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "近處的聲音每響一下，我都聽得很清楚。我被晃動打斷，還要轉回附近才有掩護。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "scene_quakefire_after": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我聽見室內玻璃輕響，腳下又開始晃。",
-        "我看向近處的輪廓，眼睛一時還沒適應光線。新的晃動傳到窗框，桌面上的東西也滑動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_after": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我聽見室內玻璃輕響，腳下又開始晃。",
-        "我看向近處的輪廓，眼睛一時還沒適應光線。新的晃動傳到窗框，桌面上的東西也滑動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "ask_quakefire_after": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安就在附近，問是不是又一波。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安壓低頭，等我確認能不能在附近找到遮蔽。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+        "桌腳往前滑了一點，我抓住後維持住掩護。",
+        "我把頭縮在遮蔽下，直到新的搖晃變小。"
       ],
       "principle_quakefire_call_act_ok": [
-        "我側耳分辨近處傳來的聲音。接線員先複誦房號，我接著說出口已被煙擋住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我說出兩人受困及樓層，接線員開始對位置。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "option_quakefire_call_ok": [
-        "我側耳分辨近處傳來的聲音。接線員先複誦房號，我接著說出口已被煙擋住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我說出兩人受困及樓層，接線員開始對位置。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "hazard_quakefire_call_act_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。朋友看到了訊息，但救援端仍在核對我們在哪。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我等朋友回覆，外面的救援人員還沒得到地址。"
-      ],
-      "option_quakefire_call_myth": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。朋友看到了訊息，但救援端仍在核對我們在哪。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。我等朋友回覆，外面的救援人員還沒得到地址。"
-      ],
-      "hazard_quakefire_call_act_risk": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我等了一會，外頭先去確認隔壁房的人數。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。已能通話的時間過去一段，救援端仍不知道確切房號。"
-      ],
-      "option_quakefire_call_risk": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我等了一會，外頭先去確認隔壁房的人數。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。已能通話的時間過去一段，救援端仍不知道確切房號。"
-      ],
-      "scene_quakefire_call": [
-        "我側耳分辨近處傳來的聲音。手機重新顯示有訊號，遠處有消防車的聲音。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我看得到房間位置，外側走道仍不能通過。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_quakefire_call": [
-        "我側耳分辨近處傳來的聲音。手機重新顯示有訊號，遠處有消防車的聲音。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。我看得到房間位置，外側走道仍不能通過。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "ask_quakefire_call": [
-        "我朝身邊看去，先分辨近處聲音的方向。怡安看向房號，問我們是不是要一起說清楚位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安數了一下身邊的人，指向房門內的標示。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "look_default": [
-        "我能聽見離身體最近的動靜。傍晚我到怡安住的大樓自習，房門對著內側走道，屋裡的燈晃了一下，桌面傳來快速碰撞聲，下一瞬間，門邊的掛勾也開始搖。",
-        "近處的聲音每響一下，我都聽得很清楚。我在怡安租屋的套房裡，桌上的水杯突然撞上書本，腳下開始連續晃動，門邊的掛勾也在響。"
-      ],
-      "ask_default": [
-        "我聽著身邊的動靜，肩膀還繃著。怡安停了一下，低頭看看能站的位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我側過頭，注意聲音和旁邊的動靜。怡安小聲問我們還看得到哪一段動線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "idle": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。外頭有短暫的腳步聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。屋內傳來牆上一點細響。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "delay_tier_1": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。我聽見樓梯間好幾次腳步聲，安全路線沒有因此變近。",
-        "我側過頭，注意聲音和旁邊的動靜。先前可以用的時間被拉長，怡安重新確認我在哪裡。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "delay_tier_2": [
-        "我聽著身旁的動靜。走道的焦味變重，我看得清的範圍又縮小一點。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "我循著眼前的光影辨認近處的輪廓。門外原本能看見的燈影被新一層煙遮住。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
-      ],
-      "delay_tier_3": [
-        "我側耳分辨近處傳來的聲音。樓下開始逐層回報，救援端還在確認受影響的位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
-        "光線打在近處的輪廓上，我把注意力拉回腳邊和身旁傳來的聲音。接應的聲音和我們隔著好幾間房，一段時間後才接近。"
-      ],
-      "end_safe": [
-        "我朝身邊看去，先分辨近處聲音的方向。消防員在外側對上門牌，我在房內回應，隔了片刻，他們確認路線後接手我和怡安。",
-        "我側過頭，注意聲音和旁邊的動靜。我和怡安在確認的位置等到救援人員，先回應兩人的狀況，再照指示移動。"
-      ],
-      "end_delayed": [
-        "我聽著近處的聲音，肩膀繃得發緊，注意力仍留在眼前能確認的範圍。消防員改從外側查找，聽到我回應後先確認我們的位置，這比剛聽見救援聲時又多等了一輪。",
-        "我側過頭，注意聲音和旁邊的動靜。我等到接應的人重新核對房內位置，才聽見他們叫出門牌，怡安跟我在確認後獲得接手。"
-      ],
-      "quakefire_smoke_act_risk_assisted": [
-        "我側耳分辨近處傳來的聲音。我沒有再往濃煙裡走，樓梯間受困位置已通報，怡安也留在隔煙房內。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我維持原位和電話回應，救援方正依房號與最後可辨識門口資訊接近。"
+        "接線員先複誦房號，我接著說出口已被煙擋住。",
+        "我說出兩人受困及樓層，接線員開始對位置。"
       ],
       "quakefire_smoke_act_risk_d1_ok": [
-        "我側耳分辨近處傳來的聲音。我不再沿牆往下摸索，立即用手機回報大樓、樓層與樓梯間失去方向。",
-        "我循著眼前的光影辨認近處的輪廓。我停下腳步，改向 119 說明自己在濃煙樓梯間受困，等待定位指示。"
-      ],
-      "quakefire_smoke_act_risk_d1_myth": [
-        "近處的聲音壓過遠處的動靜。我靠邊停步、喊怡安的名字，再聽她在哪，周圍還沒有傳來新的救援訊息。",
-        "我的衣料擦過皮膚，近處的聲音也變得清楚。眼前的輪廓一時分不清楚，我靠邊停步、喊怡安的名字，再聽她在哪，我還得等周圍的人確認我的位置。"
-      ],
-      "quakefire_smoke_act_risk_d1_risk": [
-        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我看手機畫面還有幾格通訊訊號，周圍還沒有傳來新的救援訊息。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我看手機畫面還有幾格通訊訊號，我還得等周圍的人確認我的位置。"
+        "我停住腳步，用手機通報困在樓梯間。"
       ],
       "quakefire_smoke_act_risk_d2_ok": [
-        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在原處，用手機說出受困位置，我留意外面能不能聽清楚。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在原處，用手機說出受困位置，把視線留在自己所在的位置。"
+        "我停步、按通話鍵、說出樓梯的位置。"
+      ],
+      "hazard_quakefire_cover_act_myth": [
+        "杯子撞到我的前臂，另一個滑到腳邊。",
+        "我手伸在架子下時，掉落物擦過手臂。"
+      ],
+      "hazard_quakefire_cover_act_risk": [
+        "鑰匙從桌上滑下去，門邊也有物品砸落。",
+        "走向門口時腳下有碎片，怡安跟不上來。"
+      ],
+      "hazard_quakefire_assess_act_myth": [
+        "怡安忙著穿過散落物時滑了一下，手背擦到牆。",
+        "怡安踢到地面的物品，撐住牆時手背擦傷。"
+      ],
+      "hazard_quakefire_assess_act_risk": [
+        "我花了時間在東西堆裡找，走道的聲音還在變。",
+        "我回身找東西時，怡安在門邊多等了一輪。"
+      ],
+      "hazard_quakefire_gas_act_myth": [
+        "開關聲很清楚，味道依然讓我無法確認裡面。",
+        "怡安按過燈後，我們仍停在氣味附近判斷。"
+      ],
+      "hazard_quakefire_gas_act_risk": [
+        "我到一半聞到味道更強，又得退回前側。",
+        "我一靠近廚房，氣味更明顯，怡安等我退回。"
+      ],
+      "hazard_quakefire_route_act_myth": [
+        "內側的刺激性氣味讓我咳了幾聲，腳步慢下來。",
+        "我剛往內側走一小段就開始咳，退回時要先喘氣。"
+      ],
+      "hazard_quakefire_route_act_risk": [
+        "路線圖沒有煙況，我們留在岔口更久。",
+        "我研究舊圖時，樓梯間的聲音又變了一次。"
+      ],
+      "hazard_quakefire_smoke_act_myth": [
+        "煙沒有立刻變薄，我持續咳嗽，胸口緊得不好說話。",
+        "我在門邊吸到更多煙，只能暫退，呼吸仍不舒服。"
+      ],
+      "hazard_quakefire_smoke_act_risk": [
+        "視線很快被煙淹沒，牆邊也看不到下一步。",
+        "我剛進入樓梯間，接著幾乎不見手邊任何東西。"
+      ],
+      "hazard_quakefire_after_act_myth": [
+        "靠窗時玻璃發出裂聲，我們多花時間才退回。",
+        "支架抖了一下，怡安和我被迫移回較內側。"
+      ],
+      "hazard_quakefire_after_act_risk": [
+        "搖晃讓桌邊更不好走，我多等一輪才穩住。",
+        "我被晃動打斷，還要轉回附近才有掩護。"
+      ],
+      "hazard_quakefire_call_act_myth": [
+        "朋友看到了訊息，但救援端仍在核對我們在哪。",
+        "我等朋友回覆，外面的救援人員還沒得到地址。"
+      ],
+      "hazard_quakefire_call_act_risk": [
+        "我等了一會，外頭先去確認隔壁房的人數。",
+        "已能通話的時間過去一段，救援端仍不知道確切房號。"
+      ],
+      "quakefire_smoke_act_risk_d1_myth": [
+        "我等房內的人先幫忙打電話求援。"
+      ],
+      "quakefire_smoke_act_risk_d1_risk": [
+        "繼續深入增加濃煙暴露。"
       ],
       "quakefire_smoke_act_risk_d2_myth": [
-        "近處的聲音壓過遠處的動靜。我請怡安待在房內、關門，再核對房號，周圍還沒有傳來新的救援訊息。",
-        "我側過頭，注意聲音和旁邊的動靜。眼前的輪廓一時分不清楚，我請怡安待在房內、關門，再核對房號，我還得等周圍的人確認我的位置。"
+        "我調暗手機螢幕，留在原地等人。"
       ],
       "quakefire_smoke_act_risk_d2_risk": [
-        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我先把手機螢幕調暗一點省電，周圍還沒有傳來新的救援訊息。",
-        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我先把手機螢幕調暗一點省電，我還得等周圍的人確認我的位置。"
+        "深入濃煙，加重暴露。"
+      ],
+      "scene_quakefire_assess": [
+        "搖晃停下後，我聽到走道另一端傳出火警聲。",
+        "一股焦味從走道另一側傳來，地面有掉落的小物。"
+      ],
+      "scene_quakefire_gas": [
+        "廚房附近聞得到刺鼻氣味，前側走道視線仍清楚。",
+        "有一股陌生氣味從廚房傳來，廚房開關在氣味較重的一側。"
+      ],
+      "scene_quakefire_route": [
+        "我從安全距離看到前側樓梯門還清楚，內側已經一片暗。",
+        "近的一側路面仍能辨認，另一方向遠端煙影在移動。"
+      ],
+      "scene_quakefire_smoke": [
+        "原本看得到的樓梯方向突然變暗，煙往回捲上來。",
+        "樓梯門的另一側迅速起煙，我仍能回到房門內。"
+      ],
+      "scene_quakefire_after": [
+        "我聽見室內玻璃輕響，腳下又開始晃。",
+        "新的晃動傳到窗框，桌面上的東西也滑動。"
+      ],
+      "scene_quakefire_call": [
+        "手機重新顯示有訊號，遠處有消防車的聲音。",
+        "我看得到房間位置，外側走道仍不能通過。"
+      ],
+      "delay_tier_1": [
+        "我聽見樓梯間好幾次腳步聲，安全路線沒有因此變近。",
+        "先前可以用的時間被拉長，怡安重新確認我在哪裡。"
+      ],
+      "delay_tier_2": [
+        "走道的焦味變重，我看得清的範圍又縮小一點。",
+        "門外原本能看見的燈影被新一層煙遮住。"
+      ],
+      "delay_tier_3": [
+        "樓下開始逐層回報，救援端還在確認受影響的位置。",
+        "接應的聲音和我們隔著好幾間房，一段時間後才接近。"
+      ],
+      "end_quakefire_smoke_act_risk_ending": [
+        "我沿牆只走了一小段，前方與身後都看不見。氣味愈來愈刺，原先的門也找不到了。",
+        "樓梯間的煙蓋住視線，我伸手卻找不到可回去的方向。呼吸開始變得困難。"
+      ],
+      "end_safe": [
+        "消防員在外側對上門牌，我在房內回應。隔了片刻，他們確認路線後接手我和怡安。",
+        "我和怡安在確認的位置等到救援人員，先回應兩人的狀況，再照指示移動。"
+      ],
+      "end_delayed": [
+        "消防員改從外側查找，聽到我回應後先確認我們的位置。這比剛聽見救援聲時又多等了一輪。",
+        "我等到接應的人重新核對房內位置，才聽見他們叫出門牌。怡安跟我在確認後獲得接手。"
+      ],
+      "quakefire_smoke_act_risk_assisted": [
+        "我沒有再往濃煙裡走，樓梯間受困位置已通報，怡安也留在隔煙房內。",
+        "我維持原位和電話回應，救援方正依房號與最後可辨識門口資訊接近。"
+      ],
+      "look_quakefire_cover": [
+        "我看到杯子沿層板滑動，地面仍在搖。",
+        "置物架上有東西落下，牆面也發出聲響。"
+      ],
+      "look_default": [
+        "傍晚我到怡安住的大樓自習，房門對著內側走道。屋裡的燈晃了一下，桌面傳來快速碰撞聲。下一瞬間，門邊的掛勾也開始搖。",
+        "我在怡安租屋的套房裡，桌上的水杯突然撞上書本。腳下開始連續晃動，門邊的掛勾也在響。"
+      ],
+      "ask_quakefire_cover": [
+        "怡安的手抓在椅背上，還沒伏低。",
+        "怡安朝我看過來，桌面也開始動。"
+      ],
+      "ask_quakefire_assess": [
+        "怡安低頭看腳邊，問我們能看清楚多遠。",
+        "怡安抬手指向走道，遠端情況仍看不清。"
+      ],
+      "ask_quakefire_gas": [
+        "怡安的手停在燈開關旁，想看清廚房。",
+        "怡安說可先開燈看一眼，我們離廚房還有一段。"
+      ],
+      "ask_quakefire_route": [
+        "怡安問以前常走的內側是不是更快。",
+        "怡安指向平常出入的方向，那頭現在有煙。"
+      ],
+      "ask_quakefire_smoke": [
+        "怡安指著較清楚的那一側，問要不要先離開煙線。",
+        "怡安朝房間方向招手，我仍看得到後方可行處。"
+      ],
+      "ask_quakefire_after": [
+        "怡安就在附近，問是不是又一波。",
+        "怡安壓低頭，等我確認能不能在附近找到遮蔽。"
+      ],
+      "ask_quakefire_call": [
+        "怡安看向房號，問我們是不是要一起說清楚位置。",
+        "怡安數了一下身邊的人，指向房門內的標示。"
+      ],
+      "ask_default": [
+        "怡安停了一下，低頭看看能站的位置。",
+        "怡安小聲問我們還看得到哪一段動線。"
+      ],
+      "idle": [
+        "外頭有短暫的腳步聲。",
+        "屋內傳來牆上一點細響。"
       ]
     },
     "look": [
@@ -2045,7 +1951,7 @@
             "eq": 1
           }
         },
-        "narration": "look_quakefire_assess"
+        "narration": "scene_quakefire_assess"
       },
       {
         "when": {
@@ -2053,7 +1959,7 @@
             "eq": 2
           }
         },
-        "narration": "look_quakefire_gas"
+        "narration": "scene_quakefire_gas"
       },
       {
         "when": {
@@ -2061,7 +1967,7 @@
             "eq": 3
           }
         },
-        "narration": "look_quakefire_route"
+        "narration": "scene_quakefire_route"
       },
       {
         "when": {
@@ -2069,7 +1975,7 @@
             "eq": 4
           }
         },
-        "narration": "look_quakefire_smoke"
+        "narration": "scene_quakefire_smoke"
       },
       {
         "when": {
@@ -2077,7 +1983,7 @@
             "eq": 5
           }
         },
-        "narration": "look_quakefire_after"
+        "narration": "scene_quakefire_after"
       },
       {
         "when": {
@@ -2085,7 +1991,7 @@
             "eq": 6
           }
         },
-        "narration": "look_quakefire_call"
+        "narration": "scene_quakefire_call"
       },
       {
         "when": {
@@ -2166,7 +2072,61 @@
         "narration": "idle"
       }
     ],
-    "status": []
+    "status": [],
+    "narrationRoles": {
+      "opening": "opening",
+      "principle_quakefire_cover_act_ok": "action",
+      "principle_quakefire_assess_act_ok": "action",
+      "principle_quakefire_gas_act_ok": "action",
+      "principle_quakefire_route_act_ok": "action",
+      "principle_quakefire_smoke_act_ok": "action",
+      "principle_quakefire_after_act_ok": "action",
+      "principle_quakefire_call_act_ok": "action",
+      "quakefire_smoke_act_risk_d1_ok": "action",
+      "quakefire_smoke_act_risk_d2_ok": "action",
+      "hazard_quakefire_cover_act_myth": "consequence",
+      "hazard_quakefire_cover_act_risk": "consequence",
+      "hazard_quakefire_assess_act_myth": "consequence",
+      "hazard_quakefire_assess_act_risk": "consequence",
+      "hazard_quakefire_gas_act_myth": "consequence",
+      "hazard_quakefire_gas_act_risk": "consequence",
+      "hazard_quakefire_route_act_myth": "consequence",
+      "hazard_quakefire_route_act_risk": "consequence",
+      "hazard_quakefire_smoke_act_myth": "consequence",
+      "hazard_quakefire_smoke_act_risk": "consequence",
+      "hazard_quakefire_after_act_myth": "consequence",
+      "hazard_quakefire_after_act_risk": "consequence",
+      "hazard_quakefire_call_act_myth": "consequence",
+      "hazard_quakefire_call_act_risk": "consequence",
+      "quakefire_smoke_act_risk_d1_myth": "consequence",
+      "quakefire_smoke_act_risk_d1_risk": "consequence",
+      "quakefire_smoke_act_risk_d2_myth": "consequence",
+      "quakefire_smoke_act_risk_d2_risk": "consequence",
+      "scene_quakefire_assess": "world",
+      "scene_quakefire_gas": "world",
+      "scene_quakefire_route": "world",
+      "scene_quakefire_smoke": "world",
+      "scene_quakefire_after": "world",
+      "scene_quakefire_call": "world",
+      "delay_tier_1": "consequence",
+      "delay_tier_2": "consequence",
+      "delay_tier_3": "consequence",
+      "end_quakefire_smoke_act_risk_ending": "ending",
+      "end_safe": "ending",
+      "end_delayed": "ending",
+      "quakefire_smoke_act_risk_assisted": "ending",
+      "look_quakefire_cover": "world",
+      "look_default": "world",
+      "ask_quakefire_cover": "npc",
+      "ask_quakefire_assess": "npc",
+      "ask_quakefire_gas": "npc",
+      "ask_quakefire_route": "npc",
+      "ask_quakefire_smoke": "npc",
+      "ask_quakefire_after": "npc",
+      "ask_quakefire_call": "npc",
+      "ask_default": "npc",
+      "idle": "world"
+    }
   },
   "assets": []
 }

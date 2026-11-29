@@ -73,7 +73,7 @@ async function main(){
     const beforeFatal=await page.locator('#choice-question + p').innerText();
     await play('fire-dorm.json','fatal');
     assert.match(await page.locator('#choice-heading').innerText(),/受困電梯/);
-    assert.equal(await page.locator('.choice-grade').count(),0);
+    assert.match(await page.locator('.choice-grade').innerText(),/重傷/);
     await page.locator('#choice-retry').click();
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await play('fire-dorm.json','all-correct');

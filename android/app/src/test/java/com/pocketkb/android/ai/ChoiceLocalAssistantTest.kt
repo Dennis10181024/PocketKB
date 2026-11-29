@@ -24,7 +24,9 @@ class ChoiceLocalAssistantTest {
                 val id = beat.getValue("normal").obj().text("narration")
                 // The legacy guard takes one sentence at a time. Production choice
                 // mode renders the longer authored paragraphs directly.
-                val variants = lines.getValue(id).list().map { text -> (text as String).substringBefore('。')+"。" }
+                val variants = lines.getValue(id).list().map { text ->
+                    (text as String).takeWhile { it !in "。！？" }+"。"
+                }
                 NarrationDraft(listOf(beat.text("id")), listOf(variants), listOf(variants[0]))
             }
         }

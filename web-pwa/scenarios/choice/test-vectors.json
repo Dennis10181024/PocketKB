@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "file": "fire-dorm.json",
-      "packSha256": "c8dd9425b24a47e6121d7eb80fbbb7c8556527cea81b0f801ee2ad518c37a61a",
+      "packSha256": "7c9bea4091d41830938fc23d3b56bcac8c5089a8b078960411004d8a9f1f61c2",
       "cases": [
         {
           "id": "all-correct",
@@ -81,9 +81,9 @@
           "expected": {
             "clock": 2,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "smoke": 0,
+              "smoke": 2,
               "heat": 0
             }
           }
@@ -161,20 +161,794 @@
           ],
           "expected": {
             "clock": 2,
-            "ending": "DELAYED_RESCUE",
-            "injury": "NONE",
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
             "exposure": {
               "smoke": 0,
               "heat": 0
             },
             "endingId": "elevator_assisted"
           }
+        },
+        {
+          "id": "descent-elevator-ok-ok",
+          "choices": [
+            "elevator",
+            "elevator_d1_ok",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "smoke": 0,
+              "heat": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-ok-myth",
+          "choices": [
+            "elevator",
+            "elevator_d1_ok",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 0,
+              "heat": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-ok-risk",
+          "choices": [
+            "elevator",
+            "elevator_d1_ok",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-ok",
+          "choices": [
+            "elevator",
+            "elevator_d1_myth",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 0,
+              "heat": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-myth",
+          "choices": [
+            "elevator",
+            "elevator_d1_myth",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 0,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-risk",
+          "choices": [
+            "elevator",
+            "elevator_d1_myth",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-ok",
+          "choices": [
+            "elevator",
+            "elevator_d1_risk",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-myth",
+          "choices": [
+            "elevator",
+            "elevator_d1_risk",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-risk",
+          "choices": [
+            "elevator",
+            "elevator_d1_risk",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 2,
+              "heat": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-ok-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_ok",
+            "jump_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_assisted"
+          }
+        },
+        {
+          "id": "descent-jump-ok-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_ok",
+            "jump_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_assisted"
+          }
+        },
+        {
+          "id": "descent-jump-ok-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_ok",
+            "jump_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-myth-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_myth",
+            "jump_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_assisted"
+          }
+        },
+        {
+          "id": "descent-jump-myth-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_myth",
+            "jump_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-myth-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_myth",
+            "jump_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-risk-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_risk",
+            "jump_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-risk-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_risk",
+            "jump_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-jump-risk-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "jump_out",
+            "jump_d1_risk",
+            "jump_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "jump_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-ok-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_ok",
+            "climb_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_assisted"
+          }
+        },
+        {
+          "id": "descent-climb_window-ok-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_ok",
+            "climb_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_assisted"
+          }
+        },
+        {
+          "id": "descent-climb_window-ok-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_ok",
+            "climb_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-myth-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_myth",
+            "climb_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_assisted"
+          }
+        },
+        {
+          "id": "descent-climb_window-myth-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_myth",
+            "climb_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-myth-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_myth",
+            "climb_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-risk-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_risk",
+            "climb_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-risk-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_risk",
+            "climb_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-climb_window-risk-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "climb_out",
+            "climb_window_d1_risk",
+            "climb_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "endingId": "climb_window_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-ok-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_ok",
+            "smoke_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 7,
+              "heat": 0
+            },
+            "endingId": "smoke_assisted"
+          }
+        },
+        {
+          "id": "descent-smoke-ok-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_ok",
+            "smoke_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 7,
+              "heat": 0
+            },
+            "endingId": "smoke_assisted"
+          }
+        },
+        {
+          "id": "descent-smoke-ok-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_ok",
+            "smoke_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 8,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-myth-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_myth",
+            "smoke_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 7,
+              "heat": 0
+            },
+            "endingId": "smoke_assisted"
+          }
+        },
+        {
+          "id": "descent-smoke-myth-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_myth",
+            "smoke_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 7,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-myth-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_myth",
+            "smoke_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 8,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-risk-ok",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_risk",
+            "smoke_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 8,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-risk-myth",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_risk",
+            "smoke_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 8,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
+        },
+        {
+          "id": "descent-smoke-risk-risk",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "partial_call",
+            "close_again",
+            "look_window",
+            "keep_room",
+            "walk_smoke",
+            "smoke_d1_risk",
+            "smoke_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 9,
+              "heat": 0
+            },
+            "endingId": "smoke_fatal"
+          }
         }
       ]
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "6d47fbc2317d9e411bd621ed433a41b5bd0584903f1cb480ae26b21e2d9cd3f9",
+      "packSha256": "e3e5e0639ee394de92a1bca231267bd9a40f9836bfa5f21584777fe432f5751b",
       "cases": [
         {
           "id": "all-correct",
@@ -251,9 +1025,9 @@
           "expected": {
             "clock": 5,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "trauma": 0,
+              "trauma": 2,
               "separation": 0
             }
           }
@@ -338,20 +1112,587 @@
           ],
           "expected": {
             "clock": 5,
-            "ending": "DELAYED_RESCUE",
-            "injury": "NONE",
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
             "exposure": {
               "trauma": 0,
               "separation": 0
             },
             "endingId": "elevator_assisted"
           }
+        },
+        {
+          "id": "descent-jump_window-ok-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_ok",
+            "jump_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "jump_window_assisted"
+          }
+        },
+        {
+          "id": "descent-jump_window-ok-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_ok",
+            "jump_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "jump_window_assisted"
+          }
+        },
+        {
+          "id": "descent-jump_window-ok-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_ok",
+            "jump_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 1,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-jump_window-myth-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_myth",
+            "jump_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "jump_window_assisted"
+          }
+        },
+        {
+          "id": "descent-jump_window-myth-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_myth",
+            "jump_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-jump_window-myth-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_myth",
+            "jump_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 1,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-jump_window-risk-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_risk",
+            "jump_window_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 1,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-jump_window-risk-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_risk",
+            "jump_window_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 1,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-jump_window-risk-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "climb_window",
+            "jump_window_d1_risk",
+            "jump_window_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "jump_window_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-ok-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_ok",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-ok-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_ok",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-ok-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_ok",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_myth",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "elevator_assisted"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_myth",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-myth-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_myth",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_risk",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_risk",
+            "elevator_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-elevator-risk-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "take_elevator",
+            "elevator_d1_risk",
+            "elevator_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 4,
+              "separation": 0
+            },
+            "endingId": "elevator_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-ok-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_ok",
+            "wire_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "wire_assisted"
+          }
+        },
+        {
+          "id": "descent-wire-ok-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_ok",
+            "wire_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "wire_assisted"
+          }
+        },
+        {
+          "id": "descent-wire-ok-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_ok",
+            "wire_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-myth-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_myth",
+            "wire_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "wire_assisted"
+          }
+        },
+        {
+          "id": "descent-wire-myth-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_myth",
+            "wire_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-myth-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_myth",
+            "wire_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-risk-ok",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_risk",
+            "wire_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-risk-myth",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_risk",
+            "wire_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
+        },
+        {
+          "id": "descent-wire-risk-risk",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "rush_aftershock",
+            "stairs_only",
+            "move_wire",
+            "wire_d1_risk",
+            "wire_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "trauma": 4,
+              "separation": 0
+            },
+            "endingId": "wire_fatal"
+          }
         }
       ]
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "5927e4134f95904591b3d89e46b29f78e25070bdb91cfd5094c8dfda222dc22c",
+      "packSha256": "bf481aedeb1a9fab16a3ff617b65730a72b6c5fbfe060c6a080dbb9b6d5ba2c7",
       "cases": [
         {
           "id": "all-correct",
@@ -405,9 +1746,9 @@
           "expected": {
             "clock": 2,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 0
             }
           }
@@ -424,9 +1765,9 @@
           "expected": {
             "clock": 4,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 0
             }
           }
@@ -463,20 +1804,362 @@
           ],
           "expected": {
             "clock": 2,
-            "ending": "DELAYED_RESCUE",
-            "injury": "NONE",
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
             "exposure": {
               "harm": 0,
               "delay": 0
             },
             "endingId": "metro_distance_act_risk_assisted"
           }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-ok-ok",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_ok",
+            "metro_distance_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-ok-myth",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_ok",
+            "metro_distance_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-ok-risk",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_ok",
+            "metro_distance_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-myth-ok",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_myth",
+            "metro_distance_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-myth-myth",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_myth",
+            "metro_distance_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-myth-risk",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_myth",
+            "metro_distance_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-risk-ok",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_risk",
+            "metro_distance_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-risk-myth",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_risk",
+            "metro_distance_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_distance_act_risk-risk-risk",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_risk",
+            "metro_distance_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-ok-ok",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_ok",
+            "metro_doors_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-ok-myth",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_ok",
+            "metro_doors_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-ok-risk",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_ok",
+            "metro_doors_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-myth-ok",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_myth",
+            "metro_doors_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-myth-myth",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_myth",
+            "metro_doors_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-myth-risk",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_myth",
+            "metro_doors_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-risk-ok",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_risk",
+            "metro_doors_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-risk-myth",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_risk",
+            "metro_doors_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-metro_doors_act_risk-risk-risk",
+          "choices": [
+            "metro_distance_myth",
+            "metro_intercom_risk",
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_risk",
+            "metro_doors_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 3,
+              "delay": 2
+            },
+            "endingId": "metro_doors_act_risk_ending"
+          }
         }
       ]
     },
     {
       "file": "flood-low-home-draft.json",
-      "packSha256": "121b229f8a15e49847ed3204903837b5ba3b739b1855b7482c091df9020ddbcc",
+      "packSha256": "8909fac8120506ae615053b4b6e93ef305aef88731eda911c82e31be6eee40fc",
       "cases": [
         {
           "id": "all-correct",
@@ -554,9 +2237,9 @@
           "expected": {
             "clock": 3,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 1
             },
             "endingId": "flood_wet_panel_act_risk_ending"
@@ -574,9 +2257,9 @@
           "expected": {
             "clock": 4,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 0
             },
             "endingId": "flood_basement_act_risk_ending"
@@ -595,9 +2278,9 @@
           "expected": {
             "clock": 5,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 0
             },
             "endingId": "flood_road_act_risk_ending"
@@ -727,13 +2410,553 @@
           ],
           "expected": {
             "clock": 3,
-            "ending": "DELAYED_RESCUE",
+            "ending": "CRITICAL_RESCUE",
             "injury": "MODERATE",
             "exposure": {
               "harm": 0,
               "delay": 1
             },
             "endingId": "flood_wet_panel_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-ok-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_ok",
+            "flood_wet_panel_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-ok-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_ok",
+            "flood_wet_panel_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-ok-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_ok",
+            "flood_wet_panel_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-myth-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_myth",
+            "flood_wet_panel_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-myth-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_myth",
+            "flood_wet_panel_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-myth-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_myth",
+            "flood_wet_panel_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-risk-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_risk",
+            "flood_wet_panel_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-risk-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_risk",
+            "flood_wet_panel_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_wet_panel_act_risk-risk-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_risk",
+            "flood_wet_panel_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-ok-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_ok",
+            "flood_basement_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-ok-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_ok",
+            "flood_basement_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-ok-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_ok",
+            "flood_basement_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-myth-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_myth",
+            "flood_basement_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-myth-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_myth",
+            "flood_basement_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-myth-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_myth",
+            "flood_basement_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-risk-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_risk",
+            "flood_basement_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-risk-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_risk",
+            "flood_basement_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_basement_act_risk-risk-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_risk",
+            "flood_basement_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 3,
+              "delay": 2
+            },
+            "endingId": "flood_basement_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-ok-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_ok",
+            "flood_road_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-ok-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_ok",
+            "flood_road_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-ok-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_ok",
+            "flood_road_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-myth-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_myth",
+            "flood_road_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-myth-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_myth",
+            "flood_road_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-myth-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_myth",
+            "flood_road_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-risk-ok",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_risk",
+            "flood_road_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-risk-myth",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_risk",
+            "flood_road_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-flood_road_act_risk-risk-risk",
+          "choices": [
+            "flood_power_risk",
+            "flood_wet_panel_myth",
+            "flood_basement_partial",
+            "flood_road_risk",
+            "flood_road_act_risk_d1_risk",
+            "flood_road_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 3,
+              "delay": 2
+            },
+            "endingId": "flood_road_act_risk_ending"
           }
         }
       ]
@@ -1162,7 +3385,7 @@
     },
     {
       "file": "earthquake-fire-draft.json",
-      "packSha256": "1eec1211be94ea94af5edd008bd105fafa8947b87d9b65fb0a7707c2b43ff13c",
+      "packSha256": "e93d96358373ad172101576a4594fd71a1511382e64fb0dcc54d08ce51d831da",
       "cases": [
         {
           "id": "all-correct",
@@ -1220,9 +3443,9 @@
           "expected": {
             "clock": 6,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
-              "harm": 0,
+              "harm": 2,
               "delay": 0
             }
           }
@@ -1263,13 +3486,211 @@
           ],
           "expected": {
             "clock": 6,
-            "ending": "DELAYED_RESCUE",
+            "ending": "CRITICAL_RESCUE",
             "injury": "MODERATE",
             "exposure": {
               "harm": 0,
               "delay": 0
             },
             "endingId": "quakefire_smoke_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-ok-ok",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_ok",
+            "quakefire_smoke_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-ok-myth",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_ok",
+            "quakefire_smoke_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-ok-risk",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_ok",
+            "quakefire_smoke_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-myth-ok",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_myth",
+            "quakefire_smoke_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_assisted"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-myth-myth",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_myth",
+            "quakefire_smoke_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-myth-risk",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_myth",
+            "quakefire_smoke_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-risk-ok",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_risk",
+            "quakefire_smoke_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-risk-myth",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_risk",
+            "quakefire_smoke_act_risk_d2_myth"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 1,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
+          }
+        },
+        {
+          "id": "descent-quakefire_smoke_act_risk-risk-risk",
+          "choices": [
+            "quakefire_cover_risk",
+            "quakefire_assess_risk",
+            "quakefire_gas_risk",
+            "quakefire_route_risk",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_risk",
+            "quakefire_smoke_act_risk_d2_risk"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 2,
+              "delay": 4
+            },
+            "endingId": "quakefire_smoke_act_risk_ending"
           }
         }
       ]

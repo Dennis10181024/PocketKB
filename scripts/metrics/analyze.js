@@ -1,6 +1,6 @@
 'use strict';
 
-const completeTypes = new Set(['SAFE_RESCUE', 'DELAYED_RESCUE', 'SELF_EVACUATION', 'DELAYED_EVACUATION']);
+const completeTypes = new Set(['SAFE_RESCUE', 'DELAYED_RESCUE', 'SELF_EVACUATION', 'DELAYED_EVACUATION', 'CRITICAL_RESCUE']);
 const loggedSources = new Set(['choice', 'other_gpt', 'other_gemma']);
 const endTypes = new Set([...completeTypes, 'CRITICAL_FAILURE', 'EXITED']);
 const id = value => typeof value === 'string' && /^[a-z0-9_-]{1,128}$/i.test(value);

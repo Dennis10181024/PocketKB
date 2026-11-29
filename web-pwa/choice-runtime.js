@@ -8,7 +8,8 @@
   const severity={NONE:0,MILD:1,MODERATE:2,SEVERE:3};
   const grades={NONE:'無傷',MILD:'輕傷',MODERATE:'中度傷勢・需送醫',SEVERE:'重傷・需住院'};
   const labels={SAFE_RESCUE:'安全待救獲救',DELAYED_RESCUE:'延誤後獲救',SELF_EVACUATION:'安全撤離',
-    DELAYED_EVACUATION:'延誤撤離',CRITICAL_FAILURE:'危急失敗'};
+    DELAYED_EVACUATION:'延誤撤離',CRITICAL_RESCUE:'危急後獲救',CRITICAL_FAILURE:'危急失敗'};
+  const descentPenalty={correct:0,misconception:1,risk_or_delay:2};
 
   function createRuntime(pack,{random=Math.random}={}){
     const actions={principle:byId(pack.catalog.principles),hazard:byId(pack.catalog.hazards),channel:byId(pack.catalog.channels)};
@@ -124,6 +125,10 @@
         say(rule.narration);
       }
       function selectedResult(rule){return pick(rule.cases,ctx)?.result||rule.normal;}
+      function withInjury(result,incident){
+        if(!incident||state.injuries.some(item=>item.id===incident.id))return result;
+        return {...result,effect:{...result.effect,injuries:[...(result.effect.injuries||[]),incident]}};
+      }
       function projected(){
         return {state,lines:lines.length?lines:[pack.presentation.narration[pick(pack.presentation.idle,ctx).narration][0]],
           impacts,actionLines,principles:turn.principles,hazards:turn.hazards};
@@ -136,9 +141,9 @@
         const rule=actions.hazard.get(fatal.id);
         turn.nextClock=state.clock;
         turn.hazards.push(fatal.id);
-        impact(fatal.id,rule,selectedResult(rule),{fatal:true});
+        impact(fatal.id,rule,withInjury(selectedResult(rule),rule.downhill?.entryInjury),{fatal:true});
         if(rule.downhill){
-          state.downhill={hazardId:fatal.id,index:0,mitigated:true};
+          state.downhill={hazardId:fatal.id,index:0,penalty:0};
           state.decisionId=rule.downhill.decisions[0];
           return projected();
         }
@@ -155,10 +160,12 @@
       }
 
       const blocked=new Set(available.flatMap(step=>(actions.hazard.get(step.id).blocks||[]).map(path)));
+      const route=state.downhill&&actions.hazard.get(state.downhill.hazardId).downhill;
       turn.hazards.push(...available.map(step=>step.id));
       for(const step of available){
         const hazard=actions.hazard.get(step.id);
-        impact(step.id,hazard,selectedResult(hazard));
+        const extra=route&&descentPenalty[option.class]>0?route.severeInjury:null;
+        impact(step.id,hazard,withInjury(selectedResult(hazard),extra));
       }
       let allStepsApplied=available.length===option.steps.filter(step=>step.kind==='hazard').length;
       for(const step of option.steps){
@@ -193,10 +200,10 @@
         const progress=state.downhill;
         const rule=actions.hazard.get(progress.hazardId);
         progress.index++;
-        progress.mitigated=progress.mitigated&&allStepsApplied&&option.safety==='safe';
+        progress.penalty+=descentPenalty[option.class];
         state.clock=turn.nextClock;
         if(progress.index<rule.downhill.decisions.length)state.decisionId=rule.downhill.decisions[progress.index];
-        else ending(endings.get(progress.mitigated?rule.downhill.mitigatedEndingId:rule.fatalEndingId),progress.hazardId);
+        else ending(endings.get(progress.penalty<2?rule.downhill.mitigatedEndingId:rule.fatalEndingId),progress.hazardId);
         return projected();
       }
 
@@ -400,13 +407,20 @@
       const turning=point&&better&&{decisionId:point.decisionId,optionId:point.optionId,eventId:pointImpact?.id??null,optionText:point.text,
         outcome:pointImpact?directReview(point,pointImpact).outcome:point.actionLines[0],
         tip:(better.id===point.optionId?'可以維持「':'可改選「')+better.text+'」'+(reason?' '+reason:'')};
-      const type=pick(rule.labels,ctx)?.text||labels[ending.type];
+      const heading=pick(rule.labels,ctx)?.text||labels[ending.type];
+      const type=ending.type==='CRITICAL_RESCUE'?labels.CRITICAL_RESCUE+'｜'+heading:heading;
       const result=[type+'。',
         worstInjury?'最嚴重的傷勢為'+(worstInjury.subject==='player'?worstInjury.label:worstInjury.subjectName+'的'+worstInjury.label)+'。':'',
         ending.injury==='NOT_ASSESSED'?'':'本人傷勢分級為'+grades[ending.injury]+'。',
         delays.length?'撤離或救援延誤：'+delays.join('、')+'。':''].join('');
       const parts=[];
-      if(ending.type==='CRITICAL_FAILURE')parts.push(pick(rule.summaries,ctx)?.text||type);
+      const downhillGood=history.filter(row=>downhillNodes.has(row.decisionId)&&row.optionClass==='correct').map(row=>row.text);
+      if(state.downhill&&point){
+        parts.push('因為選擇「'+point.text+'」而受困或受傷');
+        if(downhillGood.length)parts.push('受困後做對的事有助減輕後果，先前造成的傷害仍須處理');
+        if(state.downhill.penalty)parts.push('後續失誤使情況惡化');
+      }
+      else if(ending.type==='CRITICAL_FAILURE')parts.push(pick(rule.summaries,ctx)?.text||type);
       else {
         if(delays.length)parts.push('最早因'+delays[0]+'造成延誤');
         if(worstInjury)parts.push('過程中出現'+worstInjury.label);
@@ -434,7 +448,7 @@
           companion:copingEncountered?companion[Object.hasOwn(state.met,companion.principleId)?'safe':'unsafe']:null,
           copingWhy:copingEncountered?actions.principle.get(companion.principleId).review.why:null,
           timeline,
-          downhillGood:history.filter(row=>downhillNodes.has(row.decisionId)&&row.optionClass==='correct').map(row=>row.text)}:{}),
+          downhillGood}:{}),
         sources:[...sourceIds].map(id=>sources.get(id)),reflection:decisions.get(point?.decisionId)?.reflectionPrompt||pack.review.reflectionPrompt,
         canRetry:Boolean(point)});
     }
@@ -456,7 +470,7 @@
       data.lines=['我回到剛才做決定之前。'];
       return snapshot(session);
     }
-    function verifyReachability({maxStates=50000,consistentInjury=false}={}){
+    function verifyReachability({maxStates=50000,consistentInjury=false,onTurn}={}){
       const seen=new Set(), visitedDecisions=new Set(), visitedEndings=new Set();
       const sorted=values=>Object.entries(values).sort(([a],[b])=>a<b?-1:a>b?1:0);
       const stack=[initialState()];
@@ -466,7 +480,7 @@
           if(consistentInjury){
             const highest=state.injuries.filter(item=>item.subject==='player')
               .reduce((peak,item)=>severity[item.severity]>severity[peak]?item.severity:peak,'NONE');
-            const expected=state.ending.type==='CRITICAL_FAILURE'?'NOT_ASSESSED':highest;
+            const expected=state.ending.type==='CRITICAL_FAILURE'&&!state.downhill?'NOT_ASSESSED':highest;
             if(state.ending.injury!==expected)throw new TypeError('Inconsistent ending injury: '+state.ending.id);
           }
           visitedEndings.add(state.ending.id);
@@ -482,7 +496,11 @@
         const decision=decisions.get(decisionId);
         if(!decision||!matches(decision.when,context(state)))throw new TypeError('Unusable decision '+decisionId);
         visitedDecisions.add(decisionId);
-        for(const option of decision.options)stack.push(advance(state,decision,option).state);
+        for(const option of decision.options){
+          const next=advance(state,decision,option).state;
+          onTurn?.(state,next,option);
+          stack.push(next);
+        }
       }
       for(const id of decisions.keys())if(!visitedDecisions.has(id))throw new TypeError('Unreachable decision '+id);
       for(const id of endings.keys())if(!visitedEndings.has(id))throw new TypeError('Unreachable ending '+id);

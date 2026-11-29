@@ -108,7 +108,20 @@ for(const scenario of vectors.scenarios){
         const counters=view.state.counters;
         assert.ok(Math.max(...Object.values(counters))>=2);
       }
-      if(row.id.startsWith('fatal'))assert.equal(debrief.injury,null);
+      if(row.id.startsWith('fatal')&&!view.state.downhill)assert.equal(debrief.injury,null);
+      if(row.id.startsWith('descent-')){
+        const route=pack.catalog.hazards.find(h=>h.id===view.state.downhill.hazardId).downhill;
+        const levels=['NONE','MILD','MODERATE','SEVERE'];
+        assert.ok(levels.indexOf(view.state.ending.injury)>=levels.indexOf(route.entryInjury.severity));
+        assert.ok(['CRITICAL_RESCUE','CRITICAL_FAILURE'].includes(view.state.ending.type));
+        assert.ok(view.state.delays.length);
+        const log=runtime.records(session);
+        const trigger=log.find(record=>record.fatal);
+        assert.equal(log.filter(record=>record.fatal).length,1);
+        assert.ok(trigger.impacts[0].injuries.some(item=>item.id===route.entryInjury.id));
+        assert.match(debrief.summary,/因為選擇.*受困或受傷/u);
+        if(debrief.downhillGood.length)assert.match(debrief.summary,/先前造成的傷害仍須處理/u);
+      }
     }else if(row.checkpoint){
       const view=play(runtime,session,row.choices);
       assert.equal(view.state.clock,row.checkpoint.clock);

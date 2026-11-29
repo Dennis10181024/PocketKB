@@ -200,21 +200,43 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
             }
             val limit = pack.getValue("limits").obj().number("maxTurns")
             require(endings.any { it["phase"] == "afterBeats" && it.getValue("when").obj()["clock"]?.obj()?.get("gte") == limit })
-            require(endings.filter { it["phase"] == "fatal" }.all { it["type"] == "CRITICAL_FAILURE" && it["injury"] == "NOT_ASSESSED" })
+            val gradedEndings = mutableSetOf<Any?>()
+            val descentDecisions = mutableSetOf<Any?>()
+            require(listOf("principles", "channels").all { kind -> catalog.rows(kind).none { "downhill" in it } })
             for (hazard in catalog.rows("hazards")) {
                 val route = hazard["downhill"]?.obj() ?: continue
-                require(endings.any { it["id"] == hazard["fatalEndingId"] && it["phase"] == "fatal" })
-                require(endings.any { it["id"] == route["mitigatedEndingId"] && it["phase"] == "downhill" && it["type"] == "DELAYED_RESCUE" })
+                require(endings.any { it["id"] == hazard["fatalEndingId"] && it["phase"] == "fatal" && it["injury"] == "fromInjuries" })
+                gradedEndings.add(hazard["fatalEndingId"])
+                require(endings.any { it["id"] == route["mitigatedEndingId"] && it["phase"] == "downhill" &&
+                    it["type"] == "CRITICAL_RESCUE" && it["injury"] == "fromInjuries" })
+                val entry = route.getValue("entryInjury").obj()
+                val severe = route.getValue("severeInjury").obj()
+                require(entry["severity"] in setOf("MODERATE", "SEVERE") && severe["severity"] == "SEVERE" &&
+                    entry["subject"] == "player" && severe["subject"] == "player" && entry["id"] != severe["id"])
                 val path = route.getValue("decisions").list()
                 require(path.size in 1..2 && path.distinct().size == path.size)
                 for (id in path) {
-                    require(id != initial["decisionId"] && beats.none { it["decisionId"] == id })
+                    require(descentDecisions.add(id) && id != initial["decisionId"] && beats.none { it["decisionId"] == id })
                     val decision = decisions.single { it["id"] == id }
+                    val options = decision.rows("options")
+                    require(options.size == 3 && options.none { it["class"] == "partial" })
+                    for (option in options.filterNot { it["class"] == "correct" }) {
+                        val ref = option.rows("steps").firstOrNull { it["kind"] == "hazard" }
+                        require(ref != null && catalog.rows("hazards").any {
+                            it["id"] == ref["id"] && it.getValue("normal").obj().getValue("effect").obj()["delay"] != null
+                        })
+                    }
                     require(decision.rows("options").none { option -> option.rows("steps").any { step ->
                         step["kind"] == "hazard" && catalog.rows("hazards").any { it["id"] == step["id"] && "fatalEndingId" in it }
                     } })
                 }
             }
+            require(endings.filter { it["phase"] == "fatal" }.all { it["type"] == "CRITICAL_FAILURE" &&
+                it["injury"] == if (it["id"] in gradedEndings) "fromInjuries" else "NOT_ASSESSED" })
+            require(endings.none { it["type"] == "CRITICAL_RESCUE" && it["phase"] != "downhill" })
+            val roles = presentation["narrationRoles"]?.obj()
+            if (descentDecisions.isNotEmpty() || roles != null)
+                require(roles != null && roles.keys == narration && roles[initial["openingNarration"]] == "opening")
             require(listOf("look", "askCompanion", "idle").all { presentation.rows(it).lastOrNull()?.get("when")?.obj()?.get("always") == true })
             require(pack.rows("assets").all { Regex("assets/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.(?:webp|png|jpe?g)", RegexOption.IGNORE_CASE).matches(it.text("path")) })
             val injury = pack.getValue("injury").obj()

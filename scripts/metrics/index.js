@@ -39,7 +39,7 @@ function html({ summary, responses }) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const percent = number => number === null ? '無適用資料' : (100 * number).toFixed(1) + '%';
   const endLabels = { SAFE_RESCUE: '安全獲救', DELAYED_RESCUE: '延誤後獲救', SELF_EVACUATION: '自行撤離',
-    DELAYED_EVACUATION: '延誤撤離', CRITICAL_FAILURE: '危急失敗', EXITED: '已退出', OPEN: '未觀察到結束' };
+    DELAYED_EVACUATION: '延誤撤離', CRITICAL_RESCUE: '危急後獲救', CRITICAL_FAILURE: '危急失敗', EXITED: '已退出', OPEN: '未觀察到結束' };
   const gradeLabels = { NONE: '無傷', MILD: '輕傷', MODERATE: '中度', SEVERE: '重傷', NOT_ASSESSED: '傷勢不評定' };
   const splitBy = new Map();
   for (const row of responses) {

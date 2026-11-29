@@ -950,18 +950,18 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:elevator_d1_ok": {
-    "text": "我按緊急通話鈕，報告宿舍和電梯位置。",
-    "visibleActions": 2,
-    "tone": "果斷"
-  },
-  "drill_fire_dorm:elevator_d1_myth": {
-    "text": "我退離門板、擦掉手汗，安靜等外面回話。",
+    "text": "我按鈕求救、報樓層，再說明外面有煙。",
     "visibleActions": 3,
     "tone": "果斷"
   },
-  "drill_fire_dorm:elevator_d1_risk": {
-    "text": "我反覆拍門，想讓外面的人先聽見。",
+  "drill_fire_dorm:elevator_d1_myth": {
+    "text": "我收起手機，先等待外面主動聯絡。",
     "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "drill_fire_dorm:elevator_d1_risk": {
+    "text": "我貼近電梯門板、用力扳開門，再探出身體。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:elevator_d2_ok": {
@@ -970,13 +970,13 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:elevator_d2_myth": {
-    "text": "我收起手機、靠著牆面坐穩，閉眼等人來。",
-    "visibleActions": 3,
+    "text": "我把手機收進口袋，等門外有人。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "drill_fire_dorm:elevator_d2_risk": {
-    "text": "我仔細聽門板外面傳來哪些聲音。",
-    "visibleActions": 1,
+    "text": "我停止通話、扳開門板，再伸手探向外面。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:jump_d1_ok": {
@@ -985,14 +985,14 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:jump_d1_myth": {
-    "text": "我護著頭、反覆拍打地面，請樓下路人注意。",
+    "text": "我拍打地面、高聲呼喊，再揮衣袖吸引路人。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:jump_d1_risk": {
-    "text": "我先檢查自己能不能正常開口說話。",
+    "text": "我拖著受傷的腳往平台外側慢慢挪。",
     "visibleActions": 1,
-    "tone": "中立"
+    "tone": "果斷"
   },
   "drill_fire_dorm:jump_d2_ok": {
     "text": "我留在平台上，用聲音回報所在方位。",
@@ -1000,13 +1000,13 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:jump_d2_myth": {
-    "text": "我打開省電模式、調暗螢幕，再放下手機。",
-    "visibleActions": 3,
+    "text": "我原地等樓下的人打電話來聯絡。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "drill_fire_dorm:jump_d2_risk": {
-    "text": "我請小岑從房裡指認我所在的窗。",
-    "visibleActions": 1,
+    "text": "我撐地起身、扭轉身體，再挪向平台邊緣。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:climb_window_d1_ok": {
@@ -1020,9 +1020,9 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:climb_window_d1_risk": {
-    "text": "我先讓呼吸平穩，等室內的人注意。",
+    "text": "我把重心移向那塊正晃動的支撐。",
     "visibleActions": 1,
-    "tone": "中立"
+    "tone": "果斷"
   },
   "drill_fire_dorm:climb_window_d2_ok": {
     "text": "我維持姿勢，出聲說出手腳的狀況。",
@@ -1030,12 +1030,12 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:climb_window_d2_myth": {
-    "text": "我壓低聲音求助、閉目休息，再放下手機。",
+    "text": "我喊小岑名字、揮手示意，再等她看過來。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:climb_window_d2_risk": {
-    "text": "我請小岑留在房內指認我旁邊的窗。",
+    "text": "我硬撐著攀回高過肩膀的玻璃窗。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1045,14 +1045,14 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:smoke_d1_myth": {
-    "text": "我沿聲音靠邊、停步呼喊小岑，再等回音。",
+    "text": "我沿著聲音靠邊、停下喊小岑，再等她回應。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "drill_fire_dorm:smoke_d1_risk": {
-    "text": "我先查一下手機還能不能打電話。",
+    "text": "我繼續往看不見的走道最深處摸索。",
     "visibleActions": 1,
-    "tone": "中立"
+    "tone": "果斷"
   },
   "drill_fire_dorm:smoke_d2_ok": {
     "text": "我留在原處，用手機回報能辨認的位置。",
@@ -1060,13 +1060,13 @@
     "tone": "果斷"
   },
   "drill_fire_dorm:smoke_d2_myth": {
-    "text": "我調低手機亮度、關掉程式，再收起手機。",
-    "visibleActions": 3,
+    "text": "我收起手機，把電留給外面來聯絡。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "drill_fire_dorm:smoke_d2_risk": {
-    "text": "我隔著房門向小岑喊現在的位置。",
-    "visibleActions": 1,
+    "text": "我掛斷手機電話、站起身，再往濃煙深處走。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "earthquake_school:jump_window_d1_ok": {
@@ -1075,12 +1075,12 @@
     "tone": "果斷"
   },
   "earthquake_school:jump_window_d1_myth": {
-    "text": "我遮住頭頸、試著移動右腿，再拍打地面。",
+    "text": "我揮動手臂、喊叫同學，再拍地面吸引注意。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "earthquake_school:jump_window_d1_risk": {
-    "text": "我請看見我的同學幫忙轉告老師。",
+    "text": "我硬拖著受傷的腿往教室門邊移動。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1090,18 +1090,18 @@
     "tone": "果斷"
   },
   "earthquake_school:jump_window_d2_myth": {
-    "text": "我把手機螢幕調暗、收好，閉眼等救援。",
-    "visibleActions": 3,
-    "tone": "果斷"
-  },
-  "earthquake_school:jump_window_d2_risk": {
-    "text": "我請老師讓同學離教室窗邊遠點。",
+    "text": "我等老師走到身邊詢問我時再回答。",
     "visibleActions": 1,
     "tone": "果斷"
   },
+  "earthquake_school:jump_window_d2_risk": {
+    "text": "我用手撐住地面、扭轉身體，再自己站起來。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
   "earthquake_school:elevator_d1_ok": {
-    "text": "我按緊急對講，說有人困在學校電梯。",
-    "visibleActions": 2,
+    "text": "我按對講鈕、喊求救，再報這部電梯位置。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "earthquake_school:elevator_d1_myth": {
@@ -1110,7 +1110,7 @@
     "tone": "果斷"
   },
   "earthquake_school:elevator_d1_risk": {
-    "text": "我先查手機能否通話，再考慮求助。",
+    "text": "我用手扳開門，想找辦法先出去。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1120,12 +1120,12 @@
     "tone": "果斷"
   },
   "earthquake_school:elevator_d2_myth": {
-    "text": "我靠牆坐穩、關掉螢幕，把手機收好等人來。",
+    "text": "我收起手機、坐到角落，再等同學聯絡。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "earthquake_school:elevator_d2_risk": {
-    "text": "我提醒同學留意門外是不是已經有人。",
+    "text": "我硬扳門板，想從門口先離開。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1135,12 +1135,12 @@
     "tone": "果斷"
   },
   "earthquake_school:wire_d1_myth": {
-    "text": "我移動手腳、轉向走道，再試著向老師招手。",
+    "text": "我朝同學擺手、大聲喊老師，再敲地面求助。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "earthquake_school:wire_d1_risk": {
-    "text": "我喊出自己倒在離隊伍多遠的地方。",
+    "text": "我伸手再碰身旁地面那條垂落電線。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1150,13 +1150,13 @@
     "tone": "果斷"
   },
   "earthquake_school:wire_d2_myth": {
-    "text": "我挪動手肘、試著起身，再伸手要人攙扶。",
-    "visibleActions": 3,
+    "text": "我等附近同學告訴老師我的位置。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "earthquake_school:wire_d2_risk": {
-    "text": "我喊旁邊同學離垂落的電線遠些。",
-    "visibleActions": 1,
+    "text": "我往電線旁挪動、招手，再叫同學靠過來。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "flood_basement_partial": {
@@ -1170,12 +1170,12 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_wet_panel_act_risk_d1_myth": {
-    "text": "我揮手、轉向門邊，再向阿哲喊出我的位置。",
+    "text": "我喊阿哲、伸手指向門口，再請他通知房東。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_wet_panel_act_risk_d1_risk": {
-    "text": "我請阿哲先通知房東派人過來看看。",
+    "text": "我伸手再碰一次積水旁邊的配電箱。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1185,14 +1185,14 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_wet_panel_act_risk_d2_myth": {
-    "text": "我試著坐直身體、轉向一側，伸手扶住牆。",
-    "visibleActions": 3,
+    "text": "我等房東聯絡阿哲後再提供位置。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_wet_panel_act_risk_d2_risk": {
-    "text": "我叫阿哲把乾側入口留給救援人員。",
-    "visibleActions": 1,
-    "tone": "中立"
+    "text": "我轉向積水旁的電箱、伸手，再碰總開關。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "flood_low_home_draft:flood_basement_act_risk_d1_ok": {
     "text": "我離開車旁，立刻說出地下車庫的位置。",
@@ -1200,13 +1200,13 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_basement_act_risk_d1_myth": {
-    "text": "我摸出手機、打亮螢幕，再檢查網路連線。",
-    "visibleActions": 3,
+    "text": "我等樓上住戶先聯絡地下車庫的人。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_basement_act_risk_d1_risk": {
-    "text": "我從原地呼喊樓上的住戶來幫忙。",
-    "visibleActions": 1,
+    "text": "我踏入流動的積水、扶住車身，再朝車道走。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_basement_act_risk_d2_ok": {
@@ -1215,18 +1215,18 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_basement_act_risk_d2_myth": {
-    "text": "我調暗手機螢幕、關掉程式，再收起手機。",
-    "visibleActions": 3,
-    "tone": "果斷"
-  },
-  "flood_low_home_draft:flood_basement_act_risk_d2_risk": {
-    "text": "我請阿哲留心車位附近哪裡進水。",
+    "text": "我收起手機，等樓上住戶打電話來。",
     "visibleActions": 1,
     "tone": "果斷"
   },
+  "flood_low_home_draft:flood_basement_act_risk_d2_risk": {
+    "text": "我回到車旁、拉開車門，再探身拿車上東西。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
   "flood_low_home_draft:flood_road_act_risk_d1_ok": {
-    "text": "我打電話求援，報告車輛受困的位置。",
-    "visibleActions": 2,
+    "text": "我打電話求助、報車號，再說所在位置。",
+    "visibleActions": 3,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_road_act_risk_d1_myth": {
@@ -1235,9 +1235,9 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_road_act_risk_d1_risk": {
-    "text": "我請阿哲看看手機還有幾格訊號。",
+    "text": "我再次踩油門硬往水深的路面開。",
     "visibleActions": 1,
-    "tone": "中立"
+    "tone": "果斷"
   },
   "flood_low_home_draft:flood_road_act_risk_d2_ok": {
     "text": "我握著手機，向外通報車旁水位變化。",
@@ -1245,18 +1245,18 @@
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_road_act_risk_d2_myth": {
-    "text": "我請阿哲穩住、看前方水勢，再收起手機。",
-    "visibleActions": 3,
+    "text": "我等接線員詢問後再提供水位的變化。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "flood_low_home_draft:flood_road_act_risk_d2_risk": {
-    "text": "我向接線員回報手機剩下的電量。",
-    "visibleActions": 1,
-    "tone": "中立"
+    "text": "我掛斷求救電話、打開車門，再踏進急流。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "metro_attack_draft:metro_distance_act_risk_d1_ok": {
-    "text": "我轉回通行的一側，和騷動拉開距離。",
-    "visibleActions": 2,
+    "text": "我快步走向遠離後方騷動的車廂。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "metro_attack_draft:metro_distance_act_risk_d1_myth": {
@@ -1265,7 +1265,7 @@
     "tone": "果斷"
   },
   "metro_attack_draft:metro_distance_act_risk_d1_risk": {
-    "text": "我請小宇看看車廂其他乘客在哪。",
+    "text": "我從人群逆向折回騷動所在位置。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1275,12 +1275,12 @@
     "tone": "中立"
   },
   "metro_attack_draft:metro_distance_act_risk_d2_myth": {
-    "text": "我查看手機、打開通訊錄，先傳訊息出去。",
+    "text": "我收好手機、站穩雙腳，再等小宇轉告。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "metro_attack_draft:metro_distance_act_risk_d2_risk": {
-    "text": "我提醒小宇留意前面車廂的動靜。",
+    "text": "我逆著人群擠回聲音最亂的地方。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1290,14 +1290,14 @@
     "tone": "果斷"
   },
   "metro_attack_draft:metro_doors_act_risk_d1_myth": {
-    "text": "我停步、拍門，請車內乘客先通知司機。",
+    "text": "我停下腳步、出聲呼喊，再等車內旁人代報。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "metro_attack_draft:metro_doors_act_risk_d1_risk": {
-    "text": "我先留在現在能站穩的地方等回應。",
+    "text": "我自行朝列車行駛的方向摸索前進。",
     "visibleActions": 1,
-    "tone": "中立"
+    "tone": "果斷"
   },
   "metro_attack_draft:metro_doors_act_risk_d2_ok": {
     "text": "我留在原處，向車上人員回報位置。",
@@ -1305,14 +1305,14 @@
     "tone": "果斷"
   },
   "metro_attack_draft:metro_doors_act_risk_d2_myth": {
-    "text": "我請小宇待車內、站到扶手旁，再等廣播。",
-    "visibleActions": 3,
+    "text": "我先在原地等車內的人來找我。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "metro_attack_draft:metro_doors_act_risk_d2_risk": {
-    "text": "我先保留手機電量等外面來聯絡。",
-    "visibleActions": 1,
-    "tone": "中立"
+    "text": "我離開原處、走向行車區，再擅自前進。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "earthquake_fire_draft:quakefire_smoke_act_risk_d1_ok": {
     "text": "我停住腳步，用手機通報困在樓梯間。",
@@ -1320,28 +1320,28 @@
     "tone": "果斷"
   },
   "earthquake_fire_draft:quakefire_smoke_act_risk_d1_myth": {
-    "text": "我靠邊停步、喊怡安的名字，再聽她在哪。",
-    "visibleActions": 3,
+    "text": "我等房內的人先幫忙打電話求援。",
+    "visibleActions": 1,
     "tone": "果斷"
   },
   "earthquake_fire_draft:quakefire_smoke_act_risk_d1_risk": {
-    "text": "我看手機畫面還有幾格通訊訊號。",
-    "visibleActions": 1,
-    "tone": "中立"
-  },
-  "earthquake_fire_draft:quakefire_smoke_act_risk_d2_ok": {
-    "text": "我留在原處，用手機說出受困位置。",
-    "visibleActions": 2,
-    "tone": "果斷"
-  },
-  "earthquake_fire_draft:quakefire_smoke_act_risk_d2_myth": {
-    "text": "我請怡安待在房內、關門，再核對房號。",
+    "text": "我收起手機、繼續往下走，再摸黑尋出口。",
     "visibleActions": 3,
     "tone": "果斷"
   },
+  "earthquake_fire_draft:quakefire_smoke_act_risk_d2_ok": {
+    "text": "我停步、按通話鍵、說出樓梯的位置。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_fire_draft:quakefire_smoke_act_risk_d2_myth": {
+    "text": "我調暗手機螢幕，留在原地等人。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
   "earthquake_fire_draft:quakefire_smoke_act_risk_d2_risk": {
-    "text": "我先把手機螢幕調暗一點省電。",
-    "visibleActions": 1,
-    "tone": "中立"
+    "text": "我掛斷電話、站起、摸牆，再往樓下快走。",
+    "visibleActions": 4,
+    "tone": "果斷"
   }
 }

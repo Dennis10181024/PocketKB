@@ -8,6 +8,8 @@ const { createHash } = require('node:crypto');
 const { readJson, validatePack } = require('../web-pwa/choice-pack');
 const { createRuntime } = require('../web-pwa/choice-runtime');
 const { optionAudit } = require('../online-coach/test/step51b-report');
+const { narrationIssues } = require('./narration-audit');
+const stagedCores = require('./narration-core-exceptions.json');
 
 const root = path.resolve(__dirname, '../web-pwa/scenarios/choice');
 const read = file => readJson(fs.readFileSync(path.join(root, file), 'utf8'));
@@ -16,7 +18,6 @@ const items = ['房門', '門縫', '電梯', '樓梯', '窗台', '玻璃', '桌�
   '出口', '手機', '總開關', '電箱', '地下室', '蠟燭', '手電筒', '發電機', '冰箱', '里長', '廣播', '毛巾', '水位'];
 const clean = text => text.replace(/[\s\p{P}]/gu, '');
 const requiredVectors = ['all-correct', 'reckless', 'fatal', 'retry'];
-const sensory = /響|聲|聽|氣味|焦味|聞|冷|熱|燙|溫|光|影|滑|觸|刺|濕|灰|顫|緊|抖/u;
 const tones = ['中立', '果斷', '僥倖'];
 const emptyAction = /拿起.{0,4}做準備|做點什麼|採取措施|準備應對/u;
 
@@ -81,20 +82,7 @@ function auditChoices(pack, rows) {
   const allOptions = rows.flatMap(row => row.options);
   const actionMeanGap = Math.abs(average(allOptions.filter(option => option.class === 'correct')) -
     average(allOptions.filter(option => option.class !== 'correct')));
-  if (immersive) {
-    if (actionMeanGap > .5) errors.push(pack.meta.id + '｜正誤平均動作差超過 0.5。');
-    for (const [id, lines] of Object.entries(pack.presentation.narration)) {
-      const opening = id === pack.initial.openingNarration;
-      const [min, max] = opening ? [100, 150] : [40, 70];
-      for (const [index, line] of lines.entries()) {
-        const count = [...clean(line)].length;
-        const sentences = line.split(/[。！？]+(?![」』])/u).filter(part => clean(part).length).length;
-        if (count < min || count > max || !sensory.test(line) || (!opening && (sentences < 2 || sentences > 3))) {
-          errors.push(id + ' #' + (index + 1) + '｜旁白 ' + count + ' 字、' + sentences + ' 句，或缺感官用詞。');
-        }
-      }
-    }
-  }
+  if (immersive && actionMeanGap > .5) errors.push(pack.meta.id + '｜正誤平均動作差超過 0.5。');
   return { errors, reviews, amounts, actionMeanGap };
 }
 
@@ -143,7 +131,7 @@ function verifyVectors(pack, vectors) {
   }
 }
 
-function lint() {
+function lint({strictNarration=false}={}) {
   const schema = read('schema-v1.json');
   const manifest = read('manifest.json');
   const vectors = read('test-vectors.json');
@@ -165,9 +153,19 @@ function lint() {
       verifyVectors(pack, evidence);
       const rows = optionAudit([pack]);
       const audit = auditChoices(pack, rows);
+      const descentIds=new Set(pack.catalog.hazards.flatMap(h=>h.downhill?.decisions??[]));
+      if(descentIds.size){
+        const descentAudit=auditChoices(pack,rows.filter(row=>descentIds.has(row.id)));
+        errors.push(...descentAudit.errors.map(message=>entry.file+'｜下坡路線｜'+message));
+      }
+      const pending=[];
+      for(const issue of narrationIssues(pack)){
+        if(!strictNarration&&issue.kind==='length'&&stagedCores[entry.file]?.includes(issue.hash)) pending.push(issue);
+        else errors.push(entry.file+'｜'+issue.message);
+      }
       errors.push(...audit.errors.map(message => entry.file + '｜' + message));
       if (pack.meta.status !== 'draft') base.push(...rows);
-      results.push({ pack, pathCheck, rows, ...audit });
+      results.push({ pack, pathCheck, rows, pending, ...audit });
     } catch (error) {
       errors.push(entry.file + '｜' + error.message);
     }
@@ -184,7 +182,7 @@ function lint() {
 
 if (require.main === module) {
   try {
-    const result = lint();
+    const result = lint({strictNarration:process.argv.includes('--strict-narration')});
     console.log('PocketKB 情境檢查 · 草稿，待人工審查');
     for (const item of result.results) {
       console.log('\n' + item.pack.meta.title + '：' + item.pathCheck.decisions + ' 題、' + item.pathCheck.endings +
@@ -192,6 +190,7 @@ if (require.main === module) {
       console.log(Object.entries(item.amounts).map(([name, count]) =>
         describe[name] + ' ' + count + '／' + item.rows.length).join('；'));
       for (const review of item.reviews) console.log('  ' + review);
+      if(item.pending.length)console.log('  待手寫旁白 '+item.pending.length+' 項，正式驗收請執行 --strict-narration。');
     }
     if (result.errors.length) {
       console.error('\n' + result.errors.join('\n'));
