@@ -35,22 +35,22 @@
     "tone": "中立"
   },
   "help_roommate": {
-    "text": "我說：「我知道你擔心。先別開門，陪我確認房號。」",
+    "text": "我說：「先別開門，你在宿舍群組叫大家，我來打 119。」",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "open_together": {
-    "text": "我拿起手機、走到門邊、開一道縫，再靠近陪她向外探看。",
+    "text": "我陪她走到門邊開一條縫，探頭朝隔壁大喊學姊。",
     "visibleActions": 4,
     "tone": "中立"
   },
   "bathroom": {
-    "text": "我轉身帶著手機進浴室關門，想先冷靜避開爭執。",
+    "text": "我不想跟她爭，自己帶著手機躲進浴室冷靜。",
     "visibleActions": 2,
     "tone": "中立"
   },
   "warn_only": {
-    "text": "我喝令小岑退回房內角落，接著看她反應，等她照做。",
+    "text": "我叫小岑別開門，隔壁的事等消防員來了再說。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -115,23 +115,23 @@
     "tone": "中立"
   },
   "keep_line": {
-    "text": "我再打 119 補報 503 房號，並保持電話暢通。",
-    "visibleActions": 2,
-    "tone": "果斷"
-  },
-  "phone_only": {
-    "text": "我關掉程式、調暗螢幕，再把手機收進口袋安靜等待消息。",
+    "text": "我再打 119 補報 503，電話不掛，讓對方隨時找得到我。",
     "visibleActions": 3,
     "tone": "果斷"
   },
+  "phone_only": {
+    "text": "我乾脆把手機關機，保住最後的電，等消防員到了再開。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
   "bathroom_phone": {
-    "text": "我帶手機進浴室關門，接著重新尋找訊號並等候。",
-    "visibleActions": 2,
+    "text": "我帶手機進浴室、關上門，蹲在角落重撥電話。",
+    "visibleActions": 4,
     "tone": "中立"
   },
   "keep_room": {
-    "text": "我留在房內，把手機程式關掉後收進口袋等待消息。",
-    "visibleActions": 1,
+    "text": "我把手機調成省電模式放在手邊，等消防隊回撥給我。",
+    "visibleActions": 2,
     "tone": "中立"
   },
   "stay_ready": {

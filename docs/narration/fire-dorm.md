@@ -9,7 +9,7 @@
 | `opening` | opening | initial（initial） | — | 晚上十一點，我和同校的室友小岑都還在宿舍 A 棟五樓 503 室。我剛放下手邊的東西，走廊上的警報就一聲接一聲響起，焦味從半開的門縫飄進來。門外的走道很快變得灰暗，原本看得清的牆角只剩一片影子。小岑站在門邊，手還靠著門把，轉過臉來看我。（104 字）<br>深夜，我在 A 棟五樓的 503 宿舍房裡和室友小岑說話。走廊的警報猛然響起，聲音隔著半開的門板傳進來，尖得讓我一時聽不清她在說什麼。門外灰煙把走廊的燈光遮得模糊，空氣裡多了一股嗆鼻的焦味。小岑還站在房門旁，視線一直往外，手停在門把附近。（105 字） | 100–160 |
 | `principle_barrier` | action | barrier（catalog.principles.0.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `gap_first`、`seep`、`arrival`、`principle_wait_inside`、`principle_seal_gap`、`seep_mild` | 我用肩膀把門頂上，喀一聲鎖緊，焦味頓時淡了些。（20 字）<br>我推上房門，門板撞上門框的震動一路傳到掌心。（20 字） | 10–35 |
 | `principle_stop_roommate` | action | stop_roommate（catalog.principles.1.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `principle_reassure`、`smoke_in`、`npc_fear`、`principle_barrier` | 小岑的手從門把上滑開，退了半步。（14 字）<br>小岑愣了一下，把搭在門把上的手收回胸前。（18 字） | 10–35 |
-| `principle_reassure` | action | reassure（catalog.principles.2.normal） [{"when":{"fact":"npcVoiced","eq":true}}] | `principle_stop_roommate`、`smoke_in` | 小岑吸了口氣，點點頭：「好，房號我來看。」（15 字）<br>她抹了抹眼角，靠到我身邊：「嗯，我陪你。」（15 字） | 10–35 |
+| `principle_reassure` | action | reassure（catalog.principles.2.normal） [{"when":{"fact":"npcVoiced","eq":true}}] | `principle_stop_roommate`、`smoke_in` | 小岑吸了口氣，點點頭：「好，我來傳群組。」（15 字）<br>她抹了抹眼角，拿起手機打字：「五樓失火，大家別開門！」（21 字） | 10–35 |
 | `principle_seal_gap` | action | seal_gap（catalog.principles.3.normal） [{"when":{"fact":"doorClosed","eq":true}}] | `seep_mild`、`principle_barrier`、`smoke_moderate`、`smoke_severe` | 我把毛巾沾濕擰半乾，跪下來塞進門底的縫。（18 字）<br>濕布被我一寸寸壓進門縫，指尖冰涼。（15 字） | 10–35 |
 | `principle_dial` | action | dial（catalog.principles.4.normal） | — | 對方問我發生什麼事，我說宿舍起火了。（16 字）<br>接線員問是火災還是救護，我回答是火災。（17 字） | 10–35 |
 | `principle_address` | action | address（catalog.principles.5.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_headcount`、`smoke_in`、`principle_condition`、`principle_room`、`gap_first` | 我一字一字報出宿舍地址，再補上是 A 棟。（17 字） | 10–35 |
@@ -70,10 +70,10 @@
 | `option_peek` | action | door → peek（decisions.1.options.1） [{"when":{"clock":{"eq":0}}}] | — | 門一開，灰黑的煙像牆一樣壓進來。（14 字）<br>我才拉開一道縫，嗆人的熱煙就撲上臉。（16 字） | 10–35 |
 | `option_elevator` | action | door → elevator（decisions.1.options.2） [{"when":{"clock":{"eq":0}}}] | — | 我拉著小岑衝向電梯，按鈕還亮著綠燈。（16 字）<br>電梯門在面前合上，鋼板映著走廊的紅色警示燈。（20 字） | 10–35 |
 | `option_close_only` | action | door → close_only（decisions.1.options.3） [{"when":{"clock":{"eq":0}}}] | — | 我把門關上，小岑還站在門邊盯著門把。（16 字）<br>門闔上了，小岑仍一手扶著門把不放。（15 字） | 10–35 |
-| `option_help_roommate` | action | roommate → help_roommate（decisions.2.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小岑鬆開門把，拿起手機幫我核對房號。（16 字）<br>她退回桌邊，指著門牌唸：「503，沒錯。」（15 字） | 10–35 |
+| `option_help_roommate` | action | roommate → help_roommate（decisions.2.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小岑鬆開門把，在宿舍群組裡一則一則地發訊息。（20 字）<br>她退回桌邊，手指飛快地在群組打字，提醒大家別出門。（22 字） | 10–35 |
 | `option_open_together` | action | roommate → open_together（decisions.2.options.1） [{"when":{"clock":{"eq":1}}}] | — | 門縫一拉大，濃煙瞬間吞掉兩人的視線。（16 字）<br>我們一起探頭，煙嗆得兩個人同時咳起來。（17 字） | 10–35 |
 | `option_bathroom` | action | roommate → bathroom（decisions.2.options.2） [{"when":{"clock":{"eq":1}}}] | — | 我躲進浴室關上門，磁磚冰冷，什麼也看不到。（18 字）<br>浴室的門一關，耳邊只剩抽風機的嗡嗡聲。（17 字） | 10–35 |
-| `option_warn_only` | action | roommate → warn_only（decisions.2.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小岑嚇得縮回手，退到房間角落。（13 字）<br>她被我的吼聲嚇住，手從門把上彈開。（15 字） | 10–35 |
+| `option_warn_only` | action | roommate → warn_only（decisions.2.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小岑縮回手，卻一直盯著牆壁那頭，嘴裡念著學姊的名字。（23 字）<br>她不情願地退開，眼睛還是停在門上：「可是學姊她……」（20 字） | 10–35 |
 | `option_full_call` | action | report → full_call（decisions.3.options.0） [{"when":{"clock":{"eq":2}}}] | — | 接線員複述一遍地址和房號，要我們待在房內。（19 字）<br>對方把我說的資料重唸一次，說會立刻轉給消防隊。（21 字） | 10–35 |
 | `option_signal_only` | action | report → signal_only（decisions.3.options.1） [{"when":{"clock":{"eq":2}}}] | `principle_check_window`、`principle_signal`、`smoke_in`、`gap_first`、`seep`、`smoke_moderate` | 樓下有人抬頭看我，但沒人知道我們是幾號房。（19 字）<br>我揮到手痠，樓下的人影指著窗戶交頭接耳。（18 字） | 10–35 |
 | `option_pack_first` | action | report → pack_first（decisions.3.options.2） [{"when":{"clock":{"eq":2}}}] | — | 我拉開抽屜翻找證件，手機擱在桌上亮著。（17 字）<br>我低頭翻找房卡，抽屜裡的東西被撥得到處都是。（20 字） | 10–35 |
@@ -87,9 +87,9 @@
 | `option_jump_out` | action | window → jump_out（decisions.5.options.2） [{"when":{"clock":{"eq":4}}}] | — | 我翻過窗台，身體一下子懸空。（12 字）<br>我閉上眼從窗台鬆手，整個人往下墜。（15 字） | 10–35 |
 | `option_look_window` | action | window → look_window（decisions.5.options.3） [{"when":{"clock":{"eq":4}}}] | `battery`、`gap_worse`、`smoke_in`、`smoke_severe`、`smoke_moderate` | 我貼著玻璃往下看，路燈下有幾個人影。（16 字）<br>窗外的空氣清清楚楚，樓下有人在走動。（16 字） | 10–35 |
 | `option_keep_line` | action | contact → keep_line（decisions.6.options.0） [{"when":{"clock":{"eq":5}}}] | — | 接線員唸出「五樓 503」，要我別掛電話。（16 字）<br>通話沒有斷，接線員確認房號後要我們待著。（18 字） | 10–35 |
-| `option_phone_only` | action | contact → phone_only（decisions.6.options.1） [{"when":{"clock":{"eq":5}}}] | `principle_save_power`、`smoke_in`、`gap_worse`、`smoke_severe` | 我把手機收進口袋，房裡只剩警報聲。（15 字）<br>螢幕暗下來，外面的人也聯絡不到我了。（16 字） | 10–35 |
-| `option_bathroom_phone` | action | contact → bathroom_phone（decisions.6.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我拿著手機躲進浴室，四面磁磚擋住了外面的聲音。（21 字）<br>浴室裡沒有窗，手機螢幕成了唯一的光。（16 字） | 10–35 |
-| `option_keep_room` | action | contact → keep_room（decisions.6.options.3） [{"when":{"clock":{"eq":5}}}] | — | 我待在房裡，把手機握在手心調暗。（14 字）<br>我縮在床邊，手機螢幕調到了最暗。（14 字） | 10–35 |
+| `option_phone_only` | action | contact → phone_only（decisions.6.options.1） [{"when":{"clock":{"eq":5}}}] | `principle_save_power`、`smoke_in`、`gap_worse`、`smoke_severe` | 我按住電源鍵關機，螢幕一黑，房裡只剩警報聲。（19 字）<br>手機關機了，外面的人再也聯絡不到我。（16 字） | 10–35 |
+| `option_bathroom_phone` | action | contact → bathroom_phone（decisions.6.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我拿著手機躲進浴室，四面磁磚擋住了外面的聲音，也擋住了窗外的視線。（30 字）<br>浴室裡沒有窗，手機螢幕成了唯一的光。（16 字） | 10–35 |
+| `option_keep_room` | action | contact → keep_room（decisions.6.options.3） [{"when":{"clock":{"eq":5}}}] | — | 我把手機調成省電模式擱在膝上，盯著螢幕等它響。（21 字）<br>省電模式打開了，我握著手機，等那通不知道什麼時候會來的回撥。（27 字） | 10–35 |
 | `option_stay_ready` | action | wait → stay_ready（decisions.7.options.0） | `gap_worse`、`arrival`、`gap_first`、`seep`、`smoke_severe` | 我靠在門邊的牆上，豎起耳朵聽走廊的喊聲。（18 字）<br>我安靜待在房裡，分辨警報聲以外的動靜。（17 字） | 10–35 |
 | `option_bathroom_wait` | action | wait → bathroom_wait（decisions.7.options.1） | — | 我窩進浴室角落，看不到窗外，也聽不清走廊。（18 字）<br>浴室門一關，我和外面的聯繫一起斷了。（16 字） | 10–35 |
 | `option_walk_smoke` | action | wait → walk_smoke（decisions.7.options.2） | — | 我推門踏進走廊，熱煙瞬間包住全身。（15 字）<br>我一腳踩進煙裡，連自己的手都看不見。（16 字） | 10–35 |
