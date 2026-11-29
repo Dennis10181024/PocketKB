@@ -390,12 +390,12 @@
     "tone": "中立"
   },
   "flood_power_myth": {
-    "text": "我立刻把延長線搬到桌上，覺得這樣就夠了。",
+    "text": "我把延長線搬上桌，讓它離積水遠一點。",
     "visibleActions": 1,
     "tone": "果斷"
   },
   "flood_power_risk": {
-    "text": "我維持電器運轉、收好物品，再把地上的電線搬開。",
+    "text": "我讓電器繼續運轉、收好物品，再挪開地上的線。",
     "visibleActions": 3,
     "tone": "果斷"
   },
@@ -415,12 +415,12 @@
     "tone": "果斷"
   },
   "flood_basement_ok": {
-    "text": "我說：「我知道你擔心車。先退到乾處，幫我留意樓梯。」",
+    "text": "我說：「我也怕車淹掉。先退到乾地，幫我看樓梯。」",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "flood_basement_myth": {
-    "text": "我讓阿哲帶鑰匙去查看，自己先整理背包、拿手機等他。",
+    "text": "我讓阿哲拿鑰匙去探一趟，自己收背包、拿手機等他。",
     "visibleActions": 4,
     "tone": "中立"
   },
@@ -430,12 +430,12 @@
     "tone": "果斷"
   },
   "flood_road_ok": {
-    "text": "我留在乾側，直接尋找仍可通行的樓梯。",
+    "text": "我留在乾側，先轉去找屋內還能通行的樓梯。",
     "visibleActions": 2,
     "tone": "果斷"
   },
   "flood_road_myth": {
-    "text": "我站在門邊仔細觀察，讓前面的車先試水。",
+    "text": "我守在門邊，等前車試過這一段水再走。",
     "visibleActions": 1,
     "tone": "中立"
   },
@@ -450,7 +450,7 @@
     "tone": "果斷"
   },
   "flood_call_myth": {
-    "text": "我先拍下水位傳給房東，留在原地等他的回覆。",
+    "text": "我把水位拍給房東，請熟悉這裡位置的他出面聯絡。",
     "visibleActions": 1,
     "tone": "中立"
   },
@@ -480,7 +480,7 @@
     "tone": "中立"
   },
   "flood_recovery_myth": {
-    "text": "我看插座表面已經乾了，就請房東恢復供電。",
+    "text": "我看插座外頭乾了，直接請房東把電接回來。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -1160,7 +1160,7 @@
     "tone": "果斷"
   },
   "flood_basement_partial": {
-    "text": "我斥責阿哲：「別下車庫。」自己抓著扶手往乾處退。",
+    "text": "我朝阿哲喊：「車庫先別下去！」抓著扶手退到乾處。",
     "visibleActions": 2,
     "tone": "果斷"
   },
