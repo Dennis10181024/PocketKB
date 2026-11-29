@@ -17,6 +17,7 @@
         displayOrderOptionIds: record.displayOrderOptionIds, responseTimeMs: record.responseTimeMs,
         backgroundTimeMs, bufferEndedAtMs, fallback: null, sourceIds: record.sourceIds, safety: record.safety,
         fatal: record.fatal, ending: record.ending, principles: record.principles, hazards: record.hazards,
+        ...(record.score ? { score: record.score } : {}),
         events: record.impacts.map(impact => ({ id: impact.id, direct: impact.direct })) });
     }
     function transfer(view, locationId, option) {

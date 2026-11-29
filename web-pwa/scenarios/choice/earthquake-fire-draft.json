@@ -1020,7 +1020,21 @@
           "effect": {},
           "narration": "hazard_quakefire_cover_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "主震時先保護頭頸",
+        "why": "桌下掩護能減少落物碰撞，握穩桌腳能讓掩護隨桌子移動。",
+        "mistakes": {
+          "quakefire_cover_myth": {
+            "problem": "忙著接住會掉的物品，手和頭都離開掩護。",
+            "risk": "杯子或旁邊的物件仍可能砸到手或頭。"
+          },
+          "quakefire_cover_risk": {
+            "problem": "搖晃時沿牆奔向門口，還要求同伴拿東西。",
+            "risk": "兩人都可能因晃動或落物跌倒、受傷。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_assess",
@@ -1085,7 +1099,21 @@
           "effect": {},
           "narration": "hazard_quakefire_assess_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "確認煙、人員與可用動線",
+        "why": "先從看得清的位置取得線索，可以避免讓任何人先踏入煙區。",
+        "mistakes": {
+          "quakefire_assess_myth": {
+            "problem": "派怡安往焦味處查看，把尚未判明的風險交給她。",
+            "risk": "她可能先接觸濃煙，兩人的聯絡也可能被煙阻隔。"
+          },
+          "quakefire_assess_risk": {
+            "problem": "為找手機繞回去再踏入還沒確認的走道。",
+            "risk": "會消耗判斷撤離路線的時間，也可能走入有煙處。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_gas",
@@ -1150,7 +1178,21 @@
           "effect": {},
           "narration": "hazard_quakefire_gas_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "疑似瓦斯外洩時遠離點火源",
+        "why": "避免操作電器開關，讓同伴協助辨認較清楚的撤離方向。",
+        "mistakes": {
+          "quakefire_gas_myth": {
+            "problem": "請怡安在疑似瓦斯外洩的廚房按下電燈開關。",
+            "risk": "開關可能產生火花，增加引燃聚積瓦斯的風險。"
+          },
+          "quakefire_gas_risk": {
+            "problem": "為確認氣味來源主動走進疑似外洩的空間。",
+            "risk": "可能增加吸入氣體的暴露，並延誤離開。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_route",
@@ -1215,7 +1257,21 @@
           "effect": {},
           "narration": "hazard_quakefire_route_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "隨現場煙況重新選路",
+        "why": "先選目前能看清的樓梯，沿途確認，可及早發現動線變差。",
+        "mistakes": {
+          "quakefire_route_myth": {
+            "problem": "用平常熟悉的動線取代對眼前煙況的確認。",
+            "risk": "轉過熟悉的彎道後，可能才發現已被煙切斷。"
+          },
+          "quakefire_route_risk": {
+            "problem": "兩人停在樓梯口反覆看舊圖，沒有依現況決定方向。",
+            "risk": "煙況變化時可能失去原本仍能使用的路線。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_smoke",
@@ -1280,7 +1336,21 @@
           "effect": {},
           "narration": "hazard_quakefire_smoke_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "濃煙切斷動線時維持隔煙",
+        "why": "回到看得清的室內並把門關緊，可減少接觸走道濃煙。",
+        "mistakes": {
+          "quakefire_smoke_myth": {
+            "problem": "停在開放的樓梯邊等待煙散。",
+            "risk": "煙可能沿樓梯上升，等候期間仍會暴露。"
+          },
+          "quakefire_smoke_risk": {
+            "problem": "把牆當導引，進入已看不清的樓梯間。",
+            "risk": "可能迷失樓層位置並吸入濃煙，難以自行撤出。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_after",
@@ -1345,7 +1415,21 @@
           "effect": {},
           "narration": "hazard_quakefire_after_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "餘震時停下找掩護",
+        "why": "伏低護住頭頸並穩住掩護，能減少落物與玻璃碰撞。",
+        "mistakes": {
+          "quakefire_after_myth": {
+            "problem": "再次搖晃時拉怡安走向玻璃窗。",
+            "risk": "窗玻璃或附近的物件可能破裂、掉落，兩人都可能受傷。"
+          },
+          "quakefire_after_risk": {
+            "problem": "在餘震中找物品，頭頸未受到保護。",
+            "risk": "移動時可能遭掉落物碰撞或跌倒。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_call",
@@ -1410,7 +1494,21 @@
           "effect": {},
           "narration": "hazard_quakefire_call_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "把受困位置和人數交給 119",
+        "why": "明確回報地址與房號，能讓救援端把人數與位置一併交接。",
+        "mistakes": {
+          "quakefire_call_myth": {
+            "problem": "先等朋友抵達樓下幫忙查找。",
+            "risk": "朋友未必看得見所在房間，派遣端也尚未收到直接通報。"
+          },
+          "quakefire_call_risk": {
+            "problem": "繼續查看煙區、討論與等候，未把受困位置送出去。",
+            "risk": "救援者可能不清楚樓上有人等候協助。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_smoke_act_risk_d1",
@@ -1473,7 +1571,21 @@
           "effect": {},
           "narration": "quakefire_smoke_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "把樓梯間受困資訊送出去",
+        "why": "先停步回報位置，讓外面知道該在哪個範圍找人。",
+        "mistakes": {
+          "quakefire_smoke_act_risk_d1_myth": {
+            "problem": "期待房內的人猜到你已走進樓梯間。",
+            "risk": "代報的人可能仍以為你在原來的房間。"
+          },
+          "quakefire_smoke_act_risk_d1_risk": {
+            "problem": "收起通訊工具，繼續摸黑下樓。",
+            "risk": "可能接觸更濃的煙，外界也難及時定位。"
+          }
+        }
+      }
     },
     {
       "id": "quakefire_smoke_act_risk_d2",
@@ -1536,7 +1648,21 @@
           "effect": {},
           "narration": "quakefire_smoke_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "補充最後可確認的位置",
+        "why": "用通話說清樓梯位置，可從原來的資訊縮小搜尋區域。",
+        "mistakes": {
+          "quakefire_smoke_act_risk_d2_myth": {
+            "problem": "只降低螢幕亮度，把位置保留到救援發現時。",
+            "risk": "救援可能不知道你所在的樓梯或樓層。"
+          },
+          "quakefire_smoke_act_risk_d2_risk": {
+            "problem": "掛話站起來，在看不清的路段加快移動。",
+            "risk": "更容易踩空或增加濃煙暴露，並中斷定位。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -1729,6 +1855,44 @@
       "principleId": "quakefire_gas_act_ok",
       "safe": "怡安把手收回：「好，我不開燈，幫你看前側哪裡沒有煙。」",
       "unsafe": "怡安的手仍停在開關旁，等我給明確回答。"
+    },
+    "scoring": {
+      "decisionMax": 60,
+      "resultMax": 40,
+      "endingBase": {
+        "SAFE_RESCUE": 40,
+        "SELF_EVACUATION": 40,
+        "DELAYED_RESCUE": 25,
+        "DELAYED_EVACUATION": 25,
+        "CRITICAL_RESCUE": 0,
+        "CRITICAL_FAILURE": 0
+      },
+      "injuryDeduction": {
+        "NONE": 0,
+        "MILD": 5,
+        "MODERATE": 10,
+        "SEVERE": 20,
+        "NOT_ASSESSED": 0
+      },
+      "companionDeduction": 5,
+      "ratings": [
+        {
+          "min": 90,
+          "label": "沉著應變"
+        },
+        {
+          "min": 70,
+          "label": "大致安全"
+        },
+        {
+          "min": 50,
+          "label": "有驚無險"
+        },
+        {
+          "min": 0,
+          "label": "需要再練習"
+        }
+      ]
     }
   },
   "presentation": {

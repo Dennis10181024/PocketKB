@@ -29,6 +29,7 @@ class ChoiceParityTest {
             assertEquals(vector["packSha256"], pack.digest)
             assertEquals(vector.rows("cases").map { it["id"] }, scenario.rows("cases").map { it["id"] })
             for (test in scenario.rows("cases")) {
+                val fixture = vector.rows("cases").first { it["id"] == test["id"] }
                 val run = ChoiceRuntime(pack) { if (test["id"] == "shuffle") 0.99 else 0.41 }
                 var session = run.start("fixture")
                 var snapshot = run.snapshot(session)
@@ -57,6 +58,18 @@ class ChoiceParityTest {
                 }
                 val review = if (snapshot["decision"] == null) run.debrief(session) else null
                 assertEquals("$file ${test["id"]} recap", test["finalReview"], review)
+                val expected = fixture["expected"]?.obj()?.get("score")
+                if (expected != null) {
+                    assertEquals(expected, review?.get("score"))
+                    assertEquals(listOf(expected), run.records(session).mapNotNull { it["score"] })
+                }
+                fixture["retry"]?.obj()?.get("firstScore")?.let { firstScore ->
+                    val scoreRows = run.records(session).filter { it["score"] != null }
+                    assertEquals(firstScore, review?.get("firstScore"))
+                    assertEquals(listOf(1, 2), scoreRows.map { it["attempt"] })
+                    assertEquals(listOf(firstScore, review?.get("score")?.obj()?.get("total")),
+                        scoreRows.map { it.getValue("score").obj()["total"] })
+                }
             }
         }
     }

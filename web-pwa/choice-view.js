@@ -29,24 +29,41 @@
     return duties([...groups.values()],row=>esc(row.subjectName+'｜'+row.label+(row.count>1?'（'+row.count+' 次）':'')))||
       '<p>本場無紀錄的傷勢事件。</p>';
   }
+  const sourceLink=row=>'<a href="'+esc(row.url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.title)+'</a>';
+  function renderScore({score,firstScore}){
+    const {decision,result}=score;
+    return '<section aria-labelledby="choice-score-title"><h3 id="choice-score-title">逃生評分</h3>'+
+      '<p><strong>'+score.total+' / 100</strong> · '+esc(score.rating)+'</p>'+
+      (firstScore!=null?'<p>首次分數 '+firstScore+' → 重來後分數 '+score.total+'</p>':'')+
+      '<details><summary>計分明細</summary><ul><li>決策品質 '+decision.points+' / '+decision.max+
+      '：正確 '+decision.correct+' 題、不完整 '+decision.partial+' 題、錯誤 '+decision.wrong+' 題、未作答 '+decision.unanswered+
+      ' 題。正確給全分、不完整給半分。</li><li>結果 '+result.points+' / '+result.max+
+      '：結局基礎 '+result.base+' 分、本人傷勢扣 '+result.injuryDeduction+' 分、同伴傷勢扣 '+result.companionDeduction+
+      ' 分。此項最低為 0 分。</li></ul></details></section>';
+  }
   function renderReview(review){
-    const timeline=review.timeline?.length?'<h4>你的路徑與安全路徑</h4><ol class="choice-timeline">'+
-      review.timeline.map(row=>'<li><strong>我的選擇</strong> '+esc(row.action)+
-        (row.outcome?'<br>'+esc(row.outcome):'')+'<br><strong>較安全的做法</strong> '+esc(row.safe)+'</li>').join('')+'</ol>':'';
+    const modern=Array.isArray(review.mistakes);
+    const mistakes=modern&&review.mistakes.length?'<h4>錯誤逐條解析</h4><ol class="choice-timeline">'+
+      review.mistakes.map(row=>'<li><h5>'+esc(row.topic)+'</h5>'+
+        '<p><strong>我選了</strong> 「'+esc(row.optionText)+'」</p>'+
+        '<p><strong>哪裡有問題</strong> '+esc(row.problem)+'</p>'+
+        '<p><strong>可能導致</strong> '+esc(row.risk)+(row.actual?'<br>本場記錄：'+esc(row.actual):'')+'</p>'+
+        '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>'+
+        row.sources.map(sourceLink).join('、')+'</p></li>').join('')+'</ol>':'';
     return '<div class="choice-review">'+
-      '<h4>結果</h4><p>'+esc(review.result)+'</p><p>'+esc(review.summary)+'</p>'+
-      timeline+
-      (review.bestJudgment?'<h4>本場最關鍵的正確判斷</h4><p>「'+esc(review.bestJudgment.optionText)+'」'+esc(review.bestJudgment.why)+'</p>':
-        review.good.length&&!timeline?'<h4>做對的決定</h4>'+duties(review.good,row=>'「'+esc(row.optionText)+'」'+esc(row.why)):'')+
+      mistakes+
+      (modern?review.goodDecisions.length?'<h4>做對的決定</h4>'+
+        duties(review.goodDecisions,row=>'<strong>'+esc(row.topic)+'</strong> '+esc(row.why)):'':review.good.length?
+        '<h4>做對的決定</h4>'+duties(review.good,row=>'「'+esc(row.optionText)+'」'+esc(row.why)):'')+
       (review.companion?'<blockquote>'+esc(review.companion)+'</blockquote>':'')+
       (review.copingWhy?'<h4>和同伴一起穩住</h4><p>'+esc(review.copingWhy)+'</p>':'')+
       (review.downhillGood?.length?'<h4>受困後做對的事</h4>'+duties(review.downhillGood,esc):'')+
-      (review.improvements.length?'<h4>下次可以補上的</h4>'+duties(review.improvements,row=>
+      (!modern&&review.improvements.length?'<h4>下次可以補上的</h4>'+duties(review.improvements,row=>
         (row.optionText?'「'+esc(row.optionText)+'」<br>':'')+esc(row.text)):'')+
-      (review.dangers.length?'<h4>這次的危險選擇與後果</h4>'+duties(review.dangers,row=>
+      (!modern&&review.dangers.length?'<h4>這次的危險選擇與後果</h4>'+duties(review.dangers,row=>
         '「'+esc(row.optionText)+'」<br>'+esc(row.outcome)+'<br>'+esc(row.tip)):'')+
-      (review.turning?'<h4>關鍵轉折</h4><p>「'+esc(review.turning.optionText)+'」<br>'+esc(review.turning.outcome)+'<br>'+esc(review.turning.tip)+'</p>':'')+
-      (review.sources.length?'<h4>官方依據</h4>'+duties(review.sources,row=>'<a href="'+esc(row.url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.title)+'</a>'):'')+
+      (review.turning&&(!modern||review.fatalTurning)?'<h4>關鍵轉折</h4><p>「'+esc(review.turning.optionText)+'」<br>'+esc(review.turning.outcome)+'<br>'+esc(review.turning.tip)+'</p>':'')+
+      (review.sources.length?'<h4>官方依據</h4>'+duties(review.sources,sourceLink):'')+
       '</div>';
   }
   function create(rerender,{choiceOnly=false,study=null,onKnowledge=null}={}){
@@ -56,7 +73,7 @@
     let displayOpen=false, textSize='standard', highContrast=false;
     let showLegacy=false;
     let showDrafts=false;
-    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false};
+    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true};
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
     let mutedTrack=null, trackId='', revealTimer=null, revealed=false, bufferEndedAtMs=null;
     const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -196,6 +213,8 @@
       }else if(view?.state.ending){
         content=heading(review.type)+
           (review.injury?'<p class="choice-grade">本人傷勢｜'+esc(review.injury)+'</p>':'')+
+          '<p>'+esc(review.summary)+'</p>'+
+          (config.showScore&&review.score?renderScore(review):'')+
           duties(view.lines,esc)+'<h3>傷勢清單</h3>'+injuries(review.injuries)+
           '<h3>演練回顧</h3>'+renderReview(review)+
           (!config.formal||config.kb?button('choice-kb','在口袋知識庫查看／提問'):'')+
@@ -242,7 +261,7 @@
           (choiceOnly?'':'<label class="choice-setting"><input id="choice-legacy" type="checkbox" '+(showLegacy?'checked':'')+'>顯示舊版對話劇本</label>')+
           (catalog?.some(row=>row.status==='draft')?'<label class="choice-setting"><input id="choice-drafts" type="checkbox" '+(showDrafts?'checked':'')+'>顯示草稿情境</label>':'')+
           switchSetting('audio','播放環境音')+switchSetting('haptic','觸覺提示')+switchSetting('formal','正式實驗模式')+
-          switchSetting('kb','正式實驗可開啟知識庫')+
+          switchSetting('kb','正式實驗可開啟知識庫')+switchSetting('showScore','顯示逃生評分')+
           '<label for="choice-pref-buffer">作答前緩衝（秒）</label><select id="choice-pref-buffer">'+[0,3,5,8].map(n=>'<option '+(config.buffer===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           '<label for="choice-pref-retries">正式實驗重來上限</label><select id="choice-pref-retries">'+[1,2,3].map(n=>'<option '+(config.retries===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           (showLegacy?duties(legacyScenarios,([id,title])=>'<a href="./online.html?scenario='+esc(id)+'">'+esc(title)+'</a>')+

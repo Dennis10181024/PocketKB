@@ -9,13 +9,35 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pocketkb.android.MainActivity
+import com.pocketkb.android.data.PocketKbDatabase
+import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 class ChoiceScreenTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+
+    @Before fun startFromCleanChoiceFixture() {
+        if (InstrumentationRegistry.getArguments().getString("choiceRestart") == "verify") return
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        runBlocking { PocketKbDatabase.get(context).drillHistoryDao().clearChoice() }
+    }
+
+    private fun choose(id: String) {
+        val list = rule.onNode(hasScrollAction())
+        val option = hasTestTag("choice_$id")
+        val reveal = hasText("我想好了", substring = false)
+        list.performScrollToNode(reveal.or(option))
+        rule.onAllNodes(reveal).fetchSemanticsNodes().singleOrNull()?.let {
+            rule.onNode(reveal).performClick()
+        }
+        list.performScrollToNode(option)
+        rule.onNode(option).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(option).fetchSemanticsNodes().isEmpty() }
+    }
 
     private fun capture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -34,33 +56,28 @@ class ChoiceScreenTest {
         rule.onNodeWithText("演練中可能出現受傷的結果，你可以隨時停止。").assertIsDisplayed()
         capture("step52-notice")
         rule.onNodeWithTag("choice_start").performClick()
-        await("choice_elevator")
+        await("choice_prompt")
         capture("step52-choice")
+        val list = rule.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("先看看四周"))
         rule.onNodeWithText("先看看四周").performScrollTo().performClick()
-        rule.onNodeWithTag("choice_inspection").assertTextContains("門仍開著", substring = true)
-        rule.onNodeWithTag("choice_elevator").performScrollTo().performClick()
-        for (id in listOf("elevator_d1_risk", "elevator_d2_risk")) {
-            rule.onNode(hasScrollAction()).performScrollToNode(hasText("我想好了"))
-            rule.onNodeWithText("我想好了").performClick()
-            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_$id"))
-            rule.onNodeWithTag("choice_$id").performClick()
-        }
+        rule.onNodeWithTag("choice_inspection").assertTextContains("房門還開著一條縫", substring = true)
+        for (id in listOf("elevator", "elevator_d1_risk", "elevator_d2_risk")) choose(id)
         rule.waitUntil(10_000) { rule.onAllNodesWithText("受困電梯，等待救援").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_grade").assertTextContains("重傷", substring = true)
+        rule.onNodeWithTag("choice_score").assertTextContains("0 / 100", substring = true)
         capture("step52-fatal")
-        val list = rule.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("錯誤逐條解析"))
+        rule.onNodeWithText("錯誤逐條解析").assertIsDisplayed()
         list.performScrollToNode(hasTestTag("choice_retry"))
         rule.onNodeWithTag("choice_retry").performClick()
+        await("choice_prompt")
         val safe = listOf("close_warn", "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
-        for (id in safe) {
-            rule.waitForIdle()
-            rule.onNode(hasScrollAction()).performScrollToNode(hasText("我想好了"))
-            rule.onNodeWithText("我想好了").performClick()
-            list.performScrollToNode(hasTestTag("choice_$id"))
-            rule.onNodeWithTag("choice_$id").performClick()
-        }
+        for (id in safe) choose(id)
         await("choice_grade")
         rule.onNodeWithTag("choice_grade").assertTextContains("無傷", substring = true)
+        list.performScrollToNode(hasText("首次分數 0 → 重來後分數 100"))
+        rule.onNodeWithText("首次分數 0 → 重來後分數 100").assertIsDisplayed()
         capture("step52-safe")
         list.performScrollToNode(hasText("回到情境清單"))
         rule.onNodeWithText("回到情境清單").performClick()
@@ -90,9 +107,8 @@ class ChoiceScreenTest {
             await("choice_pack_earthquake_school")
             rule.onNodeWithTag("choice_pack_earthquake_school").performClick()
             rule.onNodeWithTag("choice_start").performClick()
-            await("choice_take_cover")
-            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_take_cover"))
-            rule.onNodeWithTag("choice_take_cover").performClick()
+            await("choice_prompt")
+            choose("take_cover")
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithText("小維說：「我想拉開後門，叫隔壁班一起走。」我怎麼回他？").fetchSemanticsNodes().isNotEmpty()
             }

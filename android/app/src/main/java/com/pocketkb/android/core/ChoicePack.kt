@@ -235,6 +235,22 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
                 it["injury"] == if (it["id"] in gradedEndings) "fromInjuries" else "NOT_ASSESSED" })
             require(endings.none { it["type"] == "CRITICAL_RESCUE" && it["phase"] != "downhill" })
             val roles = presentation["narrationRoles"]?.obj()
+            pack.getValue("review").obj()["scoring"]?.obj()?.let { scoring ->
+                val ratings = scoring.rows("ratings").map { it.number("min") }
+                require(ratings.last() == 0 && ratings.zipWithNext().all { (left,right) -> left > right })
+                require(pack.rows("decisions").any { it["id"] !in descentDecisions })
+                val problems = mutableSetOf<String>()
+                val risks = mutableSetOf<String>()
+                for (decision in pack.rows("decisions")) {
+                    val mistakes = decision.getValue("review").obj().getValue("mistakes").obj()
+                    require(mistakes.keys == decision.rows("options").filter { it["class"] != "correct" }.map { it.text("id") }.toSet())
+                    for (item in mistakes.values) {
+                        val problem = item.obj().text("problem")
+                        val risk = item.obj().text("risk")
+                        require(problem.isNotBlank() && risk.isNotBlank() && problems.add(problem) && risks.add(risk))
+                    }
+                }
+            }
             if (descentDecisions.isNotEmpty() || roles != null)
                 require(roles != null && roles.keys == narration && roles[initial["openingNarration"]] == "opening")
             require(listOf("look", "askCompanion", "idle").all { presentation.rows(it).lastOrNull()?.get("when")?.obj()?.get("always") == true })

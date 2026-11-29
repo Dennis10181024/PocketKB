@@ -1465,7 +1465,25 @@
           "narration": "option_cover_only",
           "missingStep": "護住頭頸後，還要抓牢桌腳，免得桌子在搖晃時滑開。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "主震時護住頭頸",
+        "why": "就地趴下、掩護並穩住，能降低掉落物與移動摔倒的風險。",
+        "mistakes": {
+          "use_triangle": {
+            "problem": "把櫃旁空隙當作固定保護區，櫃子本身也可能移動或傾倒。",
+            "risk": "書本或櫃子可能落下，頭頸缺少可靠遮蔽。"
+          },
+          "rush_door": {
+            "problem": "在地面還晃動時起身穿過教室。",
+            "risk": "可能站不穩，被桌椅或掉落物撞傷。"
+          },
+          "cover_only": {
+            "problem": "已掩護頭頸，但沒有抓穩桌腳。",
+            "risk": "桌子滑開時，身體可能露在遮蔽物外。"
+          }
+        }
+      }
     },
     {
       "id": "companion",
@@ -1571,7 +1589,25 @@
           "narration": "option_stop_peer",
           "missingStep": "勸小維回到桌下後，回應他的擔心，陪他等搖晃停止。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "安撫同伴並給他明確任務",
+        "why": "讓小維在有掩護的位置聽指示，既接住焦慮，也保留頭頸保護。",
+        "mistakes": {
+          "wait_peer": {
+            "problem": "讓小維在主震中起身去門框等老師。",
+            "risk": "他可能在到門邊前失去平衡，或被晃動的門撞到。"
+          },
+          "watch_door": {
+            "problem": "同意小維一起離開掩護處，兩人都暴露在走動風險中。",
+            "risk": "一起移往門口時，掉落物可能同時傷及兩人。"
+          },
+          "stop_peer": {
+            "problem": "先阻止了走動，但沒有說明情勢與讓小維能做的事。",
+            "risk": "他可能仍著急想去查看，下一次聲響又想起身。"
+          }
+        }
+      }
     },
     {
       "id": "aftershock",
@@ -1667,7 +1703,25 @@
           },
           "narration": "option_climb_window"
         }
-      ]
+      ],
+      "review": {
+        "topic": "餘震來時重新掩護",
+        "why": "即使主震已過，再次搖晃時仍要就地避開落物並穩住掩護。",
+        "mistakes": {
+          "stand_by_desk": {
+            "problem": "放棄桌下的掩護，改扶可能滑動的櫃子。",
+            "risk": "搖晃會使櫃子或裡面的物品移動，可能撞到身體。"
+          },
+          "rush_aftershock": {
+            "problem": "把短暫空檔當成搖晃已經停止。",
+            "risk": "餘震中容易踩不穩，還可能被教室裡移動的物件撞到。"
+          },
+          "climb_window": {
+            "problem": "翻越窗台會失去室內穩定的落腳處。",
+            "risk": "餘震時可能從窗外跌落，造成重傷。"
+          }
+        }
+      }
     },
     {
       "id": "stairs",
@@ -1778,7 +1832,25 @@
           "narration": "option_stairs_only",
           "missingStep": "跟隊走樓梯時，也要護住頭頸，減少掉落物傷害。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "依序走樓梯",
+        "why": "護住頭頸、保留間距一起走，能兼顧掉落物與樓梯踩踏風險。",
+        "mistakes": {
+          "rush_stairs": {
+            "problem": "快步超越打破了樓梯隊伍原有的間距。",
+            "risk": "一旦前方停下，容易碰撞或在台階上踩空。"
+          },
+          "take_elevator": {
+            "problem": "震後電梯外表看似正常，仍可能故障或在餘震中停住。",
+            "risk": "困在轎廂會延誤出樓，等候期間也可能受傷。"
+          },
+          "stairs_only": {
+            "problem": "有跟隊伍走樓梯，但沒有保護頭頸。",
+            "risk": "樓梯間若仍掉落碎屑，頭頸較容易受碰撞。"
+          }
+        }
+      }
     },
     {
       "id": "outside",
@@ -1857,7 +1929,21 @@
           },
           "narration": "option_move_wire"
         }
-      ]
+      ],
+      "review": {
+        "topic": "走到空曠且遠離危險物的位置",
+        "why": "繞開外牆和落下的電線，能避開次生掉落與觸電風險。",
+        "mistakes": {
+          "follow_wall": {
+            "problem": "為了避線先貼著受震外牆走。",
+            "risk": "牆面仍可能落下磁磚或碎片，通過時缺少閃避空間。"
+          },
+          "move_wire": {
+            "problem": "用手移動未確認斷電的垂落電線。",
+            "risk": "可能觸電，附近接觸同一區域的同學也有風險。"
+          }
+        }
+      }
     },
     {
       "id": "assembly",
@@ -1938,7 +2024,21 @@
           },
           "narration": "option_retrieve_phone"
         }
-      ]
+      ],
+      "review": {
+        "topic": "找回本班的集合法",
+        "why": "回到原班位置等候，老師才能用班級名單確認人員。",
+        "mistakes": {
+          "join_other_class": {
+            "problem": "去朋友班排隊，本班老師找不到對應的人。",
+            "risk": "同一名學生可能在原班被記成未到，增加查找與核對時間。"
+          },
+          "retrieve_phone": {
+            "problem": "為物品脫隊返回已疏散的建物。",
+            "risk": "可能遇到餘震和掉落物，老師還需確認你是否離開集合點。"
+          }
+        }
+      }
     },
     {
       "id": "roll_call",
@@ -2015,7 +2115,21 @@
           },
           "narration": "option_go_back_after_roll"
         }
-      ]
+      ],
+      "review": {
+        "topic": "點名時同步回報同學狀況",
+        "why": "先讓老師知道你已到場，再說明小維位置與傷勢，老師才能安排查找或協助。",
+        "mistakes": {
+          "wait_roll": {
+            "problem": "先私下對名單，錯過老師正在核對的這一輪。",
+            "risk": "老師需要再次點名，才能排除人員仍在樓內的可能。"
+          },
+          "go_back_after_roll": {
+            "problem": "自己去找小維，沒有先把已知位置和傷況交給老師。",
+            "risk": "老師同時失去你與小維的位置資訊，協助可能延後。"
+          }
+        }
+      }
     },
     {
       "id": "jump_window_d1",
@@ -2078,7 +2192,21 @@
           "effect": {},
           "narration": "jump_window_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "窗下受傷後讓人定位",
+        "why": "能用聲音回報位置時，先維持原姿勢可避免加重受傷。",
+        "mistakes": {
+          "jump_window_d1_myth": {
+            "problem": "用揮手和拍地代替報出窗下位置。",
+            "risk": "聲音和動作可能被雜訊蓋過，難以精確定位。"
+          },
+          "jump_window_d1_risk": {
+            "problem": "拖著已受傷的腿移動，增加對傷處的負荷。",
+            "risk": "腿傷可能加劇，等救援時也更難維持能支撐的位置。"
+          }
+        }
+      }
     },
     {
       "id": "jump_window_d2",
@@ -2141,7 +2269,21 @@
           "effect": {},
           "narration": "jump_window_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "回報疼痛與身體狀態",
+        "why": "把疼痛和受困狀況告訴救援者，讓對方能依已知資訊協助。",
+        "mistakes": {
+          "jump_window_d2_myth": {
+            "problem": "等老師走近詢問，沒有先說自己的傷處。",
+            "risk": "老師可能還不知道需要如何接近或找誰幫忙。"
+          },
+          "jump_window_d2_risk": {
+            "problem": "自己撐起並扭轉身體，會牽動疑似受傷的部位。",
+            "risk": "傷勢可能因自行起身而加重。"
+          }
+        }
+      }
     },
     {
       "id": "elevator_d1",
@@ -2207,7 +2349,21 @@
           "effect": {},
           "narration": "elevator_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "用轎廂對講求助",
+        "why": "主動使用對講鈕並回報位置，能讓外面知道需要協助的是哪部電梯。",
+        "mistakes": {
+          "elevator_d1_myth": {
+            "problem": "讓同學離開門邊了，但沒有用轎廂設備送出位置。",
+            "risk": "外面可能不知道轎廂已停住，需要花更多時間找人。"
+          },
+          "elevator_d1_risk": {
+            "problem": "門後可能是井道，扳開門會拿掉原有防護。",
+            "risk": "可能跌落或被門與轎廂夾傷。"
+          }
+        }
+      }
     },
     {
       "id": "elevator_d2",
@@ -2273,7 +2429,21 @@
           "effect": {},
           "narration": "elevator_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "留在轎廂等待協助",
+        "why": "回報人數與所在位置並留在轎廂，可讓救援端持續掌握情況。",
+        "mistakes": {
+          "elevator_d2_myth": {
+            "problem": "把聯絡的責任轉給外面的同學，沒有更新轎廂現況。",
+            "risk": "救援端可能缺少同乘人員的狀況，延後安排協助。"
+          },
+          "elevator_d2_risk": {
+            "problem": "打算從尚未確認的轎廂門口離開。",
+            "risk": "落差或電梯意外移動時，可能受傷。"
+          }
+        }
+      }
     },
     {
       "id": "wire_d1",
@@ -2336,7 +2506,21 @@
           "effect": {},
           "narration": "wire_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "把掉落電線的位置交給老師",
+        "why": "讓其他人保持距離並交由老師通報，有助避免更多人靠近帶電區。",
+        "mistakes": {
+          "wire_d1_myth": {
+            "problem": "用手勢和聲音示警，沒指出電線在哪裡。",
+            "risk": "同學可能走進同一個危險範圍才看到電線。"
+          },
+          "wire_d1_risk": {
+            "problem": "第一次碰觸後仍再伸手接觸電線。",
+            "risk": "若電線仍帶電，可能再次觸電並加重傷勢。"
+          }
+        }
+      }
     },
     {
       "id": "wire_d2",
@@ -2399,7 +2583,21 @@
           "effect": {},
           "narration": "wire_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "用聲音回報、讓同學留在遠處",
+        "why": "先回報自己的情況，能讓老師安排協助，又能避免他人自行接近電線。",
+        "mistakes": {
+          "wire_d2_myth": {
+            "problem": "等同學代報，沒有先說自己是否能回應。",
+            "risk": "老師可能不知道你當下的狀況，仍需追問。"
+          },
+          "wire_d2_risk": {
+            "problem": "往電線靠近又招手請同學過來。",
+            "risk": "你仍待在危險區，也可能讓同學跟著靠近。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -3002,6 +3200,44 @@
       "principleId": "wait",
       "safe": "小維縮回桌下：「好，我先陪你等搖晃停。」",
       "unsafe": "小維仍盯著後門，身體已經往外移。"
+    },
+    "scoring": {
+      "decisionMax": 60,
+      "resultMax": 40,
+      "endingBase": {
+        "SAFE_RESCUE": 40,
+        "SELF_EVACUATION": 40,
+        "DELAYED_RESCUE": 25,
+        "DELAYED_EVACUATION": 25,
+        "CRITICAL_RESCUE": 0,
+        "CRITICAL_FAILURE": 0
+      },
+      "injuryDeduction": {
+        "NONE": 0,
+        "MILD": 5,
+        "MODERATE": 10,
+        "SEVERE": 20,
+        "NOT_ASSESSED": 0
+      },
+      "companionDeduction": 5,
+      "ratings": [
+        {
+          "min": 90,
+          "label": "沉著應變"
+        },
+        {
+          "min": 70,
+          "label": "大致安全"
+        },
+        {
+          "min": 50,
+          "label": "有驚無險"
+        },
+        {
+          "min": 0,
+          "label": "需要再練習"
+        }
+      ]
     }
   },
   "presentation": {

@@ -1502,7 +1502,21 @@
           "effect": {},
           "narration": "hazard_flood_power_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "趁環境乾燥時斷電",
+        "why": "手、站立處與開關區都乾燥且可安全接近，才操作總開關。",
+        "mistakes": {
+          "flood_power_myth": {
+            "problem": "把延長線墊高，電路本身仍然送電。",
+            "risk": "水位若持續上升，接頭或其他電器仍可能泡水帶電。"
+          },
+          "flood_power_risk": {
+            "problem": "一邊讓設備通電，一邊挪動地面上的電線。",
+            "risk": "積水接近通電設備後，碰觸或踩入水中可能觸電。"
+          }
+        }
+      }
     },
     {
       "id": "flood_wet_panel",
@@ -1572,7 +1586,21 @@
           "effect": {},
           "narration": "hazard_flood_wet_panel_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "水進屋後遠離電箱",
+        "why": "出現積水就沿乾側離開電箱範圍，把安全移動放在關電之前。",
+        "mistakes": {
+          "flood_wet_panel_myth": {
+            "problem": "用毛巾攔水，仍待在進水的玄關旁。",
+            "risk": "毛巾飽和後無法阻止水位上升，乾燥的退路會縮小。"
+          },
+          "flood_wet_panel_risk": {
+            "problem": "踩水靠近配電箱，讓身體同時接近積水與通電設備。",
+            "risk": "可能觸電，失去自行退到乾處的能力。"
+          }
+        }
+      }
     },
     {
       "id": "flood_basement",
@@ -1660,7 +1688,25 @@
           "missingStep": "勸停後接住阿哲對車子的擔心，請他一起回到乾處並留意樓梯。",
           "narration": "flood_basement_partial"
         }
-      ]
+      ],
+      "review": {
+        "topic": "回應同伴想下車庫的焦慮",
+        "why": "承認他擔心車，請他退到乾處並一起找樓梯，能用具體任務打斷冒險。",
+        "mistakes": {
+          "flood_basement_myth": {
+            "problem": "讓阿哲一人下去查看，兩人失去互相照應。",
+            "risk": "水可能沿車道迅速進入地下層，阿哲會較難回到樓上。"
+          },
+          "flood_basement_risk": {
+            "problem": "把移車放在撤往乾處之前，兩人都進入低處。",
+            "risk": "地下車庫水位上升時，可能雙雙受困並需要救援。"
+          },
+          "flood_basement_partial": {
+            "problem": "出聲阻止了阿哲，卻沒有讓他知道可以一起做的安全替代。",
+            "risk": "他可能留在梯口猶豫，甚至再次往車庫走。"
+          }
+        }
+      }
     },
     {
       "id": "flood_road",
@@ -1725,7 +1771,21 @@
           "effect": {},
           "narration": "hazard_flood_road_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "遇積水道路改找乾燥退路",
+        "why": "水深與路面無法從門邊可靠判斷，沿仍可通行的樓梯往高處比試水穩妥。",
+        "mistakes": {
+          "flood_road_myth": {
+            "problem": "用前車能不能通過來推測自己也能走。",
+            "risk": "不同車輛和水位變化會讓判斷失準，等待也可能拖慢上樓。"
+          },
+          "flood_road_risk": {
+            "problem": "跟車開進積水，以為相同路線會有相同結果。",
+            "risk": "車輛可能熄火或失去控制，被困在水勢變快的區域。"
+          }
+        }
+      }
     },
     {
       "id": "flood_vertical",
@@ -1790,7 +1850,21 @@
           "effect": {},
           "narration": "option_flood_vertical_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "經乾燥樓梯移到更高處",
+        "why": "兩人先到二樓高處，能留出水位上升時的避難空間。",
+        "mistakes": {
+          "flood_vertical_myth": {
+            "problem": "停在半層觀察，和水面拉開的高度有限。",
+            "risk": "水再升高時，需要重新移動，梯口也可能變得濕滑。"
+          },
+          "flood_vertical_risk": {
+            "problem": "折回一樓架椅子，把家具當成穩定避難位置。",
+            "risk": "水流和濕滑地面可能使椅子移位或傾倒。"
+          }
+        }
+      }
     },
     {
       "id": "flood_call",
@@ -1855,7 +1929,21 @@
           "effect": {},
           "narration": "hazard_flood_call_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "讓 119 知道確切位置",
+        "why": "直接回報地址、樓層和人數，可以把救援必要資訊送到同一個窗口。",
+        "mistakes": {
+          "flood_call_myth": {
+            "problem": "先等房東看訊息回覆，現場仍未和救援端聯繫。",
+            "risk": "房東即使看見照片，仍需重新確認位置與受困人數。"
+          },
+          "flood_call_risk": {
+            "problem": "把求助交給社群轉傳，缺少即時確認。",
+            "risk": "消息未必送到派遣端，轉傳時也可能丟失定位資訊。"
+          }
+        }
+      }
     },
     {
       "id": "flood_signal",
@@ -1920,7 +2008,21 @@
           "effect": {},
           "narration": "hazard_flood_signal_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在高處讓人辨認位置",
+        "why": "從仍乾燥的二樓窗內回應，能讓救援端確認位置而不用往低處走。",
+        "mistakes": {
+          "flood_signal_myth": {
+            "problem": "把不明喊聲當作需要走到樓下確認的訊號。",
+            "risk": "往低處移動可能遇到濕滑地面，也可能錯過窗外的接應。"
+          },
+          "flood_signal_risk": {
+            "problem": "回到仍可能積水的地面開門接人。",
+            "risk": "門口水勢若改變，回到樓上的路可能被打斷。"
+          }
+        }
+      }
     },
     {
       "id": "flood_recovery",
@@ -1985,7 +2087,21 @@
           "effect": {},
           "narration": "hazard_flood_recovery_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "退水後先確認電路安全",
+        "why": "由合格電工檢查泡水區域與設備，才能知道是否可恢復供電。",
+        "mistakes": {
+          "flood_recovery_myth": {
+            "problem": "把插座外表乾燥當成內部也安全的證據。",
+            "risk": "插座或電路內若仍有水分或受損，恢復供電時可能短路。"
+          },
+          "flood_recovery_risk": {
+            "problem": "插回線路後立即送電測試泡過水的設備。",
+            "risk": "受損電器可能漏電或短路，讓人觸電或引發火災。"
+          }
+        }
+      }
     },
     {
       "id": "flood_wet_panel_act_risk_d1",
@@ -2048,7 +2164,21 @@
           "effect": {},
           "narration": "flood_wet_panel_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "觸電危險區附近的求助",
+        "why": "讓阿哲留在乾處直接通報，可傳出位置並避免同伴也接近。",
+        "mistakes": {
+          "flood_wet_panel_act_risk_d1_myth": {
+            "problem": "把緊急求助轉給房東，沒有先送出位置給救援端。",
+            "risk": "房東接到訊息後還需轉報，受困狀況也可能說不清楚。"
+          },
+          "flood_wet_panel_act_risk_d1_risk": {
+            "problem": "又碰可能仍帶電的配電箱。",
+            "risk": "二次接觸可能造成更嚴重的電擊。"
+          }
+        }
+      }
     },
     {
       "id": "flood_wet_panel_act_risk_d2",
@@ -2111,7 +2241,21 @@
           "effect": {},
           "narration": "flood_wet_panel_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "從現有位置回報受傷狀況",
+        "why": "用聲音讓乾側同伴掌握狀況，能保持聯繫，又不需要再次接觸設備。",
+        "mistakes": {
+          "flood_wet_panel_act_risk_d2_myth": {
+            "problem": "等房東聯絡才提供位置，增加一層轉接。",
+            "risk": "救援端可能在詢問期間仍無法確認哪一戶需要協助。"
+          },
+          "flood_wet_panel_act_risk_d2_risk": {
+            "problem": "朝積水旁電箱再伸手操作總開關。",
+            "risk": "仍可能碰到帶電設備，進一步受傷。"
+          }
+        }
+      }
     },
     {
       "id": "flood_basement_act_risk_d1",
@@ -2177,7 +2321,21 @@
           "effect": {},
           "narration": "flood_basement_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "把車庫受困位置送出去",
+        "why": "離開車旁並說清車庫位置，能讓外面知道要從哪裡找人。",
+        "mistakes": {
+          "flood_basement_act_risk_d1_myth": {
+            "problem": "期待樓上住戶先發現車庫有人。",
+            "risk": "水聲可能蓋過呼喊，求援位置沒有被送出去。"
+          },
+          "flood_basement_act_risk_d1_risk": {
+            "problem": "把車身當扶手，走進正在流動的水。",
+            "risk": "流動的水可能使人站不穩，把人推離原本的位置。"
+          }
+        }
+      }
     },
     {
       "id": "flood_basement_act_risk_d2",
@@ -2243,7 +2401,21 @@
           "effect": {},
           "narration": "flood_basement_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "回報兩人與現場水勢",
+        "why": "一起回報水勢和所在處，能讓救援端知道應搜尋的區域。",
+        "mistakes": {
+          "flood_basement_act_risk_d2_myth": {
+            "problem": "收起手機等待回電，沒有補充水位正在變化。",
+            "risk": "外界可能仍依較早的水況安排救援。"
+          },
+          "flood_basement_act_risk_d2_risk": {
+            "problem": "為了拿物品重回車旁並探身進車。",
+            "risk": "水勢變快時，可能在車旁失足或被困。"
+          }
+        }
+      }
     },
     {
       "id": "flood_road_act_risk_d1",
@@ -2306,7 +2478,21 @@
           "effect": {},
           "narration": "flood_road_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "車輛涉水後回報位置",
+        "why": "把車號和所在位置直接交給救援端，有助從附近車輛中找到你。",
+        "mistakes": {
+          "flood_road_act_risk_d1_myth": {
+            "problem": "用警示燈與喇叭招手，沒有把位置送到救援端。",
+            "risk": "即使有人注意到車，仍未必知道該通報哪個路段。"
+          },
+          "flood_road_act_risk_d1_risk": {
+            "problem": "再次加速朝更深的水域走。",
+            "risk": "車輛可能越陷越深或被水流帶離原位置。"
+          }
+        }
+      }
     },
     {
       "id": "flood_road_act_risk_d2",
@@ -2369,7 +2555,21 @@
           "effect": {},
           "narration": "flood_road_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "持續回報車外水位",
+        "why": "留住通訊並告知水位變化，有助救援端掌握是否需要優先接手。",
+        "mistakes": {
+          "flood_road_act_risk_d2_myth": {
+            "problem": "等接線員問才提正在上升的水位。",
+            "risk": "救援端可能依過時資訊判斷急迫程度。"
+          },
+          "flood_road_act_risk_d2_risk": {
+            "problem": "切斷通訊後直接踏入急水。",
+            "risk": "急流可能使人失去平衡，也讓救援端失去聯絡。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2862,6 +3062,44 @@
       "principleId": "flood_basement_act_ok",
       "safe": "阿哲握著鑰匙點頭：「好，我先留在乾的梯口。」",
       "unsafe": "阿哲盯著車庫坡道：「現在下去也許還來得及。」"
+    },
+    "scoring": {
+      "decisionMax": 60,
+      "resultMax": 40,
+      "endingBase": {
+        "SAFE_RESCUE": 40,
+        "SELF_EVACUATION": 40,
+        "DELAYED_RESCUE": 25,
+        "DELAYED_EVACUATION": 25,
+        "CRITICAL_RESCUE": 0,
+        "CRITICAL_FAILURE": 0
+      },
+      "injuryDeduction": {
+        "NONE": 0,
+        "MILD": 5,
+        "MODERATE": 10,
+        "SEVERE": 20,
+        "NOT_ASSESSED": 0
+      },
+      "companionDeduction": 5,
+      "ratings": [
+        {
+          "min": 90,
+          "label": "沉著應變"
+        },
+        {
+          "min": 70,
+          "label": "大致安全"
+        },
+        {
+          "min": 50,
+          "label": "有驚無險"
+        },
+        {
+          "min": 0,
+          "label": "需要再練習"
+        }
+      ]
     }
   },
   "presentation": {

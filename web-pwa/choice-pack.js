@@ -373,6 +373,24 @@
     expr(score,'active');
     if(!(noneMax<=mildMax&&mildMax<=moderateMax))fail('Unsorted injury thresholds');
     text(pack.review.reflectionPrompt);
+    if(pack.review.scoring){
+      const {ratings}=pack.review.scoring;
+      if(ratings.at(-1).min!==0||ratings.some((rating,index)=>index>0&&rating.min>=ratings[index-1].min))
+        fail('Escape score ratings must descend to zero');
+      if(!pack.decisions.some(decision=>!descentDecisions.has(decision.id)))fail('Escape score requires main decisions');
+      const problems=new Set(), risks=new Set();
+      for(const decision of pack.decisions){
+        const mistakes=decision.review?.mistakes;
+        const wrong=decision.options.filter(option=>option.class!=='correct');
+        if(!mistakes||Object.keys(mistakes).length!==wrong.length||wrong.some(option=>!Object.hasOwn(mistakes,option.id)))
+          fail('Incomplete mistake analysis for '+decision.id);
+        for(const {problem,risk} of Object.values(mistakes)){
+          if(!problem.trim()||!risk.trim()||problems.has(problem)||risks.has(risk))fail('Mistake analysis must be specific to each option');
+          problems.add(problem);
+          risks.add(risk);
+        }
+      }
+    }
     if(pack.review.companion){
       lookup(lists.principle,pack.review.companion.principleId,'companion review principle');
       text(pack.review.companion.safe);

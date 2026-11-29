@@ -322,6 +322,7 @@
         delays:result.state.delays.slice(before.delays.length),before};
       data.history.push(row);
       const {before:discard,...record}=row;
+      if(record.ending&&pack.review.scoring)record.score=escapeScore(result.state,data.history);
       data.log.push(record);
       data.state=result.state;
       data.lines=result.lines;
@@ -345,14 +346,44 @@
       const events=row.impacts.filter(item=>item.direct);
       const outcomes=events.map(item=>{
         const recorded=item.injuries.map(injury=>injury.label).filter(label=>!item.outcome.includes(label));
-        return item.outcome.replace(/。$/u,'')+(recorded.length?'（本回合傷勢：'+recorded.join('、')+'）':'')+'。';
+        const line=item.outcome.replace(/。$/u,'')+(recorded.length?'（本回合傷勢：'+recorded.join('、')+'）':'');
+        return /[。！？][」』]?$/u.test(line)?line:line+'。';
       });
       return {at:impact.at,decisionId:row.decisionId,optionId:row.optionId,eventId:impact.id,optionText:row.text,
         eventIds:events.map(item=>item.id),outcome:[...new Set(outcomes)].join(''),
         tip:impact.review.tip,principleId:impact.review.principleId??null,sourceIds:[...new Set(events.flatMap(item=>item.sourceIds))]};
     }
+    function escapeScore(state,history){
+      const config=pack.review.scoring;
+      const main=pack.decisions.filter(decision=>!downhillNodes.has(decision.id));
+      const classes=main.map(decision=>history.find(row=>row.decisionId===decision.id)?.optionClass);
+      const correct=classes.filter(value=>value==='correct').length;
+      const partial=classes.filter(value=>value==='partial').length;
+      const wrong=classes.filter(value=>value==='misconception'||value==='risk_or_delay').length;
+      const questions=main.length;
+      const points=Math.round((correct*2+partial)*config.decisionMax/(2*questions));
+      const base=config.endingBase[state.ending.type];
+      const injuryDeduction=config.injuryDeduction[state.ending.injury];
+      const injuredCompanions=new Set(state.injuries.filter(item=>item.subject!=='player').map(item=>item.subject)).size;
+      const companionDeduction=injuredCompanions*config.companionDeduction;
+      const result=Math.max(0,base-injuryDeduction-companionDeduction);
+      const total=points+result;
+      return {total,rating:config.ratings.find(row=>total>=row.min).label,
+        decision:{points,max:config.decisionMax,questions,correct,partial,wrong,unanswered:questions-correct-partial-wrong},
+        result:{points:result,max:config.resultMax,base,injuryDeduction,companionDeduction,injuredCompanions}};
+    }
+    function mistakeAnalysis(history){
+      return history.filter(row=>row.optionClass!=='correct').map(row=>{
+        const decision=decisions.get(row.decisionId);
+        const correct=decision.options.find(option=>option.class==='correct');
+        const direct=row.impacts.filter(impact=>impact.direct);
+        const actual=direct.length?directReview(row,direct[0]).outcome:null;
+        return {topic:decision.review.topic,optionText:row.text,...decision.review.mistakes[row.optionId],
+          actual,betterText:correct.text,why:decision.review.why,sources:correct.sourceIds.map(id=>sources.get(id))};
+      });
+    }
     function debrief(session){
-      const {state,history,attempt}=current(session);
+      const {state,history,attempt,log}=current(session);
       if(!state.ending)throw new TypeError('Debrief requires a finished session');
       const ending=state.ending;
       const rule=endings.get(ending.id);
@@ -427,27 +458,26 @@
       }
       const sourceIds=new Set([...selected.flatMap(x=>x.sourceIds),...improvements.flatMap(x=>x.sourceIds),...good.flatMap(x=>x.sourceIds),
         ...(pointImpact?.sourceIds||point?.sourceIds||[])]);
-      const timelineRows=history;
-      const filtered=timelineRows.length<=5?timelineRows:[...timelineRows.slice(0,2),...timelineRows.slice(-3)];
-      if(timelineRows.length>5&&point&&!clean&&!downhillNodes.has(point.decisionId)&&!filtered.includes(point)){
-        filtered[2]=point;
-        filtered.sort((a,b)=>history.indexOf(a)-history.indexOf(b));
-      }
       const companion=pack.review.companion;
       const copingDecision=companion&&pack.decisions.find(d=>!downhillNodes.has(d.id)&&
         d.options.find(o=>o.class==='correct')?.steps.some(step=>step.id===companion.principleId));
       const copingEncountered=encountered.has(copingDecision?.id);
-      const timeline=filtered.map(row=>({action:row.text,safe:decisions.get(row.decisionId).options.find(option=>option.class==='correct').text,
-        outcome:row.impacts.find(x=>x.direct)?.outcome??row.actionLines[0]??''}));
-      timeline.push({action:type,safe:'安全路徑會先避開造成受困或延誤的選擇。',outcome:''});
+      const score=log.findLast(row=>row.attempt===attempt&&row.score)?.score;
+      const firstScore=attempt>1?log.find(row=>row.attempt===1&&row.score)?.score.total:null;
+      const mistakes=pack.review.scoring?mistakeAnalysis(history):null;
+      const goodDecisions=pack.review.scoring?[...new Set(history.filter(row=>row.optionClass==='correct'&&
+        !downhillNodes.has(row.decisionId)).map(row=>row.decisionId))].slice(0,3).map(id=>{
+          const {topic,why}=decisions.get(id).review;
+          return {topic,why};
+        }):null;
       return copy({attempt,type,injury:ending.injury==='NOT_ASSESSED'?null:grades[ending.injury],injuries,delays,
         result,summary:parts.length?parts.join('，').replace(/。$/,'')+'。':pick(rule.summaries,ctx)?.text||'本場未記錄傷勢或延誤。',
         good,improvements,encountered:[...encountered],dangers:selected,
         turning:!clean&&turning?.outcome?turning:null,
+        ...(mistakes?{mistakes,goodDecisions,fatalTurning:Boolean(point?.fatal),score:score??escapeScore(state,history),firstScore:firstScore??null}:{}),
         ...(hasDownhill?{bestJudgment:clean?(good[0]??null):null,
           companion:copingEncountered?companion[Object.hasOwn(state.met,companion.principleId)?'safe':'unsafe']:null,
-          copingWhy:copingEncountered?actions.principle.get(companion.principleId).review.why:null,
-          timeline,
+          copingWhy:copingEncountered?(companion.why??actions.principle.get(companion.principleId).review.why):null,
           downhillGood}:{}),
         sources:[...sourceIds].map(id=>sources.get(id)),reflection:decisions.get(point?.decisionId)?.reflectionPrompt||pack.review.reflectionPrompt,
         canRetry:Boolean(point)});

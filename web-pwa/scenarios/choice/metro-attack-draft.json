@@ -1157,7 +1157,21 @@
           "effect": {},
           "narration": "hazard_metro_distance_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "和同伴拉開距離",
+        "why": "與同伴向可通行的方向移動並查看前方空間，有助遠離騷動。",
+        "mistakes": {
+          "metro_distance_myth": {
+            "problem": "為錄影和查問靠向尚未明朗的騷動。",
+            "risk": "人群突然移動時，可能遭波及或與同伴走散。"
+          },
+          "metro_distance_risk": {
+            "problem": "在仍能遠離時主動走向騷動並試圖對峙。",
+            "risk": "可能遭到波及而受傷，撤離動線也會縮小。"
+          }
+        }
+      }
     },
     {
       "id": "metro_intercom",
@@ -1222,7 +1236,21 @@
           "effect": {},
           "narration": "hazard_metro_intercom_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "用車廂對講機通報",
+        "why": "讓司機員直接知道車廂位置和現況，較能採取適當措施。",
+        "mistakes": {
+          "metro_intercom_myth": {
+            "problem": "朋友看到影片也無法直接聯絡這班列車的司機員。",
+            "risk": "訊息經過轉傳，可能來不及讓車上人員掌握位置。"
+          },
+          "metro_intercom_risk": {
+            "problem": "為找人代報又走回發生騷動的區域。",
+            "risk": "可能遇到逆向人群，也會推遲車內對講通報。"
+          }
+        }
+      }
     },
     {
       "id": "metro_doors",
@@ -1287,7 +1315,21 @@
           "effect": {},
           "narration": "hazard_metro_doors_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "列車行駛中等候明確指示",
+        "why": "站穩並聽廣播能掌握何時、從哪裡離開列車。",
+        "mistakes": {
+          "metro_doors_myth": {
+            "problem": "為搶到開門位置站在車門口，少了扶手支撐。",
+            "risk": "列車煞停時可能跌倒，也會妨礙附近乘客移動。"
+          },
+          "metro_doors_risk": {
+            "problem": "列車未依指示疏散時就試圖進入行車區。",
+            "risk": "門外可能有高低落差、帶電設備或行車風險，並需要另行救援。"
+          }
+        }
+      }
     },
     {
       "id": "metro_platform",
@@ -1352,7 +1394,21 @@
           "effect": {},
           "narration": "hazard_metro_platform_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "出門時維持疏散動線",
+        "why": "跟著人流連續移動，也能讓小宇隨隊到達月台。",
+        "mistakes": {
+          "metro_platform_myth": {
+            "problem": "停在正在疏散的門口撿東西。",
+            "risk": "後方乘客不能即時通過，兩人可能被碰撞或推擠。"
+          },
+          "metro_platform_risk": {
+            "problem": "用推擠換取靠前的位置。",
+            "risk": "前方若有人失去平衡，可能讓多人一起跌倒。"
+          }
+        }
+      }
     },
     {
       "id": "metro_hide",
@@ -1417,7 +1473,21 @@
           "effect": {},
           "narration": "hazard_metro_hide_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "無法撤離時減少聲光",
+        "why": "有遮蔽又保持安靜，能減少聲音暴露所在位置。",
+        "mistakes": {
+          "metro_hide_myth": {
+            "problem": "在避蔽處開擴音，讓通話聲傳到外面。",
+            "risk": "靠近的人可能聽見聲音，遮蔽的位置就不容易保持隱蔽。"
+          },
+          "metro_hide_risk": {
+            "problem": "在安全出口還不明朗時擠進樓梯口。",
+            "risk": "人群可能堵在狹窄處，難以撤回遮蔽位置。"
+          }
+        }
+      }
     },
     {
       "id": "metro_barrier",
@@ -1482,7 +1552,21 @@
           "effect": {},
           "narration": "hazard_metro_barrier_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "無路可退時隔開危險",
+        "why": "設法維持距離與遮蔽，等可以撤離時離開。",
+        "mistakes": {
+          "metro_barrier_myth": {
+            "problem": "尚未看清通道就把狹縫當作可用出口。",
+            "risk": "進入人群間隙後可能卡住，與同伴也可能分散。"
+          },
+          "metro_barrier_risk": {
+            "problem": "離開可暫避的位置，循聲回到騷動處。",
+            "risk": "距離縮短後較難避開突然移動的人群。"
+          }
+        }
+      }
     },
     {
       "id": "metro_report",
@@ -1547,7 +1631,21 @@
           "effect": {},
           "narration": "hazard_metro_report_act_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "到安全處再通報警方",
+        "why": "站外回報站名與看到的現況，可以提供定位資訊並避免再次接近。",
+        "mistakes": {
+          "metro_report_myth": {
+            "problem": "將通報交給不明的影片轉發者。",
+            "risk": "影片可能缺少站名與車廂，警方也未必即時收到。"
+          },
+          "metro_report_risk": {
+            "problem": "為補更多細節，從站外安全區返回月台。",
+            "risk": "可能再次接近騷動，且原有資訊未即時傳到警方。"
+          }
+        }
+      }
     },
     {
       "id": "metro_distance_act_risk_d1",
@@ -1613,7 +1711,21 @@
           "effect": {},
           "narration": "metro_distance_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "先回到離騷動較遠的位置",
+        "why": "趁通道仍可走時拉開距離，能減少再遭波及。",
+        "mistakes": {
+          "metro_distance_act_risk_d1_myth": {
+            "problem": "在人潮還移動時停在扶手旁張望。",
+            "risk": "可能擋住身後通道，來不及拉開距離。"
+          },
+          "metro_distance_act_risk_d1_risk": {
+            "problem": "逆向折返剛才發生騷動的位置。",
+            "risk": "除了接近原來的風險，也可能撞上持續移動的人群。"
+          }
+        }
+      }
     },
     {
       "id": "metro_distance_act_risk_d2",
@@ -1679,7 +1791,21 @@
           "effect": {},
           "narration": "metro_distance_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在較遠處掌握廣播",
+        "why": "站穩並直接聽廣播，可在保持距離的同時接收疏散訊息。",
+        "mistakes": {
+          "metro_distance_act_risk_d2_myth": {
+            "problem": "等小宇轉述，沒有留意目前的疏散指示。",
+            "risk": "廣播指向的動線可能錯過，離開的時機也會延後。"
+          },
+          "metro_distance_act_risk_d2_risk": {
+            "problem": "再次逆著人流往最混亂處移動。",
+            "risk": "容易被人群夾住，也可能加重先前受傷。"
+          }
+        }
+      }
     },
     {
       "id": "metro_doors_act_risk_d1",
@@ -1742,7 +1868,21 @@
           "effect": {},
           "narration": "metro_doors_act_risk_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在行車區附近先通報位置",
+        "why": "停止自行移動並回報所在點，能讓車上人員依實況安排協助。",
+        "mistakes": {
+          "metro_doors_act_risk_d1_myth": {
+            "problem": "出聲但未說位置，仍靠車內乘客猜測在哪裡。",
+            "risk": "車內人員可能只聽見聲音，無法精確定位。"
+          },
+          "metro_doors_act_risk_d1_risk": {
+            "problem": "未取得指示就往列車行駛方向走。",
+            "risk": "可能接近更多行車與供電設備，救援更難掌握位置。"
+          }
+        }
+      }
     },
     {
       "id": "metro_doors_act_risk_d2",
@@ -1805,7 +1945,21 @@
           "effect": {},
           "narration": "metro_doors_act_risk_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "待在已知位置維持聯絡",
+        "why": "把位置告知車上人員，可避免搜尋依據隨移動而失效。",
+        "mistakes": {
+          "metro_doors_act_risk_d2_myth": {
+            "problem": "停著等人找，沒有確認車上人員知道位置。",
+            "risk": "對方可能先到先前看到的地方，延誤會合。"
+          },
+          "metro_doors_act_risk_d2_risk": {
+            "problem": "離開現有位置往行車區前進。",
+            "risk": "可能失去可辨識位置，也可能遇到列車或軌道設備。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2050,6 +2204,44 @@
       "principleId": "metro_distance_act_ok",
       "safe": "小宇轉回前方：「好，我跟著你走，幫你看前面哪裡能通過。」",
       "unsafe": "小宇仍回頭張望，腳步慢了下來。"
+    },
+    "scoring": {
+      "decisionMax": 60,
+      "resultMax": 40,
+      "endingBase": {
+        "SAFE_RESCUE": 40,
+        "SELF_EVACUATION": 40,
+        "DELAYED_RESCUE": 25,
+        "DELAYED_EVACUATION": 25,
+        "CRITICAL_RESCUE": 0,
+        "CRITICAL_FAILURE": 0
+      },
+      "injuryDeduction": {
+        "NONE": 0,
+        "MILD": 5,
+        "MODERATE": 10,
+        "SEVERE": 20,
+        "NOT_ASSESSED": 0
+      },
+      "companionDeduction": 5,
+      "ratings": [
+        {
+          "min": 90,
+          "label": "沉著應變"
+        },
+        {
+          "min": 70,
+          "label": "大致安全"
+        },
+        {
+          "min": 50,
+          "label": "有驚無險"
+        },
+        {
+          "min": 0,
+          "label": "需要再練習"
+        }
+      ]
     }
   },
   "presentation": {

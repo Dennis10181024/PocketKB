@@ -35,6 +35,8 @@ test('validation rejects duplicate keys, unknown references, untrusted URLs and 
     [pack=>{pack.decisions.find(row=>row.id==='door').options.find(row=>row.id==='elevator').class='correct';},/correct|risk_or_delay/i],
     [pack=>{pack.decisions[0].when={fact:'notARealFact',eq:true};},/Unknown|unavailable/i],
     [pack=>{pack.beats[0].after={beat:pack.beats[0].id,turns:1};},/cyclic/i],
+    [pack=>{delete pack.decisions.find(row=>row.id==='door').review.mistakes.elevator;},/Incomplete mistake analysis/i],
+    [pack=>{pack.review.scoring.ratings[3].min=1;},/descend to zero/i],
   ];
   for(const [change,error] of changes){
     const pack=readPack('fire-dorm.json');
@@ -90,15 +92,30 @@ for(const scenario of vectors.scenarios){
       const view=play(runtime,session,row.choices);
       verify(view.state,row.expected);
       const debrief=runtime.debrief(session);
-      assert.ok(debrief.result&&(debrief.turning||debrief.bestJudgment)&&debrief.sources.length);
+      assert.ok(debrief.result&&(debrief.mistakes||debrief.turning||debrief.bestJudgment)&&debrief.sources.length);
+      if(row.expected.score){
+        const log=runtime.records(session);
+        assert.deepEqual(debrief.score,row.expected.score);
+        assert.deepEqual(log.filter(turn=>turn.score).map(turn=>turn.score),[row.expected.score]);
+        assert.deepEqual(debrief.mistakes.map(item=>item.optionText),
+          log.filter(turn=>turn.optionClass!=='correct').map(turn=>turn.text));
+        assert.ok(debrief.mistakes.every(item=>item.problem&&item.risk&&item.betterText&&item.why&&item.sources.length));
+        assert.ok(debrief.goodDecisions.length<=3&&!Object.hasOwn(debrief,'timeline'));
+        if(debrief.turning)assert.ok(debrief.mistakes.some(item=>item.optionText===debrief.turning.optionText));
+        if(row.id==='reckless'&&scenario.file==='fire-dorm.json'){
+          const grab=debrief.mistakes.find(item=>item.topic==='補好滲煙的門縫');
+          assert.match(grab.actual,/燙傷/u);
+          assert.doesNotMatch(grab.actual,/小岑|浴室/u);
+          assert.equal(debrief.mistakes.length,row.choices.length);
+        }
+      }
       if(debrief.bestJudgment)assert.equal(debrief.turning,null);
       if(row.id==='downhill-assisted'){
         const log=runtime.records(session);
         assert.equal(log.filter(record=>record.fatal).length,1);
         assert.equal(log.find(record=>record.fatal).ending,null);
         assert.equal(debrief.downhillGood.length,2);
-        assert.ok(debrief.timeline.length>=4&&debrief.timeline.length<=6);
-        assert.ok(debrief.timeline.some(step=>step.action===debrief.turning.optionText));
+        assert.ok(debrief.mistakes.some(step=>step.optionText===debrief.turning.optionText));
       }
       if(row.id==='reckless'){
         assert.ok(view.state.injuries.some(item=>item.subject!=='player'));
@@ -139,6 +156,13 @@ for(const scenario of vectors.scenarios){
       assert.equal(restarted.state.clock,row.retry.clock);
       for(const [id,value] of Object.entries(row.retry.facts))assert.equal(restarted.state.facts[id],value);
       verify(play(runtime,session,row.resume).state,find(row.sameAs).expected);
+      if(Object.hasOwn(row.retry,'firstScore')){
+        const replay=runtime.debrief(session);
+        assert.equal(replay.firstScore,row.retry.firstScore);
+        assert.deepEqual(replay.score,find(row.sameAs).expected.score);
+        assert.deepEqual(runtime.records(session).filter(turn=>turn.score).map(turn=>[turn.attempt,turn.score.total]),
+          [[1,row.retry.firstScore],[2,replay.score.total]]);
+      }
       assert.ok(runtime.records(session).some(record=>record.attempt===1&&record.fatal));
       assert.ok(runtime.records(session).some(record=>record.attempt===2&&record.retryFrom));
     }else if(row.id==='shuffle'){

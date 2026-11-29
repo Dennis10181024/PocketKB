@@ -185,6 +185,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             review != null -> {
                 item {
                     (review["injury"] as? String)?.let { Text("本人傷勢｜$it", modifier = Modifier.testTag("choice_grade")) }
+                    Text(review.text("summary"))
+                    if (preferences.showScore) review["score"]?.obj()?.let { EscapeScore(it, review["firstScore"] as? Int) }
                     view?.get("lines").list().forEach { Text(it.toString()) }
                     SectionTitle("傷勢清單")
                     val injuries = review.rows("injuries")
@@ -193,23 +195,25 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         Text(pair.first+"｜"+pair.second+if (group.size > 1) "（${group.size} 次）" else "")
                     }
                     SectionTitle("演練回顧")
-                    Text(review.text("result"))
-                    Text(review.text("summary"))
                 }
-                item {
-                    val timeline = review.rows("timeline")
-                    if (timeline.isNotEmpty()) {
-                        SectionTitle("你的路徑與安全路徑")
-                        for ((index, step) in timeline.withIndex()) {
-                            Text("${index+1}　我的選擇｜"+step.text("action"))
-                            step.text("outcome").takeIf(String::isNotBlank)?.let { Text(it) }
-                            Text("較安全的做法｜"+step.text("safe"), style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.padding(start = 18.dp, bottom = 10.dp))
+                if (review.rows("mistakes").isNotEmpty()) item { SectionTitle("錯誤逐條解析") }
+                items(review.rows("mistakes")) { mistake ->
+                    SectionTitle(mistake.text("topic"))
+                    Text("我選了：「${mistake.text("optionText")}」")
+                    Text("哪裡有問題｜"+mistake.text("problem"))
+                    Text("可能導致｜"+mistake.text("risk"))
+                    (mistake["actual"] as? String)?.let { Text("本場記錄：$it") }
+                    Text("為什麼另一個做法較好｜「${mistake.text("betterText")}」 "+mistake.text("why"))
+                    mistake.rows("sources").forEach {
+                        TextButton(onClick = { uriHandler.openUri(it.text("url")) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(it.text("title"))
                         }
                     }
-                    review["bestJudgment"]?.obj()?.let {
-                        SectionTitle("本場最關鍵的正確判斷")
-                        Text("「"+it.text("optionText")+"」"+it.text("why"))
+                }
+                item {
+                    if (review.rows("goodDecisions").isNotEmpty()) {
+                        SectionTitle("做對的決定")
+                        review.rows("goodDecisions").forEach { Text(it.text("topic")+"｜"+it.text("why")) }
                     }
                     (review["companion"] as? String)?.let { Text(it) }
                     (review["copingWhy"] as? String)?.let {
@@ -222,8 +226,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         downhillGood.forEach { Text(it.toString()) }
                     }
                     val groups = listOf("做對的決定" to "good", "下次可以補上的" to "improvements", "這次的危險選擇與後果" to "dangers")
-                    for ((label, key) in groups) {
-                        if (key == "good" && timeline.isNotEmpty()) continue
+                    if ("mistakes" !in review) for ((label, key) in groups) {
                         val rows = review.rows(key)
                         if (rows.isEmpty()) continue
                         SectionTitle(label)
@@ -232,7 +235,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             for (field in listOf("why", "text", "outcome", "tip")) (row[field] as? String)?.let { Text(it) }
                         }
                     }
-                    review["turning"]?.obj()?.let {
+                    review["turning"]?.obj()?.takeIf { "mistakes" !in review || review.flag("fatalTurning") }?.let {
                         SectionTitle("關鍵轉折")
                         Text("「"+it.text("optionText")+"」")
                         Text(it.text("outcome"))
@@ -397,12 +400,30 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
 }
 
 @Composable
+private fun EscapeScore(score: PackObject, firstScore: Int?) {
+    var expanded by rememberSaveable(score.number("total"), firstScore) { mutableStateOf(false) }
+    SectionTitle("逃生評分")
+    Text("${score.number("total")} / 100 · ${score.text("rating")}", modifier = Modifier.testTag("choice_score"))
+    firstScore?.let { Text("首次分數 $it → 重來後分數 ${score.number("total")}") }
+    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(if (expanded) "收合計分明細" else "計分明細")
+    }
+    if (expanded) {
+        val decision = score.getValue("decision").obj()
+        val result = score.getValue("result").obj()
+        Text("決策品質 ${decision.number("points")} / ${decision.number("max")}｜正確 ${decision.number("correct")} 題、不完整 ${decision.number("partial")} 題、錯誤 ${decision.number("wrong")} 題、未作答 ${decision.number("unanswered")} 題。正確給全分、不完整給半分。")
+        Text("結果 ${result.number("points")} / ${result.number("max")}｜結局基礎 ${result.number("base")} 分、本人傷勢扣 ${result.number("injuryDeduction")} 分、同伴傷勢扣 ${result.number("companionDeduction")} 分。此項最低為 0 分。")
+    }
+}
+
+@Composable
 private fun ImmersiveSettings(value: ChoiceImmersiveSettings, onChange: (ChoiceImmersiveSettings) -> Unit) {
     val toggles = listOf(
         "播放環境音" to (value.audio to value.copy(audio = !value.audio)),
         "觸覺提示" to (value.haptic to value.copy(haptic = !value.haptic)),
         "正式實驗模式" to (value.formal to value.copy(formal = !value.formal)),
         "正式實驗可開啟知識庫" to (value.knowledge to value.copy(knowledge = !value.knowledge)),
+        "顯示逃生評分" to (value.showScore to value.copy(showScore = !value.showScore)),
     )
     for ((label, setting) in toggles) FilterChip(selected = setting.first, onClick = { onChange(setting.second) },
         label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))

@@ -432,10 +432,11 @@ internal class ChoiceRuntime(
             "hazards" to settled.turn.hazards, "actionLines" to settled.actionLines, "impacts" to settled.impacts,
             "delays" to state.rows("delays").drop(before.rows("delays").size))
         data.append("history", row + ("before" to before))
+        val score = if (state["ending"] != null && scoring != null) mapOf("score" to escapeScore(state, data.rows("history"))) else emptyMap()
         data.append("log", row + mapOf("packDigest" to pack.digest, "evaluatorVersion" to 1, "requestId" to input.inputId,
             "observationTimeMs" to input.observationTimeMs, "backgroundTimeMs" to input.backgroundTimeMs,
             "bufferEndedAtMs" to input.bufferEndedAtMs,
-            "fallback" to null, "retryFrom" to data["retryFrom"], "events" to state.rows("events").drop(before.rows("events").size)))
+            "fallback" to null, "retryFrom" to data["retryFrom"], "events" to state.rows("events").drop(before.rows("events").size)) + score)
         data["state"] = state
         data["lines"] = settled.lines.ifEmpty { listOf(narration(Context(state, settled.turn).pick(presentation.rows("idle"))!!.text("narration"))) }
         data["order"] = if (state["ending"] == null) order(decisions.getValue(state.text("decisionId"))) else emptyList<String>()
@@ -456,13 +457,50 @@ internal class ChoiceRuntime(
         val outcomes = events.map { event ->
             val text = event.text("outcome")
             val extra = event.rows("injuries").map { it.text("label") }.filterNot(text::contains)
-            text.removeSuffix("。") + (if (extra.isNotEmpty()) "（本回合傷勢："+extra.joinToString("、")+"）" else "") + "。"
+            val line = text.removeSuffix("。") + (if (extra.isNotEmpty()) "（本回合傷勢："+extra.joinToString("、")+"）" else "")
+            if (line.trimEnd('」', '』').lastOrNull() in listOf('。', '！', '？')) line else "$line。"
         }
         val review = impact.getValue("review").obj()
         return mapOf("at" to impact["at"], "decisionId" to row["decisionId"], "optionId" to row["optionId"],
             "eventId" to impact["id"], "optionText" to row["text"], "eventIds" to events.map { it["id"] },
             "outcome" to outcomes.distinct().joinToString(""), "tip" to review["tip"], "principleId" to review["principleId"],
             "sourceIds" to events.flatMap { it.getValue("sourceIds").list() }.distinct())
+    }
+
+    private val scoring = rules.getValue("review").obj()["scoring"]?.obj()
+
+    private fun escapeScore(state: PackObject, history: List<PackObject>): PackObject {
+        val config = checkNotNull(scoring)
+        val ending = state.getValue("ending").obj()
+        val main = decisions.keys.filterNot(downhillNodes::contains)
+        val classes = main.map { id -> history.firstOrNull { it["decisionId"] == id }?.get("optionClass") }
+        val correct = classes.count { it == "correct" }
+        val partial = classes.count { it == "partial" }
+        val wrong = classes.count { it == "misconception" || it == "risk_or_delay" }
+        val questions = main.size
+        val points = ((correct * 2 + partial) * config.number("decisionMax") + questions) / (2 * questions)
+        val base = config.getValue("endingBase").obj().number(ending.text("type"))
+        val injuryDeduction = config.getValue("injuryDeduction").obj().number(ending.text("injury"))
+        val injuredCompanions = state.rows("injuries").filter { it["subject"] != "player" }.map { it["subject"] }.distinct().size
+        val companionDeduction = injuredCompanions * config.number("companionDeduction")
+        val result = (base - injuryDeduction - companionDeduction).coerceAtLeast(0)
+        val total = points + result
+        return mapOf("total" to total, "rating" to config.rows("ratings").first { total >= it.number("min") }["label"],
+            "decision" to mapOf("points" to points, "max" to config["decisionMax"], "questions" to questions,
+                "correct" to correct, "partial" to partial, "wrong" to wrong, "unanswered" to (questions-correct-partial-wrong)),
+            "result" to mapOf("points" to result, "max" to config["resultMax"], "base" to base,
+                "injuryDeduction" to injuryDeduction, "companionDeduction" to companionDeduction, "injuredCompanions" to injuredCompanions))
+    }
+
+    private fun mistakeAnalysis(history: List<PackObject>): List<PackObject> = history.filter { it["optionClass"] != "correct" }.map { row ->
+        val decision = decisions.getValue(row.text("decisionId"))
+        val review = decision.getValue("review").obj()
+        val correct = decision.rows("options").first { it["class"] == "correct" }
+        val actual = row.rows("impacts").firstOrNull { it.flag("direct") }?.let { directReview(row, it)["outcome"] }
+        review.getValue("mistakes").obj().getValue(row.text("optionId")).obj() +
+            mapOf("topic" to review["topic"], "optionText" to row["text"], "actual" to actual,
+                "betterText" to correct["text"], "why" to review["why"],
+                "sources" to correct.getValue("sourceIds").list().map { sources.getValue(it as String) })
     }
 
     fun debrief(session: Session): PackObject {
@@ -541,11 +579,6 @@ internal class ChoiceRuntime(
             delays.firstOrNull()?.let { "最早因"+it+"造成延誤" }, worst?.text("label")?.let { "過程中出現"+it })
         val sourceIds = (dangers+improvements+good).flatMap { it.getValue("sourceIds").list() } +
             ((pointImpact?.get("sourceIds") ?: point?.get("sourceIds")) as? List<*>).orEmpty()
-        val timeline = if (history.size <= 5) history.toMutableList() else (history.take(2) + history.takeLast(3)).toMutableList()
-        if (history.size > 5 && point != null && !clean && point["decisionId"] !in downhillNodes && point !in timeline) {
-            timeline[2] = point
-            timeline.sortBy { history.indexOf(it) }
-        }
         val companion = rules.getValue("review").obj()["companion"]?.obj()
         val copingDecision = companion?.let { cue -> decisions.values.firstOrNull { row ->
             row["id"] !in downhillNodes && row.rows("options").first { it["class"] == "correct" }.rows("steps")
@@ -556,20 +589,29 @@ internal class ChoiceRuntime(
             "companion" to companion?.takeIf { history.any { row -> row["decisionId"] == copingDecision?.get("id") } }
                 ?.let { it[if (it.text("principleId") in state.getValue("met").obj()) "safe" else "unsafe"] },
             "copingWhy" to companion?.takeIf { history.any { row -> row["decisionId"] == copingDecision?.get("id") } }?.let {
-                actions.getValue("principle").getValue(it.text("principleId")).getValue("review").obj()["why"]
+                it["why"] ?: actions.getValue("principle").getValue(it.text("principleId")).getValue("review").obj()["why"]
             },
-            "timeline" to timeline.map { row -> mapOf("action" to row["text"],
-                "safe" to decisions.getValue(row.text("decisionId")).rows("options").first { it["class"] == "correct" }["text"],
-                "outcome" to (row.rows("impacts").firstOrNull { it.flag("direct") }?.get("outcome")
-                    ?: row.getValue("actionLines").list().firstOrNull() ?: "")) } +
-                mapOf("action" to type, "safe" to "安全路徑會先避開造成受困或延誤的選擇。", "outcome" to ""),
             "downhillGood" to downhillGood)
+        val analysis = if (scoring == null) emptyMap() else {
+            val records = data.rows("log")
+            val score = records.lastOrNull { it["attempt"] == data["attempt"] && it["score"] != null }?.get("score")
+            val firstScore = if (data.number("attempt") > 1) {
+                records.firstOrNull { it["attempt"] == 1 && it["score"] != null }?.get("score")?.obj()?.get("total")
+            } else null
+            val goodDecisions = history.filter { it["optionClass"] == "correct" && it["decisionId"] !in downhillNodes }
+                .map { it.text("decisionId") }.distinct().take(3).map {
+                    decisions.getValue(it).getValue("review").obj().filterKeys { key -> key == "topic" || key == "why" }
+                }
+            mapOf("mistakes" to mistakeAnalysis(history), "goodDecisions" to goodDecisions, "fatalTurning" to (point?.flag("fatal") == true),
+                "score" to (score ?: escapeScore(state, history)), "firstScore" to firstScore)
+        }
         return mapOf("attempt" to data["attempt"], "type" to type, "injury" to grade, "injuries" to injuries, "delays" to delays,
             "result" to result, "summary" to if (parts.isNotEmpty()) parts.joinToString("，").removeSuffix("。")+"。" else summary ?: "本場未記錄傷勢或延誤。",
             "good" to good, "improvements" to improvements, "encountered" to history.map { it["decisionId"] }.distinct(), "dangers" to dangers,
-            "turning" to if (clean) null else turning, "sources" to sourceIds.distinct().map { sources.getValue(it as String) },
+            "turning" to if (clean) null else turning,
+            "sources" to sourceIds.distinct().map { sources.getValue(it as String) },
             "reflection" to (point?.text("decisionId")?.let { decisions[it]?.get("reflectionPrompt") }
-                ?: rules.getValue("review").obj()["reflectionPrompt"]), "canRetry" to (point != null)) + immersive
+                ?: rules.getValue("review").obj()["reflectionPrompt"]), "canRetry" to (point != null)) + immersive + analysis
     }
 
     fun retry(session: Session): PackObject {

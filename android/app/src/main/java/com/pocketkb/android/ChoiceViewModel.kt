@@ -43,6 +43,7 @@ internal data class ChoiceScreenState(
 internal data class ChoiceImmersiveSettings(
     val audio: Boolean = true, val haptic: Boolean = true, val buffer: Int = 3,
     val formal: Boolean = false, val retries: Int = 1, val knowledge: Boolean = false,
+    val showScore: Boolean = true,
 )
 
 internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
@@ -78,6 +79,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 readingPreferences.getBoolean("audio", true), readingPreferences.getBoolean("haptic", true),
                 readingPreferences.getInt("buffer", 3).coerceIn(0, 8), readingPreferences.getBoolean("formal", false),
                 readingPreferences.getInt("retries", 1).coerceIn(1, 3), readingPreferences.getBoolean("knowledge", false),
+                showScore = readingPreferences.getBoolean("showScore", true),
             )
             mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast, immersive = immersive)
             val saved = dao.choiceResume() ?: return@execute
@@ -123,7 +125,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     fun setImmersive(value: ChoiceImmersiveSettings) {
         readingPreferences.edit().putBoolean("audio", value.audio).putBoolean("haptic", value.haptic)
             .putInt("buffer", value.buffer).putBoolean("formal", value.formal).putInt("retries", value.retries)
-            .putBoolean("knowledge", value.knowledge).apply()
+            .putBoolean("knowledge", value.knowledge).putBoolean("showScore", value.showScore).apply()
         mutableState.update { it.copy(immersive = value) }
     }
     fun start() = execute {

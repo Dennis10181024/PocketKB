@@ -1887,7 +1887,21 @@
           "effect": {},
           "narration": "option_pack_rescuer"
         }
-      ]
+      ],
+      "review": {
+        "topic": "回應門外救援",
+        "why": "立刻回應房號和人數能讓消防員定位，留在房內等待核對與指示。",
+        "mistakes": {
+          "wait_rescuer": {
+            "problem": "等人再喊才回答，錯過第一個定位機會。",
+            "risk": "消防員可能無法立刻確認房裡有人，需要再呼喊或查找。"
+          },
+          "pack_rescuer": {
+            "problem": "先收拾物品，擱下消防員正在等的回應。",
+            "risk": "搜尋可能往下一間移動，救援需要折返。"
+          }
+        }
+      }
     },
     {
       "id": "door",
@@ -1978,7 +1992,25 @@
           "narration": "option_close_only",
           "missingStep": "關門後也要明確提醒小岑留在房內，避免她再開門。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "隔開走廊的煙",
+        "why": "把門關緊能阻隔煙霧，叫小岑退到房內能避免門再次打開。",
+        "mistakes": {
+          "peek": {
+            "problem": "為了看清逃生方向，先打開了原本能隔煙的門。",
+            "risk": "走廊的煙可能流入房內，讓原本能待救的位置變差。"
+          },
+          "elevator": {
+            "problem": "亮燈只能顯示電梯仍通電，不能證明火場中可以搭乘。",
+            "risk": "電梯可能停在樓層間，煙霧也可能進入轎廂。"
+          },
+          "close_only": {
+            "problem": "關門後等小岑自行反應，少了請她離開門邊的提醒。",
+            "risk": "她仍可能把門打開，讓走廊的煙再進來。"
+          }
+        }
+      }
     },
     {
       "id": "roommate",
@@ -2069,7 +2101,25 @@
           "narration": "option_warn_only",
           "missingStep": "勸阻後可和小岑一起確認房號，讓她有一件具體的事可做。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "接住同伴的焦急",
+        "why": "先阻止開門，再分派安全的工作，既維持隔煙也讓同伴有事可做。",
+        "mistakes": {
+          "open_together": {
+            "problem": "為了叫醒隔壁的人，讓兩人一起靠近開著的門。",
+            "risk": "煙會從縫隙進房，門邊的兩人最先接觸。"
+          },
+          "bathroom": {
+            "problem": "移入浴室，放棄了較容易從房間對外聯絡的位置。",
+            "risk": "煙可能沿門縫進入浴室，消防員也較難從窗邊確認兩人的位置。"
+          },
+          "warn_only": {
+            "problem": "勸住了小岑，但少了能安全替她分擔焦慮的具體任務。",
+            "risk": "小岑可能仍一心想找隔壁學姊，門邊的壓力沒有解除。"
+          }
+        }
+      }
     },
     {
       "id": "report",
@@ -2197,7 +2247,25 @@
           "narration": "option_partial_call",
           "missingStep": "報出地址和人數後，再補上樓層房號和走廊的煙況。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "一次報清受困資訊",
+        "why": "讓接線員知道在何處、幾人受困和現場煙況，才能把資訊交給救援人員。",
+        "mistakes": {
+          "signal_only": {
+            "problem": "把第一時間的通報交給樓下還未確認能接收訊號的人。",
+            "risk": "救援端可能收不到房號、人數和煙況。"
+          },
+          "pack_first": {
+            "problem": "證件和房卡的準備排在求救前。",
+            "risk": "消防員較晚知道受困位置，房裡的煙可能持續增加。"
+          },
+          "partial_call": {
+            "problem": "電話打通了，卻少報房號和走廊煙況。",
+            "risk": "接線員需要再問，救援人員才知道要從哪裡找人。"
+          }
+        }
+      }
     },
     {
       "id": "seal",
@@ -2291,7 +2359,25 @@
           "narration": "option_close_again",
           "missingStep": "房門關緊後，可用手邊的布塞住門縫，減少煙滲入。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "補好滲煙的門縫",
+        "why": "維持房門緊閉，用手邊的布遮住仍有煙滲入的縫隙。",
+        "mistakes": {
+          "grab_handle": {
+            "problem": "未確認門把溫度就直接用手握住。",
+            "risk": "手可能被高溫燙傷，影響握持手機或處理布料。"
+          },
+          "reopen": {
+            "problem": "重新開門找焦味，破壞了原本的隔煙。",
+            "risk": "門外的煙可能一下湧進來，失去剛建立的隔煙空間。"
+          },
+          "close_again": {
+            "problem": "把門拉緊了，卻仍留著煙能穿過的縫隙。",
+            "risk": "煙霧可能沿門底持續滲入。"
+          }
+        }
+      }
     },
     {
       "id": "window",
@@ -2381,7 +2467,25 @@
           "narration": "option_look_window",
           "missingStep": "確認窗外狀況後，可在安全窗內揮衣或呼救，補上對外示意。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "從室內讓救援看見",
+        "why": "先辨識窗邊的煙況，留在有支撐的室內示意，能提供位置又避開墜落。",
+        "mistakes": {
+          "climb_out": {
+            "problem": "窗外架子不是站立平台，揮手時更難維持重心。",
+            "risk": "外側支撐晃動或滑脫時，可能重傷且難以自行回房。"
+          },
+          "jump_out": {
+            "problem": "把下方平台當作落腳點，無法控制落地的高度與力道。",
+            "risk": "墜落可能造成重傷，救援也要另外定位平台上的人。"
+          },
+          "look_window": {
+            "problem": "確認窗外狀況後，少做了讓外面認出房間的動作。",
+            "risk": "樓下的人即使在看，也可能無法辨識受困的是哪一扇窗。"
+          }
+        }
+      }
     },
     {
       "id": "contact",
@@ -2490,7 +2594,25 @@
           "narration": "option_keep_room",
           "missingStep": "留在房間且省電後，仍需補報房號並保持電話暢通。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "維持消防聯絡",
+        "why": "補上 503 房號並保持通話，接線員或消防人員才能聯繫並確認位置。",
+        "mistakes": {
+          "phone_only": {
+            "problem": "關機後，接線員和消防員無法再聯絡這支手機。",
+            "risk": "救援可能需要再次搜尋或確認房號，增加等待時間。"
+          },
+          "bathroom_phone": {
+            "problem": "跑到浴室反覆重撥，讓自己離開較容易示意的窗邊。",
+            "risk": "通話可能中斷，救援者也難從外面確認位置。"
+          },
+          "keep_room": {
+            "problem": "省電保留了回撥機會，卻少了主動補報房號和維持通話。",
+            "risk": "派遣端可能一直等不到漏掉的定位資訊。"
+          }
+        }
+      }
     },
     {
       "id": "wait",
@@ -2577,7 +2699,25 @@
           "narration": "option_stay_still",
           "missingStep": "等候時也應確認房門關緊，減少濃煙進入。"
         }
-      ]
+      ],
+      "review": {
+        "topic": "保留隔煙與接應位置",
+        "why": "留在關門後的房內，辨識門外救援訊號，能維持隔煙並準備接應。",
+        "mistakes": {
+          "bathroom_wait": {
+            "problem": "期待走廊煙自己散去，移入較難對外定位的浴室。",
+            "risk": "視線被遮住、室內訊號不易確認，可能需要更久才被找到。"
+          },
+          "walk_smoke": {
+            "problem": "把牆當成路標，直接走入看不清的濃煙區。",
+            "risk": "可能失去方向、吸入更多煙霧，難以自行走回房內。"
+          },
+          "stay_still": {
+            "problem": "注意到門外可能有人，但沒有維持關門隔煙的安排。",
+            "risk": "若門仍未關緊，等候時煙可能繼續進入房內。"
+          }
+        }
+      }
     },
     {
       "id": "elevator_d1",
@@ -2643,7 +2783,21 @@
           "effect": {},
           "narration": "elevator_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "電梯停住後的定位",
+        "why": "轎廂通話能讓外面知道停在哪裡和是否有煙，救援前需留在有支撐的位置。",
+        "mistakes": {
+          "elevator_d1_myth": {
+            "problem": "收起手機等外面主動聯繫，沒有先讓人知道電梯停住。",
+            "risk": "救援端可能不知道哪個轎廂需要協助。"
+          },
+          "elevator_d1_risk": {
+            "problem": "扳門再探身時，無法知道門外是否對齊樓板。",
+            "risk": "可能碰到井道或掉落到轎廂外。"
+          }
+        }
+      }
     },
     {
       "id": "elevator_d2",
@@ -2709,7 +2863,21 @@
           "effect": {},
           "narration": "elevator_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "更新轎廂內的情況",
+        "why": "回報兩人的狀態能讓救援掌握是否需要優先處理，留在轎廂也能避免井道危險。",
+        "mistakes": {
+          "elevator_d2_myth": {
+            "problem": "手邊有通訊工具卻改成等門外有人，少了更新受困狀況。",
+            "risk": "救援人員可能不知道有幾人受困或是否需要醫療協助。"
+          },
+          "elevator_d2_risk": {
+            "problem": "中斷求救又把手伸到沒有確認的門外。",
+            "risk": "外界可能失去聯絡，手也可能受門板或轎廂移動所傷。"
+          }
+        }
+      }
     },
     {
       "id": "jump_d1",
@@ -2772,7 +2940,21 @@
           "effect": {},
           "narration": "jump_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "跌落後先讓救援找到",
+        "why": "先穩住姿勢，再用手機說出位置，有助定位且避免不必要的移動。",
+        "mistakes": {
+          "jump_d1_myth": {
+            "problem": "忙著拍地、揮動袖口，沒有用手邊電話說出所在處。",
+            "risk": "樓下的人可能聽得到聲音，卻無法知道人在平台哪一側。"
+          },
+          "jump_d1_risk": {
+            "problem": "拖動已受傷的腳，還往平台外側靠近。",
+            "risk": "受傷部位可能加重，也可能再次失去平衡。"
+          }
+        }
+      }
     },
     {
       "id": "jump_d2",
@@ -2835,7 +3017,21 @@
           "effect": {},
           "narration": "jump_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在平台內回報方位",
+        "why": "維持原位並用聲音補上方向，能讓救援在知道位置後接近。",
+        "mistakes": {
+          "jump_d2_myth": {
+            "problem": "期待樓下的人先找到聯絡方式，沒有直接回應位置。",
+            "risk": "搜尋人員可能無法靠現有線索找到平台上的人。"
+          },
+          "jump_d2_risk": {
+            "problem": "在受傷後撐起身體並往邊緣挪動。",
+            "risk": "疼痛或無力可能讓身體失穩，進一步受傷。"
+          }
+        }
+      }
     },
     {
       "id": "climb_window_d1",
@@ -2898,7 +3094,21 @@
           "effect": {},
           "narration": "climb_window_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在外架上停止換支點",
+        "why": "先維持可靠的支撐，再用聲音求助，能避免伸手時重心偏移。",
+        "mistakes": {
+          "climb_window_d1_myth": {
+            "problem": "為找宿舍電話分手操作手機，減少了手能提供的支撐。",
+            "risk": "在狹窄外架上可能因重心移動而失去平衡。"
+          },
+          "climb_window_d1_risk": {
+            "problem": "把重量交給已經晃動的支撐點。",
+            "risk": "支撐若滑脫，可能進一步跌落。"
+          }
+        }
+      }
     },
     {
       "id": "climb_window_d2",
@@ -2961,7 +3171,21 @@
           "effect": {},
           "narration": "climb_window_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "回報受困時的身體狀態",
+        "why": "維持能支撐的位置，用聲音回報手腳狀態，能讓救援判斷怎麼接近。",
+        "mistakes": {
+          "climb_window_d2_myth": {
+            "problem": "揮手等小岑看過來，少說了需要支撐或已受傷的狀況。",
+            "risk": "同伴可能看到有人，仍不知道要向救援端補報什麼。"
+          },
+          "climb_window_d2_risk": {
+            "problem": "勉強攀上高過肩膀的窗緣，需離開仍能支撐的位置。",
+            "risk": "手腳失力時可能再次墜落。"
+          }
+        }
+      }
     },
     {
       "id": "smoke_d1",
@@ -3024,7 +3248,21 @@
           "effect": {},
           "narration": "smoke_d1_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "能見度不足時回報最後位置",
+        "why": "停下摸索並回報最後認得的位置，能縮小搜救範圍。",
+        "mistakes": {
+          "smoke_d1_myth": {
+            "problem": "沿聲音移動，卻沒有確定聲音來自哪一個位置。",
+            "risk": "可能因混淆聲音方向而偏離最後可辨認處。"
+          },
+          "smoke_d1_risk": {
+            "problem": "把看不見的走道深處當作逃生方向。",
+            "risk": "越往內走越可能失去方向，並增加煙霧暴露。"
+          }
+        }
+      }
     },
     {
       "id": "smoke_d2",
@@ -3087,7 +3325,21 @@
           "effect": {},
           "narration": "smoke_d2_risk"
         }
-      ]
+      ],
+      "review": {
+        "topic": "在煙中保持對外聯絡",
+        "why": "維持能辨識的位置並持續通報，救援比較有機會找到人。",
+        "mistakes": {
+          "smoke_d2_myth": {
+            "problem": "為保留電力停止回報，把定位交給對方先聯絡。",
+            "risk": "煙況變化或手機失去訊號前，可能沒把位置送出去。"
+          },
+          "smoke_d2_risk": {
+            "problem": "掛斷求救再站起來走向更深的煙。",
+            "risk": "煙霧暴露可能加重，外界也可能失去即時定位資訊。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -3869,8 +4121,47 @@
     "reflectionPrompt": "如果換成租屋處，我能說出哪些位置資訊，讓消防員知道要找哪間房？",
     "companion": {
       "principleId": "reassure",
-      "safe": "小岑點點頭：「好，我先不開門，跟你一起確認房號。」",
-      "unsafe": "小岑仍握著門把：「可是隔壁的人怎麼辦？」"
+      "safe": "小岑點點頭：「我留在房裡，可以先傳訊息提醒隔壁的人。」",
+      "unsafe": "小岑仍握著門把：「可是隔壁的人怎麼辦？」",
+      "why": "承認小岑擔心隔壁的人，並安排她在房內傳訊息，讓她有能做的事，也讓兩人遠離門邊的煙。"
+    },
+    "scoring": {
+      "decisionMax": 60,
+      "resultMax": 40,
+      "endingBase": {
+        "SAFE_RESCUE": 40,
+        "SELF_EVACUATION": 40,
+        "DELAYED_RESCUE": 25,
+        "DELAYED_EVACUATION": 25,
+        "CRITICAL_RESCUE": 0,
+        "CRITICAL_FAILURE": 0
+      },
+      "injuryDeduction": {
+        "NONE": 0,
+        "MILD": 5,
+        "MODERATE": 10,
+        "SEVERE": 20,
+        "NOT_ASSESSED": 0
+      },
+      "companionDeduction": 5,
+      "ratings": [
+        {
+          "min": 90,
+          "label": "沉著應變"
+        },
+        {
+          "min": 70,
+          "label": "大致安全"
+        },
+        {
+          "min": 50,
+          "label": "有驚無險"
+        },
+        {
+          "min": 0,
+          "label": "需要再練習"
+        }
+      ]
     }
   },
   "presentation": {
