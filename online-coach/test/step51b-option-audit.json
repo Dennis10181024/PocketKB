@@ -175,22 +175,22 @@
     "tone": "中立"
   },
   "reassure_peer": {
-    "text": "我說：「我知道你想提醒人。留在桌下，幫我聽指示。」",
+    "text": "我說：「隔壁我也擔心。留桌下，幫我聽老師在說什麼。」",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "wait_peer": {
-    "text": "我叫小維起身、走到門邊、扶住門框，再等候老師明確回應。",
+    "text": "我請小維起身、扶著門框等老師回話，再代班上向隔壁喊。",
     "visibleActions": 4,
     "tone": "中立"
   },
   "watch_door": {
-    "text": "我同意他的想法，帶他一起到門邊查看走廊的情況。",
+    "text": "我帶小維一起去後門查看，早點弄清隔壁班要不要幫忙。",
     "visibleActions": 2,
     "tone": "果斷"
   },
   "stop_peer": {
-    "text": "我喝令小維回到桌下，接著留在原地觀察他的反應。",
+    "text": "我大聲叫小維縮回桌下，免得他為了找人走到門邊。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -250,17 +250,17 @@
     "tone": "果斷"
   },
   "join_class": {
-    "text": "我找到本班老師，回到原班位置等候。",
+    "text": "我回自己班的隊伍，站在老師看得到的位置。",
     "visibleActions": 2,
     "tone": "中立"
   },
   "join_other_class": {
-    "text": "我先去朋友班上，站到他們隊尾等點名。",
+    "text": "我跟認識的人排隊，請他們老師幫忙登記。",
     "visibleActions": 1,
     "tone": "中立"
   },
   "retrieve_phone": {
-    "text": "我立刻離隊回教室拿手機，再趕回操場。",
+    "text": "我跑回教室拿手機，再回操場讓家裡知道我在哪。",
     "visibleActions": 3,
     "tone": "果斷"
   },
@@ -270,12 +270,12 @@
     "tone": "果斷"
   },
   "wait_roll": {
-    "text": "我先和同學核對名單，等老師再叫一次。",
+    "text": "我先跟同學對名單，等叫第二次再回答。",
     "visibleActions": 1,
     "tone": "中立"
   },
   "go_back_after_roll": {
-    "text": "我離開隊伍去找小維，找到後再一起回來回報。",
+    "text": "我先離開隊伍找小維，帶他回來讓老師一次點到。",
     "visibleActions": 3,
     "tone": "果斷"
   },

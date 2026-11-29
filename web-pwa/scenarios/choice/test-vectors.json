@@ -1789,7 +1789,7 @@
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "75b9d77bbc2d1ae72cfb46cff2eca1a5a5676fea64f342ff44fe67dc0bd0cfe4",
+      "packSha256": "3f94b1dea778131c8890bb29a471adede83cefcb9e6c72f381f3d8d69c08c88e",
       "cases": [
         {
           "id": "all-correct",

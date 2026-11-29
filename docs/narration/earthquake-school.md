@@ -1,202 +1,101 @@
 ﻿# 學校地震旁白工作表
 
-**草稿，待人工審查。** 保留核心句，供 Claude 手寫。每列是一個正式 key，改寫時維持結算資料與引用關係。
+**草稿，待人工審查。** 每列對應一個旁白鍵，改寫時維持結算資料與引用關係。
 
 觸發欄列出資料節點與條件所在路徑。同回合欄前 6 名依狀態圖中共同結算的次數排序，次數並非真人資料。開場、觀察和單獨問同伴通常獨立顯示。字數不計空白與標點。
 
 | key | 角色 | 何時觸發 | 同回合常出現 | 目前內容 | 目標字數 |
 | --- | --- | --- | --- | --- | --- |
-| `opening` | opening | initial（initial） | — | 上午上課，我坐在教室裡抄講義，同班的小維就在我隔壁。椅腳突然刮過地板，桌面上的東西也跟著往一側滑動，我這才感覺腳下正一陣一陣地晃。老師的聲音剛傳過來，就被桌椅碰撞和窗邊的聲音蓋掉。小維轉頭看我，前後幾排的同學還來不及離開座位。（103 字）<br>上午第二節課，我和同班的小維坐在相鄰的桌子旁。原本只聽得見老師的聲音，腳下卻忽然一晃，桌椅碰撞的聲音由後排一路傳到窗邊。我捏著桌緣，感覺它在指尖下移動，才發現整間教室都在搖。老師還在前面說話，小維就在我身旁，周圍同學都還在座位附近。（105 字） | 100–160 |
-| `principle_cover` | action | cover（catalog.principles.0.normal） [{"when":{"fact":"shaking","eq":true}}] | `peer_proposal` | 我縮到桌下，抓住桌腳。（9 字）<br>桌腳晃得厲害，我趴低身子握住它。（14 字） | 10–35 |
-| `option_cover_only` | action | cover（catalog.principles.0.cases.0.result） [{"when":{"fact":"shaking","eq":true}},{"when":{"has":{"set":"turnCues","id":"no_grip"}}}]<br>main → cover_only（decisions.0.options.3） [{"when":{"clock":{"eq":0}}}] | `peer_proposal` | 我縮到桌下。（5 字）<br>我的頭暫時有桌面遮住。（10 字） | 10–35 |
-| `principle_stop_npc` | action | stop_npc（catalog.principles.1.normal） | `aftershock_event`、`still_no_cover`、`principle_reassure`、`principle_wait` | 小維縮回跨向走道的腳。（10 字）<br>小維聽到我的話，把腳收回桌邊。（13 字） | 10–35 |
-| `principle_reassure` | action | reassure（catalog.principles.2.normal） | `aftershock_event`、`principle_stop_npc`、`principle_wait`、`still_no_cover` | 小維聽完，把手放回桌腳。（10 字）<br>小維點點頭，沒有離開我身邊。（12 字） | 10–35 |
-| `principle_wait` | action | wait（catalog.principles.3.normal） | `aftershock_event`、`principle_reassure`、`principle_stop_npc`、`still_no_cover` | 我留在原處，聽著桌椅的聲音慢下來。（15 字）<br>我沒有往門邊移動。（8 字） | 10–35 |
-| `principle_aftershock_cover` | action | aftershock_cover（catalog.principles.4.normal） [{"when":{"fact":"aftershock","eq":true}}] | `route_ready` | 我再次低下身子，穩住桌腳。（11 字）<br>桌子滑動，我護住頭頸並抓住桌腳。（14 字） | 10–35 |
-| `principle_head` | action | head（catalog.principles.5.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_orderly`、`principle_stairs` | 我護著頭頸跟上隊伍。（9 字）<br>我遮護頭部，視線留在樓梯。（11 字） | 10–35 |
-| `principle_orderly` | action | orderly（catalog.principles.6.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_stairs`、`principle_head` | 我和前方同學留著距離。（10 字）<br>我沿著方向走，沒有擠向前面。（12 字） | 10–35 |
-| `principle_stairs` | action | stairs（catalog.principles.7.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_orderly`、`principle_head` | 我跟著班級從樓梯下樓。（10 字）<br>老師的隊伍沿這側樓梯往下，我也跟上。（16 字） | 10–35 |
-| `principle_open_area` | action | open_area（catalog.principles.8.normal） | `assembly_event` | 我避開外牆和垂落的電線，往開闊處走。（16 字）<br>我繞過電線垂落的位置，走到操場空地。（16 字） | 10–35 |
-| `principle_stay_group` | action | stay_group（catalog.principles.9.normal） | `gather` | 我留在班級指定位置。（9 字）<br>我走到自己的隊伍旁，保持在老師視線內。（17 字） | 10–35 |
-| `principle_roll_call` | action | roll_call（catalog.principles.10.normal） | `end_delayed_exit`、`end_safe_exit` | 我回應自己的名字，說明同伴的位置。（15 字）<br>老師叫到我時，我回應並說小維在哪裡。（16 字） | 10–35 |
-| `jump_window_d1_ok` | action | jump_window_d1_ok（catalog.principles.11.normal）<br>jump_window_d1 → jump_window_d1_ok（decisions.7.options.0） | — | 我維持原姿勢，喊出自己在教室窗下。（15 字） | 10–35 |
-| `jump_window_d2_ok` | action | jump_window_d2_ok（catalog.principles.12.normal）<br>jump_window_d2 → jump_window_d2_ok（decisions.8.options.0） | `jump_window_assisted`、`end_jump_window_fatal` | 我留在原地，向外回報身體疼痛的情況。（16 字） | 10–35 |
-| `elevator_d1_ok` | action | elevator_d1_ok（catalog.principles.13.normal）<br>elevator_d1 → elevator_d1_ok（decisions.9.options.0） | — | 我按對講鈕、喊求救，再報這部電梯位置。（16 字） | 10–35 |
-| `elevator_d2_ok` | action | elevator_d2_ok（catalog.principles.14.normal）<br>elevator_d2 → elevator_d2_ok（decisions.10.options.0） | `elevator_assisted`、`end_jump_window_fatal` | 我留在轎廂內，向外回報人和位置。（14 字） | 10–35 |
-| `wire_d1_ok` | action | wire_d1_ok（catalog.principles.15.normal）<br>wire_d1 → wire_d1_ok（decisions.11.options.0） | — | 我喊大家退開，請老師通報電線和位置。（16 字） | 10–35 |
-| `wire_d2_ok` | action | wire_d2_ok（catalog.principles.16.normal）<br>wire_d2 → wire_d2_ok（decisions.12.options.0） | `wire_assisted`、`end_jump_window_fatal` | 我維持原姿勢，用聲音向老師報平安。（15 字） | 10–35 |
-| `hazard_rush_open` | consequence | rush_open（catalog.hazards.0.normal） [{"when":{"fact":"shaking","eq":true}}] | `aftershock_event`、`peer_wrist`、`still_no_cover`、`no_cover`、`peer_proposal` | 門框旁的物品掉下來，擦過我手臂。（14 字）<br>我離開桌邊，一件掉落的物品擦到手臂。（16 字） | 20–70 |
-| `rush_later` | consequence | rush_open（catalog.hazards.0.cases.0.result） [{"when":{"fact":"shaking","eq":true}},{"when":{"fact":"aftershock","eq":true}}] | `route_ready` | 地板再次晃動，滑過來的桌子撞上我的小腿。（18 字）<br>我往門邊走，桌腳移位撞到腿，落腳時一陣痛。（18 字） | 20–70 |
-| `hazard_triangle` | consequence | triangle（catalog.hazards.1.normal） [{"when":{"fact":"shaking","eq":true}}] | `no_aftercover`、`route_ready`、`no_cover`、`peer_proposal` | 我留在櫃旁，頭頂沒有遮擋。（11 字）<br>櫃子晃動，我身上方沒有掩護。（12 字） | 20–70 |
-| `hazard_collect` | consequence | collect（catalog.hazards.2.normal） | `gather`、`left_group` | 我停下找自己的東西，隊伍已離我更遠。（16 字）<br>我把注意力放在物品上，老師暫時看不到我。（18 字） | 20–70 |
-| `hazard_pushing` | consequence | pushing（catalog.hazards.3.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event` | 樓梯轉角有人停下，我收不住腳，腳踝一拐。（17 字）<br>隊伍在樓梯口擠成一團，我踩空扭傷腳踝。（17 字） | 20–70 |
-| `hazard_jump_window` | consequence | jump_window（catalog.hazards.4.normal） | — | 我跨出窗台後失去支撐，落到下方，已無法自行移動。（21 字） | 20–70 |
-| `hazard_elevator` | consequence | elevator（catalog.hazards.5.normal） | — | 電梯停在樓層之間，門打不開。（12 字） | 20–70 |
-| `hazard_wire` | consequence | wire（catalog.hazards.6.normal） | — | 我碰到下垂電線，隨即倒下，無法繼續走。（16 字） | 20–70 |
-| `option_wait_peer` | consequence | send_peer_to_door（catalog.hazards.7.normal）<br>companion → wait_peer（decisions.1.options.1） [{"when":{"clock":{"eq":1}}}] | `aftershock_event`、`still_no_cover` | 小維挪到了門邊，手扶著還在晃的門框。（16 字）<br>小維離開桌旁，站到走道的門邊。（13 字） | 20–70 |
-| `option_follow_wall` | consequence | stay_at_wall（catalog.hazards.8.normal）<br>outside → follow_wall（decisions.4.options.1） [{"when":{"clock":{"eq":4}}}] | `assembly_event`、`wall_scraps` | 我走近了外牆。（6 字）<br>頭頂有碎屑落下。（7 字） | 20–70 |
-| `option_join_other_class` | consequence | leave_assembly（catalog.hazards.9.normal）<br>assembly → join_other_class（decisions.5.options.1） [{"when":{"clock":{"eq":5}}}] | `gather`、`left_group` | 我走到另一班。（6 字）<br>自己班的隊伍已聽不到我。（11 字） | 20–70 |
-| `option_wait_roll` | consequence | miss_roll_call（catalog.hazards.10.normal）<br>roll_call → wait_roll（decisions.6.options.1） [{"when":{"clock":{"gte":6}}}] | `end_assisted_exit`、`no_roll_again`、`no_roll` | 名單上我的狀態仍待確認。（11 字）<br>老師叫了下一個名字。（9 字） | 20–70 |
-| `option_go_back_after_roll` | consequence | leave_group_search（catalog.hazards.11.normal）<br>roll_call → go_back_after_roll（decisions.6.options.2） [{"when":{"clock":{"gte":6}}}] | `end_assisted_exit`、`no_roll_again`、`no_roll` | 我離開本班隊伍去找小維，老師點名時也找不到我。（21 字）<br>我走出點名隊伍去找小維，老師眼前又少了一個人。（21 字） | 20–70 |
-| `jump_window_d1_myth` | consequence | jump_window_d1_myth（catalog.hazards.12.normal）<br>jump_window_d1 → jump_window_d1_myth（decisions.7.options.1） | — | 我揮動手臂、喊叫同學，再拍地面吸引注意。（17 字） | 20–70 |
-| `jump_window_d1_risk` | consequence | jump_window_d1_risk（catalog.hazards.13.normal）<br>jump_window_d1 → jump_window_d1_risk（decisions.7.options.2） | — | 強行挪動受傷肢體使傷勢加重。（13 字） | 20–70 |
-| `jump_window_d2_myth` | consequence | jump_window_d2_myth（catalog.hazards.14.normal）<br>jump_window_d2 → jump_window_d2_myth（decisions.8.options.1） | `end_jump_window_fatal`、`jump_window_assisted` | 我等老師走到身邊詢問我時再回答。（15 字） | 20–70 |
-| `jump_window_d2_risk` | consequence | jump_window_d2_risk（catalog.hazards.15.normal）<br>jump_window_d2 → jump_window_d2_risk（decisions.8.options.2） | `end_jump_window_fatal` | 扭身及起身加重傷勢。（9 字） | 20–70 |
-| `elevator_d1_myth` | consequence | elevator_d1_myth（catalog.hazards.16.normal）<br>elevator_d1 → elevator_d1_myth（decisions.9.options.1） | — | 我離開門邊、拉住同學，坐下等外面回應。（16 字） | 20–70 |
-| `elevator_d1_risk` | consequence | elevator_d1_risk（catalog.hazards.17.normal）<br>elevator_d1 → elevator_d1_risk（decisions.9.options.2） | — | 強行扳門增加受傷風險。（10 字） | 20–70 |
-| `elevator_d2_myth` | consequence | elevator_d2_myth（catalog.hazards.18.normal）<br>elevator_d2 → elevator_d2_myth（decisions.10.options.1） | `end_jump_window_fatal`、`elevator_assisted` | 我收起手機、坐到角落，再等同學聯絡。（15 字） | 20–70 |
-| `elevator_d2_risk` | consequence | elevator_d2_risk（catalog.hazards.19.normal）<br>elevator_d2 → elevator_d2_risk（decisions.10.options.2） | `end_jump_window_fatal` | 自行扳門使情況惡化。（9 字） | 20–70 |
-| `wire_d1_myth` | consequence | wire_d1_myth（catalog.hazards.20.normal）<br>wire_d1 → wire_d1_myth（decisions.11.options.1） | — | 我朝同學擺手、大聲喊老師，再敲地面求助。（17 字） | 20–70 |
-| `wire_d1_risk` | consequence | wire_d1_risk（catalog.hazards.21.normal）<br>wire_d1 → wire_d1_risk（decisions.11.options.2） | — | 再次接觸電線增加感電危險。（12 字） | 20–70 |
-| `wire_d2_myth` | consequence | wire_d2_myth（catalog.hazards.22.normal）<br>wire_d2 → wire_d2_myth（decisions.12.options.1） | `end_jump_window_fatal`、`wire_assisted` | 我等附近同學告訴老師我的位置。（14 字） | 20–70 |
-| `wire_d2_risk` | consequence | wire_d2_risk（catalog.hazards.23.normal）<br>wire_d2 → wire_d2_risk（decisions.12.options.2） | `end_jump_window_fatal` | 靠近電線並引來同伴，使風險擴大。（14 字） | 20–70 |
-| `peer_proposal` | npc | peer_proposal（beats.0.normal） [{"at":1}] | `no_cover`、`hazard_rush_open`、`hazard_triangle`、`option_cover_only`、`principle_cover` | 小維挪開椅子，說想拉開後門去叫人。（15 字）<br>我聽見小維說要出去找隔壁班。（13 字） | 10–80 |
-| `aftershock_event` | world | aftershock_event（beats.1.normal） [{"at":2,"after":{"beat":"peer_proposal","turns":1}}] | `still_no_cover`、`principle_stop_npc`、`hazard_rush_open`、`option_wait_peer`、`peer_wrist`、`principle_reassure` | 主震鬆了不到一會，窗玻璃又震出一陣低聲。（18 字）<br>桌椅剛停下，腳底又傳來第二波震動。（15 字） | 20–70 |
-| `route_ready` | world | route_ready（beats.2.normal） [{"at":3,"after":{"beat":"aftershock_event","turns":1}}] | `hazard_triangle`、`no_aftercover`、`principle_aftershock_cover`、`rush_later` | 地板慢慢停住，老師在門口集結班級。（15 字）<br>餘震過去後，老師指向能走的樓梯。（14 字） | 20–70 |
-| `outside_event` | world | outside_event（beats.3.normal） [{"at":4,"after":{"beat":"route_ready","turns":1}}] | `principle_orderly`、`principle_stairs`、`hazard_pushing`、`principle_head` | 出口外有碎屑，前方電線低垂。（12 字）<br>亮光從出口照進來，外牆旁有一條線垂下。（17 字） | 20–70 |
-| `assembly_event` | world | assembly_event（beats.4.normal） [{"at":5,"after":{"beat":"outside_event","turns":1}}] | `option_follow_wall`、`principle_open_area`、`wall_scraps` | 操場上傳來各班老師集合的聲音。（14 字）<br>幾個班在操場拉開隊伍，我聽見人喊班級。（17 字） | 20–70 |
-| `gather` | world | gather（beats.5.normal） [{"at":6,"after":{"beat":"assembly_event","turns":1}}] | `left_group`、`hazard_collect`、`option_join_other_class`、`principle_stay_group` | 名單翻動，老師開始叫名字。（11 字）<br>老師清了清嗓子，按名單點名。（12 字） | 20–70 |
-| `option_take_cover` | action | main → take_cover（decisions.0.options.0） [{"when":{"clock":{"eq":0}}}] | — | 我握住了桌腳。（6 字）<br>桌面遮住我的頭頸。（8 字） | 10–35 |
-| `option_use_triangle` | action | main → use_triangle（decisions.0.options.1） [{"when":{"clock":{"eq":0}}}] | — | 我蹲在櫃旁。（5 字）<br>我背靠著晃動的櫃子。（9 字） | 10–35 |
-| `option_rush_door` | action | main → rush_door（decisions.0.options.2） [{"when":{"clock":{"eq":0}}}] | — | 我離開了桌邊。（6 字）<br>我往教室外跑。（6 字） | 10–35 |
-| `option_reassure_peer` | action | companion → reassure_peer（decisions.1.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小維回到桌邊。（6 字）<br>我和小維留在原地。（8 字） | 10–35 |
-| `option_watch_door` | action | companion → watch_door（decisions.1.options.2） [{"when":{"clock":{"eq":1}}}] | — | 小維跟了過來。（6 字）<br>小維也走離桌子。（7 字） | 10–35 |
-| `option_stop_peer` | action | companion → stop_peer（decisions.1.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小維收回腳步。（6 字）<br>他回到桌旁。（5 字） | 10–35 |
-| `option_cover_aftershock` | action | aftershock → cover_aftershock（decisions.2.options.0） [{"when":{"clock":{"eq":2}}}] | — | 我維持低姿勢。（6 字）<br>我抓住桌腳等震動退去。（10 字） | 10–35 |
-| `option_stand_by_desk` | action | aftershock → stand_by_desk（decisions.2.options.1） [{"when":{"clock":{"eq":2}}}] | — | 頭頂仍沒有遮擋。（7 字）<br>櫃子仍晃動。（5 字） | 10–35 |
-| `option_rush_aftershock` | action | aftershock → rush_aftershock（decisions.2.options.2） [{"when":{"clock":{"eq":2}}}] | — | 我往門邊移動。（6 字）<br>我站了起來。（5 字） | 10–35 |
-| `option_climb_window` | action | aftershock → climb_window（decisions.2.options.3） [{"when":{"clock":{"eq":2}}}] | — | 我的腳越過窗台。（7 字）<br>我離開了教室的地面。（9 字） | 10–35 |
-| `option_orderly_stairs` | action | stairs → orderly_stairs（decisions.3.options.0） [{"when":{"clock":{"eq":3}}}] | — | 我沿著樓梯下去。（7 字）<br>我跟上班級隊伍。（7 字） | 10–35 |
-| `option_rush_stairs` | action | stairs → rush_stairs（decisions.3.options.1） [{"when":{"clock":{"eq":3}}}] | — | 轉角的隊伍突然停住。（9 字）<br>我和前方的距離一下縮短。（11 字） | 10–35 |
-| `option_take_elevator` | action | stairs → take_elevator（decisions.3.options.2） [{"when":{"clock":{"eq":3}}}] | — | 我按下一樓。（5 字）<br>電梯門關上了。（6 字） | 10–35 |
-| `option_stairs_only` | action | stairs → stairs_only（decisions.3.options.3） [{"when":{"clock":{"eq":3}}}] | — | 我跟著隊伍走。（6 字）<br>樓梯上仍有同學。（7 字） | 10–35 |
-| `option_avoid_wire` | action | outside → avoid_wire（decisions.4.options.0） [{"when":{"clock":{"eq":4}}}] | — | 我走向操場。（5 字）<br>外牆離我越來越遠。（8 字） | 10–35 |
-| `option_move_wire` | action | outside → move_wire（decisions.4.options.2） [{"when":{"clock":{"eq":4}}}] | — | 我伸手碰線。（5 字）<br>我接觸到垂下的電線。（9 字） | 10–35 |
-| `option_join_class` | action | assembly → join_class（decisions.5.options.0） [{"when":{"clock":{"eq":5}}}] | — | 我回到自己的班級隊伍。（10 字）<br>老師在我面前核對名單。（10 字） | 10–35 |
-| `option_retrieve_phone` | action | assembly → retrieve_phone（decisions.5.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我轉頭走向大樓。（7 字）<br>我離開了班級集合處。（9 字） | 10–35 |
-| `option_answer_roll` | action | roll_call → answer_roll（decisions.6.options.0） [{"when":{"clock":{"gte":6}}}] | — | 老師把我和小維的位置記下。（12 字）<br>老師聽見我的回報，更新了名單。（13 字） | 10–35 |
-| `no_cover` | consequence | missed_cover（consequences.0.tiers.0.result） [{"when":{"all":[{"fact":"shaking","eq":true},{"clock":{"lte":2}},{"not":{"fact":"covered","eq":true}}]}},{"fromCount":1}] | `peer_proposal`、`hazard_rush_open`、`hazard_triangle` | 有碎物擦過我的手臂。（9 字）<br>我還站在桌外，手臂被掉落的物品擦了一下。（18 字） | 20–70 |
-| `still_no_cover` | consequence | missed_cover（consequences.0.tiers.1.result） [{"when":{"all":[{"fact":"shaking","eq":true},{"clock":{"lte":2}},{"not":{"fact":"covered","eq":true}}]}},{"fromCount":2}] | `aftershock_event`、`principle_stop_npc`、`hazard_rush_open`、`option_wait_peer`、`peer_wrist`、`principle_reassure` | 頭頂響了一聲，燈具碎片落到我伸手就碰得到的位置。（22 字）<br>碎片接連掉下，我往後縮，手臂又被擦到。（16 字） | 20–70 |
-| `peer_wrist` | consequence | peer_followed（consequences.1.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"invite"}}},{"fromCount":1}] | `aftershock_event`、`hazard_rush_open`、`still_no_cover` | 小維跟我走出桌邊，踉蹌時用手撐住門框，手腕痛得縮了回去。（25 字）<br>小維在我後面失去平衡，撐了一下門框後握住自己的手腕。（24 字） | 20–70 |
-| `no_aftercover` | consequence | missed_aftershock（consequences.2.tiers.0.result） [{"when":{"all":[{"not":{"fact":"afterCovered","eq":true}},{"not":{"has":{"set":"turnHazards","id":"rush_open"}}}]}},{"fromCount":1}] | `hazard_triangle`、`route_ready` | 桌腳突然滑動，撞到我的小腿。（12 字）<br>我還沒找到掩護，桌子就撞上小腿。（14 字） | 20–70 |
-| `wall_scraps` | consequence | wall_delay（consequences.3.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"wall"}}},{"fromCount":1}] | `assembly_event`、`option_follow_wall` | 外牆落下小碎片，我只好折回再繞。（14 字）<br>牆邊響起碎石聲，我退回原來路口。（14 字） | 20–70 |
-| `left_group` | consequence | left_group（consequences.4.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"leave"}}},{"fromCount":1}] | `gather`、`hazard_collect`、`option_join_other_class` | 我離開了自己班的位置，老師清點不到我。（17 字）<br>班級隊伍已在核對名單，我不在他們那一排。（18 字） | 20–70 |
-| `no_roll` | consequence | missed_roll（consequences.5.tiers.0.result） [{"when":{"not":{"fact":"counted","eq":true}}},{"fromCount":1}] | `option_go_back_after_roll`、`option_wait_roll` | 老師停下點名，重新掃視隊伍。（12 字）<br>名單旁多了一個待確認記號。（12 字） | 20–70 |
-| `no_roll_again` | consequence | missed_roll（consequences.5.tiers.1.result） [{"when":{"not":{"fact":"counted","eq":true}}},{"fromCount":2}] | `end_assisted_exit`、`option_go_back_after_roll`、`option_wait_roll` | 老師花時間在隊伍外找到我，才確認沒有人失聯。（20 字）<br>另一位老師過來確認我的身分，清點這才繼續。（19 字） | 20–70 |
-| `end_jump_window_fatal` | ending | jump_window_fatal（endings.0） [{"phase":"fatal"}]<br>elevator_fatal（endings.1） [{"phase":"fatal"}]<br>wire_fatal（endings.2） [{"phase":"fatal"}] | `wire_d2_risk`、`wire_d2_myth`、`elevator_d2_risk`、`wire_d2_ok`、`elevator_d2_myth`、`elevator_d2_ok` | 我只能留在原處，其他人得等待救難人員確認。（19 字）<br>撤離中斷，救難人員得先確認現場狀況。（16 字） | 20–70 |
-| `end_safe_exit` | ending | safe_exit（endings.3） [{"when":{"all":[{"fact":"counted","eq":true},{"not":{"fact":"delayed","eq":true}},{"fact":"group","eq":true},{"fact":"openArea","eq":true}]},"phase":"afterBeats"}] | `principle_roll_call` | 老師在我的名字旁畫了勾，我留在操場上和大家等候。（22 字）<br>班級名單核對完，我在操場和同學一起等通知。（19 字） | 20–70 |
-| `end_delayed_exit` | ending | delayed_exit（endings.4） [{"when":{"fact":"counted","eq":true},"phase":"afterBeats"}] | `principle_roll_call` | 老師記下我的位置，等我跟上後完成清點。（17 字）<br>我終於回到隊伍，老師重新核對名單。（15 字） | 20–70 |
-| `end_assisted_exit` | ending | assisted_exit（endings.5） [{"when":{"clock":{"gte":8}},"phase":"afterBeats"}] | `no_roll_again`、`option_go_back_after_roll`、`option_wait_roll` | 老師在集合處外找到我，叫同學過來協助，我這才和班級會合。（25 字）<br>我聽到老師在隊伍外叫我，身旁有人扶我回到集合處。（22 字） | 20–70 |
-| `jump_window_assisted` | ending | jump_window_assisted（endings.6） [{"phase":"downhill"}] | `jump_window_d2_ok`、`jump_window_d2_myth` | 我留在窗下沒有再移動，老師已掌握位置與狀況，其他同學也退離窗邊。（29 字）<br>救援方已接到教室與窗下位置，我依老師指示保持回應，等待專業人員接近。（31 字） | 20–70 |
-| `elevator_assisted` | ending | elevator_assisted（endings.7） [{"phase":"downhill"}] | `elevator_d2_ok`、`elevator_d2_myth` | 緊急對講已確認受困電梯與人數，大家遠離車門，依救援指示留在轎廂。（29 字）<br>我沒有自行開門，持續回報轎廂內狀況，後續由專業人員接手。（25 字） | 20–70 |
-| `wire_assisted` | ending | wire_assisted（endings.8） [{"phase":"downhill"}] | `wire_d2_ok`、`wire_d2_myth` | 同學與老師都留在安全距離，現場已通報，我持續回應並等待斷電確認。（29 字）<br>沒有人再碰觸下垂電線或靠近傷者，後續由專業救援與電力人員處理。（29 字） | 20–70 |
-| `look_shaking` | world | presentation.look.0（presentation.look.0） [{"when":{"fact":"shaking","eq":true}}] | — | 桌椅仍在晃，教室後門在走道另一端。（15 字）<br>我手邊有一張堅固的桌，離門還有一段路。（17 字） | 20–70 |
-| `look_school` | world | presentation.look.1（presentation.look.1） | — | 我看得到老師和班級隊伍。（11 字）<br>老師正沿著隊伍一側查看。（11 字） | 20–70 |
-| `companion_observation` | npc | presentation.askCompanion.0（presentation.askCompanion.0） [{"when":{"has":{"set":"seenBeats","id":"peer_proposal"}}}] | — | 小維壓低聲音：「桌腳還在晃，我們待在這裡。」（17 字）<br>我聽見小維低聲說：「桌腳還在動。」（13 字） | 10–80 |
-| `ask_peer` | npc | presentation.askCompanion.1（presentation.askCompanion.1） | — | 小維說：「我聽到老師的聲音，但人有點多。」（16 字）<br>小維看向老師的方向，說他還找得到自己的班。（19 字） | 10–80 |
-| `idle` | world | presentation.idle.0（presentation.idle.0） | — | 我等了一下，周圍人的腳步重新響起。（15 字）<br>我聽到旁邊有人在喊同學的名字。（14 字） | 20–70 |
+| `opening` | opening | initial（initial） | — | 第二節課，我是靠走道那排的學生，正低頭抄老師剛講完的題目，小維坐在我旁邊。我剛想問他借橡皮擦，椅腳就突然在地板上磨出一聲尖響；桌上沒壓住的講義慢慢往外滑。老師的話中間斷了一拍，接著幾張桌椅喀啦喀啦碰在一起，連窗框也跟著抖。我抬起頭，小維已轉過半個身子，手抵著椅面看向後門。（123 字）<br>上午上課，我和小維坐在一起，我的筆尖還停在講義沒寫完的答案上。先是桌面從手肘底下滑了一下，我以為旁邊有人撞過來；第二下更重，椅子擦著地板往旁邊挪，玻璃也發出一串細響。我抬眼看老師，前排的人還坐在原位，整間教室卻像被扯著左右擺。小維沒等我出聲，就扶住椅背，扭頭往教室後面看。（122 字） | 100–160 |
+| `principle_cover` | action | cover（catalog.principles.0.normal） [{"when":{"fact":"shaking","eq":true}}] | `peer_proposal` | 我把頭收進桌面底下，雙手抓牢喀喀作響的桌腳。（20 字）<br>我伏低護住後頸，掌心緊扣還在移動的桌腳。（18 字） | 10–35 |
+| `option_cover_only` | action | cover（catalog.principles.0.cases.0.result） [{"when":{"fact":"shaking","eq":true}},{"when":{"has":{"set":"turnCues","id":"no_grip"}}}]<br>main → cover_only（decisions.0.options.3） [{"when":{"clock":{"eq":0}}}] | `peer_proposal` | 我的前臂貼在後頸，頭頂隔著一塊被震得發顫的桌板。（22 字）<br>我蜷進桌子底下，袖口蹭到膝蓋，雙手還抱著頭。（19 字） | 10–35 |
+| `principle_stop_npc` | action | stop_npc（catalog.principles.1.normal） | `aftershock_event`、`still_no_cover`、`principle_reassure`、`principle_wait` | 小維的鞋底在地上擦了一聲，跨出去那隻腳往桌邊收。（22 字）<br>小維聽見我喊他，腳尖從走道那端轉回座位旁。（19 字） | 10–35 |
+| `principle_reassure` | action | reassure（catalog.principles.2.normal） | `aftershock_event`、`principle_stop_npc`、`principle_wait`、`still_no_cover` | 小維俯身去抓桌腳：「好，我聽老師，你也待著。」（17 字）<br>他在桌下吸了口氣：「我聽得見老師，你先別動。」（18 字） | 10–35 |
+| `principle_wait` | action | wait（catalog.principles.3.normal） | `aftershock_event`、`principle_reassure`、`principle_stop_npc`、`still_no_cover` | 我把膝蓋留在原來的位置，椅腳撞地的聲音一下一下變輕。（24 字）<br>我貼著地板等，震動從手肘底下慢慢退去。（17 字） | 10–35 |
+| `principle_aftershock_cover` | action | aftershock_cover（catalog.principles.4.normal） [{"when":{"fact":"aftershock","eq":true}}] | `route_ready` | 桌板一抖，我立刻伏下去，前臂護著後腦，另一手扣住桌腳。（23 字）<br>我把身子收低，抓緊桌腳時，地板又在膝蓋下推了一把。（22 字） | 10–35 |
+| `principle_head` | action | head（catalog.principles.5.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_orderly`、`principle_stairs` | 我將手臂抬到後腦，袖口擦著耳朵。（14 字）<br>我用雙手護住頭頸，目光從手肘下看出去。（17 字） | 10–35 |
+| `principle_orderly` | action | orderly（catalog.principles.6.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_stairs`、`principle_head` | 前面一雙球鞋慢了一步，我也跟著放慢，留出一個人的距離。（24 字）<br>我跟著前排鞋底的聲音走，和他們之間隔著幾級台階。（22 字） | 10–35 |
+| `principle_stairs` | action | stairs（catalog.principles.7.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event`、`principle_orderly`、`principle_head` | 踏到下一階，鞋底敲在水泥上，我沿樓梯往下。（18 字）<br>我轉過樓梯平台，回音從下面一層傳回來。（17 字） | 10–35 |
+| `principle_open_area` | action | open_area（catalog.principles.8.normal） | `assembly_event` | 我從外牆和垂線的另一側繞過去，碎石聲落在我背後。（22 字）<br>我繞了個大彎往操場走，身後外牆的碎響越來越小。（21 字） | 10–35 |
+| `principle_stay_group` | action | stay_group（catalog.principles.9.normal） | `gather` | 我循著熟悉的聲音找到本班，往自己那列隊伍後面靠。（22 字）<br>我回到本班的位置，老師翻動紙張的聲音就在前面。（21 字） | 10–35 |
+| `principle_roll_call` | action | roll_call（catalog.principles.10.normal） | `end_delayed_exit`、`end_safe_exit` | 我聽到自己的名字就喊到，再把小維的位置和傷況說給老師。（25 字）<br>老師才念完我的名字，我就出聲，順便把小維的消息報上去。（24 字） | 10–35 |
+| `jump_window_d1_ok` | action | jump_window_d1_ok（catalog.principles.11.normal）<br>jump_window_d1 → jump_window_d1_ok（decisions.7.options.0） | — | 我讓身體貼著原地，勉強朝人聲喊出教室和窗下的位置。（23 字） | 10–35 |
+| `jump_window_d2_ok` | action | jump_window_d2_ok（catalog.principles.12.normal）<br>jump_window_d2 → jump_window_d2_ok（decisions.8.options.0） | `jump_window_assisted`、`end_jump_window_fatal` | 我原地抬高聲音，向老師說清哪裡痛、哪裡使不上力。（21 字） | 10–35 |
+| `elevator_d1_ok` | action | elevator_d1_ok（catalog.principles.13.normal）<br>elevator_d1 → elevator_d1_ok（decisions.9.options.0） | — | 我指尖碰到對講鈕就按下去，湊近面板報出電梯位置。（22 字） | 10–35 |
+| `elevator_d2_ok` | action | elevator_d2_ok（catalog.principles.14.normal）<br>elevator_d2 → elevator_d2_ok（decisions.10.options.0） | `elevator_assisted`、`end_jump_window_fatal` | 我隔著轎廂裡的回音，再把電梯位置和裡面的人數報一遍。（24 字） | 10–35 |
+| `wire_d1_ok` | action | wire_d1_ok（catalog.principles.15.normal）<br>wire_d1 → wire_d1_ok（decisions.11.options.0） | — | 我先喊大家退後，把垂線的位置說給能通報的老師。（21 字） | 10–35 |
+| `wire_d2_ok` | action | wire_d2_ok（catalog.principles.16.normal）<br>wire_d2 → wire_d2_ok（decisions.12.options.0） | `wire_assisted`、`end_jump_window_fatal` | 我留在原位清楚應了一聲，讓老師知道我還能回話。（21 字） | 10–35 |
+| `hazard_rush_open` | consequence | rush_open（catalog.hazards.0.normal） [{"when":{"fact":"shaking","eq":true}}] | `aftershock_event`、`peer_wrist`、`still_no_cover`、`no_cover`、`peer_proposal` | 我往門口跨出兩步，地板往側邊一抖，門框在視線裡突然歪了一下。（27 字）<br>鞋底才離開桌邊，腳步就被晃動打散，我歪著身子撲向走道。（24 字） | 20–70 |
+| `rush_later` | consequence | rush_open（catalog.hazards.0.cases.0.result） [{"when":{"fact":"shaking","eq":true}},{"when":{"fact":"aftershock","eq":true}}] | `route_ready` | 我想趁停頓跨到門口，腳一抬就落在還在晃的地板，斜滑過來的桌沿撞上我的小腿。（34 字）<br>我沒能順著原來的腳步跑出去；椅腳刮出長長一聲，桌腳從旁邊滑過來，敲中我的小腿。（35 字） | 20–70 |
+| `hazard_triangle` | consequence | triangle（catalog.hazards.1.normal） [{"when":{"fact":"shaking","eq":true}}] | `no_aftercover`、`route_ready`、`no_cover`、`peer_proposal` | 我蹲進櫃子旁的空隙，掌心貼著木板，木板卻跟著震動一下一下往我手上撞。（31 字）<br>我蜷在櫃邊，頭上是整片空的；貼在背後的櫃身一挪，我也被迫跟著往側邊縮。（31 字） | 20–70 |
+| `hazard_collect` | consequence | collect（catalog.hazards.2.normal） | `gather`、`left_group` | 我轉回教室的方向，剛才一起下來的腳步聲還在前面，兩邊的距離一下拉開。（31 字）<br>我惦記桌上的手機，掉頭那一刻前面幾個人已越過操場邊線。（25 字） | 20–70 |
+| `hazard_pushing` | consequence | pushing（catalog.hazards.3.normal） [{"when":{"not":{"fact":"shaking","eq":true}}}] | `outside_event` | 前排在轉角一停，我跨快的那一步踩到階緣，腳踝一拐，鞋底重重拍在樓梯上。（31 字）<br>我要超過前面的人時才看見他停住，腳一滑踩空，疼得只能把重量挪到另一條腿。（33 字） | 20–70 |
+| `hazard_jump_window` | consequence | jump_window（catalog.hazards.4.normal） | — | 腳一離開窗框就踩不到東西，我重重落在窗下，腿痛得使不上力，連把身體撐起一點都辦不到。（38 字）<br>窗台從手邊滑走，落地那下震得我喘不過氣；我還在教室窗下，動一下就牽出一陣劇痛。（35 字） | 20–70 |
+| `hazard_elevator` | consequence | elevator（catalog.hazards.5.normal） | — | 轎廂猛地一頓，我失去平衡撞了一下，按鍵燈還亮著，門卻卡在兩層樓之間。（30 字）<br>腳下忽然停住，我跌撞在裡面；門板合得很緊，外頭沒有任何一層樓的腳步聲。（31 字） | 20–70 |
+| `hazard_wire` | consequence | wire（catalog.hazards.6.normal） | — | 手剛碰線，整條手臂猛地一震，我跌坐在地，想撐起來時手腳卻使不上力。（29 字）<br>我伸手那一刻全身一縮，膝蓋重重落地，垂下的電線還在我附近。（26 字） | 20–70 |
+| `option_wait_peer` | consequence | send_peer_to_door（catalog.hazards.7.normal）<br>companion → wait_peer（decisions.1.options.1） [{"when":{"clock":{"eq":1}}}] | `aftershock_event`、`still_no_cover` | 小維依我說的扶住門框，腳步在晃動的門旁停下。他朝另一間教室喊了一聲，又回頭等老師。（37 字）<br>「老師，隔壁班怎麼辦？」小維已經站在走道，他扶著門邊，尾音被桌椅碰撞聲蓋掉。（31 字） | 20–70 |
+| `option_follow_wall` | consequence | stay_at_wall（catalog.hazards.8.normal）<br>outside → follow_wall（decisions.4.options.1） [{"when":{"clock":{"eq":4}}}] | `assembly_event`、`wall_scraps` | 我把垂下的線留在外側，肩膀幾乎擦著牆。走道看起來過得去，鞋尖前卻全是碎屑。（33 字）<br>我側著身從牆腳往前挪，鞋底碾過細細的顆粒，靠牆這一邊越走越窄。（28 字） | 20–70 |
+| `option_join_other_class` | consequence | leave_assembly（catalog.hazards.9.normal）<br>assembly → join_other_class（decisions.5.options.1） [{"when":{"clock":{"eq":5}}}] | `gather`、`left_group` | 我認出朋友的聲音，就靠到他們隊尾。他轉過來替我讓了一個位子，前面喊的卻是別班的名字。（38 字）<br>朋友伸手示意我站過去，我插進隊伍最末端，身邊問我名字的人不是本班老師。（32 字） | 20–70 |
+| `option_wait_roll` | consequence | miss_roll_call（catalog.hazards.10.normal）<br>roll_call → wait_roll（decisions.6.options.1） [{"when":{"clock":{"gte":6}}}] | `end_assisted_exit`、`no_roll_again`、`no_roll` | 名字傳過來時我還在和同學對名單，等我抬頭，老師的聲音已經念到下一位了。（32 字）<br>我低聲問同學小維算在哪一列，回答還沒聽完，前方叫我的那一聲就過去了。（31 字） | 20–70 |
+| `option_go_back_after_roll` | consequence | leave_group_search（catalog.hazards.11.normal）<br>roll_call → go_back_after_roll（decisions.6.options.2） [{"when":{"clock":{"gte":6}}}] | `end_assisted_exit`、`no_roll_again`、`no_roll` | 我從隊列側邊穿出去找小維，人聲一下子散開，身後還有人喊我回本班的位置。（32 字）<br>我離開操場這一列要找小維，幾排同學擋在中間，老師已經看不到我的臉。（30 字） | 20–70 |
+| `jump_window_d1_myth` | consequence | jump_window_d1_myth（catalog.hazards.12.normal）<br>jump_window_d1 → jump_window_d1_myth（decisions.7.options.1） | — | 我用手掌拍了幾下地面，聲音很快被操場的喊話壓過，窗邊沒人能從拍擊聲辨認我在哪。（36 字）<br>我一邊喊一邊揮手，肩膀跟著一扯。有人循聲轉頭，我還沒把自己落在哪裡說清楚。（33 字） | 20–70 |
+| `jump_window_d1_risk` | consequence | jump_window_d1_risk（catalog.hazards.13.normal）<br>jump_window_d1 → jump_window_d1_risk（decisions.7.options.2） | — | 我拖著腿往教室門的方向挪了一下，地面磨過褲管。那陣痛比落地後更尖，我只好停下。（35 字）<br>我試著用手把身體往前推，受傷的那條腿擦著地拖過來，疼得連求救聲都斷了一截。（34 字） | 20–70 |
+| `jump_window_d2_myth` | consequence | jump_window_d2_myth（catalog.hazards.14.normal）<br>jump_window_d2 → jump_window_d2_myth（decisions.8.options.1） | `end_jump_window_fatal`、`jump_window_assisted` | 我等老師走到旁邊才想回答，遠處一直有人喊不同的名字，還沒人知道我痛到動不了。（35 字）<br>我聽到有人在窗邊說話，仍沉默等他靠近；少了我的回音，對方又問了一次人在什麼方向。（36 字） | 20–70 |
+| `jump_window_d2_risk` | consequence | jump_window_d2_risk（catalog.hazards.15.normal）<br>jump_window_d2 → jump_window_d2_risk（decisions.8.options.2） | `end_jump_window_fatal` | 我用手撐地想站起來，腰一轉，受傷的地方立刻抽痛，重心一下落回地面。（29 字）<br>我勉強把身子撐高，腿根本接不住重量。一使力，痛得我整個人重新坐下去。（30 字） | 20–70 |
+| `elevator_d1_myth` | consequence | elevator_d1_myth（catalog.hazards.16.normal）<br>elevator_d1 → elevator_d1_myth（decisions.9.options.1） | — | 我拉同學離門遠一點坐下，背碰到冰冷的轎壁。對講機始終沒響，也沒人收到求助位置。（35 字）<br>我們坐著等外面聯絡，腳步聲一陣近一陣遠；轎廂裡沒有人把受困消息傳出去。（32 字） | 20–70 |
+| `elevator_d1_risk` | consequence | elevator_d1_risk（catalog.hazards.17.normal）<br>elevator_d1 → elevator_d1_risk（decisions.9.options.2） | — | 我攥著門縫硬扳，金屬摩得指尖發疼，門板晃了一聲，仍沒有能踏出去的地方。（31 字）<br>我拉門拉到手臂發抖，聽見兩片門板沉沉撞在一起，剛才撞到的地方也跟著痛起來。（34 字） | 20–70 |
+| `elevator_d2_myth` | consequence | elevator_d2_myth（catalog.hazards.18.normal）<br>elevator_d2 → elevator_d2_myth（decisions.10.options.1） | `end_jump_window_fatal`、`elevator_assisted` | 我把手機塞進口袋，手指碰到螢幕最後一下震動。轎廂裡的人還在等，外面沒有收到新訊息。（37 字）<br>我坐在轎廂角落等同學找來，每次以為門外有人，聽見的都只是隔著牆傳來的回聲。（34 字） | 20–70 |
+| `elevator_d2_risk` | consequence | elevator_d2_risk（catalog.hazards.19.normal）<br>elevator_d2 → elevator_d2_risk（decisions.10.options.2） | `end_jump_window_fatal` | 我再去扳門，轎廂裡的鞋底一滑，我踉蹌撞回門板，身上原來撞傷的位置更痛了。（32 字）<br>我把身子往金屬門壓過去想推開，手一滑，肩膀撞了一下，還是離不開車廂。（30 字） | 20–70 |
+| `wire_d1_myth` | consequence | wire_d1_myth（catalog.hazards.20.normal）<br>wire_d1 → wire_d1_myth（decisions.11.options.1） | — | 我的手在半空比了幾下，喊聲和操場那頭混成一片。大家知道有人倒下，還沒聽清電線在何處。（38 字）<br>我敲地引人注意，有同學停下來張望。我忙著示意，沒能把身旁那條垂線的位置講出口。（35 字） | 20–70 |
+| `wire_d1_risk` | consequence | wire_d1_risk（catalog.hazards.21.normal）<br>wire_d1 → wire_d1_risk（decisions.11.options.2） | — | 我朝垂線重新伸手，身體又猛縮一下。掌心發麻一路竄到前臂，連叫人的聲音都比剛才短。（36 字）<br>我還想用手處理那條線，才碰到便一陣刺麻，原本能支撐身子的手一下失了力。（32 字） | 20–70 |
+| `wire_d2_myth` | consequence | wire_d2_myth（catalog.hazards.22.normal）<br>wire_d2 → wire_d2_myth（decisions.12.options.1） | `end_jump_window_fatal`、`wire_assisted` | 我等同學把話帶給老師，遠一點的腳步停了又走，老師那邊還在確認我能不能應聲。（34 字）<br>我沒立刻出聲，聽見同學互相轉問人在哪裡；我和垂線的位置仍沒有說得明白。（32 字） | 20–70 |
+| `wire_d2_risk` | consequence | wire_d2_risk（catalog.hazards.23.normal）<br>wire_d2 → wire_d2_risk（decisions.12.options.2） | `end_jump_window_fatal` | 我招手叫人過來，自己也朝電線挪，原先還留著距離的鞋步聲一下逼近。（29 字）<br>我拖著身子往垂線那邊偏，來看我的同學也往這側走；原本沒人踩進來的範圍被縮小了。（36 字） | 20–70 |
+| `peer_proposal` | npc | peer_proposal（beats.0.normal） [{"at":1}] | `no_cover`、`hazard_rush_open`、`hazard_triangle`、`option_cover_only`、`principle_cover` | 小維把椅子往後頂出一聲響，手指向後門：「隔壁班有聽到嗎？我過去叫他們。」（30 字）<br>小維半抬起身子，眉心皺成一團：「他們教室門關著耶，會不會沒人知道？」（28 字） | 10–80 |
+| `aftershock_event` | world | aftershock_event（beats.1.normal） [{"at":2,"after":{"beat":"peer_proposal","turns":1}}] | `still_no_cover`、`principle_stop_npc`、`hazard_rush_open`、`option_wait_peer`、`peer_wrist`、`principle_reassure` | 教室剛有一陣空白，窗玻璃忽然壓出低低一聲，腳下又傳來一陣推動。（28 字）<br>原本散開的碰撞聲安靜了一拍，地板接著一顛，窗邊椅子又滑出一串刮地聲。（31 字） | 20–70 |
+| `route_ready` | world | route_ready（beats.2.normal） [{"at":3,"after":{"beat":"aftershock_event","turns":1}}] | `hazard_triangle`、`no_aftercover`、`principle_aftershock_cover`、`rush_later` | 窗框的最後一陣顫聲停了，老師站到門口，手一揮把要走的班級招到同一邊。（31 字）<br>我感覺腳底回到原來的位置，老師從門邊喊了班級，朝可走的樓梯方向抬手。（31 字） | 20–70 |
+| `outside_event` | world | outside_event（beats.3.normal） [{"at":4,"after":{"beat":"route_ready","turns":1}}] | `principle_orderly`、`principle_stairs`、`hazard_pushing`、`principle_head` | 出口一下亮得刺眼，我才看見外牆底下堆著碎屑，前方還有電線斜斜垂著。（30 字）<br>空氣變涼，樓梯間的回音留在身後；門外那片碎塊旁邊，有一條線垂到人走的高度。（33 字） | 20–70 |
+| `assembly_event` | world | assembly_event（beats.4.normal） [{"at":5,"after":{"beat":"outside_event","turns":1}}] | `option_follow_wall`、`principle_open_area`、`wall_scraps` | 操場那頭接連有人喊班級，幾個隊伍在日光底下慢慢拉出一列一列的間隔。（31 字）<br>我走出外牆的陰影，操場風把喊聲吹得斷斷續續；幾位老師正帶不同班級站開。（32 字） | 20–70 |
+| `gather` | world | gather（beats.5.normal） [{"at":6,"after":{"beat":"assembly_event","turns":1}}] | `left_group`、`hazard_collect`、`option_join_other_class`、`principle_stay_group` | 紙張被風吹得啪啪響，老師壓住名單一角，要各列先站好，接著開始點名。（29 字）<br>我聽見老師在隊伍前清了清喉嚨，手指沿名單往下移，一個一個叫人回應。（30 字） | 20–70 |
+| `option_take_cover` | action | main → take_cover（decisions.0.options.0） [{"when":{"clock":{"eq":0}}}] | — | 我低身鑽進桌下，指節抵住木桌腳穩住身子。（18 字）<br>我一面護著後腦，一面往桌底扣住桌腳。（16 字） | 10–35 |
+| `option_use_triangle` | action | main → use_triangle（decisions.0.options.1） [{"when":{"clock":{"eq":0}}}] | — | 我靠櫃旁蹲下，背後的板子把震動傳到肩胛。（18 字）<br>我扶著櫃側往下一縮，木板在指尖底下晃。（17 字） | 10–35 |
+| `option_rush_door` | action | main → rush_door（decisions.0.options.2） [{"when":{"clock":{"eq":0}}}] | — | 我撐著桌沿站起，鞋尖踢過移位的椅腳。（16 字）<br>我朝門口跨出去，掌心離開還在晃的桌子。（17 字） | 10–35 |
+| `option_reassure_peer` | action | companion → reassure_peer（decisions.1.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小維在我旁邊蹲低，偏著耳朵找老師的聲音。（18 字）<br>聽見我交代的事，他咬住嘴唇，在桌旁點點頭。（18 字） | 10–35 |
+| `option_watch_door` | action | companion → watch_door（decisions.1.options.2） [{"when":{"clock":{"eq":1}}}] | — | 我往後門帶路，小維的腳步緊跟在我後方。（17 字）<br>小維撐著椅面起身，鞋底擦地追上我的腳步。（18 字） | 10–35 |
+| `option_stop_peer` | action | companion → stop_peer（decisions.1.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小維回到桌旁，手指還緊緊摳著椅緣。（15 字）<br>我的話讓他坐低一點，但他的目光還黏在後門。（19 字） | 10–35 |
+| `option_cover_aftershock` | action | aftershock → cover_aftershock（decisions.2.options.0） [{"when":{"clock":{"eq":2}}}] | — | 我膝蓋壓回地板，手臂架住頭頸，握緊桌腳。（17 字）<br>桌邊剛有一陣晃，我又縮到桌面下面蹲穩。（17 字） | 10–35 |
+| `option_stand_by_desk` | action | aftershock → stand_by_desk（decisions.2.options.1） [{"when":{"clock":{"eq":2}}}] | — | 我靠住櫃旁蹲著，震動沿著指腹往上傳。（16 字）<br>我伸手扶住眼前家具，視線還在掩護之外。（17 字） | 10–35 |
+| `option_rush_aftershock` | action | aftershock → rush_aftershock（decisions.2.options.2） [{"when":{"clock":{"eq":2}}}] | — | 我抓準短短的間隔站起來，鞋底擦過地面。（17 字）<br>我把手從桌邊收開，身子直直轉向教室門。（17 字） | 10–35 |
+| `option_climb_window` | action | aftershock → climb_window（decisions.2.options.3） [{"when":{"clock":{"eq":2}}}] | — | 我把腳跨出窗台，外頭的風貼著腳踝吹。（16 字）<br>我踩過窗緣，手掌還壓在冷冷的窗框上。（16 字） | 10–35 |
+| `option_orderly_stairs` | action | stairs → orderly_stairs（decisions.3.options.0） [{"when":{"clock":{"eq":3}}}] | — | 我護著後腦沿樓梯走，鞋步和前面隔著幾拍。（18 字）<br>我低著身守住隊伍間距，跟老師走下台階。（17 字） | 10–35 |
+| `option_rush_stairs` | action | stairs → rush_stairs（decisions.3.options.1） [{"when":{"clock":{"eq":3}}}] | — | 我沿欄杆往前搶一步，和上一個人的鞋跟幾乎碰到。（21 字）<br>我貼近扶手快走，腳步聲很快追上前面那一列。（19 字） | 10–35 |
+| `option_take_elevator` | action | stairs → take_elevator（decisions.3.options.2） [{"when":{"clock":{"eq":3}}}] | — | 我按亮一樓鍵，門板悶響一聲合起來。（15 字）<br>我踏進轎廂，樓梯那頭的腳步聲隔在門外。（17 字） | 10–35 |
+| `option_stairs_only` | action | stairs → stairs_only（decisions.3.options.3） [{"when":{"clock":{"eq":3}}}] | — | 我照著前排的步子下樓，雙手還垂在身側。（17 字）<br>我停在離前面幾級的位置，等他們往下移再走。（19 字） | 10–35 |
+| `option_avoid_wire` | action | outside → avoid_wire（decisions.4.options.0） [{"when":{"clock":{"eq":4}}}] | — | 我從電線與牆面外側繞開，迎著操場的亮光走。（19 字）<br>我避開碎石遍布的牆腳，踏進比較開闊的位置。（19 字） | 10–35 |
+| `option_move_wire` | action | outside → move_wire（decisions.4.options.2） [{"when":{"clock":{"eq":4}}}] | — | 我往垂線伸過去，指尖先碰到冷冰冰的表皮。（18 字）<br>我想抬高垂下來的線，手已伸到它底下。（16 字） | 10–35 |
+| `option_join_class` | action | assembly → join_class（decisions.5.options.0） [{"when":{"clock":{"eq":5}}}] | — | 我回到本班同學旁邊，正好聽見老師辨認隊伍。（19 字）<br>我站回熟悉的一列，從同學肩膀間看得見老師。（19 字） | 10–35 |
+| `option_retrieve_phone` | action | assembly → retrieve_phone（decisions.5.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我轉身往大樓去，集合的人聲在背後慢慢變小。（19 字）<br>我朝教室方向跨出去，鞋底不再跟著班上那排腳步。（21 字） | 10–35 |
+| `option_answer_roll` | action | roll_call → answer_roll（decisions.6.options.0） [{"when":{"clock":{"gte":6}}}] | — | 我應了聲到，看老師筆尖抵住我的名字，再報小維的位置。（23 字）<br>我把自己的聲音送過隊伍，接著替老師補一段小維的消息。（24 字） | 10–35 |
+| `no_cover` | consequence | missed_cover（consequences.0.tiers.0.result） [{"when":{"all":[{"fact":"shaking","eq":true},{"clock":{"lte":2}},{"not":{"fact":"covered","eq":true}}]}},{"fromCount":1}] | `peer_proposal`、`hazard_rush_open`、`hazard_triangle` | 我還在桌面遮不住的地方，有碎物從上方一掃，袖口底下的手臂立刻刺了一下。（32 字）<br>一小塊掉下來的東西刮過我手臂，低頭一看，原來還留在桌子外面。（27 字） | 20–70 |
+| `still_no_cover` | consequence | missed_cover（consequences.0.tiers.1.result） [{"when":{"all":[{"fact":"shaking","eq":true},{"clock":{"lte":2}},{"not":{"fact":"covered","eq":true}}]}},{"fromCount":2}] | `aftershock_event`、`principle_stop_npc`、`hazard_rush_open`、`option_wait_peer`、`peer_wrist`、`principle_reassure` | 燈具喀一聲落碎，較大的碎片掠過原本就疼的手臂，幾塊掉在我一伸手就碰得到的地方。（36 字）<br>頭上的脆響和前一刻不一樣，我往後縮還是慢了一步，手臂又挨了一下，刺痛變成悶痛。（35 字） | 20–70 |
+| `peer_wrist` | consequence | peer_followed（consequences.1.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"invite"}}},{"fromCount":1}] | `aftershock_event`、`hazard_rush_open`、`still_no_cover` | 小維跟在我後面踉蹌，急著拿手撐門框。那一下把手腕折得痛，他抽回手：「等、等我一下。」（34 字）<br>身後一聲鞋底打滑，小維撐了一下門邊才站穩，另一隻手立刻按住吃痛的手腕。（32 字） | 20–70 |
+| `no_aftercover` | consequence | missed_aftershock（consequences.2.tiers.0.result） [{"when":{"all":[{"not":{"fact":"afterCovered","eq":true}},{"not":{"has":{"set":"turnHazards","id":"rush_open"}}}]}},{"fromCount":1}] | `hazard_triangle`、`route_ready` | 桌子斜著滑出來，腳管敲中我小腿，疼得我那隻腳一時不敢踩實。（26 字）<br>我身體還露在外面，小腿就被移位的桌沿撞了一下，站定才感覺到一陣鈍痛。（31 字） | 20–70 |
+| `wall_scraps` | consequence | wall_delay（consequences.3.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"wall"}}},{"fromCount":1}] | `assembly_event`、`option_follow_wall` | 上面忽然傳來細細的石子聲，我往前那一步收回來，從原本走過的路口退開重繞。（33 字）<br>牆邊又掉下一點碎塊，鞋邊立刻被灰塵染白，我不得不把貼牆這段全部走回去。（32 字） | 20–70 |
+| `left_group` | consequence | left_group（consequences.4.tiers.0.result） [{"when":{"has":{"set":"turnCues","id":"leave"}}},{"fromCount":1}] | `gather`、`hazard_collect`、`option_join_other_class` | 清點本班時，老師沿著空位看過去，我人已經不在那一排，名單上的位置暫時對不起來。（35 字）<br>原班隊伍正在確認人數，我站在他們認不出我的地方，喊到那一格時一時沒有對上人。（35 字） | 20–70 |
+| `no_roll` | consequence | missed_roll（consequences.5.tiers.0.result） [{"when":{"not":{"fact":"counted","eq":true}}},{"fromCount":1}] | `option_go_back_after_roll`、`option_wait_roll` | 老師的筆尖在名單上停住，指腹沿著我原本這一列的位置重新數了一遍。（30 字）<br>我那一格沒有立刻打勾，老師把名單往亮處抬，看哪一列的人可能聽漏了。（30 字） | 20–70 |
+| `no_roll_again` | consequence | missed_roll（consequences.5.tiers.1.result） [{"when":{"not":{"fact":"counted","eq":true}}},{"fromCount":2}] | `end_assisted_exit`、`option_go_back_after_roll`、`option_wait_roll` | 查了隊伍外一圈，另一位老師才在相隔幾列的位置確認我是誰，原班這才補上缺的一格。（36 字）<br>好一會才有人在隊伍旁對上我的班級，風把聲音吹到原班前面，清點終於有了回音。（34 字） | 20–70 |
+| `end_jump_window_fatal` | ending | jump_window_fatal（endings.0） [{"phase":"fatal"}]<br>elevator_fatal（endings.1） [{"phase":"fatal"}]<br>wire_fatal（endings.2） [{"phase":"fatal"}] | `wire_d2_risk`、`wire_d2_myth`、`elevator_d2_risk`、`wire_d2_ok`、`elevator_d2_myth`、`elevator_d2_ok` | 遠處的人聲還在，身上的劇痛卻讓我動不了。原來那條撤離路已經走不下去，只能等救援人員接近。（40 字）<br>我能聽到有人在確認狀況，可是連換一個姿勢都很難。這次得由救難人員接手，我沒辦法自行離開。（40 字） | 20–70 |
+| `end_safe_exit` | ending | safe_exit（endings.3） [{"when":{"all":[{"fact":"counted","eq":true},{"not":{"fact":"delayed","eq":true}},{"fact":"group","eq":true},{"fact":"openArea","eq":true}]},"phase":"afterBeats"}] | `principle_roll_call` | 操場的風吹過袖口，我和同學留在班級這一列；身上沒有痛處，前面的人聲終於慢了下來。（36 字）<br>我站在開闊的陽光下，手腳活動如常。老師把名單放低，班上同學靠在一起安靜等通知。（35 字） | 20–70 |
+| `end_delayed_exit` | ending | delayed_exit（endings.4） [{"when":{"fact":"counted","eq":true},"phase":"afterBeats"}] | `principle_roll_call` | 我晚了一段才跟上隊伍，老師重新核對名單，告訴我留在操場這一側等候。（30 字）<br>等我的位置和名單對上，操場的隊伍已經站了好一會。老師朝我這列點頭，清點終於結束。（36 字） | 20–70 |
+| `end_assisted_exit` | ending | assisted_exit（endings.5） [{"when":{"clock":{"gte":8}},"phase":"afterBeats"}] | `no_roll_again`、`option_go_back_after_roll`、`option_wait_roll` | 有人從別列走過來陪我回本班，我踩著操場邊線慢慢走，原本那一列終於讓出位子。（34 字）<br>同學跟著老師來接我，我們穿過兩排人之間的空隙；等我站回原班，隊伍才安靜下來。（34 字） | 20–70 |
+| `jump_window_assisted` | ending | jump_window_assisted（endings.6） [{"phase":"downhill"}] | `jump_window_d2_ok`、`jump_window_d2_myth` | 旁邊的腳步聲終於停在窗下，救援接到我報的位置。腿仍痛得撐不起來，能做的就是留在原地等接手。（41 字）<br>外面的人已知道我落在哪裡。我還抬不起受傷的腿，只能答應聲音，等專業人員到我身邊。（36 字） | 20–70 |
+| `elevator_assisted` | ending | elevator_assisted（endings.7） [{"phase":"downhill"}] | `elevator_d2_ok`、`elevator_d2_myth` | 對講端回覆已找到受困的轎廂，我靠著後壁沒再移動。跌撞的地方還疼，得等救援接手和送醫檢查。（40 字）<br>救援端接到人數和位置，我們留在轎廂內。撞到的地方一動就痛，門外的人會接手處理。（35 字） | 20–70 |
+| `wire_assisted` | ending | wire_assisted（endings.8） [{"phase":"downhill"}] | `wire_d2_ok`、`wire_d2_myth` | 老師在安全距離回我的話，救援端也收到位置。我手腳還使不上力，等現場確認能安全接近。（37 字）<br>周圍的同學退開了，老師應聲表示已經通報。我留在原處，等專業人員處理垂線和我的傷勢。（37 字） | 20–70 |
+| `look_shaking` | world | presentation.look.0（presentation.look.0） [{"when":{"fact":"shaking","eq":true}}] | — | 桌腳不停刮地，我旁邊這張桌子的底下有空間，後門還隔著一整條走道。（29 字）<br>我一抬眼就看見窗玻璃在抖，座位附近還有桌面擋在頭頂，走到門口得穿過幾排椅子。（35 字） | 20–70 |
+| `look_school` | world | presentation.look.1（presentation.look.1） | — | 眾人的說話聲從不同方向傳來。我循著老師喊班級的聲音，比較分得出自己那列的位置。（36 字）<br>我看見老師在人群邊沿著隊伍走，幾個同班同學也出現在同一側，彼此間還有些空隙。（35 字） | 20–70 |
+| `companion_observation` | npc | presentation.askCompanion.0（presentation.askCompanion.0） [{"when":{"has":{"set":"seenBeats","id":"peer_proposal"}}}] | — | 小維把嘴湊近一點，手指還扣在桌腳旁：「地板在動耶，我鞋子一直往旁邊滑。」（30 字）<br>小維用下巴指向桌沿，聲音壓得很低：「你有看到沒？這張桌子剛剛滑了一下。」（30 字） | 10–80 |
+| `ask_peer` | npc | presentation.askCompanion.1（presentation.askCompanion.1） | — | 小維把頭偏向人聲傳來的方向：「好像是我們老師在叫，前面那列我認得幾個人。」（32 字）<br>小維抹了一下手心，往隊伍旁一指：「我聽得到老師，可是隔壁班的聲音也好大。」（31 字） | 10–80 |
+| `idle` | world | presentation.idle.0（presentation.idle.0） | — | 旁邊一雙鞋在地上轉了個方向，遠一些的地方又有人喊起同學的名字。（29 字）<br>我聽見附近的腳步短暫停住，又彼此錯開；一聲叫人的聲音從人群外側傳來。（31 字） | 20–70 |
 
-## 正式 lint 尚待處理
+## 旁白 lint
 
-- principle_cover #1｜action 9 字，範圍 10–35。
-- option_cover_only #1｜action 5 字，範圍 10–35。
-- principle_wait #2｜action 8 字，範圍 10–35。
-- principle_head #1｜action 9 字，範圍 10–35。
-- principle_stay_group #1｜action 9 字，範圍 10–35。
-- hazard_rush_open #1｜consequence 14 字，範圍 20–70。
-- hazard_rush_open #2｜consequence 16 字，範圍 20–70。
-- rush_later #1｜consequence 18 字，範圍 20–70。
-- rush_later #2｜consequence 18 字，範圍 20–70。
-- hazard_triangle #1｜consequence 11 字，範圍 20–70。
-- hazard_triangle #2｜consequence 12 字，範圍 20–70。
-- hazard_collect #1｜consequence 16 字，範圍 20–70。
-- hazard_collect #2｜consequence 18 字，範圍 20–70。
-- hazard_pushing #1｜consequence 17 字，範圍 20–70。
-- hazard_pushing #2｜consequence 17 字，範圍 20–70。
-- hazard_elevator #1｜consequence 12 字，範圍 20–70。
-- hazard_wire #1｜consequence 16 字，範圍 20–70。
-- option_wait_peer #1｜consequence 16 字，範圍 20–70。
-- option_wait_peer #2｜consequence 13 字，範圍 20–70。
-- option_follow_wall #1｜consequence 6 字，範圍 20–70。
-- option_follow_wall #2｜consequence 7 字，範圍 20–70。
-- option_join_other_class #1｜consequence 6 字，範圍 20–70。
-- option_join_other_class #2｜consequence 11 字，範圍 20–70。
-- option_wait_roll #1｜consequence 11 字，範圍 20–70。
-- option_wait_roll #2｜consequence 9 字，範圍 20–70。
-- jump_window_d1_myth #1｜consequence 17 字，範圍 20–70。
-- jump_window_d1_risk #1｜consequence 13 字，範圍 20–70。
-- jump_window_d2_myth #1｜consequence 15 字，範圍 20–70。
-- jump_window_d2_risk #1｜consequence 9 字，範圍 20–70。
-- elevator_d1_myth #1｜consequence 16 字，範圍 20–70。
-- elevator_d1_risk #1｜consequence 10 字，範圍 20–70。
-- elevator_d2_myth #1｜consequence 15 字，範圍 20–70。
-- elevator_d2_risk #1｜consequence 9 字，範圍 20–70。
-- wire_d1_myth #1｜consequence 17 字，範圍 20–70。
-- wire_d1_risk #1｜consequence 12 字，範圍 20–70。
-- wire_d2_myth #1｜consequence 14 字，範圍 20–70。
-- wire_d2_risk #1｜consequence 14 字，範圍 20–70。
-- aftershock_event #1｜world 18 字，範圍 20–70。
-- aftershock_event #2｜world 15 字，範圍 20–70。
-- route_ready #1｜world 15 字，範圍 20–70。
-- route_ready #2｜world 14 字，範圍 20–70。
-- outside_event #1｜world 12 字，範圍 20–70。
-- outside_event #2｜world 17 字，範圍 20–70。
-- assembly_event #1｜world 14 字，範圍 20–70。
-- assembly_event #2｜world 17 字，範圍 20–70。
-- gather #1｜world 11 字，範圍 20–70。
-- gather #2｜world 12 字，範圍 20–70。
-- option_take_cover #1｜action 6 字，範圍 10–35。
-- option_take_cover #2｜action 8 字，範圍 10–35。
-- option_use_triangle #1｜action 5 字，範圍 10–35。
-- option_use_triangle #2｜action 9 字，範圍 10–35。
-- option_rush_door #1｜action 6 字，範圍 10–35。
-- option_rush_door #2｜action 6 字，範圍 10–35。
-- option_reassure_peer #1｜action 6 字，範圍 10–35。
-- option_reassure_peer #2｜action 8 字，範圍 10–35。
-- option_watch_door #1｜action 6 字，範圍 10–35。
-- option_watch_door #2｜action 7 字，範圍 10–35。
-- option_stop_peer #1｜action 6 字，範圍 10–35。
-- option_stop_peer #2｜action 5 字，範圍 10–35。
-- option_cover_aftershock #1｜action 6 字，範圍 10–35。
-- option_stand_by_desk #1｜action 7 字，範圍 10–35。
-- option_stand_by_desk #2｜action 5 字，範圍 10–35。
-- option_rush_aftershock #1｜action 6 字，範圍 10–35。
-- option_rush_aftershock #2｜action 5 字，範圍 10–35。
-- option_climb_window #1｜action 7 字，範圍 10–35。
-- option_climb_window #2｜action 9 字，範圍 10–35。
-- option_orderly_stairs #1｜action 7 字，範圍 10–35。
-- option_orderly_stairs #2｜action 7 字，範圍 10–35。
-- option_rush_stairs #1｜action 9 字，範圍 10–35。
-- option_take_elevator #1｜action 5 字，範圍 10–35。
-- option_take_elevator #2｜action 6 字，範圍 10–35。
-- option_stairs_only #1｜action 6 字，範圍 10–35。
-- option_stairs_only #2｜action 7 字，範圍 10–35。
-- option_avoid_wire #1｜action 5 字，範圍 10–35。
-- option_avoid_wire #2｜action 8 字，範圍 10–35。
-- option_move_wire #1｜action 5 字，範圍 10–35。
-- option_move_wire #2｜action 9 字，範圍 10–35。
-- option_retrieve_phone #1｜action 7 字，範圍 10–35。
-- option_retrieve_phone #2｜action 9 字，範圍 10–35。
-- no_cover #1｜consequence 9 字，範圍 20–70。
-- no_cover #2｜consequence 18 字，範圍 20–70。
-- still_no_cover #2｜consequence 16 字，範圍 20–70。
-- no_aftercover #1｜consequence 12 字，範圍 20–70。
-- no_aftercover #2｜consequence 14 字，範圍 20–70。
-- wall_scraps #1｜consequence 14 字，範圍 20–70。
-- wall_scraps #2｜consequence 14 字，範圍 20–70。
-- left_group #1｜consequence 17 字，範圍 20–70。
-- left_group #2｜consequence 18 字，範圍 20–70。
-- no_roll #1｜consequence 12 字，範圍 20–70。
-- no_roll #2｜consequence 12 字，範圍 20–70。
-- no_roll_again #2｜consequence 19 字，範圍 20–70。
-- end_jump_window_fatal #1｜ending 19 字，範圍 20–70。
-- end_jump_window_fatal #2｜ending 16 字，範圍 20–70。
-- end_safe_exit #2｜ending 19 字，範圍 20–70。
-- end_delayed_exit #1｜ending 17 字，範圍 20–70。
-- end_delayed_exit #2｜ending 15 字，範圍 20–70。
-- look_shaking #1｜world 15 字，範圍 20–70。
-- look_shaking #2｜world 17 字，範圍 20–70。
-- look_school #1｜world 11 字，範圍 20–70。
-- look_school #2｜world 11 字，範圍 20–70。
-- idle #1｜world 15 字，範圍 20–70。
-- idle #2｜world 14 字，範圍 20–70。
+此劇本旁白通過嚴格檢查。

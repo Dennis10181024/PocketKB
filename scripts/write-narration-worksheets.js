@@ -5,12 +5,21 @@ const {createRuntime}=require('../web-pwa/choice-runtime');
 const {ranges,narrationIssues}=require('./narration-audit');
 const {references}=require('./revise-descent-and-narration');
 const dir='../web-pwa/scenarios/choice/';
-const formal={'fire-dorm':'宿舍火災','earthquake-school':'學校地震','flood-low-home-draft':'低窪淹水'};
+const titles={
+  'fire-dorm':'宿舍火災',
+  'earthquake-school':'學校地震',
+  'flood-low-home-draft':'低窪淹水',
+  'metro-attack-draft':'捷運突發騷動',
+  'earthquake-fire-draft':'震後火災'
+};
+const selected=process.argv.slice(2);
+if(selected.some(id=>!Object.hasOwn(titles,id)))throw new Error('未知的劇本檔名');
 const cell=text=>String(text).replaceAll('|','｜').replaceAll('\n','<br>');
 const compact=text=>[...text.replace(/[\s\p{P}]/gu,'')].length;
 fs.mkdirSync('docs/narration',{recursive:true});
 
-for(const [file,title] of Object.entries(formal)){
+for(const [file,title] of Object.entries(titles)){
+  if(selected.length&&!selected.includes(file))continue;
   const pack=require(dir+file+'.json');
   const cooccurs=new Map();
   createRuntime(pack).verifyReachability({onTurn(before,after){
@@ -32,7 +41,7 @@ for(const [file,title] of Object.entries(formal)){
   }
   const issues=narrationIssues(pack);
   const report=['# '+title+'旁白工作表','',
-    '**草稿，待人工審查。** 保留核心句，供 Claude 手寫。每列是一個正式 key，改寫時維持結算資料與引用關係。','',
+    '**草稿，待人工審查。** 每列對應一個旁白鍵，改寫時維持結算資料與引用關係。','',
     '觸發欄列出資料節點與條件所在路徑。同回合欄前 6 名依狀態圖中共同結算的次數排序，次數並非真人資料。開場、觀察和單獨問同伴通常獨立顯示。字數不計空白與標點。','',
     '| key | 角色 | 何時觸發 | 同回合常出現 | 目前內容 | 目標字數 |',
     '| --- | --- | --- | --- | --- | --- |'];
@@ -42,6 +51,6 @@ for(const [file,title] of Object.entries(formal)){
     report.push('| '+['\x60'+id+'\x60',role,[...new Set(byKey.get(id))].join('<br>'),
       related.join('、')||'—',lines.map(line=>line+'（'+compact(line)+' 字）').join('<br>'),ranges[role].join('–')].map(cell).join(' | ')+' |');
   }
-  report.push('','## 正式 lint 尚待處理','',...issues.map(issue=>'- '+issue.message));
+  report.push('','## 旁白 lint','',...(issues.length?issues.map(issue=>'- '+issue.message):['此劇本旁白通過嚴格檢查。']));
   fs.writeFileSync('docs/narration/'+file+'.md','\ufeff'+report.join('\n')+'\n','utf8');
 }
