@@ -1,7 +1,7 @@
 'use strict';
 
 const {createHash}=require('node:crypto');
-const ranges={action:[10,35],world:[30,80],consequence:[30,80],npc:[10,80],opening:[100,160],ending:[30,80]};
+const ranges={action:[10,35],world:[20,70],consequence:[20,70],npc:[10,80],opening:[100,160],ending:[20,70]};
 const compact=text=>text.replace(/[\s\p{P}]/gu,'');
 const template=/我一時還能清楚聽見自己的呼吸聲|其餘動靜還混在一塊|我把注意力放回眼前可控的下一步|再根據現場變化決定下一步/u;
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');

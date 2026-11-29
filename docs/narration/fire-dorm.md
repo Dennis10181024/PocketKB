@@ -7,250 +7,117 @@
 | key | 角色 | 何時觸發 | 同回合常出現 | 目前內容 | 目標字數 |
 | --- | --- | --- | --- | --- | --- |
 | `opening` | opening | initial（initial） | — | 晚上十一點，我和同校的室友小岑都還在宿舍 A 棟五樓 503 室。我剛放下手邊的東西，走廊上的警報就一聲接一聲響起，焦味從半開的門縫飄進來。門外的走道很快變得灰暗，原本看得清的牆角只剩一片影子。小岑站在門邊，手還靠著門把，轉過臉來看我。（104 字）<br>深夜，我在 A 棟五樓的 503 宿舍房裡和室友小岑說話。走廊的警報猛然響起，聲音隔著半開的門板傳進來，尖得讓我一時聽不清她在說什麼。門外灰煙把走廊的燈光遮得模糊，空氣裡多了一股嗆鼻的焦味。小岑還站在房門旁，視線一直往外，手停在門把附近。（105 字） | 100–160 |
-| `principle_barrier` | action | barrier（catalog.principles.0.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `gap_first`、`seep`、`arrival`、`principle_wait_inside`、`principle_seal_gap`、`seep_mild` | 我把房門關緊。（6 字）<br>房門在我面前喀一聲闔上。（11 字） | 10–35 |
-| `principle_stop_roommate` | action | stop_roommate（catalog.principles.1.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `principle_reassure`、`smoke_in`、`npc_fear`、`principle_barrier` | 小岑把手從門把收回來。（10 字）<br>小岑停下開門的動作。（9 字） | 10–35 |
-| `principle_reassure` | action | reassure（catalog.principles.2.normal） [{"when":{"fact":"npcVoiced","eq":true}}] | `principle_stop_roommate`、`smoke_in` | 小岑點頭，站回我旁邊。（9 字）<br>小岑聽我說完，把手移開。（10 字） | 10–35 |
-| `principle_seal_gap` | action | seal_gap（catalog.principles.3.normal） [{"when":{"fact":"doorClosed","eq":true}}] | `seep_mild`、`principle_barrier`、`smoke_moderate`、`smoke_severe` | 我把手邊的濕布壓在門縫。（11 字）<br>布條被我壓進了門底的縫隙。（12 字） | 10–35 |
-| `principle_dial` | action | dial（catalog.principles.4.normal） | — | 接線員接起電話。（7 字）<br>手機傳來接線的聲音。（9 字） | 10–35 |
-| `principle_address` | action | address（catalog.principles.5.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_headcount`、`smoke_in`、`principle_condition`、`principle_room`、`gap_first` | 報出地址與棟別。（7 字） | 10–35 |
-| `principle_room` | action | room（catalog.principles.6.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_keep_contact`、`smoke_in`、`gap_worse`、`smoke_severe`、`principle_address` | 報出樓層與房號。（7 字） | 10–35 |
-| `principle_headcount` | action | headcount（catalog.principles.7.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_address`、`smoke_in`、`principle_condition`、`principle_room`、`gap_first` | 報出受困人數。（6 字） | 10–35 |
-| `principle_condition` | action | condition（catalog.principles.8.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_address`、`principle_headcount`、`principle_room`、`smoke_in`、`gap_first` | 報出現場煙況。（6 字） | 10–35 |
-| `principle_check_window` | action | check_window（catalog.principles.9.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `battery`、`smoke_in`、`principle_signal`、`smoke_severe`、`smoke_moderate`、`gap_worse` | 我從室內看見窗外沒有煙。（11 字）<br>隔著玻璃，我看清窗外沒有煙。（12 字） | 10–35 |
-| `principle_signal` | action | signal（catalog.principles.10.normal） [{"when":{"fact":"windowChecked","eq":true}}] | `battery`、`principle_check_window`、`smoke_in`、`gap_worse`、`smoke_severe`、`smoke_moderate` | 我留在窗內揮衣呼救。（9 字）<br>我在窗內舉起衣物示意。（10 字） | 10–35 |
-| `principle_keep_contact` | action | keep_contact（catalog.principles.11.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_room`、`smoke_in`、`gap_worse`、`smoke_severe` | 我保持和接線員聯絡。（9 字）<br>電話保持接通。（6 字） | 10–35 |
-| `principle_wait_inside` | action | wait_inside（catalog.principles.12.normal） | `arrival`、`gap_worse`、`smoke_in`、`no_reply`、`no_reply_again`、`end_forced_rescue` | 我留在房內。（5 字）<br>我在房內等消息。（7 字） | 10–35 |
-| `principle_save_power` | action | save_power（catalog.principles.13.normal） | `option_phone_only`、`principle_wait_inside`、`smoke_in`、`gap_worse`、`smoke_severe` | 我把不使用的程式關掉。（10 字）<br>我把手機螢幕調暗。（8 字） | 10–35 |
-| `principle_handoff` | action | handoff（catalog.principles.14.normal） [{"when":{"fact":"firefightersHere","eq":true}}] | `end_handoff_delayed`、`end_handoff_safe` | 我回應消防員，說明房裡有兩個人。（14 字）<br>我朝門外回報房號和受困人數。（13 字） | 10–35 |
-| `elevator_d1_ok` | action | elevator_d1_ok（catalog.principles.15.normal）<br>elevator_d1 → elevator_d1_ok（decisions.8.options.0） | — | 我按鈕求救、報樓層，再說明外面有煙。（15 字） | 10–35 |
-| `elevator_d2_ok` | action | elevator_d2_ok（catalog.principles.16.normal）<br>elevator_d2 → elevator_d2_ok（decisions.9.options.0） | `elevator_assisted`、`end_elevator_fatal` | 我留在轎廂，用對講回報兩人的狀況。（15 字） | 10–35 |
-| `jump_d1_ok` | action | jump_d1_ok（catalog.principles.17.normal）<br>jump_d1 → jump_d1_ok（decisions.10.options.0） | — | 我保持原姿勢，用手機說出受傷的位置。（16 字） | 10–35 |
-| `jump_d2_ok` | action | jump_d2_ok（catalog.principles.18.normal）<br>jump_d2 → jump_d2_ok（decisions.11.options.0） | `jump_assisted`、`end_jump_fatal` | 我留在平台上，用聲音回報所在方位。（15 字） | 10–35 |
-| `climb_window_d1_ok` | action | climb_window_d1_ok（catalog.principles.19.normal）<br>climb_window_d1 → climb_window_d1_ok（decisions.12.options.0） | — | 我停在有支撐的位置，立刻喊人求助。（15 字） | 10–35 |
-| `climb_window_d2_ok` | action | climb_window_d2_ok（catalog.principles.20.normal）<br>climb_window_d2 → climb_window_d2_ok（decisions.13.options.0） | `climb_window_assisted`、`end_jump_fatal` | 我維持姿勢，出聲說出手腳的狀況。（14 字） | 10–35 |
-| `smoke_d1_ok` | action | smoke_d1_ok（catalog.principles.21.normal）<br>smoke_d1 → smoke_d1_ok（decisions.14.options.0） | — | 我停止摸索，用手機說出最後認得的位置。（17 字） | 10–35 |
-| `smoke_d2_ok` | action | smoke_d2_ok（catalog.principles.22.normal）<br>smoke_d2 → smoke_d2_ok（decisions.15.options.0） | `smoke_assisted`、`end_jump_fatal` | 我留在原處，用手機回報能辨認的位置。（16 字） | 10–35 |
-| `option_pack_rescuer` | consequence | pack_before_handoff（catalog.hazards.0.normal）<br>handoff → pack_rescuer（decisions.0.options.2） [{"when":{"fact":"firefightersHere","eq":true}}] | `no_reply_again`、`no_reply`、`end_forced_rescue`、`smoke_in`、`end_rescue_limit` | 我還在收東西。（6 字）<br>門外喊話時我還未答。（9 字） | 30–80 |
-| `hazard_open` | consequence | open（catalog.hazards.1.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `smoke_in`、`smoke_severe`、`smoke_moderate`、`smoke_mild`、`npc_fear` | 房門一拉開，濃煙立刻灌進房間。（13 字）<br>門開了一道縫，濃煙衝了進來。（12 字） | 30–80 |
-| `hazard_bathroom` | consequence | bathroom（catalog.hazards.2.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `arrival`、`gap_worse`、`smoke_in`、`smoke_severe`、`smoke_moderate`、`smoke_mild` | 我進浴室後失去對外示意的位置，煙仍從門縫滲入。（21 字）<br>浴室看不到窗外，煙沿門底進來，我的位置更難確認。（21 字） | 30–80 |
-| `hazard_collect` | consequence | collect（catalog.hazards.3.normal） | — | 我忙著收拾東西，錯過當下的處理機會。（16 字）<br>我停下找物品，時間繼續過去。（12 字） | 30–80 |
-| `collect_exposed` | consequence | collect（catalog.hazards.3.cases.0.result） [{"when":{"fact":"sealed","eq":false}}] | `smoke_in`、`smoke_moderate`、`gap_first`、`seep`、`smoke_mild`、`smoke_severe` | 我停下來找物品，還沒撥出電話。（13 字）<br>我低頭翻找房卡，一時沒能通報。（13 字） | 30–80 |
-| `hazard_hot_handle` | consequence | hot_handle（catalog.hazards.4.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `smoke_in`、`gap_worse`、`smoke_moderate`、`smoke_mild`、`smoke_severe` | 我握到發燙的門把，掌心灼痛，立刻縮手。（16 字）<br>發燙的門把燙傷我的掌心，我一下子鬆開手。（18 字） | 30–80 |
-| `hazard_elevator` | consequence | elevator（catalog.hazards.5.normal） | — | 電梯突然停住，門打不開。（10 字）<br>我困在停住的轎廂裡，開門鍵沒有反應。（16 字） | 30–80 |
-| `hazard_jump` | consequence | jump（catalog.hazards.6.normal） | — | 我翻過窗台落到下方平台，無法繼續行動。（17 字）<br>我從窗台往下後跌落，無法回到房間。（15 字） | 30–80 |
-| `hazard_climb_window` | consequence | climb_window（catalog.hazards.7.normal） | — | 我沿外牆滑落，不能回到房間。（12 字）<br>外牆沒有穩固落腳點，我滑落後無法返回。（17 字） | 30–80 |
-| `hazard_smoke` | consequence | smoke（catalog.hazards.8.normal） | — | 我走進濃煙，找不到原來的房門。（13 字）<br>走廊能見度突然消失，我無法辨認回房的路。（18 字） | 30–80 |
-| `elevator_d1_myth` | consequence | elevator_d1_myth（catalog.hazards.9.normal）<br>elevator_d1 → elevator_d1_myth（decisions.8.options.1） | — | 我收起手機，先等待外面主動聯絡。（14 字） | 30–80 |
-| `elevator_d1_risk` | consequence | elevator_d1_risk（catalog.hazards.10.normal）<br>elevator_d1 → elevator_d1_risk（decisions.8.options.2） | — | 強行扳門增加受傷風險。（10 字） | 30–80 |
-| `elevator_d2_myth` | consequence | elevator_d2_myth（catalog.hazards.11.normal）<br>elevator_d2 → elevator_d2_myth（decisions.9.options.1） | `end_elevator_fatal`、`elevator_assisted` | 我把手機收進口袋，等門外有人。（13 字） | 30–80 |
-| `elevator_d2_risk` | consequence | elevator_d2_risk（catalog.hazards.12.normal）<br>elevator_d2 → elevator_d2_risk（decisions.9.options.2） | `end_elevator_fatal` | 自行扳門且中斷通訊，使救援更難。（14 字） | 30–80 |
-| `jump_d1_myth` | consequence | jump_d1_myth（catalog.hazards.13.normal）<br>jump_d1 → jump_d1_myth（decisions.10.options.1） | — | 我拍打地面、高聲呼喊，再揮衣袖吸引路人。（17 字） | 30–80 |
-| `jump_d1_risk` | consequence | jump_d1_risk（catalog.hazards.14.normal）<br>jump_d1 → jump_d1_risk（decisions.10.options.2） | — | 墜落後勉強移動，加重傷勢。（11 字） | 30–80 |
-| `jump_d2_myth` | consequence | jump_d2_myth（catalog.hazards.15.normal）<br>jump_d2 → jump_d2_myth（decisions.11.options.1） | `end_jump_fatal`、`jump_assisted` | 我原地等樓下的人打電話來聯絡。（14 字） | 30–80 |
-| `jump_d2_risk` | consequence | jump_d2_risk（catalog.hazards.16.normal）<br>jump_d2 → jump_d2_risk（decisions.11.options.2） | `end_jump_fatal` | 起身和挪動使原有傷勢加重。（12 字） | 30–80 |
-| `climb_window_d1_myth` | consequence | climb_window_d1_myth（catalog.hazards.17.normal）<br>climb_window_d1 → climb_window_d1_myth（decisions.12.options.1） | — | 我伸手摸手機、打開螢幕，翻找宿舍電話。（16 字） | 30–80 |
-| `climb_window_d1_risk` | consequence | climb_window_d1_risk（catalog.hazards.18.normal）<br>climb_window_d1 → climb_window_d1_risk（decisions.12.options.2） | — | 轉移重心使外側支撐更不穩。（12 字） | 30–80 |
-| `climb_window_d2_myth` | consequence | climb_window_d2_myth（catalog.hazards.19.normal）<br>climb_window_d2 → climb_window_d2_myth（decisions.13.options.1） | `end_jump_fatal`、`climb_window_assisted` | 我喊小岑名字、揮手示意，再等她看過來。（16 字） | 30–80 |
-| `climb_window_d2_risk` | consequence | climb_window_d2_risk（catalog.hazards.20.normal）<br>climb_window_d2 → climb_window_d2_risk（decisions.13.options.2） | `end_jump_fatal` | 再次攀爬，加重原有傷勢。（10 字） | 30–80 |
-| `smoke_d1_myth` | consequence | smoke_d1_myth（catalog.hazards.21.normal）<br>smoke_d1 → smoke_d1_myth（decisions.14.options.1） | — | 我沿著聲音靠邊、停下喊小岑，再等她回應。（17 字） | 30–80 |
-| `smoke_d1_risk` | consequence | smoke_d1_risk（catalog.hazards.22.normal）<br>smoke_d1 → smoke_d1_risk（decisions.14.options.2） | — | 繼續深入增加濃煙暴露。（10 字） | 30–80 |
-| `smoke_d2_myth` | consequence | smoke_d2_myth（catalog.hazards.23.normal）<br>smoke_d2 → smoke_d2_myth（decisions.15.options.1） | `end_jump_fatal`、`smoke_assisted` | 我收起手機，把電留給外面來聯絡。（14 字） | 30–80 |
-| `smoke_d2_risk` | consequence | smoke_d2_risk（catalog.hazards.24.normal）<br>smoke_d2 → smoke_d2_risk（decisions.15.options.2） | `end_jump_fatal` | 中斷聯絡且深入濃煙，增加暴露。（13 字） | 30–80 |
-| `channel_call_119` | action | call_119（catalog.channels.0.normal） | `principle_keep_contact`、`principle_room`、`smoke_in`、`gap_worse`、`smoke_severe`、`principle_address` | 電話接通。（4 字）<br>我聽見接線員的聲音。（9 字） | 10–35 |
-| `npc_fear` | npc | npc_fear（beats.0.normal） [{"at":1}] | `principle_barrier`、`hazard_open`、`principle_stop_roommate`、`smoke_in`、`smoke_mild` | 小岑低聲說她很擔心隔壁的人。（13 字）<br>小岑停在門邊，問其他人有沒有聽見警報。（17 字） | 10–80 |
-| `smoke_in` | world | smoke_in（beats.1.normal） [{"at":1,"when":{"fact":"doorClosed","eq":false}}] | `no_reply`、`hazard_bathroom`、`arrival`、`option_pack_rescuer`、`principle_wait_inside`、`option_wait_rescuer` | 半開的門一直進煙。（8 字）<br>煙從門邊斷續飄進房間。（10 字） | 30–80 |
-| `seep` | world | seep（beats.2.normal） [{"at":3,"when":{"fact":"doorClosed","eq":true}}] | `gap_first`、`principle_barrier`、`arrival`、`principle_wait_inside`、`option_stay_ready`、`principle_check_window` | 門底傳來一陣焦味。（8 字）<br>我聞到一點從門底飄過的味道。（13 字） | 30–80 |
-| `seep_mild` | world | seep → seep_mild（beats.2.prevented.result） [{"at":3,"when":{"fact":"doorClosed","eq":true}},{"when":{"fact":"sealed","eq":true}}] | `principle_seal_gap`、`principle_barrier`、`smoke_moderate`、`smoke_severe` | 布條壓住了門縫，門底沒有新的煙團。（15 字）<br>我看見濕布仍塞在門底。（10 字） | 30–80 |
-| `battery` | world | battery（beats.3.normal） [{"at":5}] | `principle_check_window`、`smoke_in`、`principle_signal`、`gap_worse`、`option_look_window`、`smoke_severe` | 手機顯示低電量。（7 字）<br>手機的電量警示亮起。（9 字） | 30–80 |
-| `plan_arrival_1` | world | plan_arrival_1（beats.4.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"facts.locatedAt"},"op":"ne","right":null}}]}}]<br>plan_arrival_2（beats.5.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.signalAt"},99]},3]}}}]}}]<br>plan_arrival_3（beats.6.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"all":[{"fact":"called","eq":true},{"clock":{"gte":9}}]}]}}]<br>plan_arrival_4（beats.7.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"clock":{"gte":11}}]}}] | — | 救援安排已更新。（7 字）<br>搜尋安排已有進展。（8 字） | 30–80 |
-| `arrival` | world | arrival（beats.8.normal） [{"at":7,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"ref":"facts.arriveAt"}}}]}}] | `gap_worse`、`hazard_bathroom`、`option_stay_still`、`principle_wait_inside`、`option_stay_ready`、`smoke_in` | 消防員敲門喊：「房裡有人嗎？」（11 字）<br>門外傳來敲門聲，有人詢問這間房是否有人。（18 字） | 30–80 |
-| `option_answer_rescuer` | action | handoff → answer_rescuer（decisions.0.options.0） [{"when":{"fact":"firefightersHere","eq":true}}] | — | 我答應了一聲。（6 字）<br>消防員聽見我的回應。（9 字） | 10–35 |
-| `option_wait_rescuer` | action | handoff → wait_rescuer（decisions.0.options.1） [{"when":{"fact":"firefightersHere","eq":true}}] | `no_reply_again`、`no_reply`、`end_forced_rescue`、`end_rescue_limit`、`smoke_in` | 我沒有出聲。（5 字）<br>門外還沒聽到回應。（8 字） | 10–35 |
-| `option_close_warn` | action | door → close_warn（decisions.1.options.0） [{"when":{"clock":{"eq":0}}}] | — | 我和小岑一起退離門邊。（10 字）<br>門關緊後，小岑停了下來。（10 字） | 10–35 |
-| `option_peek` | action | door → peek（decisions.1.options.1） [{"when":{"clock":{"eq":0}}}] | — | 煙從門口進來。（6 字）<br>走廊的煙灌進房內。（8 字） | 10–35 |
-| `option_elevator` | action | door → elevator（decisions.1.options.2） [{"when":{"clock":{"eq":0}}}] | — | 我進了電梯。（5 字）<br>電梯門在我面前關上。（9 字） | 10–35 |
-| `option_close_only` | action | door → close_only（decisions.1.options.3） [{"when":{"clock":{"eq":0}}}] | — | 我先把門闔上。（6 字）<br>門關上了，小岑還在旁邊。（10 字） | 10–35 |
-| `option_help_roommate` | action | roommate → help_roommate（decisions.2.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小岑把手收回來，跟我核對位置。（13 字）<br>她退離門邊，和我一起看房號。（12 字） | 10–35 |
-| `option_open_together` | action | roommate → open_together（decisions.2.options.1） [{"when":{"clock":{"eq":1}}}] | — | 煙湧向兩人。（5 字）<br>門縫變大，濃煙立刻往房內跑。（12 字） | 10–35 |
-| `option_bathroom` | action | roommate → bathroom（decisions.2.options.2） [{"when":{"clock":{"eq":1}}}] | — | 我離開可以對外示意的窗邊。（12 字）<br>兩人移到了沒有對外窗的浴室。（13 字） | 10–35 |
-| `option_warn_only` | action | roommate → warn_only（decisions.2.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小岑沒有打開門。（7 字）<br>她把扶在門把上的手拿開。（11 字） | 10–35 |
-| `option_full_call` | action | report → full_call（decisions.3.options.0） [{"when":{"clock":{"eq":2}}}] | — | 接線員核對了完整的位置與現況。（14 字）<br>我把地址、房號、人數和煙況都報了出去。（16 字） | 10–35 |
-| `option_signal_only` | action | report → signal_only（decisions.3.options.1） [{"when":{"clock":{"eq":2}}}] | `principle_check_window`、`principle_signal`、`smoke_in`、`gap_first`、`seep`、`smoke_moderate` | 樓下可能看得到我，電話仍未接通。（14 字）<br>我有對外示意，接線員還未收到房號。（15 字） | 10–35 |
-| `option_pack_first` | action | report → pack_first（decisions.3.options.2） [{"when":{"clock":{"eq":2}}}] | — | 我在桌上找房卡。（7 字）<br>手機留在旁邊，我先翻找物品。（12 字） | 10–35 |
-| `option_partial_call` | action | report → partial_call（decisions.3.options.3） [{"when":{"clock":{"eq":2}}}] | — | 電話接通，但對方還沒有樓層房號。（14 字）<br>接線員記下地址及兩人受困，樓層房號仍待確認。（20 字） | 10–35 |
-| `option_seal_gap` | action | seal → seal_gap（decisions.4.options.0） [{"when":{"clock":{"eq":3}}}] | — | 門底的縫被布塞好。（8 字）<br>我壓實門縫裡的布。（8 字） | 10–35 |
-| `option_grab_handle` | action | seal → grab_handle（decisions.4.options.1） [{"when":{"clock":{"eq":3}}}] | — | 我的手立刻縮了回來。（9 字）<br>門把的高溫讓我放開手。（10 字） | 10–35 |
-| `option_reopen` | action | seal → reopen（decisions.4.options.2） [{"when":{"clock":{"eq":3}}}] | — | 濃煙沿著門口灌入。（8 字）<br>我打開房門時煙更快進來了。（12 字） | 10–35 |
-| `option_close_again` | action | seal → close_again（decisions.4.options.3） [{"when":{"clock":{"eq":3}}}] | `gap_first`、`gap_worse`、`seep`、`smoke_moderate`、`smoke_mild`、`smoke_severe` | 房門關緊了。（5 字）<br>我把門重新拉緊。（7 字） | 10–35 |
-| `option_window_signal` | action | window → window_signal（decisions.5.options.0） [{"when":{"clock":{"eq":4}}}] | `battery`、`smoke_in`、`gap_worse`、`smoke_severe`、`smoke_moderate` | 我在窗內示意。（6 字）<br>樓下有人抬頭往這扇窗看。（11 字） | 10–35 |
-| `option_climb_out` | action | window → climb_out（decisions.5.options.1） [{"when":{"clock":{"eq":4}}}] | — | 我從窗跨向外牆。（7 字）<br>我伸腳往窗外架子踩。（9 字） | 10–35 |
-| `option_jump_out` | action | window → jump_out（decisions.5.options.2） [{"when":{"clock":{"eq":4}}}] | — | 我翻出了窗。（5 字）<br>我從窗台往下離開房間。（10 字） | 10–35 |
-| `option_look_window` | action | window → look_window（decisions.5.options.3） [{"when":{"clock":{"eq":4}}}] | `battery`、`gap_worse`、`smoke_in`、`smoke_severe`、`smoke_moderate` | 我確認了窗外狀況。（8 字）<br>我靠近窗內，看清外面的情況。（12 字） | 10–35 |
-| `option_keep_line` | action | contact → keep_line（decisions.6.options.0） [{"when":{"clock":{"eq":5}}}] | — | 接線員確認了五樓 503 室。（12 字）<br>通話保持接通，房號已被記下。（12 字） | 10–35 |
-| `option_phone_only` | action | contact → phone_only（decisions.6.options.1） [{"when":{"clock":{"eq":5}}}] | `principle_save_power`、`smoke_in`、`gap_worse`、`smoke_severe` | 我先省下手機電量，救援方沒有收到新消息。（18 字）<br>手機亮度調低了，位置還沒更新。（13 字） | 10–35 |
-| `option_bathroom_phone` | action | contact → bathroom_phone（decisions.6.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我走進了看不到外面的浴室。（12 字）<br>我離開房間對外窗的旁邊。（11 字） | 10–35 |
-| `option_keep_room` | action | contact → keep_room（decisions.6.options.3） [{"when":{"clock":{"eq":5}}}] | — | 我把手機留在手上。（8 字）<br>我留在房內，調暗手機。（9 字） | 10–35 |
-| `option_stay_ready` | action | wait → stay_ready（decisions.7.options.0） | `gap_worse`、`arrival`、`gap_first`、`seep`、`smoke_severe` | 我留在房內等可以辨認的聲音。（13 字）<br>我安靜留在房內，留意門外的呼喊。（14 字） | 10–35 |
-| `option_bathroom_wait` | action | wait → bathroom_wait（decisions.7.options.1） | — | 我移到沒有對外窗的位置。（11 字）<br>我暫時失去對外示意的窗戶。（12 字） | 10–35 |
-| `option_walk_smoke` | action | wait → walk_smoke（decisions.7.options.2） | — | 我踏進走廊。（5 字）<br>濃煙擋住了我的去路。（9 字） | 10–35 |
-| `option_stay_still` | action | wait → stay_still（decisions.7.options.3） | `arrival`、`gap_worse`、`smoke_in`、`smoke_severe` | 我站在房內等候。（7 字）<br>我沒有往濃煙裡走。（8 字） | 10–35 |
-| `gap_first` | consequence | unsealed_gap（consequences.0.tiers.0.result） [{"when":{"all":[{"clock":{"gte":3}},{"fact":"doorClosed","eq":true},{"fact":"sealed","eq":false},{"fact":"firefightersHere","eq":false}]}},{"fromCount":1}] | `seep`、`principle_barrier`、`arrival`、`principle_wait_inside`、`option_stay_ready`、`principle_check_window` | 煙從門底貼著地面進來。（10 字）<br>門縫還沒有壓實，我聞到新一陣焦味。（15 字） | 30–80 |
-| `gap_worse` | consequence | unsealed_gap（consequences.0.tiers.1.result） [{"when":{"all":[{"clock":{"gte":3}},{"fact":"doorClosed","eq":true},{"fact":"sealed","eq":false},{"fact":"firefightersHere","eq":false}]}},{"fromCount":2}] | `arrival`、`hazard_bathroom`、`option_stay_ready`、`option_stay_still`、`principle_wait_inside`、`principle_save_power` | 煙不再只是薄薄一縷，我開始咳。（13 字）<br>門底的煙更濃了，我的喉嚨開始刺。（14 字） | 30–80 |
-| `npc_opened` | consequence | npc_opened_closed_door（consequences.1.tiers.0.result） [{"when":{"all":[{"fact":"doorClosed","eq":true},{"fact":"npcStopped","eq":false}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`smoke_mild` | 小岑把門拉開，煙一下灌入，她劇烈咳嗽。（16 字）<br>小岑沒有收到阻止，她拉開門，吸到煙後退了一步。（20 字） | 30–80 |
-| `smoke_mild` | consequence | smoke_mild（consequences.2.tiers.0.result） [{"when":{"all":[{"fact":"smokeMild","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":2}}]}},{"fromCount":1}] | `hazard_bathroom`、`arrival`、`gap_worse`、`smoke_in`、`hazard_open`、`gap_first` | 我的眼睛刺痛，喉嚨也開始發乾。（13 字）<br>濃煙暴露累積：眼與喉嚨受濃煙刺激。（15 字） | 30–80 |
-| `smoke_moderate` | consequence | smoke_moderate（consequences.3.tiers.0.result） [{"when":{"all":[{"fact":"smokeModerate","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":4}}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`arrival`、`battery`、`gap_worse`、`principle_check_window` | 我咳個不停，說話得停下喘氣。（12 字）<br>持續咳嗽。（4 字） | 30–80 |
-| `smoke_severe` | consequence | smoke_severe（consequences.4.tiers.0.result） [{"when":{"all":[{"fact":"smokeSevere","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":6}}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`gap_worse`、`arrival`、`principle_wait_inside`、`principle_save_power` | 我呼吸變得吃力，已說不出完整的句子。（16 字）<br>呼吸困難。（4 字） | 30–80 |
-| `no_reply` | consequence | no_rescuer_reply（consequences.5.tiers.0.result） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"fact":"handedOff","eq":false}]}},{"fromCount":1}] | `option_pack_rescuer`、`option_wait_rescuer`、`smoke_in`、`principle_wait_inside` | 門外沒有聽到回應，消防員又喊了一次。（16 字）<br>消防員在門外多問了一次房內是否有人。（17 字） | 30–80 |
-| `no_reply_again` | consequence | no_rescuer_reply（consequences.5.tiers.1.result） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"fact":"handedOff","eq":false}]}},{"fromCount":2}] | `end_forced_rescue`、`option_pack_rescuer`、`option_wait_rescuer`、`end_rescue_limit`、`principle_wait_inside`、`smoke_in` | 消防員等不到回音，得逐一確認房間。（15 字）<br>門口一直沒收到答覆，消防員開始逐間確認。（18 字） | 30–80 |
-| `locate_room` | world | locate_room（phaseRules.0.result） [{"when":{"all":[{"fact":"called","eq":true},{"fact":"room","eq":true},{"fact":"locatedAt","eq":null}]},"phase":"afterActions"}] | — | 房號已超過口頭確認階段。（11 字）<br>消防員搜尋範圍縮小了。（10 字） | 30–80 |
-| `end_elevator_fatal` | ending | elevator_fatal（endings.0） [{"phase":"fatal"}] | `elevator_d2_risk`、`elevator_d2_myth`、`elevator_d2_ok` | 救難人員須先確認樓內通行狀況，救援還需要時間。（21 字）<br>我只能在轎廂裡等救援人員處理樓內狀況。（18 字） | 30–80 |
-| `end_jump_fatal` | ending | jump_fatal（endings.1） [{"phase":"fatal"}]<br>climb_window_fatal（endings.2） [{"phase":"fatal"}]<br>smoke_fatal（endings.3） [{"phase":"fatal"}] | `smoke_d2_risk`、`smoke_d2_myth`、`smoke_d2_ok`、`climb_window_d2_risk`、`jump_d2_risk`、`climb_window_d2_myth` | 我已無法自行繼續撤離。（10 字）<br>我停在原處，這次的撤離中斷了。（13 字） | 30–80 |
-| `end_handoff_safe` | ending | handoff_safe（endings.4） [{"when":{"all":[{"fact":"handedOff","eq":true},{"fact":"delayed","eq":false},{"fact":"npcSmoke","eq":false},{"compare":{"left":{"ref":"facts.arriveAt"},"op":"lte","right":7}}]},"phase":"beforeBeats"}] | `principle_handoff` | 消防員確認房號，把我和小岑帶出房間。（16 字）<br>救援人員找到正確房間，接手我們的撤離。（17 字） | 30–80 |
-| `end_handoff_delayed` | ending | handoff_delayed（endings.5） [{"when":{"fact":"handedOff","eq":true},"phase":"beforeBeats"}] | `principle_handoff` | 消防員確認到正確房間後，把我們帶出。（16 字）<br>等到消防員核對我們的位置後，兩人才離開房間。（20 字） | 30–80 |
-| `end_forced_rescue` | ending | forced_rescue（endings.6） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"compare":{"left":{"ref":"clock"},"op":"gt","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.arrivedAt"},99]},1]}}},{"clock":{"lt":13}}]},"phase":"beforeBeats"}] | `no_reply_again`、`option_pack_rescuer`、`option_wait_rescuer`、`principle_wait_inside` | 消防員逐間搜尋，最後到房內找到我和小岑。（18 字）<br>消防員花時間核對房間後進入，把我們帶離。（18 字） | 30–80 |
-| `end_rescue_limit` | ending | rescue_limit（endings.7） [{"when":{"clock":{"gte":13}},"phase":"afterBeats"}] | `no_reply_again`、`option_pack_rescuer`、`option_wait_rescuer`、`smoke_in`、`principle_wait_inside` | 搜尋隊最後找到房間並安排撤離。（14 字）<br>消防員找到正確房間後接手。（12 字） | 30–80 |
-| `elevator_assisted` | ending | elevator_assisted（endings.8） [{"phase":"downhill"}] | `elevator_d2_ok`、`elevator_d2_myth` | 我沒有再碰車門，緊急對講持續連線，救援人員已知道受困電梯與人數。（29 字）<br>兩人留在轎廂內依指示等待，位置與狀況已回報，後續交由救援人員處理。（30 字） | 30–80 |
-| `jump_assisted` | ending | jump_assisted（endings.9） [{"phase":"downhill"}] | `jump_d2_ok`、`jump_d2_myth` | 我留在平台內側，沒有再次攀爬；位置和身體狀況已由電話與房內同伴回報。（31 字）<br>救援方已知道我在窗下平台，我依指示保持不動，等待專業人員接近。（28 字） | 30–80 |
-| `climb_window_assisted` | ending | climb_window_assisted（endings.10） [{"phase":"downhill"}] | `climb_window_d2_ok`、`climb_window_d2_myth` | 我停止沿外牆移動，位置已被房內同伴和救援方確認，接下來依指示保持不動。（32 字）<br>我沒有再次攀爬，救援人員已知道 503 窗外有人，正在接手後續處理。（29 字） | 30–80 |
-| `smoke_assisted` | ending | smoke_assisted（endings.11） [{"phase":"downhill"}] | `smoke_d2_ok`、`smoke_d2_myth` | 我沒有再往濃煙深處走，五樓走廊的受困位置已通報，救援人員正用聲音確認。（32 字）<br>我留在原處保持回應，小岑也留在隔煙房內，沒有再增加一名走廊受困者。（30 字） | 30–80 |
-| `look_open` | world | presentation.look.0（presentation.look.0） [{"when":{"fact":"doorClosed","eq":false}}] | — | 門仍開著，走廊看不清，房內有對外窗。（15 字）<br>從半開的門看出去，濃煙遮住了走廊。（15 字） | 30–80 |
-| `look_closed` | world | presentation.look.1（presentation.look.1） | — | 房門關著，手機與對外窗都在房內。（14 字）<br>我看見門、窗和放在手邊的手機。（13 字） | 30–80 |
-| `companion_observation` | npc | presentation.askCompanion.0（presentation.askCompanion.0） | — | 小岑往門底看了一眼：「這邊好像還在冒煙。」（17 字）<br>我聽見小岑指著門底說：「這裡還看得到煙。」（17 字） | 10–80 |
-| `ask_roommate` | npc | presentation.askCompanion.1（presentation.askCompanion.1） | — | 小岑說：「我聽得到警報，走廊那邊看不清楚。」（17 字）<br>小岑指向窗戶，說她看不清門外的狀況。（16 字） | 10–80 |
-| `idle` | world | presentation.idle.0（presentation.idle.0） | — | 我聽見警報還在響。（8 字）<br>警報聲持續從走廊傳來。（10 字） | 30–80 |
+| `principle_barrier` | action | barrier（catalog.principles.0.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `gap_first`、`seep`、`arrival`、`principle_wait_inside`、`principle_seal_gap`、`seep_mild` | 我用肩膀把門頂上，喀一聲鎖緊，焦味頓時淡了些。（20 字）<br>我推上房門，門板撞上門框的震動一路傳到掌心。（20 字） | 10–35 |
+| `principle_stop_roommate` | action | stop_roommate（catalog.principles.1.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `principle_reassure`、`smoke_in`、`npc_fear`、`principle_barrier` | 小岑的手從門把上滑開，退了半步。（14 字）<br>小岑愣了一下，把搭在門把上的手收回胸前。（18 字） | 10–35 |
+| `principle_reassure` | action | reassure（catalog.principles.2.normal） [{"when":{"fact":"npcVoiced","eq":true}}] | `principle_stop_roommate`、`smoke_in` | 小岑吸了口氣，點點頭：「好，房號我來看。」（15 字）<br>她抹了抹眼角，靠到我身邊：「嗯，我陪你。」（15 字） | 10–35 |
+| `principle_seal_gap` | action | seal_gap（catalog.principles.3.normal） [{"when":{"fact":"doorClosed","eq":true}}] | `seep_mild`、`principle_barrier`、`smoke_moderate`、`smoke_severe` | 我把毛巾沾濕擰半乾，跪下來塞進門底的縫。（18 字）<br>濕布被我一寸寸壓進門縫，指尖冰涼。（15 字） | 10–35 |
+| `principle_dial` | action | dial（catalog.principles.4.normal） | — | 對方問我發生什麼事，我說宿舍起火了。（16 字）<br>接線員問是火災還是救護，我回答是火災。（17 字） | 10–35 |
+| `principle_address` | action | address（catalog.principles.5.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_headcount`、`smoke_in`、`principle_condition`、`principle_room`、`gap_first` | 我一字一字報出宿舍地址，再補上是 A 棟。（17 字） | 10–35 |
+| `principle_room` | action | room（catalog.principles.6.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_keep_contact`、`smoke_in`、`gap_worse`、`smoke_severe`、`principle_address` | 「五樓，503 室。」我把房號又重複了一次。（16 字） | 10–35 |
+| `principle_headcount` | action | headcount（catalog.principles.7.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_address`、`smoke_in`、`principle_condition`、`principle_room`、`gap_first` | 我說房裡有兩個人，目前都還能說話。（15 字） | 10–35 |
+| `principle_condition` | action | condition（catalog.principles.8.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_address`、`principle_headcount`、`principle_room`、`smoke_in`、`gap_first` | 我告訴他走廊整片是煙，我們沒辦法出去。（17 字） | 10–35 |
+| `principle_check_window` | action | check_window（catalog.principles.9.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `battery`、`smoke_in`、`principle_signal`、`smoke_severe`、`smoke_moderate`、`gap_worse` | 我湊近玻璃往下看，路燈很清楚，窗外沒有煙。（18 字）<br>隔著窗往外看，夜風把空氣吹得乾淨，外面沒有煙。（20 字） | 10–35 |
+| `principle_signal` | action | signal（catalog.principles.10.normal） [{"when":{"fact":"windowChecked","eq":true}}] | `battery`、`principle_check_window`、`smoke_in`、`gap_worse`、`smoke_severe`、`smoke_moderate` | 我抓起白色外套在窗內用力揮，朝樓下大喊。（18 字）<br>我站在窗內，把手電筒的光對著樓下一閃一閃。（19 字） | 10–35 |
+| `principle_keep_contact` | action | keep_contact（catalog.principles.11.normal） [{"when":{"fact":"called","eq":true}}] | `channel_call_119`、`principle_room`、`smoke_in`、`gap_worse`、`smoke_severe` | 我把手機貼緊耳朵，接線員要我別掛斷。（16 字）<br>電話沒有掛，接線員的聲音一直留在耳邊。（17 字） | 10–35 |
+| `principle_wait_inside` | action | wait_inside（catalog.principles.12.normal） | `arrival`、`gap_worse`、`smoke_in`、`no_reply`、`no_reply_again`、`end_forced_rescue` | 我背靠著牆坐在房內，耳朵留意門外的動靜。（18 字）<br>我待在房裡，數著自己的呼吸等待。（14 字） | 10–35 |
+| `principle_save_power` | action | save_power（catalog.principles.13.normal） | `option_phone_only`、`principle_wait_inside`、`smoke_in`、`gap_worse`、`smoke_severe` | 我把用不到的程式一個個滑掉，省下電量。（17 字）<br>我把螢幕亮度拉到最暗，房間又黑了一點。（17 字） | 10–35 |
+| `principle_handoff` | action | handoff（catalog.principles.14.normal） [{"when":{"fact":"firefightersHere","eq":true}}] | `end_handoff_delayed`、`end_handoff_safe` | 我衝到門邊大喊：「503，兩個人！」（13 字）<br>我拍著門回應：「這裡有兩個人，都在房裡！」（16 字） | 10–35 |
+| `elevator_d1_ok` | action | elevator_d1_ok（catalog.principles.15.normal）<br>elevator_d1 → elevator_d1_ok（decisions.8.options.0） | — | 我按下緊急鈕，說出是宿舍電梯，告訴對方外面有煙。（21 字） | 10–35 |
+| `elevator_d2_ok` | action | elevator_d2_ok（catalog.principles.16.normal）<br>elevator_d2 → elevator_d2_ok（decisions.9.options.0） | `elevator_assisted`、`end_elevator_fatal` | 我守在對講機旁，回報我們兩個人都還清醒。（18 字） | 10–35 |
+| `jump_d1_ok` | action | jump_d1_ok（catalog.principles.17.normal）<br>jump_d1 → jump_d1_ok（decisions.10.options.0） | — | 我忍著痛不亂動，打電話說出自己摔在哪裡。（18 字） | 10–35 |
+| `jump_d2_ok` | action | jump_d2_ok（catalog.principles.18.normal）<br>jump_d2 → jump_d2_ok（decisions.11.options.0） | `jump_assisted`、`end_jump_fatal` | 我朝樓下大聲報出位置：「五樓窗下的平台！」（17 字） | 10–35 |
+| `climb_window_d1_ok` | action | climb_window_d1_ok（catalog.principles.19.normal）<br>climb_window_d1 → climb_window_d1_ok（decisions.12.options.0） | — | 我緊抓住還穩的鐵架不動，放聲喊人求救。（17 字） | 10–35 |
+| `climb_window_d2_ok` | action | climb_window_d2_ok（catalog.principles.20.normal）<br>climb_window_d2 → climb_window_d2_ok（decisions.13.options.0） | `climb_window_assisted`、`end_jump_fatal` | 我維持姿勢，大聲說出右腳卡住、手臂發麻。（17 字） | 10–35 |
+| `smoke_d1_ok` | action | smoke_d1_ok（catalog.principles.21.normal）<br>smoke_d1 → smoke_d1_ok（decisions.14.options.0） | — | 我停下腳步，撥電話說出最後看見的樓梯口位置。（20 字） | 10–35 |
+| `smoke_d2_ok` | action | smoke_d2_ok（catalog.principles.22.normal）<br>smoke_d2 → smoke_d2_ok（decisions.15.options.0） | `smoke_assisted`、`end_jump_fatal` | 我蹲在原地，把聽得到的聲音方向報給接線員。（19 字） | 10–35 |
+| `option_pack_rescuer` | consequence | pack_before_handoff（catalog.hazards.0.normal）<br>handoff → pack_rescuer（decisions.0.options.2） [{"when":{"fact":"firefightersHere","eq":true}}] | `no_reply_again`、`no_reply`、`end_forced_rescue`、`smoke_in`、`end_rescue_limit` | 門外又喊了一次，我還在把房卡塞進口袋，手忙腳亂地沒能回應。（26 字）<br>我抓著背包拉鍊，聽見門外的喊聲漸漸往隔壁移，心裡一沉。（24 字） | 20–70 |
+| `hazard_open` | consequence | open（catalog.hazards.1.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `smoke_in`、`smoke_severe`、`smoke_moderate`、`smoke_mild`、`npc_fear` | 房門一拉開，灰黑的濃煙像潮水般灌進房間，熱氣撲上臉，嗆得我睜不開眼。（30 字）<br>門才開一道縫，滾燙的煙就衝了進來，天花板一下子被染成灰色。（26 字） | 20–70 |
+| `hazard_bathroom` | consequence | bathroom（catalog.hazards.2.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `arrival`、`gap_worse`、`smoke_in`、`smoke_severe`、`smoke_moderate`、`smoke_mild` | 我躲進浴室，四周只剩磁磚和水管，看不到窗外；煙還是從門底慢慢滲進來。（30 字）<br>浴室沒有對外窗，外面的人看不到我們，門縫下卻開始飄進淡淡的灰煙。（29 字） | 20–70 |
+| `hazard_collect` | consequence | collect（catalog.hazards.3.normal） | — | 我翻箱倒櫃找東西，時間一分一秒過去，該做的事一件也沒做。（25 字）<br>我蹲在衣櫃前收拾，回過神來才發現已經耽誤了好一陣子。（24 字） | 20–70 |
+| `collect_exposed` | consequence | collect（catalog.hazards.3.cases.0.result） [{"when":{"fact":"sealed","eq":false}}] | `smoke_in`、`smoke_moderate`、`gap_first`、`seep`、`smoke_mild`、`smoke_severe` | 我低頭翻找房卡和證件，手機一直擱在桌上，電話始終沒撥出去。（26 字）<br>抽屜被我翻得亂七八糟，焦味越來越重，一一九卻還沒打。（23 字） | 20–70 |
+| `hazard_hot_handle` | consequence | hot_handle（catalog.hazards.4.normal） [{"when":{"fact":"firefightersHere","eq":false}}] | `smoke_in`、`gap_worse`、`smoke_moderate`、`smoke_mild`、`smoke_severe` | 我一把握住門把，金屬燙得像烙鐵，掌心一陣灼痛，我叫出聲縮回手。（27 字）<br>發燙的門把在掌心烙下一道紅痕，痛得我整隻手都在發抖。（24 字） | 20–70 |
+| `hazard_elevator` | consequence | elevator（catalog.hazards.5.normal） | — | 電梯晃了一下，停在樓層之間，燈閃了兩下；我狂按開門鍵，門紋風不動。（28 字）<br>轎廂猛地一頓，數字面板熄了，我們被關在悶熱的鐵箱子裡。（24 字） | 20–70 |
+| `hazard_jump` | consequence | jump（catalog.hazards.6.normal） | — | 我從窗台墜落，重重摔在下方平台，劇痛從腳踝竄上來，怎麼也站不起身。（29 字）<br>落地的衝擊震得我眼前發黑，雙腿痛得完全使不上力，只能癱在平台上。（29 字） | 20–70 |
+| `hazard_climb_window` | consequence | climb_window（catalog.hazards.7.normal） | — | 外牆的鐵架一滑，我整個人往下掉，手臂擦過粗糙的牆面，卡在半空。（27 字）<br>腳下的落腳處鬆動，我順著外牆滑下去，指尖刮過牆面，再也碰不到窗邊。（29 字） | 20–70 |
+| `hazard_smoke` | consequence | smoke（catalog.hazards.8.normal） | — | 我一走進濃煙，眼前只剩一片灰黑，回頭也找不到原本的房門。（25 字）<br>走廊的能見度瞬間歸零，熱煙燻得眼睛刺痛，我已分不清哪邊是房間。（28 字） | 20–70 |
+| `elevator_d1_myth` | consequence | elevator_d1_myth（catalog.hazards.9.normal）<br>elevator_d1 → elevator_d1_myth（decisions.8.options.1） | — | 我收起手機靠著鐵壁等待，外面一點動靜也沒有，轎廂裡越來越悶熱。（28 字） | 20–70 |
+| `elevator_d1_risk` | consequence | elevator_d1_risk（catalog.hazards.10.normal）<br>elevator_d1 → elevator_d1_risk（decisions.8.options.2） | — | 我用力扳門，門縫才開一點，熱煙立刻鑽進來，手指也被門夾得發痛。（27 字） | 20–70 |
+| `elevator_d2_myth` | consequence | elevator_d2_myth（catalog.hazards.11.normal）<br>elevator_d2 → elevator_d2_myth（decisions.9.options.1） | `end_elevator_fatal`、`elevator_assisted` | 我把手機塞回口袋，四周安靜得只剩呼吸聲，沒人知道我們還困在這裡。（29 字） | 20–70 |
+| `elevator_d2_risk` | consequence | elevator_d2_risk（catalog.hazards.12.normal）<br>elevator_d2 → elevator_d2_risk（decisions.9.options.2） | `end_elevator_fatal` | 我放下對講去扳門，伸出去的手被熱氣燙到，煙順著縫隙湧進轎廂。（27 字） | 20–70 |
+| `jump_d1_myth` | consequence | jump_d1_myth（catalog.hazards.13.normal）<br>jump_d1 → jump_d1_myth（decisions.10.options.1） | — | 我拍打地面大喊，嗓子很快就啞了，樓下的路人聽不清我在哪個位置。（28 字） | 20–70 |
+| `jump_d1_risk` | consequence | jump_d1_risk（catalog.hazards.14.normal）<br>jump_d1 → jump_d1_risk（decisions.10.options.2） | — | 我拖著腳往外挪，一陣劇痛讓眼前發白，受傷的地方腫得更厲害了。（27 字） | 20–70 |
+| `jump_d2_myth` | consequence | jump_d2_myth（catalog.hazards.15.normal）<br>jump_d2 → jump_d2_myth（decisions.11.options.1） | `end_jump_fatal`、`jump_assisted` | 我等著樓下的人打電話來，手機一直沒響，寶貴的時間就這樣被耗掉。（28 字） | 20–70 |
+| `jump_d2_risk` | consequence | jump_d2_risk（catalog.hazards.16.normal）<br>jump_d2 → jump_d2_risk（decisions.11.options.2） | `end_jump_fatal` | 我撐起身子扭向邊緣，腿一軟又跌回去，痛得冷汗直流。（22 字） | 20–70 |
+| `climb_window_d1_myth` | consequence | climb_window_d1_myth（catalog.hazards.17.normal）<br>climb_window_d1 → climb_window_d1_myth（decisions.12.options.1） | — | 我單手去掏手機，身體一晃，抓著鐵架的另一隻手差點鬆開。（24 字） | 20–70 |
+| `climb_window_d1_risk` | consequence | climb_window_d1_risk（catalog.hazards.18.normal）<br>climb_window_d1 → climb_window_d1_risk（decisions.12.options.2） | — | 我把重心移過去，那塊支撐發出吱嘎聲往下沉，手臂被牆面刮破。（26 字） | 20–70 |
+| `climb_window_d2_myth` | consequence | climb_window_d2_myth（catalog.hazards.19.normal）<br>climb_window_d2 → climb_window_d2_myth（decisions.13.options.1） | `end_jump_fatal`、`climb_window_assisted` | 我喊著小岑的名字，窗內傳來她的哭聲，卻沒人能把我拉上去。（25 字） | 20–70 |
+| `climb_window_d2_risk` | consequence | climb_window_d2_risk（catalog.hazards.20.normal）<br>climb_window_d2 → climb_window_d2_risk（decisions.13.options.2） | `end_jump_fatal` | 我硬撐著往上爬，肩膀一抽，整個人又往下滑了一截。（21 字） | 20–70 |
+| `smoke_d1_myth` | consequence | smoke_d1_myth（catalog.hazards.21.normal）<br>smoke_d1 → smoke_d1_myth（decisions.14.options.1） | — | 我貼著牆喊小岑，喊一聲就嗆一口煙，回音全被警報聲蓋過去。（25 字） | 20–70 |
+| `smoke_d1_risk` | consequence | smoke_d1_risk（catalog.hazards.22.normal）<br>smoke_d1 → smoke_d1_risk（decisions.14.options.2） | — | 我繼續往深處摸，煙越來越燙，每吸一口氣喉嚨都像被砂紙磨過。（26 字） | 20–70 |
+| `smoke_d2_myth` | consequence | smoke_d2_myth（catalog.hazards.23.normal）<br>smoke_d2 → smoke_d2_myth（decisions.15.options.1） | `end_jump_fatal`、`smoke_assisted` | 我把手機收起來想省電，外面的人失去我的位置，只能在煙裡逐間找。（28 字） | 20–70 |
+| `smoke_d2_risk` | consequence | smoke_d2_risk（catalog.hazards.24.normal）<br>smoke_d2 → smoke_d2_risk（decisions.15.options.2） | `end_jump_fatal` | 我掛掉電話站起來往前走，熱煙灌進肺裡，雙腿越來越沉。（23 字） | 20–70 |
+| `channel_call_119` | action | call_119（catalog.channels.0.normal） | `principle_keep_contact`、`principle_room`、`smoke_in`、`gap_worse`、`smoke_severe`、`principle_address` | 我按下一一九，鈴聲才響兩下就有人接起。（17 字）<br>手機貼在耳邊，電話很快就被接通了。（15 字） | 10–35 |
+| `npc_fear` | npc | npc_fear（beats.0.normal） [{"at":1}] | `principle_barrier`、`hazard_open`、`principle_stop_roommate`、`smoke_in`、`smoke_mild` | 小岑咬著嘴唇看我，聲音發抖：「隔壁的學姊今天好像在睡覺……」（24 字）<br>小岑盯著門外喃喃地說：「其他人有沒有聽到警報？要不要去叫他們？」（27 字） | 10–80 |
+| `smoke_in` | world | smoke_in（beats.1.normal） [{"at":1,"when":{"fact":"doorClosed","eq":false}}] | `no_reply`、`hazard_bathroom`、`arrival`、`option_pack_rescuer`、`principle_wait_inside`、`option_wait_rescuer` | 半開的門縫不停湧進灰煙，天花板一角已經被燻得發黃，焦味嗆鼻。（27 字）<br>煙一團團從門邊滾進來，桌燈的光暈也被染得灰濛濛的。（23 字） | 20–70 |
+| `seep` | world | seep（beats.2.normal） [{"at":3,"when":{"fact":"doorClosed","eq":true}}] | `gap_first`、`principle_barrier`、`arrival`、`principle_wait_inside`、`option_stay_ready`、`principle_check_window` | 門板摸起來比剛才溫了一些，空氣裡的焦味也變得更明顯。（24 字）<br>我聞到從門底飄來的塑膠燒焦味，比剛才更清楚了一些。（23 字） | 20–70 |
+| `seep_mild` | world | seep → seep_mild（beats.2.prevented.result） [{"at":3,"when":{"fact":"doorClosed","eq":true}},{"when":{"fact":"sealed","eq":true}}] | `principle_seal_gap`、`principle_barrier`、`smoke_moderate`、`smoke_severe` | 濕布把門縫塞得嚴實，門底沒再冒出新的煙，只剩淡淡的潮濕味道。（27 字）<br>我看了看門底，濕毛巾還貼在原處，焦味被擋在了外面。（22 字） | 20–70 |
+| `battery` | world | battery（beats.3.normal） [{"at":5}] | `principle_check_window`、`smoke_in`、`principle_signal`、`gap_worse`、`option_look_window`、`smoke_severe` | 手機震了一下，螢幕跳出紅色的低電量警告，剩下的電不多了。（25 字）<br>電量圖示變成刺眼的紅色，我的心也跟著一緊，握著手機的手指微微發冷。（30 字） | 20–70 |
+| `plan_arrival_1` | world | plan_arrival_1（beats.4.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"facts.locatedAt"},"op":"ne","right":null}}]}}]<br>plan_arrival_2（beats.5.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.signalAt"},99]},3]}}}]}}]<br>plan_arrival_3（beats.6.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"all":[{"fact":"called","eq":true},{"clock":{"gte":9}}]}]}}]<br>plan_arrival_4（beats.7.normal） [{"at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"clock":{"gte":11}}]}}] | — | 遠處傳來消防車的鳴笛聲，一聲比一聲近，樓下開始有人在喊。（25 字）<br>窗外隱約閃著紅藍色的光，樓下的嘈雜聲也多了起來。（22 字） | 20–70 |
+| `arrival` | world | arrival（beats.8.normal） [{"at":7,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"ref":"facts.arriveAt"}}}]}}] | `gap_worse`、`hazard_bathroom`、`option_stay_still`、`principle_wait_inside`、`option_stay_ready`、`smoke_in` | 門外傳來沉重的腳步聲，接著是用力的敲門：「房裡有人嗎？」（23 字）<br>走廊響起對講機的雜音，有人重重敲門：「這間有沒有人？」（22 字） | 20–70 |
+| `option_answer_rescuer` | action | handoff → answer_rescuer（decisions.0.options.0） [{"when":{"fact":"firefightersHere","eq":true}}] | — | 門外的人回喊：「收到，先別開門！」（12 字）<br>消防員敲了兩下門：「聽到了，馬上處理！」（15 字） | 10–35 |
+| `option_wait_rescuer` | action | handoff → wait_rescuer（decisions.0.options.1） [{"when":{"fact":"firefightersHere","eq":true}}] | `no_reply_again`、`no_reply`、`end_forced_rescue`、`end_rescue_limit`、`smoke_in` | 我屏住氣貼在門邊聽，沒有出聲。（13 字）<br>我示意小岑安靜，門外的喊聲停了下來。（16 字） | 10–35 |
+| `option_close_warn` | action | door → close_warn（decisions.1.options.0） [{"when":{"clock":{"eq":0}}}] | — | 小岑被我拉回房裡，兩人背抵著門喘氣。（16 字）<br>門鎖上後，小岑靠在我旁邊，手還在抖。（15 字） | 10–35 |
+| `option_peek` | action | door → peek（decisions.1.options.1） [{"when":{"clock":{"eq":0}}}] | — | 門一開，灰黑的煙像牆一樣壓進來。（14 字）<br>我才拉開一道縫，嗆人的熱煙就撲上臉。（16 字） | 10–35 |
+| `option_elevator` | action | door → elevator（decisions.1.options.2） [{"when":{"clock":{"eq":0}}}] | — | 我拉著小岑衝向電梯，按鈕還亮著綠燈。（16 字）<br>電梯門在面前合上，鋼板映著走廊的紅色警示燈。（20 字） | 10–35 |
+| `option_close_only` | action | door → close_only（decisions.1.options.3） [{"when":{"clock":{"eq":0}}}] | — | 我把門關上，小岑還站在門邊盯著門把。（16 字）<br>門闔上了，小岑仍一手扶著門把不放。（15 字） | 10–35 |
+| `option_help_roommate` | action | roommate → help_roommate（decisions.2.options.0） [{"when":{"clock":{"eq":1}}}] | — | 小岑鬆開門把，拿起手機幫我核對房號。（16 字）<br>她退回桌邊，指著門牌唸：「503，沒錯。」（15 字） | 10–35 |
+| `option_open_together` | action | roommate → open_together（decisions.2.options.1） [{"when":{"clock":{"eq":1}}}] | — | 門縫一拉大，濃煙瞬間吞掉兩人的視線。（16 字）<br>我們一起探頭，煙嗆得兩個人同時咳起來。（17 字） | 10–35 |
+| `option_bathroom` | action | roommate → bathroom（decisions.2.options.2） [{"when":{"clock":{"eq":1}}}] | — | 我躲進浴室關上門，磁磚冰冷，什麼也看不到。（18 字）<br>浴室的門一關，耳邊只剩抽風機的嗡嗡聲。（17 字） | 10–35 |
+| `option_warn_only` | action | roommate → warn_only（decisions.2.options.3） [{"when":{"clock":{"eq":1}}}] | — | 小岑嚇得縮回手，退到房間角落。（13 字）<br>她被我的吼聲嚇住，手從門把上彈開。（15 字） | 10–35 |
+| `option_full_call` | action | report → full_call（decisions.3.options.0） [{"when":{"clock":{"eq":2}}}] | — | 接線員複述一遍地址和房號，要我們待在房內。（19 字）<br>對方把我說的資料重唸一次，說會立刻轉給消防隊。（21 字） | 10–35 |
+| `option_signal_only` | action | report → signal_only（decisions.3.options.1） [{"when":{"clock":{"eq":2}}}] | `principle_check_window`、`principle_signal`、`smoke_in`、`gap_first`、`seep`、`smoke_moderate` | 樓下有人抬頭看我，但沒人知道我們是幾號房。（19 字）<br>我揮到手痠，樓下的人影指著窗戶交頭接耳。（18 字） | 10–35 |
+| `option_pack_first` | action | report → pack_first（decisions.3.options.2） [{"when":{"clock":{"eq":2}}}] | — | 我拉開抽屜翻找證件，手機擱在桌上亮著。（17 字）<br>我低頭翻找房卡，抽屜裡的東西被撥得到處都是。（20 字） | 10–35 |
+| `option_partial_call` | action | report → partial_call（decisions.3.options.3） [{"when":{"clock":{"eq":2}}}] | — | 接線員記下地址，又追問：「幾樓？哪一間？」（15 字）<br>電話那頭重複了地址，接著問我們在哪個房間。（19 字） | 10–35 |
+| `option_seal_gap` | action | seal → seal_gap（decisions.4.options.0） [{"when":{"clock":{"eq":3}}}] | — | 門底的縫被濕布塞滿，焦味淡了下來。（15 字）<br>我用力壓實門縫裡的布，水滲進了地板。（16 字） | 10–35 |
+| `option_grab_handle` | action | seal → grab_handle（decisions.4.options.1） [{"when":{"clock":{"eq":3}}}] | — | 門把燙得像剛離火的鍋子，我猛地縮手。（16 字）<br>指尖一碰到金屬門把就灼痛，我甩著手退開。（18 字） | 10–35 |
+| `option_reopen` | action | seal → reopen（decisions.4.options.2） [{"when":{"clock":{"eq":3}}}] | — | 門一開縫，熱煙順著門框往房裡竄。（14 字）<br>我探頭的瞬間，煙嗆進喉嚨，眼淚直流。（15 字） | 10–35 |
+| `option_close_again` | action | seal → close_again（decisions.4.options.3） [{"when":{"clock":{"eq":3}}}] | `gap_first`、`gap_worse`、`seep`、`smoke_moderate`、`smoke_mild`、`smoke_severe` | 我把門重新拉緊，退到窗邊看樓下。（14 字）<br>門板再次貼上門框，我轉身走向窗戶。（15 字） | 10–35 |
+| `option_window_signal` | action | window → window_signal（decisions.5.options.0） [{"when":{"clock":{"eq":4}}}] | `battery`、`smoke_in`、`gap_worse`、`smoke_severe`、`smoke_moderate` | 樓下有人抬頭，朝我們的窗戶指了指。（15 字）<br>我揮著衣服，聽見樓下有人喊：「五樓有人！」（16 字） | 10–35 |
+| `option_climb_out` | action | window → climb_out（decisions.5.options.1） [{"when":{"clock":{"eq":4}}}] | — | 我跨出窗台，腳尖去找外面的鐵架。（14 字）<br>夜風灌進衣領，我一腳踩上窗外的架子。（16 字） | 10–35 |
+| `option_jump_out` | action | window → jump_out（decisions.5.options.2） [{"when":{"clock":{"eq":4}}}] | — | 我翻過窗台，身體一下子懸空。（12 字）<br>我閉上眼從窗台鬆手，整個人往下墜。（15 字） | 10–35 |
+| `option_look_window` | action | window → look_window（decisions.5.options.3） [{"when":{"clock":{"eq":4}}}] | `battery`、`gap_worse`、`smoke_in`、`smoke_severe`、`smoke_moderate` | 我貼著玻璃往下看，路燈下有幾個人影。（16 字）<br>窗外的空氣清清楚楚，樓下有人在走動。（16 字） | 10–35 |
+| `option_keep_line` | action | contact → keep_line（decisions.6.options.0） [{"when":{"clock":{"eq":5}}}] | — | 接線員唸出「五樓 503」，要我別掛電話。（16 字）<br>通話沒有斷，接線員確認房號後要我們待著。（18 字） | 10–35 |
+| `option_phone_only` | action | contact → phone_only（decisions.6.options.1） [{"when":{"clock":{"eq":5}}}] | `principle_save_power`、`smoke_in`、`gap_worse`、`smoke_severe` | 我把手機收進口袋，房裡只剩警報聲。（15 字）<br>螢幕暗下來，外面的人也聯絡不到我了。（16 字） | 10–35 |
+| `option_bathroom_phone` | action | contact → bathroom_phone（decisions.6.options.2） [{"when":{"clock":{"eq":5}}}] | — | 我拿著手機躲進浴室，四面磁磚擋住了外面的聲音。（21 字）<br>浴室裡沒有窗，手機螢幕成了唯一的光。（16 字） | 10–35 |
+| `option_keep_room` | action | contact → keep_room（decisions.6.options.3） [{"when":{"clock":{"eq":5}}}] | — | 我待在房裡，把手機握在手心調暗。（14 字）<br>我縮在床邊，手機螢幕調到了最暗。（14 字） | 10–35 |
+| `option_stay_ready` | action | wait → stay_ready（decisions.7.options.0） | `gap_worse`、`arrival`、`gap_first`、`seep`、`smoke_severe` | 我靠在門邊的牆上，豎起耳朵聽走廊的喊聲。（18 字）<br>我安靜待在房裡，分辨警報聲以外的動靜。（17 字） | 10–35 |
+| `option_bathroom_wait` | action | wait → bathroom_wait（decisions.7.options.1） | — | 我窩進浴室角落，看不到窗外，也聽不清走廊。（18 字）<br>浴室門一關，我和外面的聯繫一起斷了。（16 字） | 10–35 |
+| `option_walk_smoke` | action | wait → walk_smoke（decisions.7.options.2） | — | 我推門踏進走廊，熱煙瞬間包住全身。（15 字）<br>我一腳踩進煙裡，連自己的手都看不見。（16 字） | 10–35 |
+| `option_stay_still` | action | wait → stay_still（decisions.7.options.3） | `arrival`、`gap_worse`、`smoke_in`、`smoke_severe` | 我站在窗旁不動，盯著樓下的路口。（14 字）<br>我待在窗邊，屏息聽門外有沒有人喊。（15 字） | 10–35 |
+| `gap_first` | consequence | unsealed_gap（consequences.0.tiers.0.result） [{"when":{"all":[{"clock":{"gte":3}},{"fact":"doorClosed","eq":true},{"fact":"sealed","eq":false},{"fact":"firefightersHere","eq":false}]}},{"fromCount":1}] | `seep`、`principle_barrier`、`arrival`、`principle_wait_inside`、`option_stay_ready`、`principle_check_window` | 門縫還沒塞，一縷灰煙貼著地板爬進來，帶著刺鼻的塑膠燒焦味。（26 字）<br>門底沒有東西擋，我又聞到一陣新的焦味，煙在地板上慢慢散開。（26 字） | 20–70 |
+| `gap_worse` | consequence | unsealed_gap（consequences.0.tiers.1.result） [{"when":{"all":[{"clock":{"gte":3}},{"fact":"doorClosed","eq":true},{"fact":"sealed","eq":false},{"fact":"firefightersHere","eq":false}]}},{"fromCount":2}] | `arrival`、`hazard_bathroom`、`option_stay_ready`、`option_stay_still`、`principle_wait_inside`、`principle_save_power` | 門底的煙越積越濃，不再只是細細一縷，我開始忍不住咳嗽。（24 字）<br>灰煙從門縫成片湧進來，喉嚨刺痛，每吸一口氣都很難受。（23 字） | 20–70 |
+| `npc_opened` | consequence | npc_opened_closed_door（consequences.1.tiers.0.result） [{"when":{"all":[{"fact":"doorClosed","eq":true},{"fact":"npcStopped","eq":false}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`smoke_mild` | 小岑還是拉開了門，濃煙一下子灌進來，她彎著腰劇烈咳嗽。（24 字）<br>沒人攔住她，小岑打開門，被煙嗆得連退幾步，眼淚直流。（22 字） | 20–70 |
+| `smoke_mild` | consequence | smoke_mild（consequences.2.tiers.0.result） [{"when":{"all":[{"fact":"smokeMild","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":2}}]}},{"fromCount":1}] | `hazard_bathroom`、`arrival`、`gap_worse`、`smoke_in`、`hazard_open`、`gap_first` | 我的眼睛被燻得刺痛流淚，喉嚨也開始發乾發癢。（20 字）<br>濃煙刺激著眼睛和喉嚨，我一直眨眼，嘴裡全是苦味。（21 字） | 20–70 |
+| `smoke_moderate` | consequence | smoke_moderate（consequences.3.tiers.0.result） [{"when":{"all":[{"fact":"smokeModerate","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":4}}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`arrival`、`battery`、`gap_worse`、`principle_check_window` | 我咳個不停，說一句話就得停下來喘，胸口悶得發緊。（21 字）<br>咳嗽停不下來，我扶著牆，每一口呼吸都帶著煙味。（20 字） | 20–70 |
+| `smoke_severe` | consequence | smoke_severe（consequences.4.tiers.0.result） [{"when":{"all":[{"fact":"smokeSevere","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":6}}]}},{"fromCount":1}] | `hazard_bathroom`、`smoke_in`、`gap_worse`、`arrival`、`principle_wait_inside`、`principle_save_power` | 我的呼吸越來越吃力，眼前發黑，連一句完整的話都說不出來。（25 字）<br>胸口像被重物壓住，我大口喘氣，卻怎麼也吸不到足夠的空氣。（25 字） | 20–70 |
+| `no_reply` | consequence | no_rescuer_reply（consequences.5.tiers.0.result） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"fact":"handedOff","eq":false}]}},{"fromCount":1}] | `option_pack_rescuer`、`option_wait_rescuer`、`smoke_in`、`principle_wait_inside` | 門外等不到回應，消防員又大聲喊了一次：「裡面有沒有人？」（23 字）<br>敲門聲停了幾秒，又重重響起，門外的人提高音量再問一次。（24 字） | 20–70 |
+| `no_reply_again` | consequence | no_rescuer_reply（consequences.5.tiers.1.result） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"fact":"handedOff","eq":false}]}},{"fromCount":2}] | `end_forced_rescue`、`option_pack_rescuer`、`option_wait_rescuer`、`end_rescue_limit`、`principle_wait_inside`、`smoke_in` | 門外始終沒聽到回答，腳步聲往隔壁移去，消防員只能逐間確認。（26 字）<br>沒有回應，消防員的聲音漸漸遠去，他們得一間一間重新搜。（24 字） | 20–70 |
+| `locate_room` | world | locate_room（phaseRules.0.result） [{"when":{"all":[{"fact":"called","eq":true},{"fact":"room","eq":true},{"fact":"locatedAt","eq":null}]},"phase":"afterActions"}] | — | 接線員把「503」重複唸了一遍，說會把位置轉給現場的消防員。（26 字）<br>電話那頭確認了房號，說搜救的人會直接上到五樓。（21 字） | 20–70 |
+| `end_elevator_fatal` | ending | elevator_fatal（endings.0） [{"phase":"fatal"}] | `elevator_d2_risk`、`elevator_d2_myth`、`elevator_d2_ok` | 救難人員要先確認整棟樓的狀況才能處理電梯，我們在悶熱的轎廂裡等了很久，煙味一直散不去。（40 字）<br>我們只能困在轎廂裡，等救援人員先處理好樓內的火煙，再想辦法打開電梯。（31 字） | 20–70 |
+| `end_jump_fatal` | ending | jump_fatal（endings.1） [{"phase":"fatal"}]<br>climb_window_fatal（endings.2） [{"phase":"fatal"}]<br>smoke_fatal（endings.3） [{"phase":"fatal"}] | `smoke_d2_risk`、`smoke_d2_myth`、`smoke_d2_ok`、`climb_window_d2_risk`、`jump_d2_risk`、`climb_window_d2_myth` | 我躺在平台上動彈不得，煙從頭頂的窗戶飄出來，這次撤離已經沒辦法自己完成。（33 字）<br>劇痛讓我無法移動，只能等專業人員架好器材，把我從平台上救下來。（28 字） | 20–70 |
+| `end_handoff_safe` | ending | handoff_safe（endings.4） [{"when":{"all":[{"fact":"handedOff","eq":true},{"fact":"delayed","eq":false},{"fact":"npcSmoke","eq":false},{"compare":{"left":{"ref":"facts.arriveAt"},"op":"lte","right":7}}]},"phase":"beforeBeats"}] | `principle_handoff` | 消防員確認房號後打開門，給我們戴上面罩，一路扶著我和小岑走下樓。（29 字）<br>救援人員找到正確的房間，領著我們穿過走廊；走到樓下的空氣裡，我才敢大口呼吸。（34 字） | 20–70 |
+| `end_handoff_delayed` | ending | handoff_delayed（endings.5） [{"when":{"fact":"handedOff","eq":true},"phase":"beforeBeats"}] | `principle_handoff` | 消防員多花了一些時間才核對到我們的房間，帶我們離開時，走廊的煙已經更濃了。（34 字）<br>等消防員確認我們的位置，兩人才被帶出房間，衣服和頭髮都沾滿了煙味。（30 字） | 20–70 |
+| `end_forced_rescue` | ending | forced_rescue（endings.6） [{"when":{"all":[{"fact":"firefightersHere","eq":true},{"compare":{"left":{"ref":"clock"},"op":"gt","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.arrivedAt"},99]},1]}}},{"clock":{"lt":13}}]},"phase":"beforeBeats"}] | `no_reply_again`、`option_pack_rescuer`、`option_wait_rescuer`、`principle_wait_inside` | 消防員一間一間搜，最後推開房門找到我和小岑，把我們架了出去。（27 字）<br>搜救隊花了很長的時間逐間確認，才終於找到我們，帶著我們離開房間。（29 字） | 20–70 |
+| `end_rescue_limit` | ending | rescue_limit（endings.7） [{"when":{"clock":{"gte":13}},"phase":"afterBeats"}] | `no_reply_again`、`option_pack_rescuer`、`option_wait_rescuer`、`smoke_in`、`principle_wait_inside` | 搜救隊最後找到了這間房，安排我們撤離，離開時天花板的煙已經壓得很低。（31 字）<br>消防員找到正確房間後接手，我被扶起來時，雙腿還在不停發軟。（26 字） | 20–70 |
+| `elevator_assisted` | ending | elevator_assisted（endings.8） [{"phase":"downhill"}] | `elevator_d2_ok`、`elevator_d2_myth` | 我沒再碰車門，守著對講機回報狀況；救援人員知道受困的電梯和人數，但我們都吸了不少煙，得送醫檢查。（43 字）<br>我們留在轎廂依指示等待，位置和狀況都已回報；門終於被打開時，我和小岑咳得喘不過氣。（37 字） | 20–70 |
+| `jump_assisted` | ending | jump_assisted（endings.9） [{"phase":"downhill"}] | `jump_d2_ok`、`jump_d2_myth` | 我留在平台內側沒有再動，位置和傷勢都已回報；救援人員抬著擔架上來時，我的腿已經腫得發紫。（40 字）<br>救援方知道我在窗下平台，我依指示保持不動，等專業人員小心地把我移上擔架。（33 字） | 20–70 |
+| `climb_window_assisted` | ending | climb_window_assisted（endings.10） [{"phase":"downhill"}] | `climb_window_d2_ok`、`climb_window_d2_myth` | 我停住不再攀爬，小岑和接線員都報出我的位置，救援人員用繩索把我固定好才拉上來。（36 字）<br>救援人員確認 503 窗外有人，先把我固定在牆邊；手臂和腿上的擦傷火辣辣地痛。（34 字） | 20–70 |
+| `smoke_assisted` | ending | smoke_assisted（endings.11） [{"phase":"downhill"}] | `smoke_d2_ok`、`smoke_d2_myth` | 我沒有再往煙裡走，受困位置已經通報；救援人員循著我的聲音找到我時，喉嚨痛得說不出話。（38 字）<br>我留在原處持續回應，小岑也守在房內沒出來；被帶出走廊時，我咳個不停，需要送醫。（34 字） | 20–70 |
+| `look_open` | world | presentation.look.0（presentation.look.0） [{"when":{"fact":"doorClosed","eq":false}}] | — | 房門還開著一條縫，走廊被濃煙吞沒；房裡有一扇對外窗，手機就在我手邊。（30 字）<br>從半開的門望出去只有一片灰；轉回房內，窗戶和桌上的手機都還在。（28 字） | 20–70 |
+| `look_closed` | world | presentation.look.1（presentation.look.1） | — | 房門緊閉，桌上的手機亮著；對外窗外是一片安靜的夜色，樓下有路燈。（28 字）<br>我環顧房間：關好的門、手邊的手機，還有一扇能看見樓下的窗。（25 字） | 20–70 |
+| `companion_observation` | npc | presentation.askCompanion.0（presentation.askCompanion.0） | — | 小岑蹲下去指著門底：「這邊好像還在冒煙。」（17 字）<br>小岑扯了扯我的袖子，指著門縫：「你看，煙還在跑進來。」（21 字） | 10–80 |
+| `ask_roommate` | npc | presentation.askCompanion.1（presentation.askCompanion.1） | — | 小岑小聲說：「我聽得到警報，可是走廊什麼都看不清楚。」（22 字）<br>小岑指向窗戶：「外面好像比較亮，門外完全看不到。」（20 字） | 10–80 |
+| `idle` | world | presentation.idle.0（presentation.idle.0） | — | 走廊的警報還在一聲聲尖響，空氣裡的焦味始終沒有散去。（24 字）<br>警報聲不斷從門外傳來，我的心跳也跟著它的節奏加快。（23 字） | 20–70 |
 
 ## 正式 lint 尚待處理
 
-- principle_barrier #1｜action 6 字，範圍 10–35。
-- principle_stop_roommate #2｜action 9 字，範圍 10–35。
-- principle_reassure #1｜action 9 字，範圍 10–35。
-- principle_dial #1｜action 7 字，範圍 10–35。
-- principle_dial #2｜action 9 字，範圍 10–35。
-- principle_address #1｜action 7 字，範圍 10–35。
-- principle_room #1｜action 7 字，範圍 10–35。
-- principle_headcount #1｜action 6 字，範圍 10–35。
-- principle_condition #1｜action 6 字，範圍 10–35。
-- principle_signal #1｜action 9 字，範圍 10–35。
-- principle_keep_contact #1｜action 9 字，範圍 10–35。
-- principle_keep_contact #2｜action 6 字，範圍 10–35。
-- principle_wait_inside #1｜action 5 字，範圍 10–35。
-- principle_wait_inside #2｜action 7 字，範圍 10–35。
-- principle_save_power #2｜action 8 字，範圍 10–35。
-- option_pack_rescuer #1｜consequence 6 字，範圍 30–80。
-- option_pack_rescuer #2｜consequence 9 字，範圍 30–80。
-- hazard_open #1｜consequence 13 字，範圍 30–80。
-- hazard_open #2｜consequence 12 字，範圍 30–80。
-- hazard_bathroom #1｜consequence 21 字，範圍 30–80。
-- hazard_bathroom #2｜consequence 21 字，範圍 30–80。
-- hazard_collect #1｜consequence 16 字，範圍 30–80。
-- hazard_collect #2｜consequence 12 字，範圍 30–80。
-- collect_exposed #1｜consequence 13 字，範圍 30–80。
-- collect_exposed #2｜consequence 13 字，範圍 30–80。
-- hazard_hot_handle #1｜consequence 16 字，範圍 30–80。
-- hazard_hot_handle #2｜consequence 18 字，範圍 30–80。
-- hazard_elevator #1｜consequence 10 字，範圍 30–80。
-- hazard_elevator #2｜consequence 16 字，範圍 30–80。
-- hazard_jump #1｜consequence 17 字，範圍 30–80。
-- hazard_jump #2｜consequence 15 字，範圍 30–80。
-- hazard_climb_window #1｜consequence 12 字，範圍 30–80。
-- hazard_climb_window #2｜consequence 17 字，範圍 30–80。
-- hazard_smoke #1｜consequence 13 字，範圍 30–80。
-- hazard_smoke #2｜consequence 18 字，範圍 30–80。
-- elevator_d1_myth #1｜consequence 14 字，範圍 30–80。
-- elevator_d1_risk #1｜consequence 10 字，範圍 30–80。
-- elevator_d2_myth #1｜consequence 13 字，範圍 30–80。
-- elevator_d2_risk #1｜consequence 14 字，範圍 30–80。
-- jump_d1_myth #1｜consequence 17 字，範圍 30–80。
-- jump_d1_risk #1｜consequence 11 字，範圍 30–80。
-- jump_d2_myth #1｜consequence 14 字，範圍 30–80。
-- jump_d2_risk #1｜consequence 12 字，範圍 30–80。
-- climb_window_d1_myth #1｜consequence 16 字，範圍 30–80。
-- climb_window_d1_risk #1｜consequence 12 字，範圍 30–80。
-- climb_window_d2_myth #1｜consequence 16 字，範圍 30–80。
-- climb_window_d2_risk #1｜consequence 10 字，範圍 30–80。
-- smoke_d1_myth #1｜consequence 17 字，範圍 30–80。
-- smoke_d1_risk #1｜consequence 10 字，範圍 30–80。
-- smoke_d2_myth #1｜consequence 14 字，範圍 30–80。
-- smoke_d2_risk #1｜consequence 13 字，範圍 30–80。
-- channel_call_119 #1｜action 4 字，範圍 10–35。
-- channel_call_119 #2｜action 9 字，範圍 10–35。
-- smoke_in #1｜world 8 字，範圍 30–80。
-- smoke_in #2｜world 10 字，範圍 30–80。
-- seep #1｜world 8 字，範圍 30–80。
-- seep #2｜world 13 字，範圍 30–80。
-- seep_mild #1｜world 15 字，範圍 30–80。
-- seep_mild #2｜world 10 字，範圍 30–80。
-- battery #1｜world 7 字，範圍 30–80。
-- battery #2｜world 9 字，範圍 30–80。
-- plan_arrival_1 #1｜world 7 字，範圍 30–80。
-- plan_arrival_1 #2｜world 8 字，範圍 30–80。
-- arrival #1｜world 11 字，範圍 30–80。
-- arrival #2｜world 18 字，範圍 30–80。
-- option_answer_rescuer #1｜action 6 字，範圍 10–35。
-- option_answer_rescuer #2｜action 9 字，範圍 10–35。
-- option_wait_rescuer #1｜action 5 字，範圍 10–35。
-- option_wait_rescuer #2｜action 8 字，範圍 10–35。
-- option_peek #1｜action 6 字，範圍 10–35。
-- option_peek #2｜action 8 字，範圍 10–35。
-- option_elevator #1｜action 5 字，範圍 10–35。
-- option_elevator #2｜action 9 字，範圍 10–35。
-- option_close_only #1｜action 6 字，範圍 10–35。
-- option_open_together #1｜action 5 字，範圍 10–35。
-- option_warn_only #1｜action 7 字，範圍 10–35。
-- option_pack_first #1｜action 7 字，範圍 10–35。
-- option_seal_gap #1｜action 8 字，範圍 10–35。
-- option_seal_gap #2｜action 8 字，範圍 10–35。
-- option_grab_handle #1｜action 9 字，範圍 10–35。
-- option_reopen #1｜action 8 字，範圍 10–35。
-- option_close_again #1｜action 5 字，範圍 10–35。
-- option_close_again #2｜action 7 字，範圍 10–35。
-- option_window_signal #1｜action 6 字，範圍 10–35。
-- option_climb_out #1｜action 7 字，範圍 10–35。
-- option_climb_out #2｜action 9 字，範圍 10–35。
-- option_jump_out #1｜action 5 字，範圍 10–35。
-- option_look_window #1｜action 8 字，範圍 10–35。
-- option_keep_room #1｜action 8 字，範圍 10–35。
-- option_keep_room #2｜action 9 字，範圍 10–35。
-- option_walk_smoke #1｜action 5 字，範圍 10–35。
-- option_walk_smoke #2｜action 9 字，範圍 10–35。
-- option_stay_still #1｜action 7 字，範圍 10–35。
-- option_stay_still #2｜action 8 字，範圍 10–35。
-- gap_first #1｜consequence 10 字，範圍 30–80。
-- gap_first #2｜consequence 15 字，範圍 30–80。
-- gap_worse #1｜consequence 13 字，範圍 30–80。
-- gap_worse #2｜consequence 14 字，範圍 30–80。
-- npc_opened #1｜consequence 16 字，範圍 30–80。
-- npc_opened #2｜consequence 20 字，範圍 30–80。
-- smoke_mild #1｜consequence 13 字，範圍 30–80。
-- smoke_mild #2｜consequence 15 字，範圍 30–80。
-- smoke_moderate #1｜consequence 12 字，範圍 30–80。
-- smoke_moderate #2｜consequence 4 字，範圍 30–80。
-- smoke_severe #1｜consequence 16 字，範圍 30–80。
-- smoke_severe #2｜consequence 4 字，範圍 30–80。
-- no_reply #1｜consequence 16 字，範圍 30–80。
-- no_reply #2｜consequence 17 字，範圍 30–80。
-- no_reply_again #1｜consequence 15 字，範圍 30–80。
-- no_reply_again #2｜consequence 18 字，範圍 30–80。
-- locate_room #1｜world 11 字，範圍 30–80。
-- locate_room #2｜world 10 字，範圍 30–80。
-- end_elevator_fatal #1｜ending 21 字，範圍 30–80。
-- end_elevator_fatal #2｜ending 18 字，範圍 30–80。
-- end_jump_fatal #1｜ending 10 字，範圍 30–80。
-- end_jump_fatal #2｜ending 13 字，範圍 30–80。
-- end_handoff_safe #1｜ending 16 字，範圍 30–80。
-- end_handoff_safe #2｜ending 17 字，範圍 30–80。
-- end_handoff_delayed #1｜ending 16 字，範圍 30–80。
-- end_handoff_delayed #2｜ending 20 字，範圍 30–80。
-- end_forced_rescue #1｜ending 18 字，範圍 30–80。
-- end_forced_rescue #2｜ending 18 字，範圍 30–80。
-- end_rescue_limit #1｜ending 14 字，範圍 30–80。
-- end_rescue_limit #2｜ending 12 字，範圍 30–80。
-- elevator_assisted #1｜ending 29 字，範圍 30–80。
-- jump_assisted #2｜ending 28 字，範圍 30–80。
-- climb_window_assisted #2｜ending 29 字，範圍 30–80。
-- look_open #1｜world 15 字，範圍 30–80。
-- look_open #2｜world 15 字，範圍 30–80。
-- look_closed #1｜world 14 字，範圍 30–80。
-- look_closed #2｜world 13 字，範圍 30–80。
-- idle #1｜world 8 字，範圍 30–80。
-- idle #2｜world 10 字，範圍 30–80。
