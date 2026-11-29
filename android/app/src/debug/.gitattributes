@@ -1,0 +1,2 @@
+# The preview verifies the packaged bytes with a fixed SHA-256.
+assets/offline-knowledge/pack.json -text

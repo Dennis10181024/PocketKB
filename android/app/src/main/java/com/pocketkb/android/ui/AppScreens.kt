@@ -20,14 +20,17 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pocketkb.android.BuildConfig
 import com.pocketkb.android.PocketKbUiState
 import com.pocketkb.android.PocketKbViewModel
 import com.pocketkb.android.core.*
@@ -423,15 +426,39 @@ private fun EmergencyScreen() {
 
 @Composable
 private fun ResourcesScreen() {
+    var showOfflinePreview by rememberSaveable { mutableStateOf(false) }
+    val catalogState = rememberSaveableStateHolder()
+    if (BuildConfig.DEBUG && showOfflinePreview) {
+        OfflineKnowledgePreview(onBack = { showOfflinePreview = false })
+    } else {
+        catalogState.SaveableStateProvider("resources-catalog") {
+            ResourcesCatalog(onOpenOfflinePreview = { showOfflinePreview = true })
+        }
+    }
+}
+
+@Composable
+private fun ResourcesCatalog(onOpenOfflinePreview: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
-    var selected by remember { mutableStateOf<DisasterCategory?>(null) }
+    var selected by rememberSaveable { mutableStateOf<DisasterCategory?>(null) }
+    var expandedIds by rememberSaveable { mutableStateOf(arrayListOf<String>()) }
+    val listState = rememberLazyListState()
+    val categoryListState = rememberLazyListState()
     val rag = remember { RagEngine() }
     val results = remember(query, selected) {
         val matches = if (query.isBlank()) KnowledgeBase.chunks else rag.retrieve(query, KnowledgeBase.chunks.size).map { it.chunk }
         matches.filter { selected == null || it.category == selected }
     }
-    LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.testTag("knowledge-resources-list"),
+        contentPadding = PaddingValues(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
         item { PageHeading("你的離線知識庫", "描述問題或輸入關鍵字，尋找有來源的防災資料。") }
+        if (BuildConfig.DEBUG) item {
+            TextButton(onClick = onOpenOfflinePreview) { Text("離線來源查閱（合成測試）") }
+        }
         item {
             OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("想了解什麼？") },
                 placeholder = { Text("例如：門外有濃煙怎麼辦") }, leadingIcon = { Icon(Icons.Default.Search, null) },
@@ -439,7 +466,7 @@ private fun ResourcesScreen() {
                 modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), maxLines = 3)
         }
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyRow(state = categoryListState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { CategoryChip("全部", selected == null) { selected = null } }
                 items(DisasterCategory.entries) { category -> CategoryChip(category.label, selected == category) { selected = category } }
             }
@@ -449,7 +476,16 @@ private fun ResourcesScreen() {
             Text("沒有找到相關資料。試試「地震」「濃煙」等關鍵字，或切換為全部分類。", lineHeight = 26.sp)
         }
         items(results, key = { it.id }) { chunk ->
-            ExpandablePanel(chunk.title, chunk.category.label) {
+            val expanded = chunk.id in expandedIds
+            ExpandablePanel(
+                title = chunk.title,
+                subtitle = chunk.category.label,
+                expanded = expanded,
+                onToggle = {
+                    val currentIds = expandedIds
+                    expandedIds = ArrayList(if (chunk.id in currentIds) currentIds - chunk.id else currentIds + chunk.id)
+                },
+            ) {
                 Text(chunk.content, lineHeight = 27.sp)
                 SourceLink(chunk.source)
             }
@@ -460,9 +496,20 @@ private fun ResourcesScreen() {
 @Composable
 private fun ExpandablePanel(title: String, subtitle: String, content: @Composable ColumnScope.() -> Unit) {
     var expanded by rememberSaveable(title) { mutableStateOf(false) }
+    ExpandablePanel(title, subtitle, expanded, onToggle = { expanded = !expanded }, content = content)
+}
+
+@Composable
+private fun ExpandablePanel(
+    title: String,
+    subtitle: String,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     Surface(shape = cardShape, color = PocketColors.Surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.animateContentSize()) {
-            TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth(), shape = cardShape) {
+            TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth(), shape = cardShape) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 28.sp)
