@@ -47,6 +47,8 @@ private val professorDemoScenarioIds = listOf(
 fun PocketKbRoot(state: PocketKbUiState, recentSessions: List<DrillSessionEntity>, actions: PocketKbViewModel) {
     var pendingTab by remember { mutableStateOf<AppTab?>(null) }
     var showLegacy by rememberSaveable { mutableStateOf(false) }
+    var knowledgeKeyword by rememberSaveable { mutableStateOf("") }
+    var knowledgeHazard by rememberSaveable { mutableStateOf("") }
     val active = state.selectedScenario != null && state.drillStep.outcome == DrillOutcome.CONTINUE
     fun navigate(tab: AppTab) {
         if (active && tab != AppTab.DRILL) pendingTab = tab else actions.selectTab(tab)
@@ -95,10 +97,14 @@ fun PocketKbRoot(state: PocketKbUiState, recentSessions: List<DrillSessionEntity
                     AppTab.DRILL -> when {
                         state.selectedScenario != null -> DrillChatScreen(state, actions) { if (active) pendingTab = AppTab.DRILL else actions.stopScenario() }
                         showLegacy -> ScenarioPickerScreen(state, actions) { showLegacy = false }
-                        else -> ChoiceRoute(onLegacy = { showLegacy = true })
+                        else -> ChoiceRoute(onLegacy = { showLegacy = true }, onKnowledge = { hazard, keyword ->
+                            knowledgeHazard = hazard
+                            knowledgeKeyword = keyword
+                            actions.selectTab(AppTab.RESOURCES)
+                        })
                     }
                     AppTab.EMERGENCY -> EmergencyScreen()
-                    AppTab.RESOURCES -> ResourcesScreen()
+                    AppTab.RESOURCES -> ResourcesScreen(knowledgeKeyword, knowledgeHazard)
                     AppTab.HISTORY -> HistoryScreen(recentSessions, actions)
                 }
             }
@@ -427,9 +433,11 @@ private fun EmergencyScreen() {
 }
 
 @Composable
-private fun ResourcesScreen() {
-    var query by rememberSaveable { mutableStateOf("") }
-    var selected by remember { mutableStateOf<DisasterCategory?>(null) }
+private fun ResourcesScreen(initialQuery: String = "", hazard: String = "") {
+    var query by rememberSaveable(initialQuery, hazard) { mutableStateOf(initialQuery) }
+    var selected by remember(hazard) { mutableStateOf(DisasterCategory.entries.find {
+        it.name.equals(if (hazard == "earthquake_fire") "compound" else hazard, ignoreCase = true)
+    }) }
     val rag = remember { RagEngine() }
     val results = remember(query, selected) {
         val matches = if (query.isBlank()) KnowledgeBase.chunks else rag.retrieve(query, KnowledgeBase.chunks.size).map { it.chunk }

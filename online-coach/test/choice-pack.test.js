@@ -90,7 +90,16 @@ for(const scenario of vectors.scenarios){
       const view=play(runtime,session,row.choices);
       verify(view.state,row.expected);
       const debrief=runtime.debrief(session);
-      assert.ok(debrief.result&&debrief.turning&&debrief.sources.length);
+      assert.ok(debrief.result&&(debrief.turning||debrief.bestJudgment)&&debrief.sources.length);
+      if(debrief.bestJudgment)assert.equal(debrief.turning,null);
+      if(row.id==='downhill-assisted'){
+        const log=runtime.records(session);
+        assert.equal(log.filter(record=>record.fatal).length,1);
+        assert.equal(log.find(record=>record.fatal).ending,null);
+        assert.equal(debrief.downhillGood.length,2);
+        assert.ok(debrief.timeline.length>=4&&debrief.timeline.length<=6);
+        assert.ok(debrief.timeline.some(step=>step.action===debrief.turning.optionText));
+      }
       if(row.id==='reckless'){
         assert.ok(view.state.injuries.some(item=>item.subject!=='player'));
         if(scenario.file==='earthquake-school.json')assert.equal(view.state.injuries.filter(item=>item.id==='leg_bruise').length,1);
@@ -184,7 +193,7 @@ test('the formal flood rough vector escalates companion and rescue delays; the s
 });
 
 test('each rough debrief uses the cited choice’s direct events and at most two actual delays',()=>{
-  for(const scenario of vectors.scenarios.filter(item=>readPack(item.file).meta.status!=='draft')){
+  for(const scenario of vectors.scenarios.filter(item=>!['draft','practice_review'].includes(readPack(item.file).meta.status))){
     const pack=readPack(scenario.file);
     const sample=scenario.cases.find(row=>row.id==='reckless');
     const {state,records,review}=run(pack,sample.choices);

@@ -270,6 +270,18 @@
       if(action.blocked)result(action.blocked,false);
       cases(action.cases,kind==='channel');
       if(action.fatalEndingId && (kind!=='hazard'||lookup(endings,action.fatalEndingId,'ending').phase!=='fatal'))fail('Invalid fatal ending reference');
+      if(action.downhill){
+        const down=action.downhill;
+        const mitigation=lookup(endings,down.mitigatedEndingId,'downhill ending');
+        if(kind!=='hazard'||!action.fatalEndingId||mitigation.phase!=='downhill'||mitigation.type!=='DELAYED_RESCUE')
+          fail('Invalid downhill route');
+        for(const id of down.decisions){
+          const decision=lookup(decisions,id,'downhill decision');
+          if(id===pack.initial.decisionId||pack.beats.some(beat=>beat.decisionId===id)||
+            decision.options.some(option=>option.steps.some(step=>step.kind==='hazard'&&
+              lookup(lists.hazard,step.id,'hazard').fatalEndingId)))fail('Invalid downhill decision');
+        }
+      }
       if(action.blocks && kind!=='hazard')fail('Only hazards can block other steps');
       for(const guard of action.blocks||[])step(guard);
     }
@@ -346,6 +358,11 @@
     expr(score,'active');
     if(!(noneMax<=mildMax&&mildMax<=moderateMax))fail('Unsorted injury thresholds');
     text(pack.review.reflectionPrompt);
+    if(pack.review.companion){
+      lookup(lists.principle,pack.review.companion.principleId,'companion review principle');
+      text(pack.review.companion.safe);
+      text(pack.review.companion.unsafe);
+    }
     for(const variants of Object.values(pack.presentation.narration))for(const item of variants)text(item);
     for(const projections of [pack.presentation.look,pack.presentation.askCompanion,pack.presentation.idle]){
       if(projections.at(-1).when.always!==true)fail('Projection requires a final default');

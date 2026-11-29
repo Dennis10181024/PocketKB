@@ -22,7 +22,9 @@ class ChoiceLocalAssistantTest {
             val lines = pack.getValue("presentation").obj().getValue("narration").obj()
             pack.rows("beats").filterNot { it.flag("hidden") }.map { beat ->
                 val id = beat.getValue("normal").obj().text("narration")
-                val variants = lines.getValue(id).list().map { it as String }
+                // The legacy guard takes one sentence at a time. Production choice
+                // mode renders the longer authored paragraphs directly.
+                val variants = lines.getValue(id).list().map { text -> (text as String).substringBefore('。')+"。" }
                 NarrationDraft(listOf(beat.text("id")), listOf(variants), listOf(variants[0]))
             }
         }

@@ -201,6 +201,20 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
             val limit = pack.getValue("limits").obj().number("maxTurns")
             require(endings.any { it["phase"] == "afterBeats" && it.getValue("when").obj()["clock"]?.obj()?.get("gte") == limit })
             require(endings.filter { it["phase"] == "fatal" }.all { it["type"] == "CRITICAL_FAILURE" && it["injury"] == "NOT_ASSESSED" })
+            for (hazard in catalog.rows("hazards")) {
+                val route = hazard["downhill"]?.obj() ?: continue
+                require(endings.any { it["id"] == hazard["fatalEndingId"] && it["phase"] == "fatal" })
+                require(endings.any { it["id"] == route["mitigatedEndingId"] && it["phase"] == "downhill" && it["type"] == "DELAYED_RESCUE" })
+                val path = route.getValue("decisions").list()
+                require(path.size in 1..2 && path.distinct().size == path.size)
+                for (id in path) {
+                    require(id != initial["decisionId"] && beats.none { it["decisionId"] == id })
+                    val decision = decisions.single { it["id"] == id }
+                    require(decision.rows("options").none { option -> option.rows("steps").any { step ->
+                        step["kind"] == "hazard" && catalog.rows("hazards").any { it["id"] == step["id"] && "fatalEndingId" in it }
+                    } })
+                }
+            }
             require(listOf("look", "askCompanion", "idle").all { presentation.rows(it).lastOrNull()?.get("when")?.obj()?.get("always") == true })
             require(pack.rows("assets").all { Regex("assets/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.(?:webp|png|jpe?g)", RegexOption.IGNORE_CASE).matches(it.text("path")) })
             val injury = pack.getValue("injury").obj()

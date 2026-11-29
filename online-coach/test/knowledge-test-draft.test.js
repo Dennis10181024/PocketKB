@@ -59,3 +59,25 @@ test('knowledge stems and options are distinct from the current choice pack text
   assert.equal(written.length, 120);
   assert.deepEqual(written.map(row => trim(row[1])).filter(text => known.has(text)), []);
 });
+
+test('three parallel transfer prompts specify independent blinded 0–3 scoring', () => {
+  const transfer = draft.split(/^## RQ2 遷移短答/mu)[1];
+  assert.ok(transfer);
+  const prompts = transfer.split(/(?=^### T[1-3]｜)/mu).slice(1);
+  assert.deepEqual(prompts.map(block => block.split(/\r?\n/u)[0]), [
+    '### T1｜火災轉移', '### T2｜地震轉移', '### T3｜淹水轉移'
+  ]);
+  for (const block of prompts) {
+    const scoped = block.split(/^### 盲評與資料處理/mu)[0];
+    const variants = [...scoped.matchAll(/^\*\*([AB]) 版\*\*：(.+)$/gmu)];
+    assert.deepEqual(variants.map(match => match[1]), ['A', 'B']);
+    assert.notEqual(trim(variants[0][2]), trim(variants[1][2]));
+    assert.equal([...scoped.matchAll(/^- 1 分｜/gmu)].length, 3);
+    assert.equal([...scoped.matchAll(/^- 0 分門檻｜/gmu)].length, 1);
+    assert.doesNotMatch(scoped, /^- [甲乙丙丁]　/mu);
+  }
+  assert.match(transfer, /合計 0–9 分/);
+  assert.match(transfer, /兩位評分者各自完成/);
+  assert.match(transfer, /隱去姓名、時間、研究代碼原值及前後測身分/);
+  assert.match(transfer, /第三位盲評覆核/);
+});

@@ -5,21 +5,25 @@
     const identity = { sessionId, scenarioId, packVersion, packDigest, evaluatorVersion: 1, inputSource: 'choice' };
     const rows = [];
     const add = row => rows.push({ ...identity, ...row });
-    function marker(eventType, view) {
+    function marker(eventType, view, context = {}) {
       add({ eventType, attempt: view.attempt, revision: view.revision,
         decisionId: view.decision?.id ?? null, retryFrom: view.retryFrom,
-        displayOrderOptionIds: view.decision?.options.map(option => option.id) ?? [],
+        displayOrderOptionIds: view.decision?.options.map(option => option.id) ?? [], ...context,
         ...(eventType === 'exit' ? { ending: 'EXITED' } : {}) });
     }
-    function choice(record, { revision, backgroundTimeMs = 0, requestId }) {
+    function choice(record, { revision, backgroundTimeMs = 0, requestId, bufferEndedAtMs = null }) {
       add({ eventType: 'choice', attempt: record.attempt, revision, requestId, decisionId: record.decisionId,
         occurrence: record.occurrence, optionId: record.optionId, optionClass: record.optionClass,
         displayOrderOptionIds: record.displayOrderOptionIds, responseTimeMs: record.responseTimeMs,
-        backgroundTimeMs, fallback: null, sourceIds: record.sourceIds, safety: record.safety,
+        backgroundTimeMs, bufferEndedAtMs, fallback: null, sourceIds: record.sourceIds, safety: record.safety,
         fatal: record.fatal, ending: record.ending, principles: record.principles, hazards: record.hazards,
         events: record.impacts.map(impact => ({ id: impact.id, direct: impact.direct })) });
     }
-    return { marker, choice, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
+    function transfer(view, locationId, option) {
+      add({ eventType:'transfer', attempt:view.attempt, revision:view.revision,
+        locationId, optionId:option.id, safety:option.safe?'safe':'unsafe' });
+    }
+    return { marker, choice, transfer, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
   }
 
   function save(sessionId, jsonl) {

@@ -3,15 +3,35 @@
   "meta": {
     "id": "flood_low_home_draft",
     "title": "低窪住家的水聲",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "hazard": "flood",
     "skeletonVersion": "plan-b-flood",
     "sources": [
-      {"id":"wet-flood","title":"臺南市政府：淹水避難須知","url":"https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D"},
-      {"id":"power-flood","title":"CDC：災後預防用電危險","url":"https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html"},
-      {"id":"road-flood","title":"消防署全民防災 e 點通：淹水警報","url":"https://bear.emic.gov.tw/MY2/topic/takeShelter/flood"},
-      {"id":"call-flood","title":"內政部消防署：119 報案要領","url":"https://www.nfa.gov.tw/cht/index.php?act=article&article_id=802&code=print&ids=68"},
-      {"id":"county-flood","title":"南投縣政府消防局：防颱檢查與災時應變","url":"https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=4837"}
+      {
+        "id": "wet-flood",
+        "title": "臺南市政府：淹水避難須知",
+        "url": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D"
+      },
+      {
+        "id": "power-flood",
+        "title": "CDC：災後預防用電危險",
+        "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html"
+      },
+      {
+        "id": "road-flood",
+        "title": "消防署全民防災 e 點通：淹水警報",
+        "url": "https://bear.emic.gov.tw/MY2/topic/takeShelter/flood"
+      },
+      {
+        "id": "call-flood",
+        "title": "內政部消防署：119 報案要領",
+        "url": "https://www.nfa.gov.tw/cht/index.php?act=article&article_id=802&code=print&ids=68"
+      },
+      {
+        "id": "county-flood",
+        "title": "南投縣政府消防局：防颱檢查與災時應變",
+        "url": "https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=4837"
+      }
     ],
     "status": "pending_review",
     "contentNotice": "本情境為待審查版本，包含積淹水、受困及非血腥的受傷結果。"
@@ -48,68 +68,2709 @@
   },
   "catalog": {
     "principles": [
-      {"id":"flood_power_act_ok","sourceIds":["power-flood"],"when":{"all":[{"fact":"handsDry","eq":true},{"fact":"floorDry","eq":true},{"fact":"panelAccessible","eq":true}]},"review":{"why":"乾燥可及時，提前隔離電源可減少進水後的感電疑慮。","tip":"只有手、站立處和動線乾燥、配電箱可安全抵達時才關總開關。","eligibleWhen":{"always":true},"priority":2},"normal":{"narration":"principle_flood_power_act_ok","effect":{"set":{"facts.powerOff":true}}}},
-      {"id":"flood_wet_panel_act_ok","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"只要到電箱要經過積水，就不能自行接近。","tip":"留在乾處，往可通行的高處動線移動，交由專業人員處理供電。","eligibleWhen":{"always":true},"priority":3},"normal":{"narration":"principle_flood_wet_panel_act_ok","effect":{"set":{"facts.upper":true}}}},
-      {"id":"flood_basement_act_ok","sourceIds":["wet-flood","county-flood"],"when":{"always":true},"review":{"why":"地下室可能快速進水，同行上樓也便於互相照應。","tip":"離開地下入口，勸同伴一起往二樓以上移動。","eligibleWhen":{"always":true},"priority":4},"normal":{"narration":"principle_flood_basement_act_ok","effect":{"set":{"facts.basementResolved":true,"npc.peer.state":"reassured"}}}},
-      {"id":"flood_road_act_ok","sourceIds":["road-flood"],"when":{"always":true},"review":{"why":"道路深淺與流速看不清楚時留在高處較安全。","tip":"避開積水道路，在可及的高處待救。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_flood_road_act_ok","effect":{}}},
-      {"id":"flood_call_act_ok","sourceIds":["call-flood"],"when":{"always":true},"review":{"why":"由手機報案先讓接線員取得可定位的資訊，再依詢問補充受困人數、樓層與水況。","tip":"通話先報門牌和所在樓層，接著回報人數、水勢及傷勢。","eligibleWhen":{"always":true},"priority":6},"normal":{"narration":"principle_flood_call_act_ok","effect":{"set":{"facts.called":true}}}},
-      {"id":"flood_signal_act_ok","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"在可見的安全高處示意，能幫助救援確認位置。","tip":"從安全可見的高處回應，保持在屋內，聽救援人員指示。","eligibleWhen":{"always":true},"priority":7},"normal":{"narration":"principle_flood_signal_act_ok","effect":{"set":{"facts.roofSignal":true}}}},
-      {"id":"flood_recovery_act_ok","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"外表看乾也不能證明內部安全。","tip":"泡水設備應經專業檢查才能重新使用。","eligibleWhen":{"always":true},"priority":8},"normal":{"narration":"principle_flood_recovery_act_ok","effect":{}}},
-      {"id":"flood_vertical_act_ok","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"建物穩固且樓梯可通行時，及早移至高處可避開上漲的水。","tip":"確認都能走乾梯，再到二樓安全處。","eligibleWhen":{"always":true},"priority":7},"normal":{"narration":"option_flood_vertical_ok","effect":{"set":{"facts.upper":true}}}}
+      {
+        "id": "flood_power_act_ok",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "all": [
+            {
+              "fact": "handsDry",
+              "eq": true
+            },
+            {
+              "fact": "floorDry",
+              "eq": true
+            },
+            {
+              "fact": "panelAccessible",
+              "eq": true
+            }
+          ]
+        },
+        "review": {
+          "why": "乾燥可及時，提前隔離電源可減少進水後的感電疑慮。",
+          "tip": "只有手、站立處和動線乾燥、配電箱可安全抵達時才關總開關。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "narration": "principle_flood_power_act_ok",
+          "effect": {
+            "set": {
+              "facts.powerOff": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_ok",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "只要到電箱要經過積水，就不能自行接近。",
+          "tip": "留在乾處，往可通行的高處動線移動，交由專業人員處理供電。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "principle_flood_wet_panel_act_ok",
+          "effect": {
+            "set": {
+              "facts.upper": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_basement_act_ok",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "承認阿哲擔心車子，再請他退到乾處並留意樓梯，可把注意力從財物轉回人身安全。",
+          "tip": "離開地下入口，勸同伴一起往二樓以上移動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 4
+        },
+        "normal": {
+          "narration": "principle_flood_basement_act_ok",
+          "effect": {
+            "set": {
+              "facts.basementResolved": true,
+              "npc.peer.state": "reassured"
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_road_act_ok",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "道路深淺與流速看不清楚時留在高處較安全。",
+          "tip": "避開積水道路，在可及的高處待救。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_flood_road_act_ok",
+          "effect": {}
+        }
+      },
+      {
+        "id": "flood_call_act_ok",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "由手機報案先讓接線員取得可定位的資訊，再依詢問補充受困人數、樓層與水況。",
+          "tip": "通話先報門牌和所在樓層，接著回報人數、水勢及傷勢。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "principle_flood_call_act_ok",
+          "effect": {
+            "set": {
+              "facts.called": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_signal_act_ok",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "在可見的安全高處示意，能幫助救援確認位置。",
+          "tip": "從安全可見的高處回應，保持在屋內，聽救援人員指示。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7
+        },
+        "normal": {
+          "narration": "principle_flood_signal_act_ok",
+          "effect": {
+            "set": {
+              "facts.roofSignal": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_recovery_act_ok",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "外表看乾也不能證明內部安全。",
+          "tip": "泡水設備應經專業檢查才能重新使用。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 8
+        },
+        "normal": {
+          "narration": "principle_flood_recovery_act_ok",
+          "effect": {}
+        }
+      },
+      {
+        "id": "flood_vertical_act_ok",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "建物穩固且樓梯可通行時，及早移至高處可避開上漲的水。",
+          "tip": "確認都能走乾梯，再到二樓安全處。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7
+        },
+        "normal": {
+          "narration": "option_flood_vertical_ok",
+          "effect": {
+            "set": {
+              "facts.upper": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_basement_partial",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "bonus": true,
+        "review": {
+          "why": "先遠離進水區能保護自己。",
+          "tip": "把話說清楚，給同伴一件能在乾處完成的事。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_partial"
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d1_ok",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "積水是否帶電未知，旁人靠近可能造成第二名傷者。",
+          "tip": "不要碰觸傷者、積水或電箱；先退到乾處通報。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_ok"
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d2_ok",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "未知帶電狀態下自行或由旁人移動都可能增加危險。",
+          "tip": "等待專業人員確認斷電與接近條件。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_ok"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d1_ok",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "財物不能優先於離開進水區與求援。",
+          "tip": "停止移車，遠離進水方向並通報精確位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_ok"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d2_ok",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "固定位置和持續回報有助於救援安排。",
+          "tip": "不再嘗試穿越看不清深度的水。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_ok"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d1_ok",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "水深和路面不可見，擅自移動可能讓車輛進入更危險位置。",
+          "tip": "先通報位置與水勢，依專業指示決定下一步。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_ok"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d2_ok",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "水勢會變化，持續資訊有助於救援決策。",
+          "tip": "只描述可觀察事實，依指示行動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_ok"
+        }
+      }
     ],
     "hazards": [
-      {"id":"flood_power_act_myth","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"移高延長線無法代替斷電。","tip":"優先處理乾燥且安全可及的總開關。","eligibleWhen":{"always":true},"priority":2,"principleId":"flood_power_act_ok"},"normal":{"narration":"hazard_flood_power_act_myth","effect":{"add":{"exposure.delay":1},"delay":"整理插頭耽擱乾燥時斷電"}}},
-      {"id":"flood_power_act_risk","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"等到進水後再碰配電設備風險增加。","tip":"動線仍乾燥且安全可及時，先隔離總電源。","eligibleWhen":{"always":true},"priority":2,"principleId":"flood_power_act_ok"},"normal":{"narration":"hazard_flood_power_act_risk","effect":{"add":{"exposure.delay":1},"delay":"收拾物品錯過乾燥時斷電"}}},
-      {"id":"flood_wet_panel_act_myth","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"停在進水的玄關清水，延誤離開並容易滑倒。","tip":"不要在水邊清理，先往乾側梯口撤。","eligibleWhen":{"always":true},"priority":3,"principleId":"flood_wet_panel_act_ok"},"normal":{"narration":"hazard_flood_wet_panel_act_myth","effect":{"add":{"exposure.harm":1,"exposure.delay":1},"injuries":[{"id":"flood_palm","label":"手掌擦傷","severity":"MILD","subject":"player"}],"delay":"在玄關清水錯過及早上樓"}}},
-      {"id":"flood_wet_panel_act_risk","sourceIds":["power-flood"],"when":{"fact":"powerOff","eq":false},"review":{"why":"積水且可能有電時，接觸設備會造成感電危險。","tip":"先走乾的安全路徑到高處，等專業人員確認。","eligibleWhen":{"always":true},"priority":3,"principleId":"flood_wet_panel_act_ok"},"normal":{"narration":"hazard_flood_wet_panel_act_risk","effect":{}},"fatalEndingId":"flood_wet_panel_act_risk_ending"},
-      {"id":"flood_basement_act_myth","sourceIds":["wet-flood","county-flood"],"when":{"always":true},"review":{"why":"讓同伴接近進水坡道會增加滑倒風險。","tip":"一起離開入口，及早向高處移動。","eligibleWhen":{"always":true},"priority":4,"principleId":"flood_basement_act_ok"},"normal":{"narration":"hazard_flood_basement_act_myth","effect":{"add":{"exposure.delay":1},"delay":"讓阿哲自行查看進水坡道","set":{"npc.peer.state":"checking_ramp"}}}},
-      {"id":"flood_basement_act_risk","sourceIds":["wet-flood","county-flood"],"when":{"always":true},"review":{"why":"已進水的地下室會卡住離開路線。","tip":"不要下地下室移車，改到便於救援的高處。","eligibleWhen":{"always":true},"priority":4,"principleId":"flood_basement_act_ok"},"normal":{"narration":"hazard_flood_basement_act_risk","effect":{}},"fatalEndingId":"flood_basement_act_risk_ending"},
-      {"id":"flood_road_act_myth","sourceIds":["road-flood"],"when":{"always":true},"review":{"why":"其他車輛的移動不能確認水深，仍在低處等待會錯過安全動線。","tip":"留在乾側，不用車輛通過與否試水，改向可通行高處移動。","eligibleWhen":{"always":true},"priority":5,"principleId":"flood_road_act_ok"},"normal":{"narration":"hazard_flood_road_act_myth","effect":{"add":{"exposure.delay":1},"delay":"在低處等車輛試路"}}},
-      {"id":"flood_road_act_risk","sourceIds":["road-flood"],"when":{"always":true},"review":{"why":"外表看不出實際水深，車輛可能熄火受困。","tip":"不要強行開過積水路段，改留安全高處待救。","eligibleWhen":{"always":true},"priority":5,"principleId":"flood_road_act_ok"},"normal":{"narration":"hazard_flood_road_act_risk","effect":{}},"fatalEndingId":"flood_road_act_risk_ending"},
-      {"id":"flood_call_act_myth","sourceIds":["call-flood"],"when":{"always":true},"review":{"why":"因為水路切斷，直接急難通報更快可定位。","tip":"以119直接通報目前位置和人數。","eligibleWhen":{"always":true},"priority":6,"principleId":"flood_call_act_ok"},"normal":{"narration":"hazard_flood_call_act_myth","effect":{"add":{"exposure.delay":1},"delay":"等房東轉報延誤定位"}}},
-      {"id":"flood_call_act_risk","sourceIds":["call-flood"],"when":{"always":true},"review":{"why":"貼文缺少能立即核對的資訊。","tip":"先用電話回報確切地址、樓層及受困人數。","eligibleWhen":{"always":true},"priority":6,"principleId":"flood_call_act_ok"},"normal":{"narration":"hazard_flood_call_act_risk","effect":{"add":{"exposure.delay":1},"delay":"等社群轉報耗時"}}},
-      {"id":"flood_signal_act_myth","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"水邊滑倒會增加接應難度。","tip":"留在乾燥高處示意，不走到水邊。","eligibleWhen":{"always":true},"priority":7,"principleId":"flood_signal_act_ok"},"normal":{"narration":"hazard_flood_signal_act_myth","effect":{"add":{"exposure.harm":2,"exposure.delay":1},"injuries":[{"id":"flood_leg","label":"小腿撞傷","severity":"MODERATE","subject":"player"}],"delay":"下到水邊折返耽誤接應"}}},
-      {"id":"flood_signal_act_risk","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"擅自移到水邊減少安全站立空間。","tip":"依接線員通知留在可接近的安全高處。","eligibleWhen":{"always":true},"priority":7,"principleId":"flood_signal_act_ok"},"normal":{"narration":"hazard_flood_signal_act_risk","effect":{"add":{"exposure.delay":1},"delay":"移離高處使救援需重新定位"}}},
-      {"id":"flood_recovery_act_myth","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"外表乾燥也不能作為恢復供電的依據。","tip":"通知房東安排合格電氣人員檢查，維持設備原狀。","eligibleWhen":{"always":true},"priority":8,"principleId":"flood_recovery_act_ok"},"normal":{"narration":"hazard_flood_recovery_act_myth","effect":{"add":{},"set":{"facts.recoveryMistake":true}}}},
-      {"id":"flood_recovery_act_risk","sourceIds":["power-flood"],"when":{"always":true},"review":{"why":"受潮設備可能漏電，普通試電不安全。","tip":"讓泡水電器與線路保持原狀，等專業檢測。","eligibleWhen":{"always":true},"priority":8,"principleId":"flood_recovery_act_ok"},"normal":{"narration":"hazard_flood_recovery_act_risk","effect":{"add":{},"set":{"facts.recoveryMistake":true}}}},
-      {"id":"flood_wet_panel_slip","sourceIds":["wet-flood"],"when":{"fact":"powerOff","eq":true},"review":{"why":"先前完成斷電，這次仍因踩進積水跌倒。","tip":"即使完成斷電也要避開積水，改走乾的樓梯。","eligibleWhen":{"always":true},"priority":5,"principleId":"flood_wet_panel_act_ok"},"normal":{"narration":"wet_panel_after_cut","effect":{"add":{"exposure.harm":1,"exposure.delay":1},"delay":"涉水滑倒後需折返乾燥路線","injuries":[{"id":"flood_slip_cut","label":"手掌擦傷","severity":"MILD","subject":"player"}]}}},
-      {"id":"flood_vertical_act_myth","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"半層停留會被水位逼近，倉促往上可能跌倒。","tip":"在樓梯乾燥可通時先到二樓，不停在低處平台。","eligibleWhen":{"always":true},"priority":7,"principleId":"flood_vertical_act_ok"},"normal":{"narration":"option_flood_vertical_myth","effect":{"set":{"facts.upper":true},"add":{"exposure.harm":2,"exposure.delay":1},"delay":"留在低平台後趕上樓梯","injuries":[{"id":"flood_vertical_ankle","label":"腳踝扭傷","severity":"MODERATE","subject":"player"}]}}},
-      {"id":"flood_vertical_act_risk","sourceIds":["wet-flood"],"when":{"always":true},"review":{"why":"回低處找物件會壓縮仍有乾燥動線的時間。","tip":"有能通行的室內樓梯時直接上行，不回積水區找物。","eligibleWhen":{"always":true},"priority":7,"principleId":"flood_vertical_act_ok"},"normal":{"narration":"option_flood_vertical_risk","effect":{"set":{"facts.upper":true},"add":{"exposure.harm":1,"exposure.delay":1},"delay":"折回門口才轉往高處","injuries":[{"id":"flood_vertical_shin","label":"小腿挫傷","severity":"MILD","subject":"player"}]}}}
+      {
+        "id": "flood_power_act_myth",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "移高延長線無法代替斷電。",
+          "tip": "優先處理乾燥且安全可及的總開關。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2,
+          "principleId": "flood_power_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_power_act_myth",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "整理插頭耽擱乾燥時斷電"
+          }
+        }
+      },
+      {
+        "id": "flood_power_act_risk",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "等到進水後再碰配電設備風險增加。",
+          "tip": "動線仍乾燥且安全可及時，先隔離總電源。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2,
+          "principleId": "flood_power_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_power_act_risk",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "收拾物品錯過乾燥時斷電"
+          }
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_myth",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "停在進水的玄關清水，延誤離開並容易滑倒。",
+          "tip": "不要在水邊清理，先往乾側梯口撤。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 3,
+          "principleId": "flood_wet_panel_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_wet_panel_act_myth",
+          "effect": {
+            "add": {
+              "exposure.harm": 1,
+              "exposure.delay": 1
+            },
+            "injuries": [
+              {
+                "id": "flood_palm",
+                "label": "手掌擦傷",
+                "severity": "MILD",
+                "subject": "player"
+              }
+            ],
+            "delay": "在玄關清水錯過及早上樓"
+          }
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "fact": "powerOff",
+          "eq": false
+        },
+        "review": {
+          "why": "積水且可能有電時，接觸設備會造成感電危險。",
+          "tip": "先走乾的安全路徑到高處，等專業人員確認。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 3,
+          "principleId": "flood_wet_panel_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_wet_panel_act_risk",
+          "effect": {
+            "injuries": [
+              {
+                "id": "flood_electric_contact",
+                "label": "感電後需醫療評估",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "flood_wet_panel_act_risk_ending",
+        "downhill": {
+          "decisions": [
+            "flood_wet_panel_act_risk_d1",
+            "flood_wet_panel_act_risk_d2"
+          ],
+          "mitigatedEndingId": "flood_wet_panel_act_risk_assisted"
+        }
+      },
+      {
+        "id": "flood_basement_act_myth",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "讓同伴接近進水坡道會增加滑倒風險。",
+          "tip": "一起離開入口，及早向高處移動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 4,
+          "principleId": "flood_basement_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_basement_act_myth",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "讓阿哲自行查看進水坡道",
+            "set": {
+              "npc.peer.state": "checking_ramp"
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_basement_act_risk",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "已進水的地下室會卡住離開路線。",
+          "tip": "不要下地下室移車，改到便於救援的高處。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 4,
+          "principleId": "flood_basement_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_basement_act_risk",
+          "effect": {}
+        },
+        "fatalEndingId": "flood_basement_act_risk_ending",
+        "downhill": {
+          "decisions": [
+            "flood_basement_act_risk_d1",
+            "flood_basement_act_risk_d2"
+          ],
+          "mitigatedEndingId": "flood_basement_act_risk_assisted"
+        }
+      },
+      {
+        "id": "flood_road_act_myth",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "其他車輛的移動不能確認水深，仍在低處等待會錯過安全動線。",
+          "tip": "留在乾側，不用車輛通過與否試水，改向可通行高處移動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "flood_road_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_road_act_myth",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "在低處等車輛試路"
+          }
+        }
+      },
+      {
+        "id": "flood_road_act_risk",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "外表看不出實際水深，車輛可能熄火受困。",
+          "tip": "不要強行開過積水路段，改留安全高處待救。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "flood_road_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_road_act_risk",
+          "effect": {}
+        },
+        "fatalEndingId": "flood_road_act_risk_ending",
+        "downhill": {
+          "decisions": [
+            "flood_road_act_risk_d1",
+            "flood_road_act_risk_d2"
+          ],
+          "mitigatedEndingId": "flood_road_act_risk_assisted"
+        }
+      },
+      {
+        "id": "flood_call_act_myth",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "因為水路切斷，直接急難通報更快可定位。",
+          "tip": "以119直接通報目前位置和人數。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 6,
+          "principleId": "flood_call_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_call_act_myth",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "等房東轉報延誤定位"
+          }
+        }
+      },
+      {
+        "id": "flood_call_act_risk",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "貼文缺少能立即核對的資訊。",
+          "tip": "先用電話回報確切地址、樓層及受困人數。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 6,
+          "principleId": "flood_call_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_call_act_risk",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "等社群轉報耗時"
+          }
+        }
+      },
+      {
+        "id": "flood_signal_act_myth",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "水邊滑倒會增加接應難度。",
+          "tip": "留在乾燥高處示意，不走到水邊。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7,
+          "principleId": "flood_signal_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_signal_act_myth",
+          "effect": {
+            "add": {
+              "exposure.harm": 2,
+              "exposure.delay": 1
+            },
+            "injuries": [
+              {
+                "id": "flood_leg",
+                "label": "小腿撞傷",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ],
+            "delay": "下到水邊折返耽誤接應"
+          }
+        }
+      },
+      {
+        "id": "flood_signal_act_risk",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "擅自移到水邊減少安全站立空間。",
+          "tip": "依接線員通知留在可接近的安全高處。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7,
+          "principleId": "flood_signal_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_signal_act_risk",
+          "effect": {
+            "add": {
+              "exposure.delay": 1
+            },
+            "delay": "移離高處使救援需重新定位"
+          }
+        }
+      },
+      {
+        "id": "flood_recovery_act_myth",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "外表乾燥也不能作為恢復供電的依據。",
+          "tip": "通知房東安排合格電氣人員檢查，維持設備原狀。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 8,
+          "principleId": "flood_recovery_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_recovery_act_myth",
+          "effect": {
+            "add": {},
+            "set": {
+              "facts.recoveryMistake": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_recovery_act_risk",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "受潮設備可能漏電，普通試電不安全。",
+          "tip": "讓泡水電器與線路保持原狀，等專業檢測。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 8,
+          "principleId": "flood_recovery_act_ok"
+        },
+        "normal": {
+          "narration": "hazard_flood_recovery_act_risk",
+          "effect": {
+            "add": {},
+            "set": {
+              "facts.recoveryMistake": true
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_wet_panel_slip",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "fact": "powerOff",
+          "eq": true
+        },
+        "review": {
+          "why": "先前完成斷電，這次仍因踩進積水跌倒。",
+          "tip": "即使完成斷電也要避開積水，改走乾的樓梯。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "flood_wet_panel_act_ok"
+        },
+        "normal": {
+          "narration": "wet_panel_after_cut",
+          "effect": {
+            "add": {
+              "exposure.harm": 1,
+              "exposure.delay": 1
+            },
+            "delay": "涉水滑倒後需折返乾燥路線",
+            "injuries": [
+              {
+                "id": "flood_slip_cut",
+                "label": "手掌擦傷",
+                "severity": "MILD",
+                "subject": "player"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "flood_vertical_act_myth",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "半層停留會被水位逼近，倉促往上可能跌倒。",
+          "tip": "在樓梯乾燥可通時先到二樓，不停在低處平台。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7,
+          "principleId": "flood_vertical_act_ok"
+        },
+        "normal": {
+          "narration": "option_flood_vertical_myth",
+          "effect": {
+            "set": {
+              "facts.upper": true
+            },
+            "add": {
+              "exposure.harm": 2,
+              "exposure.delay": 1
+            },
+            "delay": "留在低平台後趕上樓梯",
+            "injuries": [
+              {
+                "id": "flood_vertical_ankle",
+                "label": "腳踝扭傷",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "flood_vertical_act_risk",
+        "sourceIds": [
+          "wet-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "回低處找物件會壓縮仍有乾燥動線的時間。",
+          "tip": "有能通行的室內樓梯時直接上行，不回積水區找物。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 7,
+          "principleId": "flood_vertical_act_ok"
+        },
+        "normal": {
+          "narration": "option_flood_vertical_risk",
+          "effect": {
+            "set": {
+              "facts.upper": true
+            },
+            "add": {
+              "exposure.harm": 1,
+              "exposure.delay": 1
+            },
+            "delay": "折回門口才轉往高處",
+            "injuries": [
+              {
+                "id": "flood_vertical_shin",
+                "label": "小腿挫傷",
+                "severity": "MILD",
+                "subject": "player"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d1_myth",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保持距離可避免次生感電，但仍要完成求援。",
+          "tip": "當下可以改成「我喊阿哲留在乾處，請他立刻通報位置。」積水是否帶電未知，旁人靠近可能造成第二名傷者。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_myth"
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d1_risk",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "隔離區域能降低更多人進入可能帶電的積水。",
+          "tip": "當下可以改成「我喊阿哲留在乾處，請他立刻通報位置。」積水是否帶電未知，旁人靠近可能造成第二名傷者。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_risk"
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d2_myth",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "濕區操作電力設備可能造成次生感電。",
+          "tip": "當下可以改成「我留在原處，向乾側回報身體的狀況。」未知帶電狀態下自行或由旁人移動都可能增加危險。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_myth"
+        }
+      },
+      {
+        "id": "flood_wet_panel_act_risk_d2_risk",
+        "sourceIds": [
+          "power-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "管制入口可避免更多人誤入。",
+          "tip": "當下可以改成「我留在原處，向乾側回報身體的狀況。」未知帶電狀態下自行或由旁人移動都可能增加危險。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_risk"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d1_myth",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保持同行與確認通訊合理，但不能只停在準備階段。",
+          "tip": "當下可以改成「我離開車旁，立刻說出地下車庫的位置。」財物不能優先於離開進水區與求援。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_myth"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d1_risk",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "呼救可協助定位，也能防止更多人進入。",
+          "tip": "當下可以改成「我離開車旁，立刻說出地下車庫的位置。」財物不能優先於離開進水區與求援。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_risk"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d2_myth",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "節省電量可維持通訊，但須遵守回報安排。",
+          "tip": "當下可以改成「我跟阿哲留在一起，回報水勢和位置。」固定位置和持續回報有助於救援安排。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_myth"
+        }
+      },
+      {
+        "id": "flood_basement_act_risk_d2_risk",
+        "sourceIds": [
+          "wet-flood",
+          "county-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "安全距離觀察可提供資訊，不應為觀察而再次暴露。",
+          "tip": "當下可以改成「我跟阿哲留在一起，回報水勢和位置。」固定位置和持續回報有助於救援安排。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_risk"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d1_myth",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "停止前進可避免駛入未知深度，但警示燈不能取代求援。",
+          "tip": "當下可以改成「我打電話求援，報告車輛受困的位置。」水深和路面不可見，擅自移動可能讓車輛進入更危險位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_myth"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d1_risk",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "確認可用通訊與出口是準備，但不應延誤通報。",
+          "tip": "當下可以改成「我打電話求援，報告車輛受困的位置。」水深和路面不可見，擅自移動可能讓車輛進入更危險位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_risk"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d2_myth",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "共同接收指令可避免在壓力下各自行動。",
+          "tip": "當下可以改成「我握著手機，向外通報車旁水位變化。」水勢會變化，持續資訊有助於救援決策。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_myth"
+        }
+      },
+      {
+        "id": "flood_road_act_risk_d2_risk",
+        "sourceIds": [
+          "road-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保留通訊比拍攝與上傳更重要。",
+          "tip": "當下可以改成「我握著手機，向外通報車旁水位變化。」水勢會變化，持續資訊有助於救援決策。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_risk"
+        }
+      }
     ],
     "channels": []
   },
   "beats": [
-    {"id":"scene_flood_wet_panel","at":1,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_wet_panel","effect":{"set":{"facts.floorDry":false,"facts.panelAccessible":false,"facts.waterAtEntry":true}}},"decisionId":"flood_wet_panel","prevented":{"id":"isolated_before_water","when":{"fact":"powerOff","eq":true},"result":{"narration":"scene_flood_panel_off","effect":{"set":{"facts.floorDry":false,"facts.panelAccessible":false,"facts.waterAtEntry":true}}}}},
-    {"id":"scene_flood_basement","at":2,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_basement","effect":{}},"decisionId":"flood_basement","after":{"beat":"scene_flood_wet_panel","turns":1}},
-    {"id":"scene_flood_road","at":3,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_road","effect":{}},"decisionId":"flood_road","after":{"beat":"scene_flood_basement","turns":1}},
-    {"id":"scene_flood_vertical","at":4,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_vertical","effect":{}},"decisionId":"flood_vertical","after":{"beat":"scene_flood_road","turns":1}},
-    {"id":"scene_flood_call","at":5,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_call","effect":{}},"decisionId":"flood_call","after":{"beat":"scene_flood_vertical","turns":1}},
-    {"id":"scene_flood_signal","at":6,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_signal","effect":{}},"decisionId":"flood_signal","after":{"beat":"scene_flood_call","turns":1}},
-    {"id":"scene_flood_recovery","at":7,"when":{"always":true},"repeat":false,"normal":{"narration":"scene_flood_recovery","effect":{}},"decisionId":"flood_recovery","after":{"beat":"scene_flood_signal","turns":1}}
+    {
+      "id": "scene_flood_wet_panel",
+      "at": 1,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_wet_panel",
+        "effect": {
+          "set": {
+            "facts.floorDry": false,
+            "facts.panelAccessible": false,
+            "facts.waterAtEntry": true
+          }
+        }
+      },
+      "decisionId": "flood_wet_panel",
+      "prevented": {
+        "id": "isolated_before_water",
+        "when": {
+          "fact": "powerOff",
+          "eq": true
+        },
+        "result": {
+          "narration": "scene_flood_panel_off",
+          "effect": {
+            "set": {
+              "facts.floorDry": false,
+              "facts.panelAccessible": false,
+              "facts.waterAtEntry": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "scene_flood_basement",
+      "at": 2,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_basement",
+        "effect": {}
+      },
+      "decisionId": "flood_basement",
+      "after": {
+        "beat": "scene_flood_wet_panel",
+        "turns": 1
+      }
+    },
+    {
+      "id": "scene_flood_road",
+      "at": 3,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_road",
+        "effect": {}
+      },
+      "decisionId": "flood_road",
+      "after": {
+        "beat": "scene_flood_basement",
+        "turns": 1
+      }
+    },
+    {
+      "id": "scene_flood_vertical",
+      "at": 4,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_vertical",
+        "effect": {}
+      },
+      "decisionId": "flood_vertical",
+      "after": {
+        "beat": "scene_flood_road",
+        "turns": 1
+      }
+    },
+    {
+      "id": "scene_flood_call",
+      "at": 5,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_call",
+        "effect": {}
+      },
+      "decisionId": "flood_call",
+      "after": {
+        "beat": "scene_flood_vertical",
+        "turns": 1
+      }
+    },
+    {
+      "id": "scene_flood_signal",
+      "at": 6,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_signal",
+        "effect": {}
+      },
+      "decisionId": "flood_signal",
+      "after": {
+        "beat": "scene_flood_call",
+        "turns": 1
+      }
+    },
+    {
+      "id": "scene_flood_recovery",
+      "at": 7,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "scene_flood_recovery",
+        "effect": {}
+      },
+      "decisionId": "flood_recovery",
+      "after": {
+        "beat": "scene_flood_signal",
+        "turns": 1
+      }
+    }
   ],
   "decisions": [
-    {"id":"flood_power","prompt":"雨聲蓋過排水口的聲音，屋內地板、手和總開關一帶仍乾燥。我先處理什麼？","when":{"clock":{"eq":0}},"options":[{"id":"flood_power_ok","text":"我確認乾燥，再切斷屋內總電源。","class":"correct","safety":"safe","sourceIds":["power-flood"],"steps":[{"kind":"principle","id":"flood_power_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_power_ok"},{"id":"flood_power_myth","text":"我搬高延長線，再整理插頭。","class":"misconception","safety":"unsafe","sourceIds":["power-flood"],"steps":[{"kind":"hazard","id":"flood_power_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_power_myth"},{"id":"flood_power_risk","text":"我開著電器先收拾物品，等雨停下。","class":"risk_or_delay","safety":"unsafe","sourceIds":["power-flood"],"steps":[{"kind":"hazard","id":"flood_power_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_power_risk"}]},
-    {"id":"flood_wet_panel","prompt":"門縫冒進一線混水，電箱前方已有積水；乾側的梯口仍看得見。我怎麼選？","when":{"clock":{"eq":1}},"options":[{"id":"flood_wet_panel_ok","text":"我避開電箱，往乾側梯口退。","class":"correct","safety":"safe","sourceIds":["power-flood"],"steps":[{"kind":"principle","id":"flood_wet_panel_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_wet_panel_ok"},{"id":"flood_wet_panel_myth","text":"我在玄關鋪毛巾，再拿拖把吸水。","class":"misconception","safety":"unsafe","sourceIds":["power-flood"],"steps":[{"kind":"hazard","id":"flood_wet_panel_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_wet_panel_myth"},{"id":"flood_wet_panel_risk","text":"我踩水走到電箱，想確認開關位置。","class":"risk_or_delay","safety":"unsafe","sourceIds":["power-flood","wet-flood"],"steps":[{"kind":"hazard","id":"flood_wet_panel_act_risk"},{"kind":"hazard","id":"flood_wet_panel_slip"}],"cues":[],"effect":{},"narration":"option_flood_wet_panel_risk"}]},
-    {"id":"flood_basement","prompt":"坡道底湧出水聲。阿哲攥著車鑰匙，說再晚就來不及移車。我怎麼回他？","when":{"clock":{"eq":2}},"options":[{"id":"flood_basement_ok","text":"我陪阿哲退到梯口，請他留在乾處。","class":"correct","safety":"safe","sourceIds":["wet-flood","county-flood"],"steps":[{"kind":"principle","id":"flood_basement_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_basement_ok"},{"id":"flood_basement_myth","text":"我站在乾處，先讓阿哲下去看。","class":"misconception","safety":"unsafe","sourceIds":["wet-flood","county-flood"],"steps":[{"kind":"hazard","id":"flood_basement_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_basement_myth"},{"id":"flood_basement_risk","text":"我跟他走下車庫，想趁水淺把車移走。","class":"risk_or_delay","safety":"unsafe","sourceIds":["wet-flood","county-flood"],"steps":[{"kind":"hazard","id":"flood_basement_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_basement_risk"}]},
-    {"id":"flood_road","prompt":"巷口一輛車停下，水流遮住路面標線。鄰居喊說外面也許還能開出去。我怎麼判斷？","when":{"clock":{"eq":3}},"options":[{"id":"flood_road_ok","text":"我留在乾側，再找可走的樓梯。","class":"correct","safety":"safe","sourceIds":["road-flood"],"steps":[{"kind":"principle","id":"flood_road_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_road_ok"},{"id":"flood_road_myth","text":"我留在門邊，等別的車先試。","class":"misconception","safety":"unsafe","sourceIds":["road-flood"],"steps":[{"kind":"hazard","id":"flood_road_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_road_myth"},{"id":"flood_road_risk","text":"我去開車，沿別人的車道穿過積水。","class":"risk_or_delay","safety":"unsafe","sourceIds":["road-flood"],"steps":[{"kind":"hazard","id":"flood_road_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_road_risk"}]},
-    {"id":"flood_vertical","prompt":"原本的出入口已被水截斷；這棟樓外觀無可見損壞，室內兩段高度可到。我怎麼選停留位置？","when":{"clock":{"eq":4}},"options":[{"id":"flood_vertical_ok","text":"我從乾燥的樓梯直接走上二樓。","class":"correct","safety":"safe","sourceIds":["wet-flood"],"steps":[{"kind":"principle","id":"flood_vertical_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_vertical_ok"},{"id":"flood_vertical_myth","text":"我停在半層等水退，再考慮往上。","class":"misconception","safety":"unsafe","sourceIds":["wet-flood"],"steps":[{"kind":"hazard","id":"flood_vertical_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_vertical_myth"},{"id":"flood_vertical_risk","text":"我回頭繞向門口，再找地方墊高等候。","class":"risk_or_delay","safety":"unsafe","sourceIds":["wet-flood"],"steps":[{"kind":"hazard","id":"flood_vertical_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_vertical_risk"}]},
-    {"id":"flood_call","prompt":"我到二樓了，巷口的水隔斷外出動線。手機還有訊號，現在怎麼聯絡外面？","when":{"clock":{"eq":5}},"options":[{"id":"flood_call_ok","text":"我打119，報地址和兩人受困位置。","class":"correct","safety":"safe","sourceIds":["call-flood"],"steps":[{"kind":"principle","id":"flood_call_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_call_ok"},{"id":"flood_call_myth","text":"我拍下水位，傳房東後再通話。","class":"misconception","safety":"unsafe","sourceIds":["call-flood"],"steps":[{"kind":"hazard","id":"flood_call_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_call_myth"},{"id":"flood_call_risk","text":"我拍下上漲的積水，貼社群請人轉報。","class":"risk_or_delay","safety":"unsafe","sourceIds":["call-flood"],"steps":[{"kind":"hazard","id":"flood_call_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_call_risk"}]},
-    {"id":"flood_signal","prompt":"我聽見外面有人喊話，樓下仍有水聲；窗邊和樓梯口都看得到。我怎麼回應？","when":{"clock":{"eq":6}},"options":[{"id":"flood_signal_ok","text":"我在二樓安全的窗內向外示意。","class":"correct","safety":"safe","sourceIds":["wet-flood"],"steps":[{"kind":"principle","id":"flood_signal_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_signal_ok"},{"id":"flood_signal_myth","text":"我往樓下走，看誰在喊我。","class":"misconception","safety":"unsafe","sourceIds":["wet-flood"],"steps":[{"kind":"hazard","id":"flood_signal_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_signal_myth"},{"id":"flood_signal_risk","text":"我往地面入口移動，想在門口接應。","class":"risk_or_delay","safety":"unsafe","sourceIds":["wet-flood"],"steps":[{"kind":"hazard","id":"flood_signal_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_signal_risk"}]},
-    {"id":"flood_recovery","prompt":"救援人員已接手。水退時留下的水線還在插座旁；有人提議試電，我怎麼處理？","when":{"clock":{"eq":7}},"options":[{"id":"flood_recovery_ok","text":"我保持設備原狀，等合格電工檢查。","class":"correct","safety":"safe","sourceIds":["power-flood"],"steps":[{"kind":"principle","id":"flood_recovery_act_ok"}],"cues":[],"effect":{},"narration":"option_flood_recovery_ok"},{"id":"flood_recovery_myth","text":"我確認插座外面乾了，請房東先復電。","class":"misconception","safety":"unsafe","sourceIds":["power-flood"],"steps":[{"kind":"hazard","id":"flood_recovery_act_myth"}],"cues":[],"effect":{},"narration":"option_flood_recovery_myth"},{"id":"flood_recovery_risk","text":"我插回延長線，想測樓下的電力。","class":"risk_or_delay","safety":"unsafe","sourceIds":["power-flood"],"steps":[{"kind":"hazard","id":"flood_recovery_act_risk"}],"cues":[],"effect":{},"narration":"option_flood_recovery_risk"}]}
+    {
+      "id": "flood_power",
+      "prompt": "雨聲蓋過排水口的聲音，屋內地板、手和總開關一帶仍乾燥。我先處理什麼？",
+      "when": {
+        "clock": {
+          "eq": 0
+        }
+      },
+      "options": [
+        {
+          "id": "flood_power_ok",
+          "text": "我先確認手、地板和開關區乾燥，再切斷總電源。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_power_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_power_ok"
+        },
+        {
+          "id": "flood_power_myth",
+          "text": "我立刻把延長線搬到桌上，覺得這樣就夠了。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_power_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_power_myth"
+        },
+        {
+          "id": "flood_power_risk",
+          "text": "我維持電器運轉、收好物品，再把地上的電線搬開。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_power_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_power_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_wet_panel",
+      "prompt": "門縫冒進一線混水，電箱前方已有積水；乾側的梯口仍看得見。我怎麼選？",
+      "when": {
+        "clock": {
+          "eq": 1
+        }
+      },
+      "options": [
+        {
+          "id": "flood_wet_panel_ok",
+          "text": "我立刻避開電箱與積水，沿乾側退到梯口。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_wet_panel_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_wet_panel_ok"
+        },
+        {
+          "id": "flood_wet_panel_myth",
+          "text": "我先在玄關鋪毛巾，等它慢慢吸收進水。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_wet_panel_myth"
+        },
+        {
+          "id": "flood_wet_panel_risk",
+          "text": "我踩過門口積水、靠近電箱，再伸手確認總開關。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood",
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_risk"
+            },
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_slip"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_wet_panel_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_basement",
+      "prompt": "坡道底湧出水聲。阿哲攥著車鑰匙，說再晚就來不及移車。我怎麼回他？",
+      "when": {
+        "clock": {
+          "eq": 2
+        }
+      },
+      "options": [
+        {
+          "id": "flood_basement_ok",
+          "text": "我說：「我知道你擔心車。先退到乾處，幫我留意樓梯。」",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_basement_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_basement_ok"
+        },
+        {
+          "id": "flood_basement_myth",
+          "text": "我讓阿哲帶鑰匙去查看，自己先整理背包、拿手機等他。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_basement_myth"
+        },
+        {
+          "id": "flood_basement_risk",
+          "text": "我同意他的判斷，陪他下樓並立刻把車開到戶外空地。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_basement_risk"
+        },
+        {
+          "id": "flood_basement_partial",
+          "text": "我斥責阿哲：「別下車庫。」自己抓著扶手往乾處退。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "id": "flood_basement_partial",
+              "kind": "principle"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "missingStep": "勸停後接住阿哲對車子的擔心，請他一起回到乾處並留意樓梯。",
+          "narration": "flood_basement_partial"
+        }
+      ]
+    },
+    {
+      "id": "flood_road",
+      "prompt": "巷口一輛車停下，水流遮住路面標線。鄰居喊說外面也許還能開出去。我怎麼判斷？",
+      "when": {
+        "clock": {
+          "eq": 3
+        }
+      },
+      "options": [
+        {
+          "id": "flood_road_ok",
+          "text": "我留在乾側，直接尋找仍可通行的樓梯。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_road_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_road_ok"
+        },
+        {
+          "id": "flood_road_myth",
+          "text": "我站在門邊仔細觀察，讓前面的車先試水。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_road_myth"
+        },
+        {
+          "id": "flood_road_risk",
+          "text": "我發動車子、跟上前車，再穿過有積水的路段。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_road_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_vertical",
+      "prompt": "原本的出入口已被水截斷；這棟樓外觀無可見損壞，室內兩段高度可到。我怎麼選停留位置？",
+      "when": {
+        "clock": {
+          "eq": 4
+        }
+      },
+      "options": [
+        {
+          "id": "flood_vertical_ok",
+          "text": "我沿乾燥樓梯走上二樓，和阿哲留在高處。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_vertical_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_vertical_ok"
+        },
+        {
+          "id": "flood_vertical_myth",
+          "text": "我停在半層原地，繼續觀察水勢變化。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_vertical_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_vertical_myth"
+        },
+        {
+          "id": "flood_vertical_risk",
+          "text": "我折回玄關、搬來高椅，再站上去留在一樓。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_vertical_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_vertical_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_call",
+      "prompt": "我到二樓了，巷口的水隔斷外出動線。手機還有訊號，現在怎麼聯絡外面？",
+      "when": {
+        "clock": {
+          "eq": 5
+        }
+      },
+      "options": [
+        {
+          "id": "flood_call_ok",
+          "text": "我立刻打 119，報出地址和兩人在二樓受困。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_call_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_call_ok"
+        },
+        {
+          "id": "flood_call_myth",
+          "text": "我先拍下水位傳給房東，留在原地等他的回覆。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_call_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_call_myth"
+        },
+        {
+          "id": "flood_call_risk",
+          "text": "我拍下積水、貼上社群，再請網友代為轉報現場消息。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_call_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_call_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_signal",
+      "prompt": "我聽見外面有人喊話，樓下仍有水聲；窗邊和樓梯口都看得到。我怎麼回應？",
+      "when": {
+        "clock": {
+          "eq": 6
+        }
+      },
+      "options": [
+        {
+          "id": "flood_signal_ok",
+          "text": "我留在二樓安全窗內，立即向外回應示意。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_signal_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_signal_ok"
+        },
+        {
+          "id": "flood_signal_myth",
+          "text": "我往樓下走，仔細查看外面喊聲來源。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_signal_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_signal_myth"
+        },
+        {
+          "id": "flood_signal_risk",
+          "text": "我走回地面、打開入口，再站在門邊接應來人。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_signal_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_signal_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_recovery",
+      "prompt": "救援人員已接手。水退時留下的水線還在插座旁；有人提議試電，我怎麼處理？",
+      "when": {
+        "clock": {
+          "eq": 7
+        }
+      },
+      "options": [
+        {
+          "id": "flood_recovery_ok",
+          "text": "我保持設備原狀，等合格電工檢查後再處理。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_recovery_act_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_recovery_ok"
+        },
+        {
+          "id": "flood_recovery_myth",
+          "text": "我看插座表面已經乾了，就請房東恢復供電。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_recovery_act_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_recovery_myth"
+        },
+        {
+          "id": "flood_recovery_risk",
+          "text": "我插回延長線、接上電器，再打開總開關測試。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_recovery_act_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_flood_recovery_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_wet_panel_act_risk_d1",
+      "prompt": "我已在積水電箱旁失去行動能力，阿哲仍在乾側。我先怎麼提醒他？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_wet_panel_act_risk_d1_ok",
+          "text": "我喊阿哲留在乾處，請他立刻通報位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_wet_panel_act_risk_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_ok"
+        },
+        {
+          "id": "flood_wet_panel_act_risk_d1_myth",
+          "text": "我揮手、轉向門邊，再向阿哲喊出我的位置。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_risk_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_myth"
+        },
+        {
+          "id": "flood_wet_panel_act_risk_d1_risk",
+          "text": "我請阿哲先通知房東派人過來看看。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_risk_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_wet_panel_act_risk_d2",
+      "prompt": "水聲還在腳邊，阿哲仍在乾側。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_wet_panel_act_risk_d2_ok",
+          "text": "我留在原處，向乾側回報身體的狀況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_wet_panel_act_risk_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_ok"
+        },
+        {
+          "id": "flood_wet_panel_act_risk_d2_myth",
+          "text": "我試著坐直身體、轉向一側，伸手扶住牆。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_risk_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_myth"
+        },
+        {
+          "id": "flood_wet_panel_act_risk_d2_risk",
+          "text": "我叫阿哲把乾側入口留給救援人員。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "power-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_wet_panel_act_risk_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_wet_panel_act_risk_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_basement_act_risk_d1",
+      "prompt": "回到坡道的方向已被水擋住，我和阿哲仍在車庫。我們先做什麼？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_basement_act_risk_d1_ok",
+          "text": "我離開車旁，立刻說出地下車庫的位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_basement_act_risk_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_ok"
+        },
+        {
+          "id": "flood_basement_act_risk_d1_myth",
+          "text": "我摸出手機、打亮螢幕，再檢查網路連線。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_risk_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_myth"
+        },
+        {
+          "id": "flood_basement_act_risk_d1_risk",
+          "text": "我從原地呼喊樓上的住戶來幫忙。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_risk_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_basement_act_risk_d2",
+      "prompt": "我和阿哲仍在車庫，入口方向的水聲愈來愈近。我們接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_basement_act_risk_d2_ok",
+          "text": "我跟阿哲留在一起，回報水勢和位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_basement_act_risk_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_ok"
+        },
+        {
+          "id": "flood_basement_act_risk_d2_myth",
+          "text": "我調暗手機螢幕、關掉程式，再收起手機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_risk_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_myth"
+        },
+        {
+          "id": "flood_basement_act_risk_d2_risk",
+          "text": "我請阿哲留心車位附近哪裡進水。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "wet-flood",
+            "county-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_basement_act_risk_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_basement_act_risk_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_road_act_risk_d1",
+      "prompt": "車已無法前進，水流正在推動車身。我先怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_road_act_risk_d1_ok",
+          "text": "我打電話求援，報告車輛受困的位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_road_act_risk_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_ok"
+        },
+        {
+          "id": "flood_road_act_risk_d1_myth",
+          "text": "我打開車上警示燈、按喇叭，再向外招手。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_risk_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_myth"
+        },
+        {
+          "id": "flood_road_act_risk_d1_risk",
+          "text": "我請阿哲看看手機還有幾格訊號。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_risk_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "flood_road_act_risk_d2",
+      "prompt": "車子還動不了，水還在拍打車身。我們接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "flood_road_act_risk_d2_ok",
+          "text": "我握著手機，向外通報車旁水位變化。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_road_act_risk_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_ok"
+        },
+        {
+          "id": "flood_road_act_risk_d2_myth",
+          "text": "我請阿哲穩住、看前方水勢，再收起手機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_risk_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_myth"
+        },
+        {
+          "id": "flood_road_act_risk_d2_risk",
+          "text": "我向接線員回報手機剩下的電量。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_road_act_risk_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "flood_road_act_risk_d2_risk"
+        }
+      ]
+    }
   ],
   "consequences": [
-    {"id":"peer_ramp_omission","kind":"missed","decisionId":null,"when":{"all":[{"clock":{"gte":3}},{"clock":{"lte":4}},{"fact":"basementResolved","eq":false}]},"tiers":[{"fromCount":1,"result":{"narration":"peer_flood_1","effect":{"set":{"npc.peer.state":"at_ramp"}}}},{"fromCount":2,"result":{"narration":"peer_flood_2","effect":{"set":{"npc.peer.state":"elbow_hurt","npc.peer.injured":true,"facts.basementResolved":true},"add":{"exposure.harm":1,"exposure.delay":1},"delay":"阿哲靠近車道後滑倒，延後撤離","injuries":[{"id":"flood_peer_elbow","label":"手肘挫傷","severity":"MILD","subject":"peer"}]}}}],"sourceIds":["wet-flood"],"review":{"why":"沒叫住阿哲讓他走向進水車道，第二次暴露時滑倒。","tip":"先在乾處勸住同伴，不讓他下坡道查看或移車，再一起離開。","eligibleWhen":{"always":true},"priority":8,"principleId":"flood_basement_act_ok"}},
-    {"id":"escalating_delay","kind":"reckless","decisionId":null,"when":{"all":[{"clock":{"lte":5}},{"compare":{"left":{"ref":"exposure.delay"},"op":"gt","right":{"ref":"counter.escalating_delay"}}}]},"tiers":[{"fromCount":1,"result":{"narration":"delay_tier_1","effect":{}}},{"fromCount":2,"result":{"narration":"delay_tier_2","effect":{}}},{"fromCount":3,"result":{"narration":"delay_tier_3","effect":{}}}],"sourceIds":["wet-flood"],"review":{"why":"水位持續上升會縮短安全移動的時間。","tip":"一樓動線仍安全時就往可及高處移動。","eligibleWhen":{"always":true},"priority":5}},
-    {"id":"missed_location_signal","kind":"missed","decisionId":null,"when":{"any":[{"all":[{"clock":{"eq":6}},{"fact":"called","eq":false}]},{"all":[{"clock":{"eq":7}},{"fact":"roofSignal","eq":false}]}]},"tiers":[{"fromCount":1,"result":{"narration":"wait_flood_location_1","effect":{}}},{"fromCount":2,"result":{"narration":"wait_flood_location_2","effect":{}}}],"sourceIds":["wet-flood","call-flood"],"review":{"why":"未及時讓接線員或救援人員辨識位置，會拖延接應。","tip":"在安全高處先報位置，聽到外頭尋找時可從安全位置示意。","eligibleWhen":{"always":true},"priority":8,"principleId":"flood_call_act_ok"}}
+    {
+      "id": "peer_ramp_omission",
+      "kind": "missed",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "clock": {
+              "gte": 3
+            }
+          },
+          {
+            "clock": {
+              "lte": 4
+            }
+          },
+          {
+            "fact": "basementResolved",
+            "eq": false
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "peer_flood_1",
+            "effect": {
+              "set": {
+                "npc.peer.state": "at_ramp"
+              }
+            }
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "peer_flood_2",
+            "effect": {
+              "set": {
+                "npc.peer.state": "elbow_hurt",
+                "npc.peer.injured": true,
+                "facts.basementResolved": true
+              },
+              "add": {
+                "exposure.harm": 1,
+                "exposure.delay": 1
+              },
+              "delay": "阿哲靠近車道後滑倒，延後撤離",
+              "injuries": [
+                {
+                  "id": "flood_peer_elbow",
+                  "label": "手肘挫傷",
+                  "severity": "MILD",
+                  "subject": "peer"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "wet-flood"
+      ],
+      "review": {
+        "why": "沒叫住阿哲讓他走向進水車道，第二次暴露時滑倒。",
+        "tip": "先在乾處勸住同伴，不讓他下坡道查看或移車，再一起離開。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 8,
+        "principleId": "flood_basement_act_ok"
+      }
+    },
+    {
+      "id": "escalating_delay",
+      "kind": "reckless",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "clock": {
+              "lte": 5
+            }
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.delay"
+              },
+              "op": "gt",
+              "right": {
+                "ref": "counter.escalating_delay"
+              }
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "delay_tier_1",
+            "effect": {}
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "delay_tier_2",
+            "effect": {}
+          }
+        },
+        {
+          "fromCount": 3,
+          "result": {
+            "narration": "delay_tier_3",
+            "effect": {}
+          }
+        }
+      ],
+      "sourceIds": [
+        "wet-flood"
+      ],
+      "review": {
+        "why": "水位持續上升會縮短安全移動的時間。",
+        "tip": "一樓動線仍安全時就往可及高處移動。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5
+      }
+    },
+    {
+      "id": "missed_location_signal",
+      "kind": "missed",
+      "decisionId": null,
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "clock": {
+                  "eq": 6
+                }
+              },
+              {
+                "fact": "called",
+                "eq": false
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "clock": {
+                  "eq": 7
+                }
+              },
+              {
+                "fact": "roofSignal",
+                "eq": false
+              }
+            ]
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "wait_flood_location_1",
+            "effect": {}
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "wait_flood_location_2",
+            "effect": {}
+          }
+        }
+      ],
+      "sourceIds": [
+        "wet-flood",
+        "call-flood"
+      ],
+      "review": {
+        "why": "未及時讓接線員或救援人員辨識位置，會拖延接應。",
+        "tip": "在安全高處先報位置，聽到外頭尋找時可從安全位置示意。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 8,
+        "principleId": "flood_call_act_ok"
+      }
+    }
   ],
   "phaseRules": [],
   "endings": [
-    {"id":"flood_wet_panel_act_risk_ending","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_flood_wet_panel_act_risk_ending","labels":[{"when":{"always":true},"text":"感電危機，演練中止"}],"summaries":[{"when":{"always":true},"text":"進水後踏過積水接觸仍可能帶電的設備。"}]},
-    {"id":"flood_basement_act_risk_ending","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_flood_basement_act_risk_ending","labels":[{"when":{"always":true},"text":"受困地下車庫"}],"summaries":[{"when":{"always":true},"text":"往進水的地下空間取車，回程被水擋住。"}]},
-    {"id":"flood_road_act_risk_ending","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_flood_road_act_risk_ending","labels":[{"when":{"always":true},"text":"車輛受困積水"}],"summaries":[{"when":{"always":true},"text":"試圖開車穿過看不清水深的道路。"}]},
-    {"id":"safe","type":"SAFE_RESCUE","phase":"afterBeats","when":{"all":[{"clock":{"gte":8}},{"compare":{"left":{"ref":"exposure.delay"},"op":"eq","right":0}},{"fact":"recoveryMistake","eq":false}]},"injury":"fromInjuries","narration":"end_safe","labels":[{"when":{"always":true},"text":"在高處平安待救"}],"summaries":[{"when":{"always":true},"text":"避開積水、報出位置，在高處等到協助。"}]},
-    {"id":"recovery_check_delay","type":"SAFE_RESCUE","phase":"afterBeats","when":{"all":[{"clock":{"gte":8}},{"compare":{"left":{"ref":"exposure.delay"},"op":"eq","right":0}},{"fact":"recoveryMistake","eq":true}]},"injury":"fromInjuries","narration":"end_recovery_check_delay","labels":[{"when":{"always":true},"text":"已獲救，復電檢查延後"}],"summaries":[{"when":{"always":true},"text":"救援已完成，退水後錯誤試電或要求復電，增加後續檢查。"}]},
-    {"id":"delayed","type":"DELAYED_RESCUE","phase":"afterBeats","when":{"clock":{"gte":8}},"injury":"fromInjuries","narration":"end_delayed","labels":[{"when":{"always":true},"text":"延誤後由救援人員協助"}],"summaries":[{"when":{"always":true},"text":"積水切斷低處動線，定位與接應延後。"}]}
+    {
+      "id": "flood_wet_panel_act_risk_ending",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_flood_wet_panel_act_risk_ending",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "感電危機，演練中止"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "進水後踏過積水接觸仍可能帶電的設備。"
+        }
+      ]
+    },
+    {
+      "id": "flood_basement_act_risk_ending",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_flood_basement_act_risk_ending",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "受困地下車庫"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "往進水的地下空間取車，回程被水擋住。"
+        }
+      ]
+    },
+    {
+      "id": "flood_road_act_risk_ending",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_flood_road_act_risk_ending",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "車輛受困積水"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "試圖開車穿過看不清水深的道路。"
+        }
+      ]
+    },
+    {
+      "id": "safe",
+      "type": "SAFE_RESCUE",
+      "phase": "afterBeats",
+      "when": {
+        "all": [
+          {
+            "clock": {
+              "gte": 8
+            }
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.delay"
+              },
+              "op": "eq",
+              "right": 0
+            }
+          },
+          {
+            "fact": "recoveryMistake",
+            "eq": false
+          }
+        ]
+      },
+      "injury": "fromInjuries",
+      "narration": "end_safe",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "在高處平安待救"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "避開積水、報出位置，在高處等到協助。"
+        }
+      ]
+    },
+    {
+      "id": "recovery_check_delay",
+      "type": "SAFE_RESCUE",
+      "phase": "afterBeats",
+      "when": {
+        "all": [
+          {
+            "clock": {
+              "gte": 8
+            }
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.delay"
+              },
+              "op": "eq",
+              "right": 0
+            }
+          },
+          {
+            "fact": "recoveryMistake",
+            "eq": true
+          }
+        ]
+      },
+      "injury": "fromInjuries",
+      "narration": "end_recovery_check_delay",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "已獲救，復電檢查延後"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "救援已完成，退水後錯誤試電或要求復電，增加後續檢查。"
+        }
+      ]
+    },
+    {
+      "id": "delayed",
+      "type": "DELAYED_RESCUE",
+      "phase": "afterBeats",
+      "when": {
+        "clock": {
+          "gte": 8
+        }
+      },
+      "injury": "fromInjuries",
+      "narration": "end_delayed",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤後由救援人員協助"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "積水切斷低處動線，定位與接應延後。"
+        }
+      ]
+    },
+    {
+      "id": "flood_wet_panel_act_risk_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "flood_wet_panel_act_risk_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "隔離可能帶電的積水區"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "flood_basement_act_risk_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "flood_basement_act_risk_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "放棄車輛並完成車庫定位"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "flood_road_act_risk_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "flood_road_act_risk_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "停止闖水並保持救援聯絡"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    }
   ],
   "injury": {
     "score": {
@@ -120,379 +2781,612 @@
     "moderateMax": 3
   },
   "review": {
-    "reflectionPrompt": "如果住在有地下車道的大樓，遇到對外動線被水切斷，我會先找哪處安全高點？"
+    "reflectionPrompt": "如果住在有地下車道的大樓，遇到對外動線被水切斷，我會先找哪處安全高點？",
+    "companion": {
+      "principleId": "flood_basement_act_ok",
+      "safe": "阿哲握著鑰匙點頭：「好，我先留在乾的梯口。」",
+      "unsafe": "阿哲盯著車庫坡道：「現在下去也許還來得及。」"
+    }
   },
   "presentation": {
     "narration": {
       "opening": [
-        "天快黑了，我和阿哲在租屋處一樓聽雨。外面排水口啵啵響，巷口路燈在水光裡晃。阿哲望著窗外，捏著地下車庫的車鑰匙。",
-        "我和阿哲在低窪街道旁的一樓住家。雨點打得窗框發響，門外一股濕泥味；阿哲翻出車鑰匙，說怕車子被水淹。"
+        "天快黑了，我和合租的阿哲還待在低窪街道旁的一樓住家。大雨敲得窗框喀喀響，外頭的排水口也不時冒出水聲，巷口路燈在水上抖成幾條光線。我走到玄關旁，聞見從門外飄來的濕泥味，屋內這側目前還是乾的。阿哲在我旁邊攥著車庫鑰匙，目光一直停在坡道入口。",
+        "傍晚下起大雨，我和阿哲剛好都在合租處的一樓。雨點沿著窗框落成一串細響，門外的水聲卻比平常近，巷口路燈照出一片晃動的反光。我站在乾燥的地板上，門外帶進一點濕泥味，光看水面分不出那裡到底有多深。阿哲從身上翻出鑰匙，擔心停在地下車庫的車子。"
       ],
       "principle_flood_power_act_ok": [
-        "我在乾燥位置關掉總開關，屋內的電器停了。",
-        "我確認能安全到達，關掉屋內總電源。"
+        "我聽著身邊的動靜，肩膀還繃著。我在乾燥位置關掉總開關，屋內的電器停了。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我確認能安全到達，關掉屋內總電源。"
       ],
       "option_flood_power_ok": [
-        "我在乾燥位置關掉總開關，屋內的電器停了。",
-        "我確認能安全到達，關掉屋內總電源。"
+        "我聽著身邊的動靜，肩膀還繃著。我在乾燥位置關掉總開關，屋內的電器停了。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我確認能安全到達，關掉屋內總電源。"
       ],
       "hazard_flood_power_act_myth": [
-        "我整理延長線，總開關還沒動，門外水又漲了一些。",
-        "延長線搬高了，還沒切斷供電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我整理延長線，總開關還沒動，門外水又漲了一些。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。延長線搬高了，還沒切斷供電。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_power_myth": [
-        "我整理延長線，總開關還沒動，門外水又漲了一些。",
-        "延長線搬高了，還沒切斷供電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我整理延長線，總開關還沒動，門外水又漲了一些。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。延長線搬高了，還沒切斷供電。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_power_act_risk": [
-        "屋內電器仍帶電，進水前的可處理時間縮短。",
-        "我忙著收物，總開關仍在供電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。屋內電器仍帶電，進水前的可處理時間縮短。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我忙著收物，總開關仍在供電。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_power_risk": [
-        "屋內電器仍帶電，進水前的可處理時間縮短。",
-        "我忙著收物，總開關仍在供電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。屋內電器仍帶電，進水前的可處理時間縮短。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我忙著收物，總開關仍在供電。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_flood_power": [
-        "天色已暗，門外水光映在乾燥的玄關。我摸過手，總開關一帶也沒有濕。",
-        "我站在乾地上。門外是混水，但入口到總開關的室內通路仍乾燥。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。天色已暗，門外水光映在乾燥的玄關，我摸過手，總開關一帶也沒有濕。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我站在乾地上，門外是混水，但入口到總開關的室內通路仍乾燥。"
       ],
       "ask_flood_power": [
-        "阿哲說：「門外的水在往上升。」",
-        "阿哲看著玄關，說外面的水聲愈來愈近。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲說：「門外的水在往上升。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。阿哲看著玄關，說外面的水聲愈來愈近。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_flood_wet_panel_act_ok": [
-        "我沿還乾的一側後退，腳尖停在梯口。混水從電箱前拖出一條灰線。",
-        "我退到乾側梯口，沒再靠近電箱。後方傳來水打在踢腳板的聲音。"
+        "我聽著身旁的動靜。我沿還乾的一側後退，腳尖停在梯口，混水從電箱前拖出一條灰線。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我退到乾側梯口，沒再靠近電箱，後方傳來水打在踢腳板的聲音。"
       ],
       "option_flood_wet_panel_ok": [
-        "我沿還乾的一側後退，腳尖停在梯口。混水從電箱前拖出一條灰線。",
-        "我退到乾側梯口，沒再靠近電箱。後方傳來水打在踢腳板的聲音。"
+        "我聽著身旁的動靜。我沿還乾的一側後退，腳尖停在梯口，混水從電箱前拖出一條灰線。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我退到乾側梯口，沒再靠近電箱，後方傳來水打在踢腳板的聲音。"
       ],
       "hazard_flood_wet_panel_act_myth": [
-        "拖把還沒清乾，水在地上繼續擴大，我滑了一下。",
-        "積水很快超過毛巾能吸收的範圍，我踩滑了。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。拖把還沒清乾，水在地上繼續擴大，我滑了一下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。積水很快超過毛巾能吸收的範圍，我踩滑了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_wet_panel_myth": [
-        "拖把還沒清乾，水在地上繼續擴大，我滑了一下。",
-        "積水很快超過毛巾能吸收的範圍，我踩滑了。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。拖把還沒清乾，水在地上繼續擴大，我滑了一下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。積水很快超過毛巾能吸收的範圍，我踩滑了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_wet_panel_act_risk": [
-        "我踏入潮濕區接近電箱，隨即無法繼續移動。",
-        "積水與電力設備形成危險，我無法自行離開。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我踏入潮濕區接近電箱，隨即無法繼續移動。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。積水與電力設備形成危險，我無法自行離開。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_flood_wet_panel_act_risk_ending": [
-        "到高處的撤離中斷，需外部救援。",
-        "我已無法自行繼續移動。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。到高處的撤離中斷，需外部救援。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我已無法自行繼續移動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_wet_panel_risk": [
-        "我踏入潮濕區接近電箱，隨即無法繼續移動。",
-        "積水與電力設備形成危險，我無法自行離開。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我踏入潮濕區接近電箱，隨即無法繼續移動。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。積水與電力設備形成危險，我無法自行離開。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "scene_flood_wet_panel": [
-        "我聽見玄關進水，電箱前的地面很快被蓋住。",
-        "一層水從門底進來，切斷了安全抵達電箱的路。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我聽見玄關進水，電箱前的地面很快被蓋住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。一層水從門底進來，切斷了安全抵達電箱的路。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_flood_wet_panel": [
-        "我聽見玄關進水，電箱前的地面很快被蓋住。",
-        "一層水從門底進來，切斷了安全抵達電箱的路。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我聽見玄關進水，電箱前的地面很快被蓋住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。一層水從門底進來，切斷了安全抵達電箱的路。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_flood_wet_panel": [
-        "阿哲說：「水碰到電箱前了，那堵牆另一邊還乾。」",
-        "阿哲的聲音發緊，指給我看另一側還看得清楚的踏階。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲說：「水碰到電箱前了，那堵牆另一邊還乾。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。阿哲的聲音發緊，指給我看另一側還看得清楚的踏階。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_flood_basement_act_ok": [
-        "我說我知道他怕車泡水，請他跟我退到乾處。阿哲終於把鑰匙鬆開一點。",
-        "我先叫住阿哲，陪他站回乾側。他把車鑰匙收進口袋，緊了一陣的聲音放輕了。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我說我知道他怕車泡水，請他跟我退到乾處，阿哲終於把鑰匙鬆開一點。",
+        "我側過頭，注意聲音和旁邊的動靜。我先叫住阿哲，陪他站回乾側，他把車鑰匙收進口袋，緊了一陣的聲音放輕了。"
       ],
       "option_flood_basement_ok": [
-        "我說我知道他怕車泡水，請他跟我退到乾處。阿哲終於把鑰匙鬆開一點。",
-        "我先叫住阿哲，陪他站回乾側。他把車鑰匙收進口袋，緊了一陣的聲音放輕了。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我說我知道他怕車泡水，請他跟我退到乾處，阿哲終於把鑰匙鬆開一點。",
+        "我側過頭，注意聲音和旁邊的動靜。我先叫住阿哲，陪他站回乾側，他把車鑰匙收進口袋，緊了一陣的聲音放輕了。"
       ],
       "hazard_flood_basement_act_myth": [
-        "我沒有叫他回來，阿哲在坡道口探頭。水在他腳邊拍了一下。",
-        "阿哲聽見我請他去看，便往車道口多走一步，鑰匙在手裡撞得清脆。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我沒有叫他回來，阿哲在坡道口探頭，水在他腳邊拍了一下。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。阿哲聽見我請他去看，便往車道口多走一步，鑰匙在手裡撞得清脆。"
       ],
       "option_flood_basement_myth": [
-        "我沒有叫他回來，阿哲在坡道口探頭。水在他腳邊拍了一下。",
-        "阿哲聽見我請他去看，便往車道口多走一步，鑰匙在手裡撞得清脆。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我沒有叫他回來，阿哲在坡道口探頭，水在他腳邊拍了一下。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。阿哲聽見我請他去看，便往車道口多走一步，鑰匙在手裡撞得清脆。"
       ],
       "hazard_flood_basement_act_risk": [
-        "低處持續進水，車庫回到樓梯的方向變得模糊。",
-        "我跟到車庫深處，坡道回程已被水擋住。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。低處持續進水，車庫回到樓梯的方向變得模糊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我跟到車庫深處，坡道回程已被水擋住。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_flood_basement_act_risk_ending": [
-        "我找不到能安全返回的路，撤離停在車庫。",
-        "地面出口被水擋住，我不能自行上樓。"
+        "我聽著身邊的動靜，肩膀還繃著。我找不到能安全返回的路，撤離停在車庫。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。地面出口被水擋住，我不能自行上樓。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_basement_risk": [
-        "低處持續進水，車庫回到樓梯的方向變得模糊。",
-        "我跟到車庫深處，坡道回程已被水擋住。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。低處持續進水，車庫回到樓梯的方向變得模糊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我跟到車庫深處，坡道回程已被水擋住。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "scene_flood_basement": [
-        "阿哲捏著車鑰匙，坡道下傳來流水聲。",
-        "水往地下入口流，阿哲還在猶豫要不要移車。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲捏著車鑰匙，坡道下傳來流水聲，阿哲指向樓上：「那一階還沒濕，樓梯能走。」",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。水往地下入口流，阿哲還在猶豫要不要移車，我聽見阿哲提醒：「樓梯往上的幾階還是乾的。」"
       ],
       "look_flood_basement": [
-        "阿哲捏著車鑰匙，坡道下傳來流水聲。",
-        "水往地下入口流，阿哲還在猶豫要不要移車。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲捏著車鑰匙，坡道下傳來流水聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。水往地下入口流，阿哲還在猶豫要不要移車。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_flood_basement": [
-        "阿哲的聲音繃緊了：「那台車要是淹掉怎麼辦？我下去看一眼。」",
-        "阿哲緊抓著鑰匙：「現在不移，等一下會不會出不去？」"
+        "我朝身邊看去，先分辨近處聲音的方向。阿哲的聲音繃緊了：「那台車要是淹掉怎麼辦，我下去看一眼。」",
+        "我側過頭，注意聲音和旁邊的動靜。阿哲緊抓著鑰匙：「現在不移，等一下會不會出不去？」其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_flood_road_act_ok": [
-        "我沒跟車出去，改往屋側的乾梯找上行動線。外面的車聲漸遠。",
-        "我留在乾側，轉向屋內樓梯；巷口的水仍蓋著標線。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我沒跟車出去，改往屋側的乾梯找上行動線，外面的車聲漸遠。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我留在乾側，轉向屋內樓梯；巷口的水仍蓋著標線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_road_ok": [
-        "我沒跟車出去，改往屋側的乾梯找上行動線。外面的車聲漸遠。",
-        "我留在乾側，轉向屋內樓梯；巷口的水仍蓋著標線。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我沒跟車出去，改往屋側的乾梯找上行動線，外面的車聲漸遠。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我留在乾側，轉向屋內樓梯；巷口的水仍蓋著標線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_road_act_myth": [
-        "我等車子先試，車燈只亮了一會兒便停住。水沿門邊又往前推了一截。",
-        "我等候其他車經過，沒人開過看不清的路面。這段等待讓低處更難走。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我等車子先試，車燈只亮了一會兒便停住，水沿門邊又往前推了一截。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我等候其他車經過，沒人開過看不清的路面，這段等待讓低處更難走。"
       ],
       "option_flood_road_myth": [
-        "我等車子先試，車燈只亮了一會兒便停住。水沿門邊又往前推了一截。",
-        "我等候其他車經過，沒人開過看不清的路面。這段等待讓低處更難走。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我等車子先試，車燈只亮了一會兒便停住，水沿門邊又往前推了一截。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我等候其他車經過，沒人開過看不清的路面，這段等待讓低處更難走。"
       ],
       "hazard_flood_road_act_risk": [
-        "車在積水路段停住，水位仍在變。",
-        "我進了積水路段，車輛已無法前行。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。車在積水路段停住，水位仍在變。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我進了積水路段，車輛已無法前行。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_flood_road_act_risk_ending": [
-        "車在混水裡停住，車燈照不出路面。水推得車身偏離原本的車道，回路不見了。",
-        "我困在車裡，水流把車推離原位。車窗外只剩泥水，原路已辨不出來。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。車在混水裡停住，車燈照不出路面，水推得車身偏離原本的車道，回路不見了。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我困在車裡，水流把車推離原位，車窗外只剩泥水，原路已辨不出來。"
       ],
       "option_flood_road_risk": [
-        "車在積水路段停住，水位仍在變。",
-        "我進了積水路段，車輛已無法前行。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。車在積水路段停住，水位仍在變。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我進了積水路段，車輛已無法前行。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "scene_flood_road": [
-        "隔窗看出去，巷口水流把標線都遮住了，一輛車的煞車燈反光照在水面。",
-        "車燈掠過巷口，水面反出一條紅線。底下的路在哪已經看不清。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。隔窗看出去，巷口水流把標線都遮住了，一輛車的煞車燈反光照在水面。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。車燈掠過巷口，水面反出一條紅線，底下的路在哪已經看不清。"
       ],
       "look_flood_road": [
-        "從樓梯轉角看出去，雨水已遮住道路邊緣。",
-        "巷口的車燈照在水上，路面深處看不清楚。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。從樓梯轉角看出去，雨水已遮住道路邊緣。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。巷口的車燈照在水上，路面深處看不清楚。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_flood_road": [
-        "阿哲望向巷口：「我連路面都看不到了，別的車知道多深嗎？」",
-        "阿哲看著幾道煞車燈的倒影，問我還有什麼路可選。"
+        "我朝身邊看去，先分辨近處聲音的方向。阿哲望向巷口：「我連路面都看不到了，別的車知道多深嗎？」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。阿哲看著幾道煞車燈的倒影，問我還有什麼路可選。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_flood_call_act_ok": [
-        "我先念門牌和二樓的位置，再報兩人受困。接線員確認後問水和受傷狀況。",
-        "手機一接通，我說出門牌、二樓與人數。電話那端重複一遍位置後接著確認水況。"
+        "我側耳分辨近處傳來的聲音。我先念門牌和二樓的位置，再報兩人受困，接線員確認後問水和受傷狀況。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機一接通，我說出門牌、二樓與人數，電話那端重複一遍位置後接著確認水況。"
       ],
       "option_flood_call_ok": [
-        "我先念門牌和二樓的位置，再報兩人受困。接線員確認後問水和受傷狀況。",
-        "手機一接通，我說出門牌、二樓與人數。電話那端重複一遍位置後接著確認水況。"
+        "我側耳分辨近處傳來的聲音。我先念門牌和二樓的位置，再報兩人受困，接線員確認後問水和受傷狀況。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機一接通，我說出門牌、二樓與人數，電話那端重複一遍位置後接著確認水況。"
       ],
       "hazard_flood_call_act_myth": [
-        "我等房東回覆，救援單位仍未收到確切位置。",
-        "房東還沒答覆，我和阿哲的位置尚待確認。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我等房東回覆，救援單位仍未收到確切位置。",
+        "我側過頭，注意聲音和旁邊的動靜。房東還沒答覆，我和阿哲的位置尚待確認。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_call_myth": [
-        "我等房東回覆，救援單位仍未收到確切位置。",
-        "房東還沒答覆，我和阿哲的位置尚待確認。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我等房東回覆，救援單位仍未收到確切位置。",
+        "我側過頭，注意聲音和旁邊的動靜。房東還沒答覆，我和阿哲的位置尚待確認。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_call_act_risk": [
-        "照片已貼出，消防仍未收到樓層和位置。",
-        "我盯著貼文等待，救援人員未能靠這張照片找到我。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。照片已貼出，消防仍未收到樓層和位置。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我盯著貼文等待，救援人員未能靠這張照片找到我。"
       ],
       "option_flood_call_risk": [
-        "照片已貼出，消防仍未收到樓層和位置。",
-        "我盯著貼文等待，救援人員未能靠這張照片找到我。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。照片已貼出，消防仍未收到樓層和位置。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我盯著貼文等待，救援人員未能靠這張照片找到我。"
       ],
       "scene_flood_call": [
-        "樓上還乾，手機可以通話。",
-        "我穩穩站在二樓，窗外的道路已被水蓋起。"
+        "我側耳分辨近處傳來的聲音。樓上還乾，手機可以通話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我穩穩站在二樓，窗外的道路已被水蓋起。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_flood_call": [
-        "樓上還乾，手機可以通話。",
-        "我穩穩站在二樓，窗外的道路已被水蓋起。"
+        "我側耳分辨近處傳來的聲音。樓上還乾，手機可以通話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我穩穩站在二樓，窗外的道路已被水蓋起。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_flood_call": [
-        "阿哲問：「門牌和二樓都要講嗎？我們兩個都在這裡。」",
-        "阿哲靠近一點，說他記得門牌，等我撥通。"
+        "我朝身邊看去，先分辨近處聲音的方向。阿哲問：「門牌和二樓都要講嗎，我們兩個都在這裡。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。阿哲靠近一點，說他記得門牌，等我撥通。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_flood_signal_act_ok": [
-        "我在乾燥高處揮手，救援人員看見了位置。",
-        "我在窗內示意，沒有離開安全的站立處。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我在乾燥高處揮手，救援人員看見了位置。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我在窗內示意，沒有離開安全的站立處。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_signal_ok": [
-        "我在乾燥高處揮手，救援人員看見了位置。",
-        "我在窗內示意，沒有離開安全的站立處。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我在乾燥高處揮手，救援人員看見了位置。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我在窗內示意，沒有離開安全的站立處。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_signal_act_myth": [
-        "我下到水邊，腳一滑撞到台階。",
-        "低處比我預想濕滑，我差點站不穩。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我下到水邊，腳一滑撞到台階。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。低處比我預想濕滑，我差點站不穩。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_signal_myth": [
-        "我下到水邊，腳一滑撞到台階。",
-        "低處比我預想濕滑，我差點站不穩。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我下到水邊，腳一滑撞到台階。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。低處比我預想濕滑，我差點站不穩。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_flood_signal_act_risk": [
-        "門口仍有水，我到了不容易移動的低處。",
-        "迎到入口時，救援方反而要重新確認我在哪。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。門口仍有水，我到了不容易移動的低處。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。迎到入口時，救援方反而要重新確認我在哪。"
       ],
       "option_flood_signal_risk": [
-        "門口仍有水，我到了不容易移動的低處。",
-        "迎到入口時，救援方反而要重新確認我在哪。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。門口仍有水，我到了不容易移動的低處。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。迎到入口時，救援方反而要重新確認我在哪。"
       ],
       "scene_flood_signal": [
-        "二樓有一扇可向外示意的窗，樓梯下傳來流水聲。",
-        "我從乾燥處看見外面的救援動線，樓下仍是積水。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。二樓有一扇可向外示意的窗，樓梯下傳來流水聲。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我從乾燥處看見外面的救援動線，樓下仍是積水。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_flood_signal": [
-        "我站在可退離的窗內，看得到外頭搜尋的燈光；樓梯下方仍有水聲。",
-        "手電筒的亮光掃過二樓外牆，我不用跨出窗就能看見。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我站在可退離的窗內，看得到外頭搜尋的燈光；樓梯下方仍有水聲。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。手電筒的亮光掃過二樓外牆，我不用跨出窗就能看見。"
       ],
       "ask_flood_signal": [
-        "阿哲側耳聽樓外的喊聲，問我他們是不是在找這一戶。",
-        "阿哲往窗外看了看：「那束光是不是又往我們這邊掃了？」"
+        "我朝身邊看去，先分辨近處聲音的方向。阿哲側耳聽樓外的喊聲，問我他們是不是在找這一戶。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。阿哲往窗外看了看：「那束光是不是又往我們這邊掃了？」"
       ],
       "principle_flood_recovery_act_ok": [
-        "我先不碰曾泡水的電器，請專業人員確認。",
-        "我在乾燥位置等候檢查，沒有自行試電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我先不碰曾泡水的電器，請專業人員確認。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我在乾燥位置等候檢查，沒有自行試電。"
       ],
       "option_flood_recovery_ok": [
-        "我先不碰曾泡水的電器，請專業人員確認。",
-        "我在乾燥位置等候檢查，沒有自行試電。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我先不碰曾泡水的電器，請專業人員確認。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我在乾燥位置等候檢查，沒有自行試電。"
       ],
       "hazard_flood_recovery_act_myth": [
-        "我看了外觀，但內部仍未經檢查。",
-        "我請房東試著恢復供電，設備卻還沒經過檢查。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我看了外觀，但內部仍未經檢查。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我請房東試著恢復供電，設備卻還沒經過檢查。"
       ],
       "option_flood_recovery_myth": [
-        "我看到插座外乾了，但設備仍未確認安全。",
-        "試電沒有證明設備能長時間安全使用，專業檢查延後。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。我看到插座外乾了，但設備仍未確認安全。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。試電沒有證明設備能長時間安全使用，專業檢查延後。"
       ],
       "hazard_flood_recovery_act_risk": [
-        "潮氣留在延長線上。我試插後看不出設備內部的狀況，還得等電工檢查。",
-        "延長線還濕，我卻先試插了。這次動作增加了設備檢查，供電狀態仍需確認。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。潮氣留在延長線上，我試插後看不出設備內部的狀況，還得等電工檢查。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。延長線還濕，我卻先試插了，這次動作增加了設備檢查，供電狀態仍需確認。"
       ],
       "option_flood_recovery_risk": [
-        "潮氣留在延長線上。我試插後看不出設備內部的狀況，還得等電工檢查。",
-        "延長線還濕，我卻先試插了。這次動作增加了設備檢查，供電狀態仍需確認。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。潮氣留在延長線上，我試插後看不出設備內部的狀況，還得等電工檢查。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。延長線還濕，我卻先試插了，這次動作增加了設備檢查，供電狀態仍需確認。"
       ],
       "scene_flood_recovery": [
-        "外面的人對上位置，上樓接手。後來水慢慢退了，一樓牆上留著濕濕的水線。",
-        "救援人員從可通行的一側上來，先把我們帶離。水退後，插座旁還有一圈泥痕。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。外面的人對上位置，上樓接手，後來水慢慢退了，一樓牆上留著濕濕的水線。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。救援人員從可通行的一側上來，先把我們帶離，水退後，插座旁還有一圈泥痕。"
       ],
       "look_flood_recovery": [
-        "水線降了一些，電器旁仍留下潮濕痕跡。",
-        "屋內看得見退水痕，插座與電器仍需確認。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。水線降了一些，電器旁仍留下潮濕痕跡。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。屋內看得見退水痕，插座與電器仍需確認。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_flood_recovery": [
-        "阿哲摸著潮濕的門框，問：「牆面乾得慢，插座裡面會一樣嗎？」",
-        "阿哲低頭看水線，問我們要找誰檢查泡過水的設備。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲摸著潮濕的門框，問：「牆面乾得慢，插座裡面會一樣嗎？」",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。阿哲低頭看水線，問我們要找誰檢查泡過水的設備。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_default": [
-        "天色已暗，門外水光映在乾燥的玄關。我摸過手，總開關一帶也沒有濕。",
-        "我站在乾地上。門外是混水，但入口到總開關的室內通路仍乾燥。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。天色已暗，門外水光映在乾燥的玄關，我摸過手，總開關一帶也沒有濕。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我站在乾地上，門外是混水，但入口到總開關的室內通路仍乾燥。"
       ],
       "ask_default": [
-        "阿哲說：「門外的水在往上升。」",
-        "阿哲看著玄關，說外面的水聲愈來愈近。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲說：「門外的水在往上升。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。阿哲看著玄關，說外面的水聲愈來愈近。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "idle": [
-        "我聽到雨滴敲在鐵窗上。",
-        "屋外的雨聲蓋過了平常的車聲。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我聽到雨滴敲在鐵窗上。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。屋外的雨聲蓋過了平常的車聲。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "delay_tier_1": [
-        "我又聽到門縫咕嘟一聲，混水往屋內推進。",
-        "屋外的泥味變濃，水開始沒過門口的低處。"
+        "我聽著身旁的動靜。我又聽到門縫咕嘟一聲，混水往屋內推進。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。屋外的泥味變濃，水開始沒過門口的低處。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "delay_tier_2": [
-        "水拍上第一階，玄關的乾處剩下窄窄一截。",
-        "門邊光線在混水裡晃，接近入口的空間又縮小。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。水拍上第一階，玄關的乾處剩下窄窄一截。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。門邊光線在混水裡晃，接近入口的空間又縮小。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "delay_tier_3": [
-        "積水蓋掉低處的門檻，出口的地面已看不清。",
-        "越過門檻的水把鞋印沖淡，低處的回程找不到了。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。積水蓋掉低處的門檻，出口的地面已看不清。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。越過門檻的水把鞋印沖淡，低處的回程找不到了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_safe": [
-        "救援確認二樓位置，帶我和阿哲從乾側接應。退水後，屋裡仍先維持斷電。",
-        "我們在高處讓救援人員找到。濕泥留在屋內，電氣設備原樣等人檢查。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。救援確認二樓位置，帶我和阿哲從乾側接應，退水後，屋裡仍先維持斷電。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我們在高處讓救援人員找到，濕泥留在屋內，電氣設備原樣等人檢查。"
       ],
       "end_delayed": [
-        "救援隊多花一趟時間才把我和阿哲帶到安全處。退水後，牆上的泥痕還在。",
-        "接應比預期晚。一樓留下濕痕，我和阿哲等專業人員接手後續處理。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。救援隊多花一趟時間才把我和阿哲帶到安全處，退水後，牆上的泥痕還在。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。接應比預期晚，一樓留下濕痕，我和阿哲等專業人員接手後續處理。"
       ],
       "wet_panel_after_cut": [
-        "我在濕地上滑倒，掌根撞到地面；仍得從乾的樓梯離開。",
-        "總電源已切離，積水卻讓我失足，手掌擦到地面。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我在濕地上滑倒，掌根撞到地面；仍得從乾的樓梯離開。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。總電源已切離，積水卻讓我失足，手掌擦到地面。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_vertical_ok": [
-        "我沿乾梯往上，二樓的地面摸起來仍乾。低處的水聲隔了一段。",
-        "我從乾的台階登上二樓平台，等阿哲從同一條乾梯上來。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我沿乾梯往上，二樓的地面摸起來仍乾，低處的水聲隔了一段。",
+        "我側過頭，注意聲音和旁邊的動靜。我從乾的台階登上二樓平台，等阿哲從同一條乾梯上來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_flood_vertical_myth": [
-        "水聲追到半層下方，我急著轉身往上時腳踝一扭，扶著乾側欄杆到二樓。",
-        "半層停留讓我必須倉促上行；踩到階緣時扭了腳，二樓只好靠扶手上去。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。水聲追到半層下方，我急著轉身往上時腳踝一扭，扶著乾側欄杆到二樓。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。半層停留讓我必須倉促上行；踩到階緣時扭了腳，二樓只好靠扶手上去。"
       ],
       "option_flood_vertical_risk": [
-        "在低處繞路時小腿撞到台階。積水堵住門邊，我才折回乾梯走到二樓。",
-        "我找不到能站穩的墊高物，轉回時撞到樓梯邊。最後沿乾梯上到二樓。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。在低處繞路時小腿撞到台階，積水堵住門邊，我才折回乾梯走到二樓。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。我找不到能站穩的墊高物，轉回時撞到樓梯邊，最後沿乾梯上到二樓。"
       ],
       "scene_flood_panel_off": [
-        "先前已切斷屋內總電源，屋內暗了一截。泥水到了電箱前，我仍看得到另一側乾處。",
-        "屋內先前斷了電，只有窗外的光。水已到電箱前，乾側的樓梯口還可辨認。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。先前已切斷屋內總電源，屋內暗了一截，泥水到了電箱前，我仍看得到另一側乾處。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。屋內先前斷了電，只有窗外的光，水已到電箱前，乾側的樓梯口還可辨認。"
       ],
       "scene_flood_vertical": [
-        "入口傳來一陣撞水聲，門外的路斷了；室內樓梯上行的踏面還乾。",
-        "我聞到水帶上來的泥腥味，一樓出口不再可走。抬眼仍看得到乾燥的二樓平台。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。入口傳來一陣撞水聲，門外的路斷了；室內樓梯上行的踏面還乾。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我聞到水帶上來的泥腥味，一樓出口不再可走，抬眼仍看得到乾燥的二樓平台。"
       ],
       "ask_flood_vertical": [
-        "阿哲看著水線，低聲問現在往哪一層才有乾地。",
-        "阿哲把鑰匙收好，抬頭找還能走的階梯。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲看著水線，低聲問現在往哪一層才有乾地。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。阿哲把鑰匙收好，抬頭找還能走的階梯。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "peer_flood_1": [
-        "阿哲從坡道口往前探，急水在他的鞋邊轉了一圈。他還想再看一眼。",
-        "我聽見阿哲喊車就在下面，坡道口的水已拍到他鞋尖。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲從坡道口往前探，急水在他的鞋邊轉了一圈，他還想再看一眼。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我聽見阿哲喊車就在下面，坡道口的水已拍到他鞋尖。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "peer_flood_2": [
-        "阿哲回來時鞋子在濕階一滑，手肘碰上牆。他終於肯沿乾側撤。",
-        "我聽見阿哲撞到牆。他按著擦撞的手肘，退回乾側踏階。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲回來時鞋子在濕階一滑，手肘碰上牆，他終於肯沿乾側撤。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我聽見阿哲撞到牆，他按著擦撞的手肘，退回乾側踏階。"
       ],
       "end_recovery_check_delay": [
-        "我和阿哲已被接出，但復電前還得再查用電設備。水線仍印在牆上。",
-        "安全撤離已完成。用電檢查比原先多了一道，潮氣還留在牆邊。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。我和阿哲已被接出，但復電前還得再查用電設備，水線仍印在牆上。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。安全撤離已完成，用電檢查比原先多了一道，潮氣還留在牆邊。"
       ],
       "wait_flood_location_1": [
-        "外頭的燈光掃到隔壁。我聽見有人在重新問位置。",
-        "樓外的喊聲往另一排住家移動，接應還得重新找位置。"
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。外頭的燈光掃到隔壁，我聽見有人在重新問位置。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。樓外的喊聲往另一排住家移動，接應還得重新找位置。"
       ],
       "wait_flood_location_2": [
-        "接應人員又折回來核對門牌。樓下的水聲沒停，我們在高處多等了一輪。",
-        "另一趟腳步聲停在隔壁，定位又花了一段時間。阿哲縮著肩等回應。"
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。接應人員又折回來核對門牌，樓下的水聲沒停，我們在高處多等了一輪。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。另一趟腳步聲停在隔壁，定位又花了一段時間，阿哲縮著肩等回應。"
+      ],
+      "flood_basement_partial": [
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。濕冷貼在我的掌心，我抓住扶手退開，喊阿哲別再往下看，他手裡還抓著鑰匙。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。坡道底下的水聲一陣一陣傳來，我抓著扶手讓出路，朝阿哲喊了一句，他還站在入口附近。"
+      ],
+      "companion_observation": [
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。阿哲指向樓上：「那一階還沒濕，樓梯能走。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。我聽見阿哲提醒：「樓梯往上的幾階還是乾的。」其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+      ],
+      "flood_wet_panel_act_risk_assisted": [
+        "我側耳分辨近處傳來的聲音。阿哲和鄰居都留在乾側，沒有人再碰電箱或積水，專業救援已接到通報。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。一樓濕區維持淨空，我持續回應意識狀況，等待斷電與安全接近確認。"
+      ],
+      "flood_wet_panel_act_risk_d1_ok": [
+        "我側耳分辨近處傳來的聲音。我立刻阻止阿哲踏入積水，請他沿乾側退到樓梯並從安全位置通報救援。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。阿哲停在積水外，照我的話退往乾側梯口，沒有再靠近可能帶電的區域。"
+      ],
+      "flood_wet_panel_act_risk_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我揮手、轉向門邊，再向阿哲喊出我的位置，周圍還沒有傳來新的救援訊息。",
+        "我側過頭，注意聲音和旁邊的動靜。眼前的輪廓一時分不清楚，我揮手、轉向門邊，再向阿哲喊出我的位置，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_wet_panel_act_risk_d1_risk": [
+        "近處的聲音壓過遠處的動靜。我請阿哲先通知房東派人過來看看，周圍還沒有傳來新的救援訊息。",
+        "我側過頭，注意聲音和旁邊的動靜。眼前的輪廓一時分不清楚，我請阿哲先通知房東派人過來看看，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_wet_panel_act_risk_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在原處，向乾側回報身體的狀況，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在原處，向乾側回報身體的狀況，把視線留在自己所在的位置。"
+      ],
+      "flood_wet_panel_act_risk_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我試著坐直身體、轉向一側，伸手扶住牆，周圍還沒有傳來新的救援訊息。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。眼前的輪廓一時分不清楚，我試著坐直身體、轉向一側，伸手扶住牆，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_wet_panel_act_risk_d2_risk": [
+        "近處的聲音壓過遠處的動靜。我叫阿哲把乾側入口留給救援人員，周圍還沒有傳來新的救援訊息。",
+        "我側過頭，注意聲音和旁邊的動靜。眼前的輪廓一時分不清楚，我叫阿哲把乾側入口留給救援人員，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_basement_act_risk_assisted": [
+        "我側耳分辨近處傳來的聲音。我和阿哲不再移車，留在一起遠離進水處，地下車庫受困位置已完成通報。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。兩人依救援指示保持原位，持續回報水勢，沒有再穿越看不清深度的積水。"
+      ],
+      "flood_basement_act_risk_d1_ok": [
+        "我側耳分辨近處傳來的聲音。我和阿哲不再靠近車輛，改往較遠離進水聲的位置退開，並立刻通報受困車庫。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我們放棄移車，先離開持續湧水的一側，用手機說明地下車庫受困位置。"
+      ],
+      "flood_basement_act_risk_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我摸出手機、打亮螢幕，再檢查網路連線，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我摸出手機、打亮螢幕，再檢查網路連線，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_basement_act_risk_d1_risk": [
+        "潮濕的空氣貼著皮膚，我停了一拍，想分辨剛才聽見的聲音來自哪裡。近處的聲音壓過遠處的動靜，我從原地呼喊樓上的住戶來幫忙，周圍還沒有傳來新的救援訊息。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。眼前的輪廓一時分不清楚，我從原地呼喊樓上的住戶來幫忙，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_basement_act_risk_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我跟阿哲留在一起，回報水勢和位置，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我跟阿哲留在一起，回報水勢和位置，把視線留在自己所在的位置。"
+      ],
+      "flood_basement_act_risk_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我調暗手機螢幕、關掉程式，再收起手機，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我調暗手機螢幕、關掉程式，再收起手機，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_basement_act_risk_d2_risk": [
+        "空氣帶著濕意，我循著光辨認腳邊的輪廓。近處的聲音壓過遠處的動靜，我請阿哲留心車位附近哪裡進水，周圍還沒有傳來新的救援訊息。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。眼前的輪廓一時分不清楚，我請阿哲留心車位附近哪裡進水，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_road_act_risk_assisted": [
+        "我側耳分辨近處傳來的聲音。車輛不再嘗試前進，受困位置與水勢已回報，我和阿哲依接線員指示等待。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我保留通訊並持續說明車身與水位變化，不再跟隨其他車穿越未知積水。"
+      ],
+      "flood_road_act_risk_d1_ok": [
+        "我側耳分辨近處傳來的聲音。我不再嘗試駕車前進，立刻通報所在巷道與車輛受困水流中的狀況。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。電話接通後，我說明車輛已停住且水流正在推動車身，等待明確救援指示。"
+      ],
+      "flood_road_act_risk_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我打開車上警示燈、按喇叭，再向外招手，周圍還沒有傳來新的救援訊息。",
+        "我循著眼前的光影分辨近處的輪廓，空氣裡那股濕冷一直散不去。眼前的輪廓一時分不清楚，我打開車上警示燈、按喇叭，再向外招手，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_road_act_risk_d1_risk": [
+        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我請阿哲看看手機還有幾格訊號，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我請阿哲看看手機還有幾格訊號，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_road_act_risk_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我握著手機，向外通報車旁水位變化，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我握著手機，向外通報車旁水位變化，把視線留在自己所在的位置。"
+      ],
+      "flood_road_act_risk_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我請阿哲穩住、看前方水勢，再收起手機，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我請阿哲穩住、看前方水勢，再收起手機，我還得等周圍的人確認我的位置。"
+      ],
+      "flood_road_act_risk_d2_risk": [
+        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我向接線員回報手機剩下的電量，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我向接線員回報手機剩下的電量，我還得等周圍的人確認我的位置。"
       ]
     },
     "look": [
-      {"when":{"clock":{"eq":0}},"narration":"look_flood_power"},
-      {"when":{"clock":{"eq":1}},"narration":"look_flood_wet_panel"},
-      {"when":{"clock":{"eq":2}},"narration":"look_flood_basement"},
-      {"when":{"clock":{"eq":3}},"narration":"look_flood_road"},
-      {"when":{"clock":{"eq":4}},"narration":"scene_flood_vertical"},
-      {"when":{"clock":{"eq":5}},"narration":"look_flood_call"},
-      {"when":{"clock":{"eq":6}},"narration":"look_flood_signal"},
-      {"when":{"clock":{"eq":7}},"narration":"look_flood_recovery"},
-      {"when":{"always":true},"narration":"look_default"}
+      {
+        "when": {
+          "clock": {
+            "eq": 0
+          }
+        },
+        "narration": "look_flood_power"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 1
+          }
+        },
+        "narration": "look_flood_wet_panel"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 2
+          }
+        },
+        "narration": "look_flood_basement"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "narration": "look_flood_road"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "narration": "scene_flood_vertical"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 5
+          }
+        },
+        "narration": "look_flood_call"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 6
+          }
+        },
+        "narration": "look_flood_signal"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 7
+          }
+        },
+        "narration": "look_flood_recovery"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "look_default"
+      }
     ],
     "askCompanion": [
-      {"when":{"clock":{"eq":0}},"narration":"ask_flood_power"},
-      {"when":{"clock":{"eq":1}},"narration":"ask_flood_wet_panel"},
-      {"when":{"clock":{"eq":2}},"narration":"ask_flood_basement"},
-      {"when":{"clock":{"eq":3}},"narration":"ask_flood_road"},
-      {"when":{"clock":{"eq":4}},"narration":"ask_flood_vertical"},
-      {"when":{"clock":{"eq":5}},"narration":"ask_flood_call"},
-      {"when":{"clock":{"eq":6}},"narration":"ask_flood_signal"},
-      {"when":{"clock":{"eq":7}},"narration":"ask_flood_recovery"},
-      {"when":{"always":true},"narration":"ask_default"}
+      {
+        "when": {
+          "has": {
+            "set": "seenBeats",
+            "id": "scene_flood_basement"
+          }
+        },
+        "narration": "companion_observation"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 0
+          }
+        },
+        "narration": "ask_flood_power"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 1
+          }
+        },
+        "narration": "ask_flood_wet_panel"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 2
+          }
+        },
+        "narration": "ask_flood_basement"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "narration": "ask_flood_road"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "narration": "ask_flood_vertical"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 5
+          }
+        },
+        "narration": "ask_flood_call"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 6
+          }
+        },
+        "narration": "ask_flood_signal"
+      },
+      {
+        "when": {
+          "clock": {
+            "eq": 7
+          }
+        },
+        "narration": "ask_flood_recovery"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "ask_default"
+      }
     ],
     "idle": [
-      {"when":{"always":true},"narration":"idle"}
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "idle"
+      }
     ],
     "status": []
   },

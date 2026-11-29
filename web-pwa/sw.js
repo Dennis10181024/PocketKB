@@ -1,9 +1,11 @@
-const CACHE_NAME = "pocketkb-pwa-v26-flood-plan-b";
+const CACHE_NAME = "pocketkb-pwa-v27-immersion";
 const CORE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./drill-language.js", "./drill-events.js", "./scenario-engine-v3.js",
   "./scenarios/v3/fire-dorm.json", "./manifest.webmanifest", "./icon.svg", "./choice-pack.js", "./choice-runtime.js", "./choice-view.js",
   "./scenarios/choice/schema-v1.json", "./scenarios/choice/manifest.json", "./scenarios/choice/fire-dorm.json",
-  "./scenarios/choice/earthquake-school.json"
+  "./scenarios/choice/earthquake-school.json", "./scenarios/choice/transfer-v1.json", "./play-study-log.js",
+  ...["fire", "earthquake", "flood", "metro"].flatMap(profile =>
+    [1, 2].map(track => "./choice-audio/" + profile + "-" + track + ".wav"))
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(async cache => {

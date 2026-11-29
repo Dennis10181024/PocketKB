@@ -3,17 +3,47 @@
   "meta": {
     "id": "drill_fire_dorm",
     "title": "宿舍火災",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "hazard": "fire",
     "skeletonVersion": "director-4.2b",
     "sources": [
-      {"id":"safety","title":"臺北市消防局：火災發生時之逃生狀況及方法（電梯、濃煙與跳樓禁忌）","url":"https://www.119.gov.taipei/News_Content.aspx?n=6EEFD6ACA51B8E33&s=6FB1F286840AC217&sms=87415A8B9CE81B16"},
-      {"id":"escape","title":"臺北市消防局防災科學教育館：逃生情境模擬","url":"https://fsm.119.gov.taipei/w/fsm119/Fire_21103023325036374"},
-      {"id":"report","title":"臺北市消防局防災科學教育館：報案時機","url":"https://fsm.119.gov.taipei/w/fsm119/Fire_21103023504653530"},
-      {"id":"nfa","title":"消防署：火災不可躲廁所，受困請關門、靠窗打119求救","url":"https://www.nfa.gov.tw/pro/index.php?article_id=5720&code=list&flag=detail&ids=113"},
-      {"id":"window-guide","title":"火場受困與開窗條件","url":"https://www.ttfd.gov.tw/userUpload/176/208/a1.pdf"},
-      {"id":"wet-towel","title":"濕毛巾無法過濾火場毒氣","url":"https://www.epb.taichung.gov.tw/3178451/post"}
-    ]
+      {
+        "id": "safety",
+        "title": "臺北市消防局：火災發生時之逃生狀況及方法（電梯、濃煙與跳樓禁忌）",
+        "url": "https://www.119.gov.taipei/News_Content.aspx?n=6EEFD6ACA51B8E33&s=6FB1F286840AC217&sms=87415A8B9CE81B16"
+      },
+      {
+        "id": "escape",
+        "title": "臺北市消防局防災科學教育館：逃生情境模擬",
+        "url": "https://fsm.119.gov.taipei/w/fsm119/Fire_21103023325036374"
+      },
+      {
+        "id": "report",
+        "title": "臺北市消防局防災科學教育館：報案時機",
+        "url": "https://fsm.119.gov.taipei/w/fsm119/Fire_21103023504653530"
+      },
+      {
+        "id": "nfa",
+        "title": "消防署：火災不可躲廁所，受困請關門、靠窗打119求救",
+        "url": "https://www.nfa.gov.tw/pro/index.php?article_id=5720&code=list&flag=detail&ids=113"
+      },
+      {
+        "id": "window-guide",
+        "title": "火場受困與開窗條件",
+        "url": "https://www.ttfd.gov.tw/userUpload/176/208/a1.pdf"
+      },
+      {
+        "id": "wet-towel",
+        "title": "濕毛巾無法過濾火場毒氣",
+        "url": "https://www.epb.taichung.gov.tw/3178451/post"
+      },
+      {
+        "id": "elevator-assistance",
+        "title": "花蓮縣消防局：電梯受困的通報方式與應變",
+        "url": "https://www.hlcfd.gov.tw/News_Content.aspx?n=5624&s=104953"
+      }
+    ],
+    "status": "pending_review"
   },
   "initial": {
     "facts": {
@@ -63,85 +93,3697 @@
   },
   "catalog": {
     "principles": [
-      {"id":"barrier","sourceIds":["nfa"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"關門能減慢濃煙進入房間。","tip":"走廊已被濃煙阻斷時，關門隔煙。","eligibleWhen":{"fact":"firefightersHere","eq":false},"priority":10},"normal":{"narration":"principle_barrier","effect":{"set":{"facts.doorClosed":true},"add":{}}}},
-      {"id":"stop_roommate","sourceIds":["safety"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"阻止室友再開門，可維持隔煙。","tip":"室友想打開房門時，提醒門外已有濃煙。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_stop_roommate","effect":{"set":{"facts.npcStopped":true,"npc.roommate.state":"stays_inside"},"add":{}}}},
-      {"id":"reassure","sourceIds":["nfa"],"when":{"fact":"npcVoiced","eq":true},"review":{"why":"給同伴可行任務有助於配合待救。","tip":"承認同伴的焦慮，說明此刻能做的事。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_reassure","effect":{"set":{"facts.npcCalmed":true,"npc.roommate.state":"calmed"},"add":{}}}},
-      {"id":"seal_gap","sourceIds":["nfa"],"when":{"fact":"doorClosed","eq":true},"review":{"why":"塞縫可減少煙從門底滲入。","tip":"先關門，使用手邊可取得的布塞門縫。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_seal_gap","effect":{"set":{"facts.sealed":true},"add":{}}}},
-      {"id":"dial","sourceIds":["report"],"when":{"always":true},"review":{"why":"通報可讓消防單位知道有人受困。","tip":"受困時撥 119 並報出位置。","eligibleWhen":{"always":true},"priority":9},"normal":{"narration":"principle_dial","effect":{"set":{"facts.called":true},"add":{}}}},
-      {"id":"address","sourceIds":["report"],"when":{"fact":"called","eq":true},"review":{"why":"通報地址與棟別能幫助救援安排。","tip":"接通後說清楚地址與棟別。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_address","effect":{"set":{"facts.address":true},"add":{}}}},
-      {"id":"room","sourceIds":["report"],"when":{"fact":"called","eq":true},"review":{"why":"通報樓層與房號能幫助救援安排。","tip":"接通後說清楚樓層與房號。","eligibleWhen":{"always":true},"priority":10},"normal":{"narration":"principle_room","effect":{"set":{"facts.room":true},"add":{}}}},
-      {"id":"headcount","sourceIds":["report"],"when":{"fact":"called","eq":true},"review":{"why":"通報受困人數能幫助救援安排。","tip":"接通後說清楚受困人數。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_headcount","effect":{"set":{"facts.headcount":true},"add":{}}}},
-      {"id":"condition","sourceIds":["report"],"when":{"fact":"called","eq":true},"review":{"why":"通報現場煙況能幫助救援安排。","tip":"接通後說清楚現場煙況。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_condition","effect":{"set":{"facts.condition":true},"add":{}}}},
-      {"id":"check_window","sourceIds":["nfa"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"先了解窗外現況可避免貿然接近。","tip":"從室內觀察窗戶附近的狀況。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_check_window","effect":{"set":{"facts.windowChecked":true},"add":{}}}},
-      {"id":"signal","sourceIds":["nfa"],"when":{"fact":"windowChecked","eq":true},"review":{"why":"窗邊示警可讓外界知道房間位置。","tip":"在房內安全窗邊向外示意。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_signal","effect":{"set":{"facts.signaled":true,"facts.signalAt":{"op":"coalesce","args":[{"ref":"facts.signalAt"},{"ref":"turn.nextClock"}]}},"add":{}}}},
-      {"id":"keep_contact","sourceIds":["report"],"when":{"fact":"called","eq":true},"review":{"why":"保留聯絡可讓救援方核對位置。","tip":"依接線員指示安排聯絡。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_keep_contact","effect":{"set":{"facts.keepContact":true},"add":{}}}},
-      {"id":"wait_inside","sourceIds":["nfa"],"when":{"always":true},"review":{"why":"門外走廊濃煙時，留在隔煙空間可減少暴露。","tip":"留在室內，回應消防員的指示。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_wait_inside","effect":{"set":{},"add":{}}}},
-      {"id":"save_power","sourceIds":["report"],"when":{"always":true},"review":{"why":"節省電量可保留聯絡能力。","tip":"節省電量時保留必要通訊。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_save_power","effect":{"set":{},"add":{}}},"bonus":true},
-      {"id":"handoff","sourceIds":["nfa"],"when":{"fact":"firefightersHere","eq":true},"review":{"why":"回應敲門可幫消防員找到受困者。","tip":"直接回應消防員，等候他們指示。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_handoff","effect":{"set":{"facts.handedOff":true},"add":{}}}}
+      {
+        "id": "barrier",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "關門能減慢濃煙進入房間。",
+          "tip": "走廊已被濃煙阻斷時，關門隔煙。",
+          "eligibleWhen": {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          "priority": 10
+        },
+        "normal": {
+          "narration": "principle_barrier",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "stop_roommate",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "阻止室友再開門，可維持隔煙。",
+          "tip": "室友想打開房門時，提醒門外已有濃煙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_stop_roommate",
+          "effect": {
+            "set": {
+              "facts.npcStopped": true,
+              "npc.roommate.state": "stays_inside"
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "reassure",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "npcVoiced",
+          "eq": true
+        },
+        "review": {
+          "why": "先承認小岑的擔心，再給她核對房號的具體工作，可同時阻止再次開門並維持合作。",
+          "tip": "承認同伴的焦慮，說明此刻能做的事。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_reassure",
+          "effect": {
+            "set": {
+              "facts.npcCalmed": true,
+              "npc.roommate.state": "calmed"
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "seal_gap",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "doorClosed",
+          "eq": true
+        },
+        "review": {
+          "why": "塞縫可減少煙從門底滲入。",
+          "tip": "先關門，使用手邊可取得的布塞門縫。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_seal_gap",
+          "effect": {
+            "set": {
+              "facts.sealed": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "dial",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "通報可讓消防單位知道有人受困。",
+          "tip": "受困時撥 119 並報出位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 9
+        },
+        "normal": {
+          "narration": "principle_dial",
+          "effect": {
+            "set": {
+              "facts.called": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "address",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "review": {
+          "why": "通報地址與棟別能幫助救援安排。",
+          "tip": "接通後說清楚地址與棟別。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_address",
+          "effect": {
+            "set": {
+              "facts.address": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "room",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "review": {
+          "why": "通報樓層與房號能幫助救援安排。",
+          "tip": "接通後說清楚樓層與房號。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 10
+        },
+        "normal": {
+          "narration": "principle_room",
+          "effect": {
+            "set": {
+              "facts.room": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "headcount",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "review": {
+          "why": "通報受困人數能幫助救援安排。",
+          "tip": "接通後說清楚受困人數。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_headcount",
+          "effect": {
+            "set": {
+              "facts.headcount": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "condition",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "review": {
+          "why": "通報現場煙況能幫助救援安排。",
+          "tip": "接通後說清楚現場煙況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_condition",
+          "effect": {
+            "set": {
+              "facts.condition": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "check_window",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "先了解窗外現況可避免貿然接近。",
+          "tip": "從室內觀察窗戶附近的狀況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_check_window",
+          "effect": {
+            "set": {
+              "facts.windowChecked": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "signal",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "windowChecked",
+          "eq": true
+        },
+        "review": {
+          "why": "窗邊示警可讓外界知道房間位置。",
+          "tip": "在房內安全窗邊向外示意。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_signal",
+          "effect": {
+            "set": {
+              "facts.signaled": true,
+              "facts.signalAt": {
+                "op": "coalesce",
+                "args": [
+                  {
+                    "ref": "facts.signalAt"
+                  },
+                  {
+                    "ref": "turn.nextClock"
+                  }
+                ]
+              }
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "keep_contact",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "review": {
+          "why": "保留聯絡可讓救援方核對位置。",
+          "tip": "依接線員指示安排聯絡。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_keep_contact",
+          "effect": {
+            "set": {
+              "facts.keepContact": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "wait_inside",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "門外走廊濃煙時，留在隔煙空間可減少暴露。",
+          "tip": "留在室內，回應消防員的指示。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_wait_inside",
+          "effect": {
+            "set": {},
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "save_power",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "節省電量可保留聯絡能力。",
+          "tip": "節省電量時保留必要通訊。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_save_power",
+          "effect": {
+            "set": {},
+            "add": {}
+          }
+        },
+        "bonus": true
+      },
+      {
+        "id": "handoff",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": true
+        },
+        "review": {
+          "why": "回應敲門可幫消防員找到受困者。",
+          "tip": "直接回應消防員，等候他們指示。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_handoff",
+          "effect": {
+            "set": {
+              "facts.handedOff": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "elevator_d1_ok",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "先建立對外聯絡，救援人員才知道哪一部電梯有人。",
+          "tip": "使用轎廂緊急對講或可用電話報位置，不自行開門。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_ok"
+        }
+      },
+      {
+        "id": "elevator_d2_ok",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "依專業人員指示等待可避免進入未知的井道或樓層空隙。",
+          "tip": "不自行脫困；維持聯絡並回報狀況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_ok"
+        }
+      },
+      {
+        "id": "jump_d1_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "跌落後繼續移動可能加重傷勢，也可能再次墜落。",
+          "tip": "停止攀爬，通報精確位置與身體狀況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d1_ok"
+        }
+      },
+      {
+        "id": "jump_d2_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "持續回應可協助救援方監測狀況與定位。",
+          "tip": "不要嘗試自行返回窗戶，依指示等待。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d2_ok"
+        }
+      },
+      {
+        "id": "climb_window_d1_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "繼續攀爬會增加再次滑落風險。",
+          "tip": "停止移動、維持支撐並讓外界定位。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d1_ok"
+        }
+      },
+      {
+        "id": "climb_window_d2_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "自行返回可能造成二次滑落。",
+          "tip": "讓專業人員處理接近與固定。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d2_ok"
+        }
+      },
+      {
+        "id": "smoke_d1_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "繼續前進會讓方向和退路更難確認。",
+          "tip": "停止盲目移動，通報最後可辨識位置與現況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d1_ok"
+        }
+      },
+      {
+        "id": "smoke_d2_ok",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "固定位置和持續回應有助於救援定位。",
+          "tip": "不要再嘗試穿越濃煙，依通訊指示等待。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d2_ok"
+        }
+      }
     ],
     "hazards": [
-      {"id":"pack_before_handoff","sourceIds":["nfa"],"when":{"always":true},"review":{"why":"我忙著收拾物品，消防員未聽到回應。","tip":"先在門內應聲回報房號和人數，讓消防員確認房裡有人。","eligibleWhen":{"always":true},"priority":5,"principleId":"handoff"},"normal":{"narration":"option_pack_rescuer","effect":{"set":{"facts.delayed":true},"add":{},"delay":"收拾物品耽誤回應消防員"}}},
-      {"id":"open","sourceIds":["safety"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"開門使煙立刻進入房間。","tip":"門外已有濃煙時，先關門隔煙。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"},"normal":{"narration":"hazard_open","effect":{"set":{"facts.doorClosed":false,"facts.sealed":false,"facts.delayed":true},"add":{"exposure.smoke":2},"delay":"再次開門引入濃煙"}}},
-      {"id":"bathroom","sourceIds":["nfa"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"浴室沒有可用對外窗，不能作此情境的待救位置。","tip":"回到能隔煙並可對外聯絡的位置。","eligibleWhen":{"always":true},"priority":5,"principleId":"signal"},"normal":{"narration":"hazard_bathroom","effect":{"set":{"facts.delayed":true},"add":{"exposure.smoke":1},"delay":"躲入浴室耽誤定位"}}},
-      {"id":"collect","sourceIds":["nfa"],"when":{"always":true},"review":{"why":"收拾物品會耽誤通報、阻煙或回應。","tip":"先用手機通報位置，省下找證件的時間。","eligibleWhen":{"always":true},"priority":5,"principleId":"dial"},"normal":{"narration":"hazard_collect","effect":{"set":{"facts.delayed":true},"add":{},"delay":"收拾物品耽誤處理"}},"cases":[{"when":{"fact":"sealed","eq":false},"result":{"narration":"collect_exposed","effect":{"set":{"facts.delayed":true},"add":{"exposure.smoke":1},"delay":"收拾物品耽誤阻煙"}}}]},
-      {"id":"hot_handle","sourceIds":["safety"],"when":{"fact":"firefightersHere","eq":false},"review":{"why":"直接抓發燙的把手可能燙傷。","tip":"避開發燙的把手並先隔煙。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"},"normal":{"narration":"hazard_hot_handle","effect":{"set":{"facts.delayed":true},"add":{"exposure.heat":2},"injuries":[{"id":"hand_burn","subject":"player","label":"掌心接觸燙傷","severity":"MILD"}]}}},
-      {"id":"elevator","sourceIds":["safety"],"when":{"always":true},"review":{"why":"電梯突然停住，門打不開。","tip":"門外濃煙時留在房內隔煙並通報，避免受困電梯。","eligibleWhen":{"always":true},"priority":5,"principleId":"wait_inside"},"normal":{"narration":"hazard_elevator","effect":{"set":{},"add":{}}},"fatalEndingId":"elevator_fatal"},
-      {"id":"jump","sourceIds":["safety"],"when":{"always":true},"review":{"why":"我翻過窗台落到下方平台，無法繼續行動。","tip":"從室內靠窗示意並報位置，避免墜落。","eligibleWhen":{"always":true},"priority":5,"principleId":"wait_inside"},"normal":{"narration":"hazard_jump","effect":{"set":{},"add":{}}},"fatalEndingId":"jump_fatal"},
-      {"id":"climb_window","sourceIds":["safety"],"when":{"always":true},"review":{"why":"我沿外牆滑落，不能回到房間。","tip":"留在室內窗邊示意，等待救援。","eligibleWhen":{"always":true},"priority":5,"principleId":"wait_inside"},"normal":{"narration":"hazard_climb_window","effect":{"set":{},"add":{}}},"fatalEndingId":"climb_window_fatal"},
-      {"id":"smoke","sourceIds":["safety"],"when":{"always":true},"review":{"why":"我走進濃煙，找不到原來的房門。","tip":"已知走廊有濃煙時關門阻煙並通報。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"},"normal":{"narration":"hazard_smoke","effect":{"set":{},"add":{}}},"fatalEndingId":"smoke_fatal"}
+      {
+        "id": "pack_before_handoff",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我忙著收拾物品，消防員未聽到回應。",
+          "tip": "先在門內應聲回報房號和人數，讓消防員確認房裡有人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "handoff"
+        },
+        "normal": {
+          "narration": "option_pack_rescuer",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {},
+            "delay": "收拾物品耽誤回應消防員"
+          }
+        }
+      },
+      {
+        "id": "open",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "開門使煙立刻進入房間。",
+          "tip": "門外已有濃煙時，先關門隔煙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "barrier"
+        },
+        "normal": {
+          "narration": "hazard_open",
+          "effect": {
+            "set": {
+              "facts.doorClosed": false,
+              "facts.sealed": false,
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.smoke": 2
+            },
+            "delay": "再次開門引入濃煙"
+          }
+        }
+      },
+      {
+        "id": "bathroom",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "浴室沒有可用對外窗，不能作此情境的待救位置。",
+          "tip": "回到能隔煙並可對外聯絡的位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "signal"
+        },
+        "normal": {
+          "narration": "hazard_bathroom",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.smoke": 1
+            },
+            "delay": "躲入浴室耽誤定位"
+          }
+        }
+      },
+      {
+        "id": "collect",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "收拾物品會耽誤通報、阻煙或回應。",
+          "tip": "先用手機通報位置，省下找證件的時間。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "dial"
+        },
+        "normal": {
+          "narration": "hazard_collect",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {},
+            "delay": "收拾物品耽誤處理"
+          }
+        },
+        "cases": [
+          {
+            "when": {
+              "fact": "sealed",
+              "eq": false
+            },
+            "result": {
+              "narration": "collect_exposed",
+              "effect": {
+                "set": {
+                  "facts.delayed": true
+                },
+                "add": {
+                  "exposure.smoke": 1
+                },
+                "delay": "收拾物品耽誤阻煙"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "hot_handle",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "fact": "firefightersHere",
+          "eq": false
+        },
+        "review": {
+          "why": "直接抓發燙的把手可能燙傷。",
+          "tip": "避開發燙的把手並先隔煙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "barrier"
+        },
+        "normal": {
+          "narration": "hazard_hot_handle",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.heat": 2
+            },
+            "injuries": [
+              {
+                "id": "hand_burn",
+                "subject": "player",
+                "label": "掌心接觸燙傷",
+                "severity": "MILD"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "elevator",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "電梯突然停住，門打不開。",
+          "tip": "門外濃煙時留在房內隔煙並通報，避免受困電梯。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "wait_inside"
+        },
+        "normal": {
+          "narration": "hazard_elevator",
+          "effect": {
+            "set": {},
+            "add": {}
+          }
+        },
+        "fatalEndingId": "elevator_fatal",
+        "downhill": {
+          "decisions": [
+            "elevator_d1",
+            "elevator_d2"
+          ],
+          "mitigatedEndingId": "elevator_assisted"
+        }
+      },
+      {
+        "id": "jump",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我翻過窗台落到下方平台，無法繼續行動。",
+          "tip": "從室內靠窗示意並報位置，避免墜落。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "wait_inside"
+        },
+        "normal": {
+          "narration": "hazard_jump",
+          "effect": {
+            "set": {},
+            "add": {},
+            "injuries": [
+              {
+                "id": "fall_platform",
+                "label": "墜落後疑似四肢傷勢",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "jump_fatal",
+        "downhill": {
+          "decisions": [
+            "jump_d1",
+            "jump_d2"
+          ],
+          "mitigatedEndingId": "jump_assisted"
+        }
+      },
+      {
+        "id": "climb_window",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我沿外牆滑落，不能回到房間。",
+          "tip": "留在室內窗邊示意，等待救援。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "wait_inside"
+        },
+        "normal": {
+          "narration": "hazard_climb_window",
+          "effect": {
+            "set": {},
+            "add": {},
+            "injuries": [
+              {
+                "id": "fall_outside",
+                "label": "外牆滑落後疑似挫傷",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "climb_window_fatal",
+        "downhill": {
+          "decisions": [
+            "climb_window_d1",
+            "climb_window_d2"
+          ],
+          "mitigatedEndingId": "climb_window_assisted"
+        }
+      },
+      {
+        "id": "smoke",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我走進濃煙，找不到原來的房門。",
+          "tip": "已知走廊有濃煙時關門阻煙並通報。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "barrier"
+        },
+        "normal": {
+          "narration": "hazard_smoke",
+          "effect": {
+            "set": {},
+            "add": {},
+            "injuries": [
+              {
+                "id": "smoke_breath",
+                "label": "濃煙吸入後呼吸不適",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "smoke_fatal",
+        "downhill": {
+          "decisions": [
+            "smoke_d1",
+            "smoke_d2"
+          ],
+          "mitigatedEndingId": "smoke_assisted"
+        }
+      },
+      {
+        "id": "elevator_d1_myth",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "退離門邊能避免干擾門體，但沒有通報仍會延後定位。",
+          "tip": "當下可以改成「我按緊急通話鈕，報告宿舍和電梯位置。」先建立對外聯絡，救援人員才知道哪一部電梯有人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_myth"
+        }
+      },
+      {
+        "id": "elevator_d1_risk",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "手機可作備援通報，但仍要提供可辨識的電梯位置。",
+          "tip": "當下可以改成「我按緊急通話鈕，報告宿舍和電梯位置。」先建立對外聯絡，救援人員才知道哪一部電梯有人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_risk"
+        }
+      },
+      {
+        "id": "elevator_d2_myth",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "維持體力和通訊有助於等待，但仍要回應救援詢問。",
+          "tip": "當下可以改成「我留在轎廂，用對講回報兩人的狀況。」依專業人員指示等待可避免進入未知的井道或樓層空隙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_myth"
+        }
+      },
+      {
+        "id": "elevator_d2_risk",
+        "sourceIds": [
+          "safety",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "讓同伴一起遵守指示可減少慌亂操作。",
+          "tip": "當下可以改成「我留在轎廂，用對講回報兩人的狀況。」依專業人員指示等待可避免進入未知的井道或樓層空隙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_risk"
+        }
+      },
+      {
+        "id": "jump_d1_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "留在內側可避免再次墜落，呼救有助於被定位。",
+          "tip": "當下可以改成「我保持原姿勢，用手機說出受傷的位置。」跌落後繼續移動可能加重傷勢，也可能再次墜落。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d1_myth"
+        }
+      },
+      {
+        "id": "jump_d1_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "先停止動作是安全起點，但仍需要儘快求援。",
+          "tip": "當下可以改成「我保持原姿勢，用手機說出受傷的位置。」跌落後繼續移動可能加重傷勢，也可能再次墜落。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d1_risk"
+        }
+      },
+      {
+        "id": "jump_d2_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "節省電量可維持聯絡，但不能錯過救援詢問。",
+          "tip": "當下可以改成「我留在平台上，用聲音回報所在方位。」持續回應可協助救援方監測狀況與定位。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d2_myth"
+        }
+      },
+      {
+        "id": "jump_d2_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "由安全位置的同伴協助定位，可避免我再次移動。",
+          "tip": "當下可以改成「我留在平台上，用聲音回報所在方位。」持續回應可協助救援方監測狀況與定位。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_d2_risk"
+        }
+      },
+      {
+        "id": "climb_window_d1_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "精確通報能讓救援人員從正確位置接近。",
+          "tip": "當下可以改成「我停在有支撐的位置，立刻喊人求助。」繼續攀爬會增加再次滑落風險。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d1_myth"
+        }
+      },
+      {
+        "id": "climb_window_d1_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "停止動作較安全，但被動等待可能延誤定位。",
+          "tip": "當下可以改成「我停在有支撐的位置，立刻喊人求助。」繼續攀爬會增加再次滑落風險。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d1_risk"
+        }
+      },
+      {
+        "id": "climb_window_d2_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "精簡回報可維持聯絡並減少額外動作。",
+          "tip": "當下可以改成「我維持姿勢，出聲說出手腳的狀況。」自行返回可能造成二次滑落。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d2_myth"
+        }
+      },
+      {
+        "id": "climb_window_d2_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "同伴在室內協助可增加定位資訊而不新增受困者。",
+          "tip": "當下可以改成「我維持姿勢，出聲說出手腳的狀況。」自行返回可能造成二次滑落。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "climb_window_d2_risk"
+        }
+      },
+      {
+        "id": "smoke_d1_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "聲音可能協助定位，且比繼續亂走更能保留原位置。",
+          "tip": "當下可以改成「我停止摸索，用手機說出最後認得的位置。」繼續前進會讓方向和退路更難確認。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d1_myth"
+        }
+      },
+      {
+        "id": "smoke_d1_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "確認通訊是合理準備，但應儘快完成求援。",
+          "tip": "當下可以改成「我停止摸索，用手機說出最後認得的位置。」繼續前進會讓方向和退路更難確認。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d1_risk"
+        }
+      },
+      {
+        "id": "smoke_d2_myth",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "節省資源可延長聯絡，但必須遵守已約定的回報方式。",
+          "tip": "當下可以改成「我留在原處，用手機回報能辨認的位置。」固定位置和持續回應有助於救援定位。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d2_myth"
+        }
+      },
+      {
+        "id": "smoke_d2_risk",
+        "sourceIds": [
+          "safety"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "避免同伴為救人再次暴露於濃煙。",
+          "tip": "當下可以改成「我留在原處，用手機回報能辨認的位置。」固定位置和持續回應有助於救援定位。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "smoke_d2_risk"
+        }
+      }
     ],
     "channels": [
-      {"id":"call_119","sourceIds":["report"],"when":{"always":true},"review":{"why":"通報讓消防單位知道受困位置。","tip":"撥 119 並回報地址。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"channel_call_119","effect":{"set":{"facts.called":true},"credit":["dial"]}}}
+      {
+        "id": "call_119",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "通報讓消防單位知道受困位置。",
+          "tip": "撥 119 並回報地址。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "channel_call_119",
+          "effect": {
+            "set": {
+              "facts.called": true
+            },
+            "credit": [
+              "dial"
+            ]
+          }
+        }
+      }
     ]
   },
   "beats": [
-    {"id":"npc_fear","at":1,"when":{"always":true},"repeat":false,"normal":{"narration":"npc_fear","effect":{"set":{"facts.npcVoiced":true},"add":{}}}},
-    {"id":"smoke_in","at":1,"when":{"fact":"doorClosed","eq":false},"repeat":true,"normal":{"narration":"smoke_in","effect":{"set":{},"add":{"exposure.smoke":1}}}},
-    {"id":"seep","at":3,"when":{"fact":"doorClosed","eq":true},"repeat":false,"normal":{"narration":"seep","effect":{}},"prevented":{"id":"seep_mild","when":{"fact":"sealed","eq":true},"result":{"narration":"seep_mild","effect":{}}}},
-    {"id":"battery","at":5,"when":{"always":true},"repeat":false,"normal":{"narration":"battery","effect":{"set":{"facts.phoneLow":true},"add":{}}}},
-    {"id":"plan_arrival_1","at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"facts.locatedAt"},"op":"ne","right":null}}]},"repeat":true,"normal":{"narration":"plan_arrival_1","effect":{"set":{"facts.arriveAt":{"op":"min","args":[{"op":"coalesce","args":[{"ref":"facts.arriveAt"},{"op":"max","args":[{"op":"add","args":[{"ref":"facts.locatedAt"},2]},7]}]},{"op":"max","args":[{"op":"add","args":[{"ref":"facts.locatedAt"},2]},7]}]}},"add":{}}},"hidden":true},
-    {"id":"plan_arrival_2","at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.signalAt"},99]},3]}}}]},"repeat":true,"normal":{"narration":"plan_arrival_2","effect":{"set":{"facts.arriveAt":{"op":"min","args":[{"op":"coalesce","args":[{"ref":"facts.arriveAt"},{"op":"max","args":[{"ref":"clock"},8]}]},{"op":"max","args":[{"ref":"clock"},8]}]}},"add":{}}},"hidden":true},
-    {"id":"plan_arrival_3","at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"all":[{"fact":"called","eq":true},{"clock":{"gte":9}}]}]},"repeat":true,"normal":{"narration":"plan_arrival_3","effect":{"set":{"facts.arriveAt":{"op":"min","args":[{"op":"coalesce","args":[{"ref":"facts.arriveAt"},{"ref":"clock"}]},{"ref":"clock"}]}},"add":{}}},"hidden":true},
-    {"id":"plan_arrival_4","at":0,"when":{"all":[{"fact":"firefightersHere","eq":false},{"clock":{"gte":11}}]},"repeat":true,"normal":{"narration":"plan_arrival_4","effect":{"set":{"facts.arriveAt":{"op":"min","args":[{"op":"coalesce","args":[{"ref":"facts.arriveAt"},{"ref":"clock"}]},{"ref":"clock"}]}},"add":{}}},"hidden":true},
-    {"id":"arrival","at":7,"when":{"all":[{"fact":"firefightersHere","eq":false},{"compare":{"left":{"ref":"clock"},"op":"gte","right":{"ref":"facts.arriveAt"}}}]},"repeat":false,"normal":{"narration":"arrival","effect":{"set":{"facts.firefightersHere":true,"facts.arrivedAt":{"ref":"clock"}},"add":{}}},"decisionId":"handoff"}
+    {
+      "id": "npc_fear",
+      "at": 1,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "npc_fear",
+        "effect": {
+          "set": {
+            "facts.npcVoiced": true
+          },
+          "add": {}
+        }
+      }
+    },
+    {
+      "id": "smoke_in",
+      "at": 1,
+      "when": {
+        "fact": "doorClosed",
+        "eq": false
+      },
+      "repeat": true,
+      "normal": {
+        "narration": "smoke_in",
+        "effect": {
+          "set": {},
+          "add": {
+            "exposure.smoke": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "seep",
+      "at": 3,
+      "when": {
+        "fact": "doorClosed",
+        "eq": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "seep",
+        "effect": {}
+      },
+      "prevented": {
+        "id": "seep_mild",
+        "when": {
+          "fact": "sealed",
+          "eq": true
+        },
+        "result": {
+          "narration": "seep_mild",
+          "effect": {}
+        }
+      }
+    },
+    {
+      "id": "battery",
+      "at": 5,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "battery",
+        "effect": {
+          "set": {
+            "facts.phoneLow": true
+          },
+          "add": {}
+        }
+      }
+    },
+    {
+      "id": "plan_arrival_1",
+      "at": 0,
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "facts.locatedAt"
+              },
+              "op": "ne",
+              "right": null
+            }
+          }
+        ]
+      },
+      "repeat": true,
+      "normal": {
+        "narration": "plan_arrival_1",
+        "effect": {
+          "set": {
+            "facts.arriveAt": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "ref": "facts.arriveAt"
+                    },
+                    {
+                      "op": "max",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {
+                              "ref": "facts.locatedAt"
+                            },
+                            2
+                          ]
+                        },
+                        7
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "max",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "ref": "facts.locatedAt"
+                        },
+                        2
+                      ]
+                    },
+                    7
+                  ]
+                }
+              ]
+            }
+          },
+          "add": {}
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "plan_arrival_2",
+      "at": 0,
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "clock"
+              },
+              "op": "gte",
+              "right": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "coalesce",
+                    "args": [
+                      {
+                        "ref": "facts.signalAt"
+                      },
+                      99
+                    ]
+                  },
+                  3
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "repeat": true,
+      "normal": {
+        "narration": "plan_arrival_2",
+        "effect": {
+          "set": {
+            "facts.arriveAt": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "ref": "facts.arriveAt"
+                    },
+                    {
+                      "op": "max",
+                      "args": [
+                        {
+                          "ref": "clock"
+                        },
+                        8
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "max",
+                  "args": [
+                    {
+                      "ref": "clock"
+                    },
+                    8
+                  ]
+                }
+              ]
+            }
+          },
+          "add": {}
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "plan_arrival_3",
+      "at": 0,
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          {
+            "all": [
+              {
+                "fact": "called",
+                "eq": true
+              },
+              {
+                "clock": {
+                  "gte": 9
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "repeat": true,
+      "normal": {
+        "narration": "plan_arrival_3",
+        "effect": {
+          "set": {
+            "facts.arriveAt": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "ref": "facts.arriveAt"
+                    },
+                    {
+                      "ref": "clock"
+                    }
+                  ]
+                },
+                {
+                  "ref": "clock"
+                }
+              ]
+            }
+          },
+          "add": {}
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "plan_arrival_4",
+      "at": 0,
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          {
+            "clock": {
+              "gte": 11
+            }
+          }
+        ]
+      },
+      "repeat": true,
+      "normal": {
+        "narration": "plan_arrival_4",
+        "effect": {
+          "set": {
+            "facts.arriveAt": {
+              "op": "min",
+              "args": [
+                {
+                  "op": "coalesce",
+                  "args": [
+                    {
+                      "ref": "facts.arriveAt"
+                    },
+                    {
+                      "ref": "clock"
+                    }
+                  ]
+                },
+                {
+                  "ref": "clock"
+                }
+              ]
+            }
+          },
+          "add": {}
+        }
+      },
+      "hidden": true
+    },
+    {
+      "id": "arrival",
+      "at": 7,
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "clock"
+              },
+              "op": "gte",
+              "right": {
+                "ref": "facts.arriveAt"
+              }
+            }
+          }
+        ]
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "arrival",
+        "effect": {
+          "set": {
+            "facts.firefightersHere": true,
+            "facts.arrivedAt": {
+              "ref": "clock"
+            }
+          },
+          "add": {}
+        }
+      },
+      "decisionId": "handoff"
+    }
   ],
   "decisions": [
-    {"id":"handoff","prompt":"門外有人喊「503 有人嗎？」我怎麼回應？","when":{"fact":"firefightersHere","eq":true},"options":[{"id":"answer_rescuer","text":"我大聲回報房號人數，留在門內等候指示。","class":"correct","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"handoff"}],"cues":[],"effect":{},"narration":"option_answer_rescuer"},{"id":"wait_rescuer","text":"我貼近門邊聽清楚，再示意小岑安靜等候。","class":"misconception","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"wait_inside"}],"cues":[],"effect":{},"narration":"option_wait_rescuer"},{"id":"pack_rescuer","text":"我拿起房卡和手機，收好物品再回應。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"hazard","id":"pack_before_handoff"}],"cues":[],"effect":{},"narration":"option_pack_rescuer"}]},
-    {"id":"door","prompt":"走廊已經看不清，小岑想把房門拉開。我先做什麼？","when":{"clock":{"eq":0}},"options":[{"id":"close_warn","text":"我關緊房門，提醒小岑留在房裡。","class":"correct","safety":"safe","sourceIds":["nfa","safety"],"steps":[{"kind":"principle","id":"barrier"},{"kind":"principle","id":"stop_roommate"}],"cues":[],"effect":{},"narration":"option_close_warn"},{"id":"peek","text":"我拉開房門看看，想找煙比較淡的路。","class":"misconception","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"open"}],"cues":[],"effect":{},"narration":"option_peek"},{"id":"elevator","text":"我看電梯燈還亮著，出門去搭電梯下樓。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"elevator"}],"cues":[],"effect":{},"narration":"option_elevator"},{"id":"close_only","text":"我關緊房門，拿起手機準備通報。","class":"partial","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"barrier"}],"cues":[],"effect":{},"narration":"option_close_only","missingStep":"關門後也要明確提醒小岑留在房內，避免她再開門。"}]},
-    {"id":"roommate","prompt":"小岑還站在門附近，擔心其他人沒收到警報。我怎麼回應？","when":{"clock":{"eq":1}},"options":[{"id":"help_roommate","text":"我請小岑留在房裡，陪我核對房號。","class":"correct","safety":"safe","sourceIds":["nfa","safety"],"steps":[{"kind":"principle","id":"stop_roommate"},{"kind":"principle","id":"reassure"}],"cues":[],"effect":{},"narration":"option_help_roommate"},{"id":"open_together","text":"我請小岑開門一點，再對隔壁喊一聲。","class":"misconception","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"open"}],"cues":[],"effect":{},"narration":"option_open_together"},{"id":"bathroom","text":"我叫小岑留在門邊，自己進浴室避煙。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"hazard","id":"bathroom"}],"cues":[],"effect":{},"narration":"option_bathroom"},{"id":"warn_only","text":"我提醒小岑別開門，拿起房卡做準備。","class":"partial","safety":"safe","sourceIds":["nfa","safety"],"steps":[{"kind":"principle","id":"stop_roommate"}],"cues":[],"effect":{},"narration":"option_warn_only","missingStep":"勸阻後可和小岑一起確認房號，讓她有一件具體的事可做。"}]},
-    {"id":"report","prompt":"手機在手上，外面還不知道我們在哪一間。我怎麼通報？","when":{"clock":{"eq":2}},"options":[{"id":"full_call","text":"我打119，報地址、房號、人數和煙況。","class":"correct","safety":"safe","sourceIds":["nfa","report"],"steps":[{"kind":"channel","id":"call_119"},{"kind":"principle","id":"dial"},{"kind":"principle","id":"address"},{"kind":"principle","id":"room"},{"kind":"principle","id":"headcount"},{"kind":"principle","id":"condition"}],"cues":[],"effect":{},"narration":"option_full_call"},{"id":"signal_only","text":"我走到窗邊揮衣，再喊樓下幫忙報案。","class":"misconception","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"check_window"},{"kind":"principle","id":"signal"}],"cues":[],"effect":{"set":{"facts.delayed":true},"add":{},"delay":"只示意，未直接通報完整位置"},"narration":"option_signal_only"},{"id":"pack_first","text":"我翻出房卡和證件，整理好再拿手機。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"hazard","id":"collect"}],"cues":[],"effect":{},"narration":"option_pack_first"},{"id":"partial_call","text":"我打119，說宿舍的地址和受困人數。","class":"partial","safety":"safe","sourceIds":["nfa","report"],"steps":[{"kind":"channel","id":"call_119"},{"kind":"principle","id":"dial"},{"kind":"principle","id":"address"},{"kind":"principle","id":"headcount"}],"cues":[],"effect":{},"narration":"option_partial_call","missingStep":"報出地址和人數後，再補上樓層房號和走廊的煙況。"}]},
-    {"id":"seal","prompt":"我聞到靠門的地方有一股焦味，桌邊和窗旁都看得見。我先怎麼處理？","when":{"clock":{"eq":3}},"options":[{"id":"seal_gap","text":"我把門帶緊，用手邊的布塞住門縫。","class":"correct","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"barrier"},{"kind":"principle","id":"seal_gap"}],"cues":[],"effect":{},"narration":"option_seal_gap"},{"id":"grab_handle","text":"我握住門把試著拉緊，再摸門底找漏縫。","class":"misconception","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"hot_handle"}],"cues":[],"effect":{},"narration":"option_grab_handle"},{"id":"reopen","text":"我把房門開一點，探頭找煙是從哪來的。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"open"}],"cues":[],"effect":{},"narration":"option_reopen"},{"id":"close_again","text":"我把房門拉緊，退到窗邊留意外面。","class":"partial","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"barrier"},{"kind":"principle","id":"check_window"}],"cues":[],"effect":{},"narration":"option_close_again","missingStep":"房門關緊後，可用手邊的布塞住門縫，減少煙滲入。"}]},
-    {"id":"window","prompt":"外面的人可能看不到房裡的我們。我怎麼讓對方找到房間？","when":{"clock":{"eq":4}},"options":[{"id":"window_signal","text":"我看清窗外煙況，在窗內揮衣呼救。","class":"correct","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"check_window"},{"kind":"principle","id":"signal"}],"cues":[],"effect":{},"narration":"option_window_signal"},{"id":"climb_out","text":"我踩上窗外的架子，再向樓下揮手大喊。","class":"misconception","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"climb_window"}],"cues":[],"effect":{},"narration":"option_climb_out"},{"id":"jump_out","text":"我往窗下的平台跳，避開走廊的煙。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"jump"}],"cues":[],"effect":{},"narration":"option_jump_out"},{"id":"look_window","text":"我靠窗看看煙飄向哪，找樓下人影。","class":"partial","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"check_window"}],"cues":[],"effect":{},"narration":"option_look_window","missingStep":"確認窗外狀況後，可在安全窗內揮衣或呼救，補上對外示意。"}]},
-    {"id":"contact","prompt":"手機電量不多，外面仍在確認位置。我怎麼安排通訊？","when":{"clock":{"eq":5}},"options":[{"id":"keep_line","text":"我打119補報房號，保持這支電話暢通。","class":"correct","safety":"safe","sourceIds":["nfa","report"],"steps":[{"kind":"channel","id":"call_119"},{"kind":"principle","id":"dial"},{"kind":"principle","id":"room"},{"kind":"principle","id":"keep_contact"}],"cues":[],"effect":{},"narration":"option_keep_line"},{"id":"phone_only","text":"我把手機調暗、關程式，再把手機收起來。","class":"misconception","safety":"unsafe","sourceIds":["nfa","report"],"steps":[{"kind":"principle","id":"save_power"}],"cues":[],"effect":{"set":{"facts.delayed":true},"add":{},"delay":"未及時保持聯絡"},"narration":"option_phone_only"},{"id":"bathroom_phone","text":"我帶手機進浴室關門，找訊號再打電話。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"hazard","id":"bathroom"}],"cues":[],"effect":{},"narration":"option_bathroom_phone"},{"id":"keep_room","text":"我留在房內，關掉耗電的程式省電。","class":"partial","safety":"safe","sourceIds":["nfa","report"],"steps":[{"kind":"principle","id":"wait_inside"},{"kind":"principle","id":"save_power"}],"cues":[],"effect":{},"narration":"option_keep_room","missingStep":"留在房間且省電後，仍需補報房號並保持電話暢通。"}]},
-    {"id":"wait","prompt":"走廊視線仍被濃煙遮住，門外還沒敲門。我接下來怎麼做？","when":{"always":true},"options":[{"id":"stay_ready","text":"我關緊房門，在房裡留意救援喊聲。","class":"correct","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"barrier"},{"kind":"principle","id":"wait_inside"}],"cues":[],"effect":{},"narration":"option_stay_ready"},{"id":"bathroom_wait","text":"我進浴室把門關上，靠牆等走廊的煙退。","class":"misconception","safety":"unsafe","sourceIds":["nfa"],"steps":[{"kind":"hazard","id":"bathroom"}],"cues":[],"effect":{},"narration":"option_bathroom_wait"},{"id":"walk_smoke","text":"我趁外面安靜開門，沿牆去找樓梯。","class":"risk_or_delay","safety":"unsafe","sourceIds":["nfa","safety"],"steps":[{"kind":"hazard","id":"smoke"}],"cues":[],"effect":{},"narration":"option_walk_smoke"},{"id":"stay_still","text":"我待在房內窗旁，仔細聽門外動靜。","class":"partial","safety":"safe","sourceIds":["nfa"],"steps":[{"kind":"principle","id":"wait_inside"}],"cues":[],"effect":{},"narration":"option_stay_still","missingStep":"等候時也應確認房門關緊，減少濃煙進入。"}]}
+    {
+      "id": "handoff",
+      "prompt": "門外有人喊「503 有人嗎？」我怎麼回應？",
+      "when": {
+        "fact": "firefightersHere",
+        "eq": true
+      },
+      "options": [
+        {
+          "id": "answer_rescuer",
+          "text": "我立刻高聲應答：「503、兩人」，留在門內等指示。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "handoff"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_answer_rescuer"
+        },
+        {
+          "id": "wait_rescuer",
+          "text": "我貼近門邊聽，示意小岑安靜，等對方再喊後回應。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_wait_rescuer"
+        },
+        {
+          "id": "pack_rescuer",
+          "text": "我先抓好房卡和手機，收妥桌上物品，再回應門外人員。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "pack_before_handoff"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_pack_rescuer"
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "prompt": "走廊已經看不清，小岑想把房門拉開。我先做什麼？",
+      "when": {
+        "clock": {
+          "eq": 0
+        }
+      },
+      "options": [
+        {
+          "id": "close_warn",
+          "text": "我立刻把房門關緊，明確請小岑退回房裡。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "barrier"
+            },
+            {
+              "kind": "principle",
+              "id": "stop_roommate"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_close_warn"
+        },
+        {
+          "id": "peek",
+          "text": "我拉開房門探看走廊，想先找出煙比較淡的方向。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "open"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_peek"
+        },
+        {
+          "id": "elevator",
+          "text": "我直接出門去搭還亮著燈的電梯，先離開五樓。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_elevator"
+        },
+        {
+          "id": "close_only",
+          "text": "我把房門關緊，接著站在門邊觀察小岑。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "barrier"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_close_only",
+          "missingStep": "關門後也要明確提醒小岑留在房內，避免她再開門。"
+        }
+      ]
+    },
+    {
+      "id": "roommate",
+      "prompt": "小岑還站在門附近，擔心其他人沒收到警報。我怎麼回應？",
+      "when": {
+        "clock": {
+          "eq": 1
+        }
+      },
+      "options": [
+        {
+          "id": "help_roommate",
+          "text": "我說：「我知道你擔心。先別開門，陪我確認房號。」",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stop_roommate"
+            },
+            {
+              "kind": "principle",
+              "id": "reassure"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_help_roommate"
+        },
+        {
+          "id": "open_together",
+          "text": "我拿起手機、走到門邊、開一道縫，再靠近陪她向外探看。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "open"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_open_together"
+        },
+        {
+          "id": "bathroom",
+          "text": "我轉身帶著手機進浴室關門，想先冷靜避開爭執。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "bathroom"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_bathroom"
+        },
+        {
+          "id": "warn_only",
+          "text": "我喝令小岑退回房內角落，接著看她反應，等她照做。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stop_roommate"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_warn_only",
+          "missingStep": "勸阻後可和小岑一起確認房號，讓她有一件具體的事可做。"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "prompt": "手機在手上，外面還不知道我們在哪一間。我怎麼通報？",
+      "when": {
+        "clock": {
+          "eq": 2
+        }
+      },
+      "options": [
+        {
+          "id": "full_call",
+          "text": "我打 119，報清宿舍地址、房號、人數及煙況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "channel",
+              "id": "call_119"
+            },
+            {
+              "kind": "principle",
+              "id": "dial"
+            },
+            {
+              "kind": "principle",
+              "id": "address"
+            },
+            {
+              "kind": "principle",
+              "id": "room"
+            },
+            {
+              "kind": "principle",
+              "id": "headcount"
+            },
+            {
+              "kind": "principle",
+              "id": "condition"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_full_call"
+        },
+        {
+          "id": "signal_only",
+          "text": "我留在窗內大力揮衣，請樓下的人代為通報。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "check_window"
+            },
+            {
+              "kind": "principle",
+              "id": "signal"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {},
+            "delay": "只示意，未直接通報完整位置"
+          },
+          "narration": "option_signal_only"
+        },
+        {
+          "id": "pack_first",
+          "text": "我翻出房卡、收好證件，再拿起手機，準備稍後報案。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "collect"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_pack_first"
+        },
+        {
+          "id": "partial_call",
+          "text": "我打 119，先說宿舍地址和受困人數再等詢問。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "channel",
+              "id": "call_119"
+            },
+            {
+              "kind": "principle",
+              "id": "dial"
+            },
+            {
+              "kind": "principle",
+              "id": "address"
+            },
+            {
+              "kind": "principle",
+              "id": "headcount"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_partial_call",
+          "missingStep": "報出地址和人數後，再補上樓層房號和走廊的煙況。"
+        }
+      ]
+    },
+    {
+      "id": "seal",
+      "prompt": "我聞到靠門的地方有一股焦味，桌邊和窗旁都看得見。我先怎麼處理？",
+      "when": {
+        "clock": {
+          "eq": 3
+        }
+      },
+      "options": [
+        {
+          "id": "seal_gap",
+          "text": "我把房門重新拉緊，再拿手邊的布塞實門縫。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "barrier"
+            },
+            {
+              "kind": "principle",
+              "id": "seal_gap"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_seal_gap"
+        },
+        {
+          "id": "grab_handle",
+          "text": "我握住門把拉緊，順手摸門底找漏縫。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "hot_handle"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_grab_handle"
+        },
+        {
+          "id": "reopen",
+          "text": "我把房門開一道縫，探頭確認焦味從哪裡來。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "open"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_reopen"
+        },
+        {
+          "id": "close_again",
+          "text": "我把房門重新拉緊，退到窗邊觀察外面。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "barrier"
+            },
+            {
+              "kind": "principle",
+              "id": "check_window"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_close_again",
+          "missingStep": "房門關緊後，可用手邊的布塞住門縫，減少煙滲入。"
+        }
+      ]
+    },
+    {
+      "id": "window",
+      "prompt": "外面的人可能看不到房裡的我們。我怎麼讓對方找到房間？",
+      "when": {
+        "clock": {
+          "eq": 4
+        }
+      },
+      "options": [
+        {
+          "id": "window_signal",
+          "text": "我先看清窗外煙況，再留在窗內揮衣示意。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "check_window"
+            },
+            {
+              "kind": "principle",
+              "id": "signal"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_window_signal"
+        },
+        {
+          "id": "climb_out",
+          "text": "我踩上窗外架子，在外牆邊向樓下揮手。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "climb_window"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_climb_out"
+        },
+        {
+          "id": "jump_out",
+          "text": "我直接翻過窗台，跳往下方平台避開濃煙。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_jump_out"
+        },
+        {
+          "id": "look_window",
+          "text": "我靠近窗內確認外面煙況，先找樓下人影。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "check_window"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_look_window",
+          "missingStep": "確認窗外狀況後，可在安全窗內揮衣或呼救，補上對外示意。"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "prompt": "手機電量不多，外面仍在確認位置。我怎麼安排通訊？",
+      "when": {
+        "clock": {
+          "eq": 5
+        }
+      },
+      "options": [
+        {
+          "id": "keep_line",
+          "text": "我再打 119 補報 503 房號，並保持電話暢通。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "channel",
+              "id": "call_119"
+            },
+            {
+              "kind": "principle",
+              "id": "dial"
+            },
+            {
+              "kind": "principle",
+              "id": "room"
+            },
+            {
+              "kind": "principle",
+              "id": "keep_contact"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_keep_line"
+        },
+        {
+          "id": "phone_only",
+          "text": "我關掉程式、調暗螢幕，再把手機收進口袋安靜等待消息。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "save_power"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {},
+            "delay": "未及時保持聯絡"
+          },
+          "narration": "option_phone_only"
+        },
+        {
+          "id": "bathroom_phone",
+          "text": "我帶手機進浴室關門，接著重新尋找訊號並等候。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "bathroom"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_bathroom_phone"
+        },
+        {
+          "id": "keep_room",
+          "text": "我留在房內，把手機程式關掉後收進口袋等待消息。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa",
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            },
+            {
+              "kind": "principle",
+              "id": "save_power"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_keep_room",
+          "missingStep": "留在房間且省電後，仍需補報房號並保持電話暢通。"
+        }
+      ]
+    },
+    {
+      "id": "wait",
+      "prompt": "走廊視線仍被濃煙遮住，門外還沒敲門。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "stay_ready",
+          "text": "我關著房門留在房內，注意可辨認的救援喊聲。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "barrier"
+            },
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_stay_ready"
+        },
+        {
+          "id": "bathroom_wait",
+          "text": "我進浴室關門，靠牆安靜等待走廊煙霧自行散去。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "bathroom"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_bathroom_wait"
+        },
+        {
+          "id": "walk_smoke",
+          "text": "我立刻開門、走進煙裡，再沿牆尋找樓梯。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa",
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_walk_smoke"
+        },
+        {
+          "id": "stay_still",
+          "text": "我留在窗旁，仔細聽門外是否出現救援喊聲。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_stay_still",
+          "missingStep": "等候時也應確認房門關緊，減少濃煙進入。"
+        }
+      ]
+    },
+    {
+      "id": "elevator_d1",
+      "prompt": "轎廂停住、門打不開，緊急對講設備仍在。我先怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "elevator_d1_ok",
+          "text": "我按緊急通話鈕，報告宿舍和電梯位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "elevator_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_ok"
+        },
+        {
+          "id": "elevator_d1_myth",
+          "text": "我退離門板、擦掉手汗，安靜等外面回話。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_myth"
+        },
+        {
+          "id": "elevator_d1_risk",
+          "text": "我反覆拍門，想讓外面的人先聽見。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "elevator_d2",
+      "prompt": "轎廂仍停在樓層之間，聲音隔著門板傳來。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "elevator_d2_ok",
+          "text": "我留在轎廂，用對講回報兩人的狀況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "elevator_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_ok"
+        },
+        {
+          "id": "elevator_d2_myth",
+          "text": "我收起手機、靠著牆面坐穩，閉眼等人來。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_myth"
+        },
+        {
+          "id": "elevator_d2_risk",
+          "text": "我仔細聽門板外面傳來哪些聲音。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "jump_d1",
+      "prompt": "我落在下方平台，無法自行回房。此刻先做什麼？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "jump_d1_ok",
+          "text": "我保持原姿勢，用手機說出受傷的位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "jump_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d1_ok"
+        },
+        {
+          "id": "jump_d1_myth",
+          "text": "我護著頭、反覆拍打地面，請樓下路人注意。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d1_myth"
+        },
+        {
+          "id": "jump_d1_risk",
+          "text": "我先檢查自己能不能正常開口說話。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "jump_d2",
+      "prompt": "平台上沒人能直接靠過來，樓下偶爾傳來人聲。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "jump_d2_ok",
+          "text": "我留在平台上，用聲音回報所在方位。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "jump_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d2_ok"
+        },
+        {
+          "id": "jump_d2_myth",
+          "text": "我打開省電模式、調暗螢幕，再放下手機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d2_myth"
+        },
+        {
+          "id": "jump_d2_risk",
+          "text": "我請小岑從房裡指認我所在的窗。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "climb_window_d1",
+      "prompt": "我滑落後無法回到房間，外牆也沒有穩固落腳點。我怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "climb_window_d1_ok",
+          "text": "我停在有支撐的位置，立刻喊人求助。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "climb_window_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d1_ok"
+        },
+        {
+          "id": "climb_window_d1_myth",
+          "text": "我伸手摸手機、打開螢幕，翻找宿舍電話。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "climb_window_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d1_myth"
+        },
+        {
+          "id": "climb_window_d1_risk",
+          "text": "我先讓呼吸平穩，等室內的人注意。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "climb_window_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "climb_window_d2",
+      "prompt": "外側的支撐仍不穩，室內還有聲音。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "climb_window_d2_ok",
+          "text": "我維持姿勢，出聲說出手腳的狀況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "climb_window_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d2_ok"
+        },
+        {
+          "id": "climb_window_d2_myth",
+          "text": "我壓低聲音求助、閉目休息，再放下手機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "climb_window_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d2_myth"
+        },
+        {
+          "id": "climb_window_d2_risk",
+          "text": "我請小岑留在房內指認我旁邊的窗。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "climb_window_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "climb_window_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "smoke_d1",
+      "prompt": "走廊能見度消失，我已找不到原本房門。此刻先怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "smoke_d1_ok",
+          "text": "我停止摸索，用手機說出最後認得的位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "smoke_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d1_ok"
+        },
+        {
+          "id": "smoke_d1_myth",
+          "text": "我沿聲音靠邊、停步呼喊小岑，再等回音。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d1_myth"
+        },
+        {
+          "id": "smoke_d1_risk",
+          "text": "我先查一下手機還能不能打電話。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "smoke_d2",
+      "prompt": "煙遮住了走道的視線，遠近還聽得見一些聲音。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "smoke_d2_ok",
+          "text": "我留在原處，用手機回報能辨認的位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "smoke_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d2_ok"
+        },
+        {
+          "id": "smoke_d2_myth",
+          "text": "我調低手機亮度、關掉程式，再收起手機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d2_myth"
+        },
+        {
+          "id": "smoke_d2_risk",
+          "text": "我隔著房門向小岑喊現在的位置。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "safety"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "smoke_d2_risk"
+        }
+      ]
+    }
   ],
   "consequences": [
-    {"id":"unsealed_gap","kind":"missed","decisionId":null,"when":{"all":[{"clock":{"gte":3}},{"fact":"doorClosed","eq":true},{"fact":"sealed","eq":false},{"fact":"firefightersHere","eq":false}]},"tiers":[{"fromCount":1,"result":{"narration":"gap_first","effect":{"set":{},"add":{"exposure.smoke":1}}}},{"fromCount":2,"result":{"narration":"gap_worse","effect":{"set":{"facts.delayed":true},"add":{"exposure.smoke":2},"delay":"門縫一直未封，濃煙暴露加重"}}}],"sourceIds":["nfa"],"review":{"why":"門縫未封使煙持續滲入。","tip":"關門後塞住手邊可及的門縫。","eligibleWhen":{"always":true},"priority":5,"principleId":"seal_gap"}},
-    {"id":"npc_opened_closed_door","kind":"reckless","decisionId":"roommate","when":{"all":[{"fact":"doorClosed","eq":true},{"fact":"npcStopped","eq":false}]},"tiers":[{"fromCount":1,"result":{"narration":"npc_opened","effect":{"set":{"facts.doorClosed":false,"facts.sealed":false,"facts.npcSmoke":true,"facts.delayed":true,"npc.roommate.injured":true},"add":{"exposure.smoke":2},"delay":"未勸阻室友再次開門","injuries":[{"id":"npc_smoke","subject":"roommate","label":"吸入濃煙後咳嗽","severity":"MILD"}]}}}],"sourceIds":["nfa"],"review":{"why":"室友再次開門，兩人暴露在濃煙中。","tip":"留在有對外窗的房間，和小岑一起維持隔煙，讓消防員更容易確認位置。","eligibleWhen":{"always":true},"priority":5,"principleId":"stop_roommate","companion":true}},
-    {"id":"smoke_mild","kind":"world","decisionId":null,"when":{"all":[{"fact":"smokeMild","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":2}}]},"tiers":[{"fromCount":1,"result":{"narration":"smoke_mild","effect":{"set":{"facts.smokeMild":true},"add":{},"injuries":[{"id":"smoke_mild","subject":"player","label":"眼與喉嚨受濃煙刺激","severity":"MILD"}]}}}],"sourceIds":["nfa"],"review":{"why":"眼與喉嚨受濃煙刺激。","tip":"及早阻煙，確認位置並聯絡消防單位。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"}},
-    {"id":"smoke_moderate","kind":"world","decisionId":null,"when":{"all":[{"fact":"smokeModerate","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":4}}]},"tiers":[{"fromCount":1,"result":{"narration":"smoke_moderate","effect":{"set":{"facts.smokeModerate":true},"add":{},"injuries":[{"id":"smoke_moderate","subject":"player","label":"吸入濃煙後持續咳嗽","severity":"MODERATE"}]}}}],"sourceIds":["nfa"],"review":{"why":"吸入濃煙後持續咳嗽。","tip":"及早阻煙，確認位置並聯絡消防單位。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"}},
-    {"id":"smoke_severe","kind":"world","decisionId":null,"when":{"all":[{"fact":"smokeSevere","eq":false},{"compare":{"left":{"ref":"exposure.smoke"},"op":"gte","right":6}}]},"tiers":[{"fromCount":1,"result":{"narration":"smoke_severe","effect":{"set":{"facts.smokeSevere":true},"add":{},"injuries":[{"id":"smoke_severe","subject":"player","label":"吸入濃煙後呼吸困難","severity":"SEVERE"}]}}}],"sourceIds":["nfa"],"review":{"why":"吸入濃煙後呼吸困難。","tip":"及早阻煙，確認位置並聯絡消防單位。","eligibleWhen":{"always":true},"priority":5,"principleId":"barrier"}},
-    {"id":"no_rescuer_reply","kind":"missed","decisionId":"handoff","when":{"all":[{"fact":"firefightersHere","eq":true},{"fact":"handedOff","eq":false}]},"tiers":[{"fromCount":1,"result":{"narration":"no_reply","effect":{"set":{"facts.delayed":true},"add":{},"delay":"沒有即時回應消防員"}}},{"fromCount":2,"result":{"narration":"no_reply_again","effect":{"set":{"facts.delayed":true},"add":{},"delay":"未回應使消防員需逐間確認"}}}],"sourceIds":["nfa"],"review":{"why":"消防員沒有收到房間裡的回音。","tip":"聽到呼喊時回應房號與人數。","eligibleWhen":{"always":true},"priority":5,"principleId":"handoff"}}
+    {
+      "id": "unsealed_gap",
+      "kind": "missed",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "clock": {
+              "gte": 3
+            }
+          },
+          {
+            "fact": "doorClosed",
+            "eq": true
+          },
+          {
+            "fact": "sealed",
+            "eq": false
+          },
+          {
+            "fact": "firefightersHere",
+            "eq": false
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "gap_first",
+            "effect": {
+              "set": {},
+              "add": {
+                "exposure.smoke": 1
+              }
+            }
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "gap_worse",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.smoke": 2
+              },
+              "delay": "門縫一直未封，濃煙暴露加重"
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "門縫未封使煙持續滲入。",
+        "tip": "關門後塞住手邊可及的門縫。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "seal_gap"
+      }
+    },
+    {
+      "id": "npc_opened_closed_door",
+      "kind": "reckless",
+      "decisionId": "roommate",
+      "when": {
+        "all": [
+          {
+            "fact": "doorClosed",
+            "eq": true
+          },
+          {
+            "fact": "npcStopped",
+            "eq": false
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "npc_opened",
+            "effect": {
+              "set": {
+                "facts.doorClosed": false,
+                "facts.sealed": false,
+                "facts.npcSmoke": true,
+                "facts.delayed": true,
+                "npc.roommate.injured": true
+              },
+              "add": {
+                "exposure.smoke": 2
+              },
+              "delay": "未勸阻室友再次開門",
+              "injuries": [
+                {
+                  "id": "npc_smoke",
+                  "subject": "roommate",
+                  "label": "吸入濃煙後咳嗽",
+                  "severity": "MILD"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "室友再次開門，兩人暴露在濃煙中。",
+        "tip": "留在有對外窗的房間，和小岑一起維持隔煙，讓消防員更容易確認位置。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "stop_roommate",
+        "companion": true
+      }
+    },
+    {
+      "id": "smoke_mild",
+      "kind": "world",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "fact": "smokeMild",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.smoke"
+              },
+              "op": "gte",
+              "right": 2
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "smoke_mild",
+            "effect": {
+              "set": {
+                "facts.smokeMild": true
+              },
+              "add": {},
+              "injuries": [
+                {
+                  "id": "smoke_mild",
+                  "subject": "player",
+                  "label": "眼與喉嚨受濃煙刺激",
+                  "severity": "MILD"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "眼與喉嚨受濃煙刺激。",
+        "tip": "及早阻煙，確認位置並聯絡消防單位。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "barrier"
+      }
+    },
+    {
+      "id": "smoke_moderate",
+      "kind": "world",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "fact": "smokeModerate",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.smoke"
+              },
+              "op": "gte",
+              "right": 4
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "smoke_moderate",
+            "effect": {
+              "set": {
+                "facts.smokeModerate": true
+              },
+              "add": {},
+              "injuries": [
+                {
+                  "id": "smoke_moderate",
+                  "subject": "player",
+                  "label": "吸入濃煙後持續咳嗽",
+                  "severity": "MODERATE"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "吸入濃煙後持續咳嗽。",
+        "tip": "及早阻煙，確認位置並聯絡消防單位。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "barrier"
+      }
+    },
+    {
+      "id": "smoke_severe",
+      "kind": "world",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "fact": "smokeSevere",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "exposure.smoke"
+              },
+              "op": "gte",
+              "right": 6
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "smoke_severe",
+            "effect": {
+              "set": {
+                "facts.smokeSevere": true
+              },
+              "add": {},
+              "injuries": [
+                {
+                  "id": "smoke_severe",
+                  "subject": "player",
+                  "label": "吸入濃煙後呼吸困難",
+                  "severity": "SEVERE"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "吸入濃煙後呼吸困難。",
+        "tip": "及早阻煙，確認位置並聯絡消防單位。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "barrier"
+      }
+    },
+    {
+      "id": "no_rescuer_reply",
+      "kind": "missed",
+      "decisionId": "handoff",
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": true
+          },
+          {
+            "fact": "handedOff",
+            "eq": false
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "no_reply",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {},
+              "delay": "沒有即時回應消防員"
+            }
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "no_reply_again",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {},
+              "delay": "未回應使消防員需逐間確認"
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "消防員沒有收到房間裡的回音。",
+        "tip": "聽到呼喊時回應房號與人數。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "handoff"
+      }
+    }
   ],
   "phaseRules": [
-    {"id":"locate_room","phase":"afterActions","when":{"all":[{"fact":"called","eq":true},{"fact":"room","eq":true},{"fact":"locatedAt","eq":null}]},"result":{"narration":"locate_room","effect":{"set":{"facts.locatedAt":{"ref":"turn.nextClock"}},"add":{}}},"skipBeats":false}
+    {
+      "id": "locate_room",
+      "phase": "afterActions",
+      "when": {
+        "all": [
+          {
+            "fact": "called",
+            "eq": true
+          },
+          {
+            "fact": "room",
+            "eq": true
+          },
+          {
+            "fact": "locatedAt",
+            "eq": null
+          }
+        ]
+      },
+      "result": {
+        "narration": "locate_room",
+        "effect": {
+          "set": {
+            "facts.locatedAt": {
+              "ref": "turn.nextClock"
+            }
+          },
+          "add": {}
+        }
+      },
+      "skipBeats": false
+    }
   ],
   "endings": [
-    {"id":"elevator_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_elevator_fatal","labels":[{"when":{"always":true},"text":"受困電梯，等待救援"}],"summaries":[{"when":{"always":true},"text":"電梯突然停住，門打不開。"}]},
-    {"id":"jump_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_jump_fatal","labels":[{"when":{"always":true},"text":"窗外墜落，無法脫困"}],"summaries":[{"when":{"always":true},"text":"我翻過窗台落到下方平台，無法繼續行動。"}]},
-    {"id":"climb_window_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_climb_window_fatal","labels":[{"when":{"always":true},"text":"外牆滑落，無法脫困"}],"summaries":[{"when":{"always":true},"text":"我沿外牆滑落，不能回到房間。"}]},
-    {"id":"smoke_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_smoke_fatal","labels":[{"when":{"always":true},"text":"迷失在濃煙中"}],"summaries":[{"when":{"always":true},"text":"我走進濃煙，找不到原來的房門。"}]},
-    {"id":"handoff_safe","type":"SAFE_RESCUE","phase":"beforeBeats","when":{"all":[{"fact":"handedOff","eq":true},{"fact":"delayed","eq":false},{"fact":"npcSmoke","eq":false},{"compare":{"left":{"ref":"facts.arriveAt"},"op":"lte","right":7}}]},"injury":"fromInjuries","narration":"end_handoff_safe","labels":[{"when":{"always":true},"text":"安全待救獲救"}],"summaries":[{"when":{"always":true},"text":"隔煙、通報位置並回應消防員，救援得以接手。"}]},
-    {"id":"handoff_delayed","type":"DELAYED_RESCUE","phase":"beforeBeats","when":{"fact":"handedOff","eq":true},"injury":"fromInjuries","narration":"end_handoff_delayed","labels":[{"when":{"always":true},"text":"延誤後獲救"}],"summaries":[{"when":{"always":true},"text":"消防員找到房間後接手救援。"}]},
-    {"id":"forced_rescue","type":"DELAYED_RESCUE","phase":"beforeBeats","when":{"all":[{"fact":"firefightersHere","eq":true},{"compare":{"left":{"ref":"clock"},"op":"gt","right":{"op":"add","args":[{"op":"coalesce","args":[{"ref":"facts.arrivedAt"},99]},1]}}},{"clock":{"lt":13}}]},"injury":"fromInjuries","narration":"end_forced_rescue","labels":[{"when":{"always":true},"text":"延誤後獲救"}],"summaries":[{"when":{"always":true},"text":"未即時回應，消防員需要逐間確認。"}]},
-    {"id":"rescue_limit","type":"DELAYED_RESCUE","phase":"afterBeats","when":{"clock":{"gte":13}},"injury":"fromInjuries","narration":"end_rescue_limit","labels":[{"when":{"always":true},"text":"延誤後獲救"}],"summaries":[{"when":{"always":true},"text":"搜尋完成後才獲救。"}]}
+    {
+      "id": "elevator_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_elevator_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "受困電梯，等待救援"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "電梯突然停住，門打不開。"
+        }
+      ]
+    },
+    {
+      "id": "jump_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_jump_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "窗外墜落，無法脫困"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我翻過窗台落到下方平台，無法繼續行動。"
+        }
+      ]
+    },
+    {
+      "id": "climb_window_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_climb_window_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "外牆滑落，無法脫困"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我沿外牆滑落，不能回到房間。"
+        }
+      ]
+    },
+    {
+      "id": "smoke_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_smoke_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "迷失在濃煙中"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我走進濃煙，找不到原來的房門。"
+        }
+      ]
+    },
+    {
+      "id": "handoff_safe",
+      "type": "SAFE_RESCUE",
+      "phase": "beforeBeats",
+      "when": {
+        "all": [
+          {
+            "fact": "handedOff",
+            "eq": true
+          },
+          {
+            "fact": "delayed",
+            "eq": false
+          },
+          {
+            "fact": "npcSmoke",
+            "eq": false
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "facts.arriveAt"
+              },
+              "op": "lte",
+              "right": 7
+            }
+          }
+        ]
+      },
+      "injury": "fromInjuries",
+      "narration": "end_handoff_safe",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "安全待救獲救"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "隔煙、通報位置並回應消防員，救援得以接手。"
+        }
+      ]
+    },
+    {
+      "id": "handoff_delayed",
+      "type": "DELAYED_RESCUE",
+      "phase": "beforeBeats",
+      "when": {
+        "fact": "handedOff",
+        "eq": true
+      },
+      "injury": "fromInjuries",
+      "narration": "end_handoff_delayed",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤後獲救"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "消防員找到房間後接手救援。"
+        }
+      ]
+    },
+    {
+      "id": "forced_rescue",
+      "type": "DELAYED_RESCUE",
+      "phase": "beforeBeats",
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": true
+          },
+          {
+            "compare": {
+              "left": {
+                "ref": "clock"
+              },
+              "op": "gt",
+              "right": {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "coalesce",
+                    "args": [
+                      {
+                        "ref": "facts.arrivedAt"
+                      },
+                      99
+                    ]
+                  },
+                  1
+                ]
+              }
+            }
+          },
+          {
+            "clock": {
+              "lt": 13
+            }
+          }
+        ]
+      },
+      "injury": "fromInjuries",
+      "narration": "end_forced_rescue",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤後獲救"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "未即時回應，消防員需要逐間確認。"
+        }
+      ]
+    },
+    {
+      "id": "rescue_limit",
+      "type": "DELAYED_RESCUE",
+      "phase": "afterBeats",
+      "when": {
+        "clock": {
+          "gte": 13
+        }
+      },
+      "injury": "fromInjuries",
+      "narration": "end_rescue_limit",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤後獲救"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "搜尋完成後才獲救。"
+        }
+      ]
+    },
+    {
+      "id": "elevator_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "elevator_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "完成電梯受困待援"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "jump_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "jump_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "停止移動並完成定位"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "climb_window_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "climb_window_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "維持支撐並等待專業救援"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "smoke_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "smoke_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "停止深入並完成走廊定位"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    }
   ],
   "injury": {
     "score": {
       "op": "sum",
       "args": [
-        {"ref":"exposure.smoke"},
-        {"ref":"exposure.heat"}
+        {
+          "ref": "exposure.smoke"
+        },
+        {
+          "ref": "exposure.heat"
+        }
       ]
     },
     "noneMax": 1,
@@ -149,376 +3791,536 @@
     "moderateMax": 5
   },
   "review": {
-    "reflectionPrompt": "如果換成租屋處，我能說出哪些位置資訊，讓消防員知道要找哪間房？"
+    "reflectionPrompt": "如果換成租屋處，我能說出哪些位置資訊，讓消防員知道要找哪間房？",
+    "companion": {
+      "principleId": "reassure",
+      "safe": "小岑點點頭：「好，我先不開門，跟你一起確認房號。」",
+      "unsafe": "小岑仍握著門把：「可是隔壁的人怎麼辦？」"
+    }
   },
   "presentation": {
     "narration": {
       "opening": [
-        "我和小岑在 A 棟五樓 503 室，警報響起，半開房門外的走廊已被濃煙遮住。",
-        "夜深了，宿舍警報突然響起。我和小岑在五樓 503 室，煙正從半開的房門飄進來。"
+        "晚上十一點，我和同校的室友小岑都還在宿舍 A 棟五樓 503 室。我剛放下手邊的東西，走廊上的警報就一聲接一聲響起，焦味從半開的門縫飄進來。門外的走道很快變得灰暗，原本看得清的牆角只剩一片影子。小岑站在門邊，手還靠著門把，轉過臉來看我。",
+        "深夜，我在 A 棟五樓的 503 宿舍房裡和室友小岑說話。走廊的警報猛然響起，聲音隔著半開的門板傳進來，尖得讓我一時聽不清她在說什麼。門外灰煙把走廊的燈光遮得模糊，空氣裡多了一股嗆鼻的焦味。小岑還站在房門旁，視線一直往外，手停在門把附近。"
       ],
       "principle_barrier": [
-        "我把房門關緊。",
-        "房門在我面前喀一聲闔上。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我把房門關緊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。房門在我面前喀一聲闔上。"
       ],
       "principle_stop_roommate": [
-        "小岑把手從門把收回來。",
-        "小岑停下開門的動作。"
+        "我聽著身旁的動靜。小岑把手從門把收回來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。小岑停下開門的動作。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_reassure": [
-        "小岑點頭，站回我旁邊。",
-        "小岑聽我說完，把手移開。"
+        "我朝身邊看去，先分辨近處聲音的方向。小岑點頭，站回我旁邊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。小岑聽我說完，把手移開。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_seal_gap": [
-        "我把手邊的濕布壓在門縫。",
-        "布條被我壓進了門底的縫隙。"
+        "我聽著身旁的動靜。我把手邊的濕布壓在門縫。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。布條被我壓進了門底的縫隙。"
       ],
       "principle_dial": [
-        "接線員接起電話。",
-        "手機傳來接線的聲音。"
+        "我側耳分辨近處傳來的聲音。接線員接起電話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機傳來接線的聲音。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_address": [
-        "我向接線員報出地址與棟別。",
-        "接線員記下我說的地址與棟別。"
+        "我側耳分辨近處傳來的聲音。我向接線員報出地址與棟別。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。接線員記下我說的地址與棟別。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_room": [
-        "我向接線員報出樓層與房號。",
-        "接線員記下我說的樓層與房號。"
+        "我側耳分辨近處傳來的聲音。我向接線員報出樓層與房號。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。接線員記下我說的樓層與房號。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_headcount": [
-        "我向接線員報出受困人數。",
-        "接線員記下我說的受困人數。"
+        "我側耳分辨近處傳來的聲音。我向接線員報出受困人數。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。接線員記下我說的受困人數。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_condition": [
-        "我向接線員報出現場煙況。",
-        "接線員記下我說的現場煙況。"
+        "我側耳分辨近處傳來的聲音。我向接線員報出現場煙況。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。接線員記下我說的現場煙況。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_check_window": [
-        "我從室內看見窗外沒有煙。",
-        "隔著玻璃，我看清窗外沒有煙。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我從室內看見窗外沒有煙。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。隔著玻璃，我看清窗外沒有煙。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_signal": [
-        "我留在窗內揮衣呼救。",
-        "我在窗內舉起衣物示意。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我留在窗內揮衣呼救。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我在窗內舉起衣物示意。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_keep_contact": [
-        "我保持和接線員聯絡。",
-        "電話保持接通。"
+        "我側耳分辨近處傳來的聲音。我保持和接線員聯絡。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。電話保持接通。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_wait_inside": [
-        "我留在房內。",
-        "我在房內等消息。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我留在房內。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我在房內等消息。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_save_power": [
-        "我把不使用的程式關掉。",
-        "我把手機螢幕調暗。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我把不使用的程式關掉。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我把手機螢幕調暗。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_handoff": [
-        "我回應消防員，說明房裡有兩個人。",
-        "我朝門外回報房號和受困人數。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我回應消防員，說明房裡有兩個人。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我朝門外回報房號和受困人數。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "channel_call_119": [
-        "電話接通。",
-        "我聽見接線員的聲音。"
+        "我側耳分辨近處傳來的聲音。電話接通。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我聽見接線員的聲音。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_open": [
-        "房門一拉開，濃煙立刻灌進房間。",
-        "門開了一道縫，濃煙衝了進來。"
+        "我聽著身旁的動靜。房門一拉開，濃煙立刻灌進房間。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。門開了一道縫，濃煙衝了進來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_bathroom": [
-        "我進浴室後失去對外示意的位置，煙仍從門縫滲入。",
-        "浴室看不到窗外，煙沿門底進來，我的位置更難確認。"
+        "我聽著身旁的動靜。我進浴室後失去對外示意的位置，煙仍從門縫滲入。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。浴室看不到窗外，煙沿門底進來，我的位置更難確認。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_collect": [
-        "我忙著收拾東西，錯過當下的處理機會。",
-        "我停下找物品，時間繼續過去。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我忙著收拾東西，錯過當下的處理機會。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我停下找物品，時間繼續過去。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "collect_exposed": [
-        "我停下來找物品，還沒撥出電話。",
-        "我低頭翻找房卡，一時沒能通報。"
+        "我側耳分辨近處傳來的聲音。我停下來找物品，還沒撥出電話。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我低頭翻找房卡，一時沒能通報。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_hot_handle": [
-        "我握到發燙的門把，掌心灼痛，立刻縮手。",
-        "發燙的門把燙傷我的掌心，我一下子鬆開手。"
+        "我聽著身旁的動靜。我握到發燙的門把，掌心灼痛，立刻縮手。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的視線停在近處的光影。發燙的門把燙傷我的掌心，我一下子鬆開手。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_elevator": [
-        "電梯突然停住，門打不開。",
-        "我困在停住的轎廂裡，開門鍵沒有反應。"
+        "近處傳來的聲音在狹窄空間裡格外清楚。電梯突然停住，門打不開。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我困在停住的轎廂裡，開門鍵沒有反應。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_elevator_fatal": [
-        "救難人員須先確認樓內通行狀況，救援還需要時間。",
-        "我只能在轎廂裡等救援人員處理樓內狀況。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。救難人員須先確認樓內通行狀況，救援還需要時間。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我只能在轎廂裡等救援人員處理樓內狀況。"
       ],
       "hazard_jump": [
-        "我翻過窗台落到下方平台，無法繼續行動。",
-        "我從窗台往下後跌落，無法回到房間。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我翻過窗台落到下方平台，無法繼續行動。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我從窗台往下後跌落，無法回到房間。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_jump_fatal": [
-        "我已無法自行繼續撤離。",
-        "我停在原處，這次的撤離中斷了。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我已無法自行繼續撤離。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我停在原處，這次的撤離中斷了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_climb_window": [
-        "我沿外牆滑落，不能回到房間。",
-        "外牆沒有穩固落腳點，我滑落後無法返回。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我沿外牆滑落，不能回到房間。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。外牆沒有穩固落腳點，我滑落後無法返回。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_climb_window_fatal": [
-        "我已無法自行繼續撤離。",
-        "我停在原處，這次的撤離中斷了。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我已無法自行繼續撤離。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我停在原處，這次的撤離中斷了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_smoke": [
-        "我走進濃煙，找不到原來的房門。",
-        "走廊能見度突然消失，我無法辨認回房的路。"
+        "我聽著身旁的動靜。我走進濃煙，找不到原來的房門。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。走廊能見度突然消失，我無法辨認回房的路。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_smoke_fatal": [
-        "我已無法自行繼續撤離。",
-        "我停在原處，這次的撤離中斷了。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我已無法自行繼續撤離。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我停在原處，這次的撤離中斷了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_answer_rescuer": [
-        "我答應了一聲。",
-        "消防員聽見我的回應。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我答應了一聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。消防員聽見我的回應。"
       ],
       "option_wait_rescuer": [
-        "我沒有出聲。",
-        "門外還沒聽到回應。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我沒有出聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。門外還沒聽到回應。"
       ],
       "option_pack_rescuer": [
-        "我還在收東西。",
-        "門外喊話時我還未答。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我還在收東西。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。門外喊話時我還未答。"
       ],
       "option_close_warn": [
-        "我和小岑一起退離門邊。",
-        "門關緊後，小岑停了下來。"
+        "我聽著身邊的動靜，肩膀還繃著。我和小岑一起退離門邊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。門關緊後，小岑停了下來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_peek": [
-        "煙從門口進來。",
-        "走廊的煙灌進房內。"
+        "我聽著身旁的動靜。煙從門口進來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。走廊的煙灌進房內。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_elevator": [
-        "我進了電梯。",
-        "電梯門在我面前關上。"
+        "近處傳來的聲音在狹窄空間裡格外清楚。我進了電梯。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "聲音貼著四周傳來，我先分辨它的方向。電梯門在我面前關上。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_close_only": [
-        "我先把門闔上。",
-        "門關上了，小岑還在旁邊。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我先把門闔上。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。門關上了，小岑還在旁邊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_help_roommate": [
-        "小岑把手收回來，跟我核對位置。",
-        "她退離門邊，和我一起看房號。"
+        "我朝身邊看去，先分辨近處聲音的方向。小岑把手收回來，跟我核對位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。她退離門邊，和我一起看房號。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_open_together": [
-        "煙湧向兩人。",
-        "門縫變大，濃煙立刻往房內跑。"
+        "我聽著身旁的動靜。煙湧向兩人。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的視線停在近處的光影。門縫變大，濃煙立刻往房內跑。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_bathroom": [
-        "我離開可以對外示意的窗邊。",
-        "兩人移到了沒有對外窗的浴室。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我離開可以對外示意的窗邊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。兩人移到了沒有對外窗的浴室。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_warn_only": [
-        "小岑沒有打開門。",
-        "她把扶在門把上的手拿開。"
+        "我朝身邊看去，先分辨近處聲音的方向。小岑沒有打開門。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的視線停在近處的光影。她把扶在門把上的手拿開。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_full_call": [
-        "接線員核對了完整的位置與現況。",
-        "我把地址、房號、人數和煙況都報了出去。"
+        "我側耳分辨近處傳來的聲音。接線員核對了完整的位置與現況。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。我把地址、房號、人數和煙況都報了出去。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_signal_only": [
-        "樓下可能看得到我，電話仍未接通。",
-        "我有對外示意，接線員還未收到房號。"
+        "我側耳分辨近處傳來的聲音。樓下可能看得到我，電話仍未接通。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我有對外示意，接線員還未收到房號。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_pack_first": [
-        "我在桌上找房卡。",
-        "手機留在旁邊，我先翻找物品。"
+        "我能聽見離身體最近的動靜。我在桌上找房卡。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機留在旁邊，我先翻找物品。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_partial_call": [
-        "電話接通，但對方還沒有樓層房號。",
-        "接線員記下地址及兩人受困，樓層房號仍待確認。"
+        "我側耳分辨近處傳來的聲音。電話接通，但對方還沒有樓層房號。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。接線員記下地址及兩人受困，樓層房號仍待確認。"
       ],
       "option_seal_gap": [
-        "門底的縫被布塞好。",
-        "我壓實門縫裡的布。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。門底的縫被布塞好。",
+        "我的視線停在近處的光影。我壓實門縫裡的布。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_grab_handle": [
-        "我的手立刻縮了回來。",
-        "門把的高溫讓我放開手。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我的手立刻縮了回來。",
+        "我的視線停在近處的光影。門把的高溫讓我放開手。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_reopen": [
-        "濃煙沿著門口灌入。",
-        "我打開房門時煙更快進來了。"
+        "我聽著身旁的動靜。濃煙沿著門口灌入。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。我打開房門時煙更快進來了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_close_again": [
-        "房門關緊了。",
-        "我把門重新拉緊。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。房門關緊了。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我把門重新拉緊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_window_signal": [
-        "我在窗內示意。",
-        "樓下有人抬頭往這扇窗看。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我在窗內示意。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。樓下有人抬頭往這扇窗看。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_climb_out": [
-        "我從窗跨向外牆。",
-        "我伸腳往窗外架子踩。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我從窗跨向外牆。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我伸腳往窗外架子踩。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_jump_out": [
-        "我翻出了窗。",
-        "我從窗台往下離開房間。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我翻出了窗。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我從窗台往下離開房間。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_look_window": [
-        "我確認了窗外狀況。",
-        "我靠近窗內，看清外面的情況。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我確認了窗外狀況。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我靠近窗內，看清外面的情況。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_keep_line": [
-        "接線員確認了五樓 503 室。",
-        "通話保持接通，房號已被記下。"
+        "我側耳分辨近處傳來的聲音。接線員確認了五樓 503 室。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。通話保持接通，房號已被記下。"
       ],
       "option_phone_only": [
-        "我先省下手機電量，救援方沒有收到新消息。",
-        "手機亮度調低了，位置還沒更新。"
+        "我側耳分辨近處傳來的聲音。我先省下手機電量，救援方沒有收到新消息。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機亮度調低了，位置還沒更新。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_bathroom_phone": [
-        "我走進了看不到外面的浴室。",
-        "我離開房間對外窗的旁邊。"
+        "我聽著身邊的動靜，肩膀還繃著。我走進了看不到外面的浴室。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我離開房間對外窗的旁邊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_keep_room": [
-        "我把手機留在手上。",
-        "我留在房內，調暗手機。"
+        "我側耳分辨近處傳來的聲音。我把手機留在手上。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我留在房內，調暗手機。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_stay_ready": [
-        "我留在房內等可以辨認的聲音。",
-        "我安靜留在房內，留意門外的呼喊。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我留在房內等可以辨認的聲音。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我安靜留在房內，留意門外的呼喊。"
       ],
       "option_bathroom_wait": [
-        "我移到沒有對外窗的位置。",
-        "我暫時失去對外示意的窗戶。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我移到沒有對外窗的位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我暫時失去對外示意的窗戶。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_walk_smoke": [
-        "我踏進走廊。",
-        "濃煙擋住了我的去路。"
+        "我聽著身邊的動靜，肩膀還繃著。我踏進走廊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。濃煙擋住了我的去路。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_stay_still": [
-        "我站在房內等候。",
-        "我沒有往濃煙裡走。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我站在房內等候。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。我沒有往濃煙裡走。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "npc_fear": [
-        "小岑低聲說她很擔心隔壁的人。",
-        "小岑停在門邊，問其他人有沒有聽見警報。"
+        "我朝身邊看去，先分辨近處聲音的方向。小岑低聲說她很擔心隔壁的人。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。小岑停在門邊，問其他人有沒有聽見警報。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "smoke_in": [
-        "半開的門一直進煙。",
-        "煙從門邊斷續飄進房間。"
+        "我聽著身旁的動靜。半開的門一直進煙。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。煙從門邊斷續飄進房間。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "seep": [
-        "門底傳來一陣焦味。",
-        "我聞到一點從門底飄過的味道。"
+        "我聽著身旁的動靜。門底傳來一陣焦味。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我聞到一點從門底飄過的味道。"
       ],
       "seep_mild": [
-        "布條壓住了門縫，門底沒有新的煙團。",
-        "我看見濕布仍塞在門底。"
+        "我聽著身旁的動靜。布條壓住了門縫，門底沒有新的煙團。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "濕冷貼在皮膚上，我聽著身邊傳來的聲音。我看見濕布仍塞在門底。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "battery": [
-        "手機顯示低電量。",
-        "手機的電量警示亮起。"
+        "我側耳分辨近處傳來的聲音。手機顯示低電量。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。手機的電量警示亮起。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "plan_arrival_1": [
-        "救援安排已更新。",
-        "搜尋安排已有進展。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。救援安排已更新。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。搜尋安排已有進展。"
       ],
       "plan_arrival_2": [
-        "救援安排已更新。",
-        "搜尋安排已有進展。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。救援安排已更新。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。搜尋安排已有進展。"
       ],
       "plan_arrival_3": [
-        "救援安排已更新。",
-        "搜尋安排已有進展。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。救援安排已更新。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。搜尋安排已有進展。"
       ],
       "plan_arrival_4": [
-        "救援安排已更新。",
-        "搜尋安排已有進展。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。救援安排已更新。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。搜尋安排已有進展。"
       ],
       "arrival": [
-        "消防員敲門喊：「房裡有人嗎？」",
-        "門外傳來敲門聲，有人詢問這間房是否有人。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。消防員敲門喊：「房裡有人嗎？」",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。門外傳來敲門聲，有人詢問這間房是否有人。"
       ],
       "gap_first": [
-        "煙從門底貼著地面進來。",
-        "門縫還沒有壓實，我聞到新一陣焦味。"
+        "我聽著身旁的動靜。煙從門底貼著地面進來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的視線停在近處的光影。門縫還沒有壓實，我聞到新一陣焦味。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "gap_worse": [
-        "煙不再只是薄薄一縷，我開始咳。",
-        "門底的煙更濃了，我的喉嚨開始刺。"
+        "我聽著身旁的動靜。煙不再只是薄薄一縷，我開始咳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。門底的煙更濃了，我的喉嚨開始刺。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "npc_opened": [
-        "小岑把門拉開，煙一下灌入，她劇烈咳嗽。",
-        "小岑沒有收到阻止，她拉開門，吸到煙後退了一步。"
+        "我聽著身旁的動靜。小岑把門拉開，煙一下灌入，她劇烈咳嗽。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。小岑沒有收到阻止，她拉開門，吸到煙後退了一步。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "smoke_mild": [
-        "我的眼睛刺痛，喉嚨也開始發乾。",
-        "濃煙暴露累積：眼與喉嚨受濃煙刺激。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我的眼睛刺痛，喉嚨也開始發乾。",
+        "我循著眼前的光影辨認近處的輪廓。濃煙暴露累積：眼與喉嚨受濃煙刺激。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "smoke_moderate": [
-        "我咳個不停，說話得停下喘氣。",
-        "濃煙暴露累積：吸入濃煙後持續咳嗽。"
+        "我聽著身邊的動靜，肩膀還繃著。我咳個不停，說話得停下喘氣。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。濃煙暴露累積：吸入濃煙後持續咳嗽。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "smoke_severe": [
-        "我呼吸變得吃力，已說不出完整的句子。",
-        "濃煙暴露累積：吸入濃煙後呼吸困難。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我呼吸變得吃力，已說不出完整的句子。",
+        "我循著眼前的光影辨認近處的輪廓。濃煙暴露累積：吸入濃煙後呼吸困難。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "no_reply": [
-        "門外沒有聽到回應，消防員又喊了一次。",
-        "消防員在門外多問了一次房內是否有人。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。門外沒有聽到回應，消防員又喊了一次。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。消防員在門外多問了一次房內是否有人。"
       ],
       "no_reply_again": [
-        "消防員等不到回音，得逐一確認房間。",
-        "門口一直沒收到答覆，消防員開始逐間確認。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。消防員等不到回音，得逐一確認房間。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。門口一直沒收到答覆，消防員開始逐間確認。"
       ],
       "locate_room": [
-        "房號已超過口頭確認階段。",
-        "消防員搜尋範圍縮小了。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。房號已超過口頭確認階段。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。消防員搜尋範圍縮小了。"
       ],
       "end_handoff_safe": [
-        "消防員確認房號，把我和小岑帶出房間。",
-        "救援人員找到正確房間，接手我們的撤離。"
+        "我朝身邊看去，先分辨近處聲音的方向。消防員確認房號，把我和小岑帶出房間。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。救援人員找到正確房間，接手我們的撤離。"
       ],
       "end_handoff_delayed": [
-        "消防員確認到正確房間後，把我們帶出。",
-        "等到消防員核對我們的位置後，兩人才離開房間。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。消防員確認到正確房間後，把我們帶出。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。等到消防員核對我們的位置後，兩人才離開房間。"
       ],
       "end_forced_rescue": [
-        "消防員逐間搜尋，最後到房內找到我和小岑。",
-        "消防員花時間核對房間後進入，把我們帶離。"
+        "我朝身邊看去，先分辨近處聲音的方向。消防員逐間搜尋，最後到房內找到我和小岑。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。消防員花時間核對房間後進入，把我們帶離。"
       ],
       "end_rescue_limit": [
-        "搜尋隊最後找到房間並安排撤離。",
-        "消防員找到正確房間後接手。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。搜尋隊最後找到房間並安排撤離。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。消防員找到正確房間後接手。"
       ],
       "look_open": [
-        "門仍開著，走廊看不清，房內有對外窗。",
-        "從半開的門看出去，濃煙遮住了走廊。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。門仍開著，走廊看不清，房內有對外窗。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。從半開的門看出去，濃煙遮住了走廊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_closed": [
-        "房門關著，手機與對外窗都在房內。",
-        "我看見門、窗和放在手邊的手機。"
+        "我側耳分辨近處傳來的聲音。房門關著，手機與對外窗都在房內。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我看見門、窗和放在手邊的手機。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_roommate": [
-        "小岑說：「我聽得到警報，走廊那邊看不清楚。」",
-        "小岑指向窗戶，說她看不清門外的狀況。"
+        "我聽著身邊的動靜，肩膀還繃著。小岑說：「我聽得到警報，走廊那邊看不清楚。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。小岑指向窗戶，說她看不清門外的狀況。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "idle": [
-        "我聽見警報還在響。",
-        "警報聲持續從走廊傳來。"
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我聽見警報還在響。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。警報聲持續從走廊傳來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+      ],
+      "companion_observation": [
+        "我聽著身旁的動靜。小岑往門底看了一眼：「這邊好像還在冒煙。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我循著眼前的光影辨認近處的輪廓。我聽見小岑指著門底說：「這裡還看得到煙。」其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+      ],
+      "elevator_assisted": [
+        "近處傳來的聲音在狹窄空間裡格外清楚。我沒有再碰車門，緊急對講持續連線，救援人員已知道受困電梯與人數。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。兩人留在轎廂內依指示等待，位置與狀況已回報，後續交由救援人員處理。"
+      ],
+      "elevator_d1_ok": [
+        "近處傳來的聲音在狹窄空間裡格外清楚。我按下緊急對講，清楚說明有人受困，並依設備資訊回報這部電梯的位置。",
+        "聲音貼著四周傳來，我先分辨它的方向。對講接通後，我先說明人數與所在電梯，讓管理或救援人員能確認受困位置。"
+      ],
+      "elevator_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我退離門板、擦掉手汗，安靜等外面回話，周圍還沒有傳來新的救援訊息。",
+        "我的視線停在近處的光影。眼前的輪廓一時分不清楚，我退離門板、擦掉手汗，安靜等外面回話，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d1_risk": [
+        "我循聲看去。近處的聲音壓過遠處的動靜，我反覆拍門，想讓外面的人先聽見，周圍還沒有傳來新的救援訊息。",
+        "我側耳聽著。眼前的輪廓一時分不清楚，我反覆拍門，想讓外面的人先聽見，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d2_ok": [
+        "近處傳來的聲音在狹窄空間裡格外清楚。近處的聲音忽然清楚了一些，我留在轎廂，用對講回報兩人的狀況，我留意外面能不能聽清楚。",
+        "聲音貼著四周傳來，我先分辨它的方向。我側耳分辨四周的聲音，我留在轎廂，用對講回報兩人的狀況，把視線留在自己所在的位置。"
+      ],
+      "elevator_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我收起手機、靠著牆面坐穩，閉眼等人來，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我收起手機、靠著牆面坐穩，閉眼等人來，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d2_risk": [
+        "我聽著身旁的動靜。近處的聲音壓過遠處的動靜，我仔細聽門板外面傳來哪些聲音，周圍還沒有傳來新的救援訊息。",
+        "我的視線停在近處的光影。眼前的輪廓一時分不清楚，我仔細聽門板外面傳來哪些聲音，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_assisted": [
+        "我側耳分辨近處傳來的聲音。我留在平台內側，沒有再次攀爬；位置和身體狀況已由電話與房內同伴回報。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。救援方已知道我在窗下平台，我依指示保持不動，等待專業人員接近。"
+      ],
+      "jump_d1_ok": [
+        "我側耳分辨近處傳來的聲音。我不再嘗試攀爬，改用手機說明跌落位置與目前無法移動的狀況。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我留在原處通報，清楚說明自己位於窗下平台，等待救援方確認位置。"
+      ],
+      "jump_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我護著頭、反覆拍打地面，請樓下路人注意，周圍還沒有傳來新的救援訊息。",
+        "我側耳聽著。眼前的輪廓一時分不清楚，我護著頭、反覆拍打地面，請樓下路人注意，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_d1_risk": [
+        "近處的聲音壓過遠處的動靜。我先檢查自己能不能正常開口說話，周圍還沒有傳來新的救援訊息。",
+        "我側耳聽著。眼前的輪廓一時分不清楚，我先檢查自己能不能正常開口說話，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在平台上，用聲音回報所在方位，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在平台上，用聲音回報所在方位，把視線留在自己所在的位置。"
+      ],
+      "jump_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我打開省電模式、調暗螢幕，再放下手機，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我打開省電模式、調暗螢幕，再放下手機，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_d2_risk": [
+        "光線落在眼前，我先讓視線停在看得清楚的地方。近處的聲音壓過遠處的動靜，我請小岑從房裡指認我所在的窗，周圍還沒有傳來新的救援訊息。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。眼前的輪廓一時分不清楚，我請小岑從房裡指認我所在的窗，我還得等周圍的人確認我的位置。"
+      ],
+      "climb_window_assisted": [
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我停止沿外牆移動，位置已被房內同伴和救援方確認，接下來依指示保持不動。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我沒有再次攀爬，救援人員已知道 503 窗外有人，正在接手後續處理。"
+      ],
+      "climb_window_d1_ok": [
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。我不再尋找下一個落腳點，只抓穩目前支撐並大聲說明自己滑落的位置。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我停止沿外牆移動，維持現有支撐，同時用聲音讓房內和樓下知道位置。"
+      ],
+      "climb_window_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我伸手摸手機、打開螢幕，翻找宿舍電話，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我伸手摸手機、打開螢幕，翻找宿舍電話，我還得等周圍的人確認我的位置。"
+      ],
+      "climb_window_d1_risk": [
+        "我循聲看去。近處的聲音壓過遠處的動靜，我先讓呼吸平穩，等室內的人注意，周圍還沒有傳來新的救援訊息。",
+        "我側耳聽著。眼前的輪廓一時分不清楚，我先讓呼吸平穩，等室內的人注意，我還得等周圍的人確認我的位置。"
+      ],
+      "climb_window_d2_ok": [
+        "我仔細分辨傳來的聲音，忍住一口氣就做完所有事的衝動，把注意力拉回眼前。近處的聲音忽然清楚了一些，我維持姿勢，出聲說出手腳的狀況，我留意外面能不能聽清楚。",
+        "我順著眼前的光線和聲音找線索，手停了片刻，把注意力收回現在能確定的事。我側耳分辨四周的聲音，我維持姿勢，出聲說出手腳的狀況，把視線留在自己所在的位置。"
+      ],
+      "climb_window_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我壓低聲音求助、閉目休息，再放下手機，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我壓低聲音求助、閉目休息，再放下手機，我還得等周圍的人確認我的位置。"
+      ],
+      "climb_window_d2_risk": [
+        "近處的聲音壓過遠處的動靜。我請小岑留在房內指認我旁邊的窗，周圍還沒有傳來新的救援訊息。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。眼前的輪廓一時分不清楚，我請小岑留在房內指認我旁邊的窗，我還得等周圍的人確認我的位置。"
+      ],
+      "smoke_assisted": [
+        "我側耳分辨近處傳來的聲音。我沒有再往濃煙深處走，五樓走廊的受困位置已通報，救援人員正用聲音確認。",
+        "我循著眼前的光影辨認近處的輪廓。我留在原處保持回應，小岑也留在隔煙房內，沒有再增加一名走廊受困者。"
+      ],
+      "smoke_d1_ok": [
+        "我側耳分辨近處傳來的聲音。我不再往濃煙深處移動，改用手機說明自己在五樓走廊失去方向。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我停下腳步並撥出求援電話，清楚回報宿舍、樓層與無法辨路的狀況。"
+      ],
+      "smoke_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我沿聲音靠邊、停步呼喊小岑，再等回音，周圍還沒有傳來新的救援訊息。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。眼前的輪廓一時分不清楚，我沿聲音靠邊、停步呼喊小岑，再等回音，我還得等周圍的人確認我的位置。"
+      ],
+      "smoke_d1_risk": [
+        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我先查一下手機還能不能打電話，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我先查一下手機還能不能打電話，我還得等周圍的人確認我的位置。"
+      ],
+      "smoke_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在原處，用手機回報能辨認的位置，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在原處，用手機回報能辨認的位置，把視線留在自己所在的位置。"
+      ],
+      "smoke_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我調低手機亮度、關掉程式，再收起手機，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我調低手機亮度、關掉程式，再收起手機，我還得等周圍的人確認我的位置。"
+      ],
+      "smoke_d2_risk": [
+        "我朝身邊看去，先分辨近處聲音的方向。近處的聲音壓過遠處的動靜，我隔著房門向小岑喊現在的位置，周圍還沒有傳來新的救援訊息。",
+        "我側過頭，注意聲音和旁邊的動靜。眼前的輪廓一時分不清楚，我隔著房門向小岑喊現在的位置，我還得等周圍的人確認我的位置。"
       ]
     },
     "look": [
-      {"when":{"fact":"doorClosed","eq":false},"narration":"look_open"},
-      {"when":{"always":true},"narration":"look_closed"}
+      {
+        "when": {
+          "fact": "doorClosed",
+          "eq": false
+        },
+        "narration": "look_open"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "look_closed"
+      }
     ],
     "askCompanion": [
-      {"when":{"always":true},"narration":"ask_roommate"}
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "companion_observation"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "ask_roommate"
+      }
     ],
     "idle": [
-      {"when":{"always":true},"narration":"idle"}
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "idle"
+      }
     ],
     "status": [
-      {"when":{"fact":"doorClosed","eq":false},"text":"房門仍開著"},
-      {"when":{"fact":"called","eq":true},"text":"已通報"}
+      {
+        "when": {
+          "fact": "doorClosed",
+          "eq": false
+        },
+        "text": "房門仍開著"
+      },
+      {
+        "when": {
+          "fact": "called",
+          "eq": true
+        },
+        "text": "已通報"
+      }
     ]
   },
   "assets": []

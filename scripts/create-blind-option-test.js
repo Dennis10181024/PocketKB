@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const directory = path.resolve(__dirname, '../web-pwa/scenarios/choice');
-const titles = ['宿舍火災', '學校地震', '捷運車廂', '低窪住宅淹水', '颱風停電'];
-const files = ['fire-dorm', 'earthquake-school', 'metro-attack-draft', 'flood-low-home-draft', 'typhoon-outage-draft'];
+const titles = ['宿舍火災', '學校地震', '捷運車廂', '低窪住宅淹水', '震後火災'];
+const files = ['fire-dorm', 'earthquake-school', 'metro-attack-draft', 'flood-low-home-draft', 'earthquake-fire-draft'];
 
 function shuffle(options, salt) {
   return options.map((option, index) => ({
@@ -31,9 +31,10 @@ function generate(planB = false) {
   ];
   for (const [index, { file, title }] of selected.entries()) {
     const pack = JSON.parse(fs.readFileSync(path.join(directory, file + '.json'), 'utf8'));
+    const downhill = new Set(pack.catalog.hazards.flatMap(hazard=>hazard.downhill?.decisions??[]));
     quiz.push('## ' + title, '');
     key.push('## ' + title, '', '| 題次 | 答案 |', '| --- | --- |');
-    for (const [number, decision] of pack.decisions.entries()) {
+    for (const [number, decision] of pack.decisions.filter(row=>!downhill.has(row.id)).entries()) {
       const ordinal = index + 1 + '-' + (number + 1);
       const options = shuffle(decision.options, file + (planB ? ':blind-plan-b:' : ':blind-v1:') + number);
       quiz.push('### ' + ordinal + '　' + decision.prompt, '', ...options.map((option, optionIndex) =>

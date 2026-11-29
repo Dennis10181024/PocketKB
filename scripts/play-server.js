@@ -13,7 +13,7 @@ const folder = 'scenarios/choice/';
 const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png'
+  '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png', '.wav': 'audio/wav'
 };
 const policy = "default-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
 
@@ -44,7 +44,9 @@ function serve(config) {
   const publicFiles = new Set([
     'play.html', 'play.js', 'play.webmanifest', 'play-sw.js', 'play-icon-192.png', 'play-icon-512.png',
     'styles.css', 'vendor/sha256.min.js', 'choice-pack.js', 'choice-runtime.js', 'choice-view.js', 'play-study-log.js',
-    folder + 'manifest.json', folder + 'schema-v1.json'
+    folder + 'manifest.json', folder + 'schema-v1.json', folder + 'transfer-v1.json',
+    ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
+      [1, 2].map(track => 'choice-audio/' + profile + '-' + track + '.wav'))
   ]);
   const catalog = JSON.parse(fs.readFileSync(path.join(web, folder + 'manifest.json'), 'utf8'));
   for (const entry of catalog.packs) {

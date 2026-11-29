@@ -2,9 +2,15 @@ package com.pocketkb.android.ai
 
 import android.app.ActivityManager
 import android.content.Context
+import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.ExperimentalApi
+import com.google.ai.edge.litertlm.ExperimentalFlags
+import com.google.ai.edge.litertlm.SamplerConfig
+import com.google.ai.edge.litertlm.ThinkingConfig
 import com.pocketkb.android.core.KnowledgeBase
 import com.pocketkb.android.core.KnowledgeSource
 import com.pocketkb.android.core.RagEngine
@@ -22,17 +28,23 @@ import java.io.File
 
 internal interface ChoiceModel : AutoCloseable {
     suspend fun complete(prompt: String): String
+    suspend fun evaluate(prompt: String): Rq1Generation = error("此模型不支援 RQ1 遙測")
 }
 
+@OptIn(ExperimentalApi::class)
 private class GemmaChoiceModel(path: File) : ChoiceModel {
     private val engine = Engine(EngineConfig(modelPath = path.absolutePath, backend = Backend.CPU()))
 
     init {
-        try { engine.initialize() }
+        try {
+            ExperimentalFlags.enableBenchmark = true
+            engine.initialize()
+        }
         catch (error: Throwable) {
             runCatching { engine.close() }
             throw error
         }
+        finally { ExperimentalFlags.enableBenchmark = false }
     }
 
     override suspend fun complete(prompt: String): String = engine.createConversation().use { conversation ->
@@ -46,6 +58,29 @@ private class GemmaChoiceModel(path: File) : ChoiceModel {
     }
 
     override fun close() { engine.close() }
+
+    override suspend fun evaluate(prompt: String): Rq1Generation {
+        val config = ConversationConfig(samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
+            maxOutputToken = 256, thinkingConfig = ThinkingConfig(enableThinking = false))
+        return engine.createConversation(config).use { conversation ->
+            val started = SystemClock.elapsedRealtimeNanos()
+            var firstFragmentMs: Double? = null
+            val answer = StringBuilder()
+            conversation.sendMessageAsync(prompt).collect { message ->
+                val fragment = message.toString()
+                if (fragment.isNotEmpty() && firstFragmentMs == null)
+                    firstFragmentMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
+                check(answer.length + fragment.length <= 16_384) { "模型輸出超出評估上限" }
+                answer.append(fragment)
+            }
+            val durationMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
+            val metrics = runCatching { conversation.getBenchmarkInfo() }.getOrNull()
+            Rq1Generation(answer.toString(), durationMs, firstFragmentMs,
+                metrics?.timeToFirstTokenInSecond?.takeIf { it.isFinite() && it > 0 }?.times(1000),
+                metrics?.lastDecodeTokenCount?.takeIf { it > 0 },
+                metrics?.lastDecodeTokensPerSecond?.takeIf { it.isFinite() && it > 0 })
+        }
+    }
 }
 
 private class LlamaChoiceModel(private val engine: LlamaCppEngine) : ChoiceModel {
@@ -103,6 +138,24 @@ internal class ChoiceModelCoordinator(
             } catch (_: OutOfMemoryError) {
                 release()
                 null
+            }
+        }
+    }
+
+    suspend fun <T> evaluateBatch(work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T = withContext(Dispatchers.IO) {
+        lock.withLock {
+            require(selected == ChoiceModelKind.E2B) { "RQ1 主試驗請先選擇 Gemma 4 E2B" }
+            // Start with a fresh engine so every batch has an explicit model-load measurement.
+            release()
+            val started = SystemClock.elapsedRealtimeNanos()
+            try {
+                active = open(selected)
+                val model = checkNotNull(active) { "模型尚未完整下載，或裝置記憶體不足" }
+                loaded = selected
+                val loadMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
+                work(selected, model, loadMs)
+            } finally {
+                release()
             }
         }
     }
@@ -205,6 +258,9 @@ internal class ChoiceModelServices private constructor(private val context: Cont
         coordinator.select(kind)
         preferences.edit().putString("selected", kind.name).apply()
     }
+
+    suspend fun <T> evaluateBatch(work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T =
+        coordinator.evaluateBatch(work)
 
     companion object {
         @Volatile private var instance: ChoiceModelServices? = null

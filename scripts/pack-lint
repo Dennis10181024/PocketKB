@@ -16,6 +16,9 @@ const items = ['房門', '門縫', '電梯', '樓梯', '窗台', '玻璃', '桌�
   '出口', '手機', '總開關', '電箱', '地下室', '蠟燭', '手電筒', '發電機', '冰箱', '里長', '廣播', '毛巾', '水位'];
 const clean = text => text.replace(/[\s\p{P}]/gu, '');
 const requiredVectors = ['all-correct', 'reckless', 'fatal', 'retry'];
+const sensory = /響|聲|聽|氣味|焦味|聞|冷|熱|燙|溫|光|影|滑|觸|刺|濕|灰|顫|緊|抖/u;
+const tones = ['中立', '果斷', '僥倖'];
+const emptyAction = /拿起.{0,4}做準備|做點什麼|採取措施|準備應對/u;
 
 function promptReview(row) {
   const found = items.filter(term => row.prompt.includes(term));
@@ -32,6 +35,7 @@ function promptReview(row) {
 
 function auditChoices(pack, rows) {
   const errors = [], reviews = [];
+  const immersive = pack.catalog.hazards.some(hazard => hazard.downhill);
   for (const row of rows) {
     const prefix = row.id + '｜';
     const options = row.options;
@@ -50,28 +54,53 @@ function auditChoices(pack, rows) {
       if (!/^我/u.test(item.text)) errors.push(prefix + item.id + ' 未用第一人稱。');
       if (item.negative) errors.push(prefix + item.id + ' 含自我否定用語。');
       if (item.class === 'partial' && !item.missingStep) errors.push(prefix + item.id + ' 缺回顧要補上的步驟。');
+      if (immersive && !tones.includes(item.tone)) errors.push(prefix + item.id + ' 缺語氣註記。');
+      if (immersive && emptyAction.test(item.text)) errors.push(prefix + item.id + ' 動作過於空泛。');
     }
+    if (immersive && !options.some(option => option.class !== 'correct' && option.tone === tones[1]))
+      errors.push(prefix + '至少要有一個果斷語氣的干擾選項。');
     const cue = promptReview(row);
     if (cue.explicit || cue.duplicated) errors.push(prefix + '題幹直接交代了答案或做法。');
     const keys = cue.found.length ? cue.found.join('、') : '未比對到詞表內物品';
     const unique = cue.exclusive.length ? '；人工核對是否提示：' + cue.exclusive.join('、') : '';
     reviews.push(prefix + '字差 ' + row.spread + '／實字差 ' + row.significantSpread +
-      '；題幹物品 ' + keys + '；干擾選項 ' + (options.length - 1) + ' 個' + unique);
+      '；題幹物品 ' + keys + '；干擾選項 ' + (options.length - 1) + ' 個' + unique +
+      (immersive ? '；動作數及語氣 ' + options.map(option => option.actions + '/' + option.tone).join('、') : ''));
   }
   const amounts = {};
   for (const flag of ['lengthBias', 'significantBias', 'actionBias', 'shortestBias', 'shortestSignificantBias']) {
     amounts[flag] = rows.filter(row => row[flag]).length;
   }
-  if (['draft', 'pending_review'].includes(pack.meta.status)) {
+  if (immersive) amounts.fewestActionBias = rows.filter(row => row.fewestActionBias).length;
+  if (['draft', 'pending_review', 'practice_review'].includes(pack.meta.status)) {
     for (const metric of Object.keys(amounts)) {
       if (amounts[metric] / rows.length > 0.35) errors.push(pack.meta.id + '｜' + describe[metric] + ' 超過 35%。');
     }
   }
-  return { errors, reviews, amounts };
+  const average = options => options.reduce((sum, item) => sum + item.actions, 0) / options.length;
+  const allOptions = rows.flatMap(row => row.options);
+  const actionMeanGap = Math.abs(average(allOptions.filter(option => option.class === 'correct')) -
+    average(allOptions.filter(option => option.class !== 'correct')));
+  if (immersive) {
+    if (actionMeanGap > .5) errors.push(pack.meta.id + '｜正誤平均動作差超過 0.5。');
+    for (const [id, lines] of Object.entries(pack.presentation.narration)) {
+      const opening = id === pack.initial.openingNarration;
+      const [min, max] = opening ? [100, 150] : [40, 70];
+      for (const [index, line] of lines.entries()) {
+        const count = [...clean(line)].length;
+        const sentences = line.split(/[。！？]+(?![」』])/u).filter(part => clean(part).length).length;
+        if (count < min || count > max || !sensory.test(line) || (!opening && (sentences < 2 || sentences > 3))) {
+          errors.push(id + ' #' + (index + 1) + '｜旁白 ' + count + ' 字、' + sentences + ' 句，或缺感官用詞。');
+        }
+      }
+    }
+  }
+  return { errors, reviews, amounts, actionMeanGap };
 }
 
 const describe = { lengthBias: '最長為正確', significantBias: '實字最多為正確',
-  actionBias: '可見動作最多為正確', shortestBias: '最短為正確', shortestSignificantBias: '實字最少為正確' };
+  actionBias: '可見動作最多為正確', fewestActionBias: '可見動作最少為正確',
+  shortestBias: '最短為正確', shortestSignificantBias: '實字最少為正確' };
 
 function choices(sequence, engine, session) {
   let view = engine.snapshot(session);

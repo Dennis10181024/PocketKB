@@ -32,18 +32,18 @@ const plausibleAlternatives={
 function optionAudit(packs){
   return packs.flatMap(pack=>pack.decisions.map(decision=>{
     const options=decision.options.map(option=>{
-      const annotation=authored[option.id];
+      const annotation=authored[pack.meta.id+':'+option.id]??authored[option.id];
       if(annotation?.text!==option.text||!Number.isInteger(annotation.visibleActions)||annotation.visibleActions<1)
         throw Error('Recheck visible action annotation for '+option.id);
       return {...option,length:length(option.text),significant:significant(option.text),actions:annotation.visibleActions,
-        negative:negative.test(option.text)};
+        tone:annotation.tone,negative:negative.test(option.text)};
     });
     const bestOf=metric=>options.some(option=>option.class==='correct'&&option[metric]===Math.max(...options.map(o=>o[metric])));
     const shortest=metric=>options.some(option=>option.class==='correct'&&option[metric]===Math.min(...options.map(o=>o[metric])));
     const spread=metric=>Math.max(...options.map(o=>o[metric]))-Math.min(...options.map(o=>o[metric]));
     return {packId:pack.meta.id,id:decision.id,prompt:decision.prompt,options,lengthBias:bestOf('length'),
       significantBias:bestOf('significant'),actionBias:bestOf('actions'),spread:spread('length'),significantSpread:spread('significant'),
-      shortestBias:shortest('length'),shortestSignificantBias:shortest('significant')};
+      fewestActionBias:shortest('actions'),shortestBias:shortest('length'),shortestSignificantBias:shortest('significant')};
   }));
 }
 

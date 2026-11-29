@@ -7,6 +7,7 @@ import kotlin.random.Random
 internal data class ChoiceInput(
     val decisionId: String, val optionId: String, val inputId: String, val revision: Int,
     val responseTimeMs: Int? = null, val observationTimeMs: Int = 0, val backgroundTimeMs: Int = 0,
+    val bufferEndedAtMs: Long? = null,
 )
 
 internal class ChoiceRuntime(
@@ -23,6 +24,9 @@ internal class ChoiceRuntime(
     private val actions = listOf("principle", "hazard", "channel").associateWith { kind ->
         catalog.rows(kind + "s").associateBy { it.text("id") }
     }
+    private val downhillNodes = catalog.rows("hazards").flatMap {
+        it["downhill"]?.obj()?.get("decisions")?.list().orEmpty()
+    }.toSet()
     private val severity = mapOf("NONE" to 0, "MILD" to 1, "MODERATE" to 2, "SEVERE" to 3)
     private val grades = mapOf("NONE" to "無傷", "MILD" to "輕傷", "MODERATE" to "中度傷勢・需送醫", "SEVERE" to "重傷・需住院")
     private val labels = mapOf("SAFE_RESCUE" to "安全待救獲救", "DELAYED_RESCUE" to "延誤後獲救",
@@ -226,6 +230,12 @@ internal class ChoiceRuntime(
                 turn.next = state.number("clock")
                 turn.hazards.add(fatal.text("id"))
                 impact(fatal.text("id"), rule, chosen(rule), fatal = true)
+                val downhill = rule["downhill"]?.obj()
+                if (downhill != null) {
+                    state["downhill"] = mapOf("hazardId" to fatal.text("id"), "index" to 0, "mitigated" to true)
+                    state["decisionId"] = downhill.getValue("decisions").list().first()
+                    return
+                }
                 val ending = endings.getValue(rule.text("fatalEndingId"))
                 require(ctx.matches(ending.condition()))
                 end(ending, fatal.text("id"))
@@ -270,6 +280,19 @@ internal class ChoiceRuntime(
                 }
             }
             actionLines += lines.filter { line -> impacts.none { it["outcome"] == line } }
+            state["downhill"]?.obj()?.let { progress ->
+                val hazardId = progress.text("hazardId")
+                val hazard = actions.getValue("hazard").getValue(hazardId)
+                val route = hazard.getValue("downhill").obj()
+                val steps = route.getValue("decisions").list()
+                val index = progress.number("index") + 1
+                val mitigated = progress.flag("mitigated") && applied && option["safety"] == "safe"
+                state["downhill"] = progress + mapOf("index" to index, "mitigated" to mitigated)
+                state["clock"] = turn.next
+                if (index < steps.size) state["decisionId"] = steps[index]
+                else end(endings.getValue(if (mitigated) route.text("mitigatedEndingId") else hazard.text("fatalEndingId")), hazardId)
+                return
+            }
             phase("afterActions")
             state["clock"] = turn.next
             for (rule in rules.rows("consequences")) {
@@ -304,7 +327,7 @@ internal class ChoiceRuntime(
             }
             endings.values.firstOrNull { it["phase"] == "afterBeats" && ctx.matches(it.condition()) }?.let { end(it); return }
             check(state.number("clock") < rules.getValue("limits").obj().number("maxTurns"))
-            val next = pending?.let(decisions::getValue) ?: ctx.pick(rules.rows("decisions")) ?: error("No decision")
+            val next = pending?.let(decisions::getValue) ?: ctx.pick(rules.rows("decisions").filter { it["id"] !in downhillNodes }) ?: error("No decision")
             require(ctx.matches(next.condition()))
             state["decisionId"] = next["id"]
         }
@@ -357,12 +380,22 @@ internal class ChoiceRuntime(
     private fun inspect(session: Session, kind: String): String {
         val state = session.data.getValue("state").obj()
         check(state["ending"] == null)
+        if (state["downhill"] != null) return session.data.getValue("lines").list().last() as String
         val projection = Context(state).pick(presentation.rows(kind)) ?: error("Missing default")
         return narration(projection.text("narration"))
     }
     fun observe(session: Session) = inspect(session, "look")
     fun ask(session: Session) = inspect(session, "askCompanion")
     fun records(session: Session) = session.data.getValue("log").deepCopy().list().map { it.obj() }
+
+    fun recordTransfer(session: Session, locationId: String, optionId: String, safe: Boolean) {
+        val data = session.data
+        require(data.getValue("state").obj()["ending"] != null)
+        data.append("log", mapOf("eventType" to "transfer", "sessionId" to session.id, "scenarioId" to pack.id,
+            "packVersion" to pack.meta["version"], "packDigest" to pack.digest, "evaluatorVersion" to 1,
+            "inputSource" to "choice", "attempt" to data["attempt"], "revision" to data["revision"],
+            "locationId" to locationId, "optionId" to optionId, "safety" to if (safe) "safe" else "unsafe"))
+    }
 
     fun submitChoice(session: Session, input: ChoiceInput): PackObject {
         require(input.inputId.isNotBlank() && (input.responseTimeMs ?: 0) >= 0)
@@ -392,6 +425,7 @@ internal class ChoiceRuntime(
         data.append("history", row + ("before" to before))
         data.append("log", row + mapOf("packDigest" to pack.digest, "evaluatorVersion" to 1, "requestId" to input.inputId,
             "observationTimeMs" to input.observationTimeMs, "backgroundTimeMs" to input.backgroundTimeMs,
+            "bufferEndedAtMs" to input.bufferEndedAtMs,
             "fallback" to null, "retryFrom" to data["retryFrom"], "events" to state.rows("events").drop(before.rows("events").size)))
         data["state"] = state
         data["lines"] = settled.lines.ifEmpty { listOf(narration(Context(state, settled.turn).pick(presentation.rows("idle"))!!.text("narration"))) }
@@ -430,6 +464,7 @@ internal class ChoiceRuntime(
         val ctx = Context(state)
         val history = data.rows("history")
         val point = point(history)
+        val clean = downhillNodes.isNotEmpty() && history.all { it["optionClass"] == "correct" }
         val pointImpact = point?.rows("impacts")?.filter { it.flag("direct") }?.sortedWith(impactOrder)?.firstOrNull()
         val steps = history.flatMap { it.rows("impacts") }
         val injuries = state.rows("injuries").map {
@@ -490,12 +525,35 @@ internal class ChoiceRuntime(
             delays.firstOrNull()?.let { "最早因"+it+"造成延誤" }, worst?.text("label")?.let { "過程中出現"+it })
         val sourceIds = (dangers+improvements+good).flatMap { it.getValue("sourceIds").list() } +
             ((pointImpact?.get("sourceIds") ?: point?.get("sourceIds")) as? List<*>).orEmpty()
+        val timeline = if (history.size <= 5) history.toMutableList() else (history.take(2) + history.takeLast(3)).toMutableList()
+        if (history.size > 5 && point != null && !clean && point["decisionId"] !in downhillNodes && point !in timeline) {
+            timeline[2] = point
+            timeline.sortBy { history.indexOf(it) }
+        }
+        val companion = rules.getValue("review").obj()["companion"]?.obj()
+        val copingDecision = companion?.let { cue -> decisions.values.firstOrNull { row ->
+            row["id"] !in downhillNodes && row.rows("options").first { it["class"] == "correct" }.rows("steps")
+                .any { it["id"] == cue["principleId"] }
+        } }
+        val immersive = if (downhillNodes.isEmpty()) emptyMap() else mapOf(
+            "bestJudgment" to if (clean) good.firstOrNull() else null,
+            "companion" to companion?.takeIf { history.any { row -> row["decisionId"] == copingDecision?.get("id") } }
+                ?.let { it[if (it.text("principleId") in state.getValue("met").obj()) "safe" else "unsafe"] },
+            "copingWhy" to companion?.takeIf { history.any { row -> row["decisionId"] == copingDecision?.get("id") } }?.let {
+                actions.getValue("principle").getValue(it.text("principleId")).getValue("review").obj()["why"]
+            },
+            "timeline" to timeline.map { row -> mapOf("action" to row["text"],
+                "safe" to decisions.getValue(row.text("decisionId")).rows("options").first { it["class"] == "correct" }["text"],
+                "outcome" to (row.rows("impacts").firstOrNull { it.flag("direct") }?.get("outcome")
+                    ?: row.getValue("actionLines").list().firstOrNull() ?: "")) } +
+                mapOf("action" to type, "safe" to "安全路徑會先避開造成受困或延誤的選擇。", "outcome" to ""),
+            "downhillGood" to history.filter { it["decisionId"] in downhillNodes && it["optionClass"] == "correct" }.map { it["text"] })
         return mapOf("attempt" to data["attempt"], "type" to type, "injury" to grade, "injuries" to injuries, "delays" to delays,
             "result" to result, "summary" to if (parts.isNotEmpty()) parts.joinToString("，").removeSuffix("。")+"。" else summary ?: "本場未記錄傷勢或延誤。",
             "good" to good, "improvements" to improvements, "encountered" to history.map { it["decisionId"] }.distinct(), "dangers" to dangers,
-            "turning" to turning, "sources" to sourceIds.distinct().map { sources.getValue(it as String) },
+            "turning" to if (clean) null else turning, "sources" to sourceIds.distinct().map { sources.getValue(it as String) },
             "reflection" to (point?.text("decisionId")?.let { decisions[it]?.get("reflectionPrompt") }
-                ?: rules.getValue("review").obj()["reflectionPrompt"]), "canRetry" to (point != null))
+                ?: rules.getValue("review").obj()["reflectionPrompt"]), "canRetry" to (point != null)) + immersive
     }
 
     fun retry(session: Session): PackObject {

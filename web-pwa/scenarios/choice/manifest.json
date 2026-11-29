@@ -5,27 +5,29 @@
       "id": "drill_fire_dorm",
       "title": "宿舍火災",
       "file": "fire-dorm.json",
-      "sha256": "00acd14fdbfbd74a2d79c6a7de63226e70dcf2ecf8df0f79e552b6a4bf5e6f05"
+      "sha256": "c8dd9425b24a47e6121d7eb80fbbb7c8556527cea81b0f801ee2ad518c37a61a",
+      "status": "pending_review"
     },
     {
       "id": "earthquake_school",
       "title": "學校地震",
       "file": "earthquake-school.json",
-      "sha256": "f27ebe7919da90b32937a1ef127bf15ea51e7f87e1c842816852ac1f011c6a36"
+      "sha256": "6d47fbc2317d9e411bd621ed433a41b5bd0584903f1cb480ae26b21e2d9cd3f9",
+      "status": "pending_review"
     },
     {
       "id": "metro_attack_draft",
       "title": "板南線車廂的突發騷動",
       "file": "metro-attack-draft.json",
-      "sha256": "eae63343141e4f79659c483f03ded57112ea19fa407b69aac1a9cd5e133a07c5",
-      "status": "draft",
+      "sha256": "5927e4134f95904591b3d89e46b29f78e25070bdb91cfd5094c8dfda222dc22c",
+      "status": "practice_review",
       "contentNotice": "這一場包含突發攻擊、人群恐慌與非血腥受傷描述。可跳過，或隨時停止。"
     },
     {
       "id": "flood_low_home_draft",
       "title": "低窪住家的水聲",
       "file": "flood-low-home-draft.json",
-      "sha256": "d5b2a19db7cd624268df28f22759f7e9894137d93e254427952acb872a08b819",
+      "sha256": "121b229f8a15e49847ed3204903837b5ba3b739b1855b7482c091df9020ddbcc",
       "status": "pending_review",
       "contentNotice": "本情境為待審查版本，包含積淹水、受困及非血腥的受傷結果。"
     },
@@ -64,8 +66,8 @@
       "id": "earthquake_fire_draft",
       "title": "震後樓道裡的焦味",
       "file": "earthquake-fire-draft.json",
-      "sha256": "b4733b61c321d198e17c9772f248bd069d6e3f7bac59cd77922f26d7d27f1423",
-      "status": "draft",
+      "sha256": "1eec1211be94ea94af5edd008bd105fafa8947b87d9b65fb0a7707c2b43ff13c",
+      "status": "practice_review",
       "contentNotice": "這一場包含地震、火警、受困與非血腥受傷描述，可跳過或停止。"
     }
   ]

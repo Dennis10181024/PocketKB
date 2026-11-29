@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "file": "fire-dorm.json",
-      "packSha256": "00acd14fdbfbd74a2d79c6a7de63226e70dcf2ecf8df0f79e552b6a4bf5e6f05",
+      "packSha256": "c8dd9425b24a47e6121d7eb80fbbb7c8556527cea81b0f801ee2ad518c37a61a",
       "cases": [
         {
           "id": "all-correct",
@@ -74,10 +74,12 @@
         {
           "id": "fatal",
           "choices": [
-            "elevator"
+            "elevator",
+            "elevator_d1_risk",
+            "elevator_d2_risk"
           ],
           "expected": {
-            "clock": 0,
+            "clock": 2,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -93,7 +95,9 @@
             "help_roommate",
             "full_call",
             "seal_gap",
-            "jump_out"
+            "jump_out",
+            "jump_d1_risk",
+            "jump_d2_risk"
           ],
           "retry": {
             "decisionId": "window",
@@ -147,12 +151,30 @@
             "close_warn",
             "help_roommate"
           ]
+        },
+        {
+          "id": "downhill-assisted",
+          "choices": [
+            "elevator",
+            "elevator_d1_ok",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 0,
+              "heat": 0
+            },
+            "endingId": "elevator_assisted"
+          }
         }
       ]
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "f27ebe7919da90b32937a1ef127bf15ea51e7f87e1c842816852ac1f011c6a36",
+      "packSha256": "6d47fbc2317d9e411bd621ed433a41b5bd0584903f1cb480ae26b21e2d9cd3f9",
       "cases": [
         {
           "id": "all-correct",
@@ -222,10 +244,12 @@
             "take_cover",
             "reassure_peer",
             "cover_aftershock",
-            "take_elevator"
+            "take_elevator",
+            "elevator_d1_risk",
+            "elevator_d2_risk"
           ],
           "expected": {
-            "clock": 3,
+            "clock": 5,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -240,7 +264,9 @@
             "take_cover",
             "reassure_peer",
             "cover_aftershock",
-            "take_elevator"
+            "take_elevator",
+            "elevator_d1_risk",
+            "elevator_d2_risk"
           ],
           "retry": {
             "decisionId": "stairs",
@@ -299,12 +325,33 @@
             "take_cover",
             "reassure_peer"
           ]
+        },
+        {
+          "id": "downhill-assisted",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "take_elevator",
+            "elevator_d1_ok",
+            "elevator_d2_ok"
+          ],
+          "expected": {
+            "clock": 5,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "elevator_assisted"
+          }
         }
       ]
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "eae63343141e4f79659c483f03ded57112ea19fa407b69aac1a9cd5e133a07c5",
+      "packSha256": "5927e4134f95904591b3d89e46b29f78e25070bdb91cfd5094c8dfda222dc22c",
       "cases": [
         {
           "id": "all-correct",
@@ -351,10 +398,12 @@
         {
           "id": "fatal",
           "choices": [
-            "metro_distance_risk"
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_risk",
+            "metro_distance_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 0,
+            "clock": 2,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -368,10 +417,12 @@
           "choices": [
             "metro_distance_ok",
             "metro_intercom_ok",
-            "metro_doors_risk"
+            "metro_doors_risk",
+            "metro_doors_act_risk_d1_risk",
+            "metro_doors_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 2,
+            "clock": 4,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -383,7 +434,9 @@
         {
           "id": "retry",
           "choices": [
-            "metro_distance_risk"
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_risk",
+            "metro_distance_act_risk_d2_risk"
           ],
           "retry": {
             "decisionId": "metro_distance",
@@ -400,12 +453,30 @@
             "metro_report_ok"
           ],
           "sameAs": "all-correct"
+        },
+        {
+          "id": "downhill-assisted",
+          "choices": [
+            "metro_distance_risk",
+            "metro_distance_act_risk_d1_ok",
+            "metro_distance_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 2,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "metro_distance_act_risk_assisted"
+          }
         }
       ]
     },
     {
       "file": "flood-low-home-draft.json",
-      "packSha256": "d5b2a19db7cd624268df28f22759f7e9894137d93e254427952acb872a08b819",
+      "packSha256": "121b229f8a15e49847ed3204903837b5ba3b739b1855b7482c091df9020ddbcc",
       "cases": [
         {
           "id": "all-correct",
@@ -476,10 +547,12 @@
           "id": "fatal",
           "choices": [
             "flood_power_myth",
-            "flood_wet_panel_risk"
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_risk",
+            "flood_wet_panel_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 1,
+            "clock": 3,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -494,10 +567,12 @@
           "choices": [
             "flood_power_ok",
             "flood_wet_panel_ok",
-            "flood_basement_risk"
+            "flood_basement_risk",
+            "flood_basement_act_risk_d1_risk",
+            "flood_basement_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 2,
+            "clock": 4,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -513,10 +588,12 @@
             "flood_power_ok",
             "flood_wet_panel_ok",
             "flood_basement_ok",
-            "flood_road_risk"
+            "flood_road_risk",
+            "flood_road_act_risk_d1_risk",
+            "flood_road_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 3,
+            "clock": 5,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -532,7 +609,9 @@
             "flood_power_ok",
             "flood_wet_panel_ok",
             "flood_basement_ok",
-            "flood_road_risk"
+            "flood_road_risk",
+            "flood_road_act_risk_d1_risk",
+            "flood_road_act_risk_d2_risk"
           ],
           "retry": {
             "decisionId": "flood_road",
@@ -636,6 +715,25 @@
             },
             "injuries": [],
             "endingId": "recovery_check_delay"
+          }
+        },
+        {
+          "id": "downhill-assisted",
+          "choices": [
+            "flood_power_myth",
+            "flood_wet_panel_risk",
+            "flood_wet_panel_act_risk_d1_ok",
+            "flood_wet_panel_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "endingId": "flood_wet_panel_act_risk_assisted"
           }
         }
       ]
@@ -1064,7 +1162,7 @@
     },
     {
       "file": "earthquake-fire-draft.json",
-      "packSha256": "b4733b61c321d198e17c9772f248bd069d6e3f7bac59cd77922f26d7d27f1423",
+      "packSha256": "1eec1211be94ea94af5edd008bd105fafa8947b87d9b65fb0a7707c2b43ff13c",
       "cases": [
         {
           "id": "all-correct",
@@ -1115,10 +1213,12 @@
             "quakefire_assess_ok",
             "quakefire_gas_ok",
             "quakefire_route_ok",
-            "quakefire_smoke_risk"
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_risk",
+            "quakefire_smoke_act_risk_d2_risk"
           ],
           "expected": {
-            "clock": 4,
+            "clock": 6,
             "ending": "CRITICAL_FAILURE",
             "injury": "NOT_ASSESSED",
             "exposure": {
@@ -1134,7 +1234,9 @@
             "quakefire_assess_ok",
             "quakefire_gas_ok",
             "quakefire_route_ok",
-            "quakefire_smoke_risk"
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_risk",
+            "quakefire_smoke_act_risk_d2_risk"
           ],
           "retry": {
             "decisionId": "quakefire_smoke",
@@ -1147,6 +1249,28 @@
             "quakefire_call_ok"
           ],
           "sameAs": "all-correct"
+        },
+        {
+          "id": "downhill-assisted",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_risk",
+            "quakefire_smoke_act_risk_d1_ok",
+            "quakefire_smoke_act_risk_d2_ok"
+          ],
+          "expected": {
+            "clock": 6,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "quakefire_smoke_act_risk_assisted"
+          }
         }
       ]
     }

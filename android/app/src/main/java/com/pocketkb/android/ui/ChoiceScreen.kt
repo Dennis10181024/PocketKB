@@ -1,9 +1,15 @@
 package com.pocketkb.android.ui
 
+import android.content.Context
+import android.media.MediaPlayer
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
@@ -36,15 +43,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.pocketkb.android.ChoiceViewModel
 import com.pocketkb.android.ChoiceScreenState
+import com.pocketkb.android.ChoiceImmersiveSettings
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.core.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun ChoiceRoute(onLegacy: () -> Unit, modifier: Modifier = Modifier, model: ChoiceViewModel = viewModel()) {
+internal fun ChoiceRoute(onLegacy: () -> Unit, onKnowledge: (String, String) -> Unit = { _, _ -> },
+    modifier: Modifier = Modifier, model: ChoiceViewModel = viewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
     val baseTypography = MaterialTheme.typography
     val typography = remember(baseTypography, state.readingSize) {
@@ -53,13 +63,14 @@ internal fun ChoiceRoute(onLegacy: () -> Unit, modifier: Modifier = Modifier, mo
     val colors = if (state.highContrast) choiceHighContrast else MaterialTheme.colorScheme
     MaterialTheme(colorScheme = colors, typography = typography) {
         Surface(modifier = modifier.fillMaxSize().testTag("choice_read_canvas"), color = colors.background) {
-            ChoiceScreenContent(state, model, onLegacy)
+            ChoiceScreenContent(state, model, onLegacy, onKnowledge)
         }
     }
 }
 
 @Composable
-private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel, onLegacy: () -> Unit) {
+private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel, onLegacy: () -> Unit,
+    onKnowledge: (String, String) -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -68,21 +79,70 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var seeSettings by remember { mutableStateOf(false) }
     var readingSettings by rememberSaveable { mutableStateOf(false) }
     var showDrafts by rememberSaveable { mutableStateOf(false) }
+    var evaluation by rememberSaveable { mutableStateOf(false) }
+    var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }
     var question by rememberSaveable { mutableStateOf("") }
     val view = state.view
     val progress = view?.get("state")?.obj()
     val decision = view?.get("decision")?.obj()
     val review = state.review
+    val preferences = state.immersive
+    val hazard = view?.get("hazard") as? String
+    val revision = view?.get("revision") as? Int
+    val retryAvailable = !preferences.formal || (view?.number("attempt") ?: 1) <= preferences.retries
+    var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
+    var locationId by rememberSaveable(view?.get("sessionId"), revision) { mutableStateOf("") }
+    var transferAnswer by rememberSaveable(view?.get("sessionId"), revision) { mutableStateOf("") }
     val list = rememberLazyListState()
+    if (evaluation) {
+        Rq1Route(onClose = { evaluation = false })
+        return
+    }
     LaunchedEffect(view?.get("revision"), view?.get("sessionId"), state.preview) { list.scrollToItem(0) }
     DisposableEffect(lifecycle, model) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) model.background(false)
-            if (event == Lifecycle.Event.ON_STOP) model.background(true)
+            if (event == Lifecycle.Event.ON_START) { foreground = true; model.background(false) }
+            if (event == Lifecycle.Event.ON_STOP) { foreground = false; model.background(true) }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer); model.background(true) }
+    }
+    LaunchedEffect(revision, view?.get("sessionId"), foreground) {
+        if (decision != null && revision != null && foreground && !state.optionsVisible) {
+            delay(preferences.buffer * 1_000L)
+            model.reveal(revision)
+        }
+    }
+    val profile = when (hazard) {
+        "fire", "earthquake_fire" -> "fire"
+        "earthquake" -> "earthquake"
+        "flood" -> "flood"
+        "manmade" -> "metro"
+        else -> null
+    }
+    val track = profile?.let { "$it-${if ((progress?.number("clock") ?: 0) >= 3) 2 else 1}" }
+        ?.takeIf { foreground && decision != null && preferences.audio }
+    DisposableEffect(track) {
+        val player = if (track == null) null else MediaPlayer()
+        if (player != null) runCatching {
+            context.assets.openFd("choice-audio/$track.wav").use { source ->
+                player.setDataSource(source.fileDescriptor, source.startOffset, source.length)
+            }
+            player.isLooping = true
+            player.setVolume(.22f, .22f)
+            player.setOnPreparedListener { it.start() }
+            player.prepareAsync()
+        }
+        onDispose { player?.release() }
+    }
+    LaunchedEffect(revision, view?.get("sessionId")) {
+        val animations = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        if (foreground && preferences.haptic && state.reducedCue && animations > 0f) {
+            @Suppress("DEPRECATION")
+            val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            vibrator?.vibrate(VibrationEffect.createOneShot(95, VibrationEffect.DEFAULT_AMPLITUDE))
+        }
     }
     BackHandler(view != null || state.preview != null) {
         if (!state.busy) {
@@ -137,8 +197,33 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     Text(review.text("summary"))
                 }
                 item {
+                    val timeline = review.rows("timeline")
+                    if (timeline.isNotEmpty()) {
+                        SectionTitle("你的路徑與安全路徑")
+                        for ((index, step) in timeline.withIndex()) {
+                            Text("${index+1}　我的選擇｜"+step.text("action"))
+                            step.text("outcome").takeIf(String::isNotBlank)?.let { Text(it) }
+                            Text("較安全的做法｜"+step.text("safe"), style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.padding(start = 18.dp, bottom = 10.dp))
+                        }
+                    }
+                    review["bestJudgment"]?.obj()?.let {
+                        SectionTitle("本場最關鍵的正確判斷")
+                        Text("「"+it.text("optionText")+"」"+it.text("why"))
+                    }
+                    (review["companion"] as? String)?.let { Text(it) }
+                    (review["copingWhy"] as? String)?.let {
+                        SectionTitle("和同伴一起穩住")
+                        Text(it)
+                    }
+                    val downhillGood = (review["downhillGood"] as? List<*>).orEmpty()
+                    if (downhillGood.isNotEmpty()) {
+                        SectionTitle("受困後做對的事")
+                        downhillGood.forEach { Text(it.toString()) }
+                    }
                     val groups = listOf("做對的決定" to "good", "下次可以補上的" to "improvements", "這次的危險選擇與後果" to "dangers")
                     for ((label, key) in groups) {
+                        if (key == "good" && timeline.isNotEmpty()) continue
                         val rows = review.rows(key)
                         if (rows.isEmpty()) continue
                         SectionTitle(label)
@@ -157,11 +242,23 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     review.rows("sources").forEach {
                         TextButton(onClick = { uriHandler.openUri(it.text("url")) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(it.text("title")) }
                     }
-                    SectionTitle("帶走一個思考題")
-                    Text(review.text("reflection"))
                 }
                 item {
-                    SectionTitle("問離線知識庫")
+                    if (!preferences.formal || preferences.knowledge) TextButton(onClick = {
+                        val keyword = when (hazard) {
+                            "fire" -> "濃煙"
+                            "earthquake" -> "掩護"
+                            "flood" -> "積水"
+                            "manmade" -> "捷運"
+                            else -> "疏散"
+                        }
+                        question = keyword
+                        if (state.model == ChoiceModelKind.OFF) onKnowledge(hazard.orEmpty(), keyword)
+                        else knowledgeOpen = !knowledgeOpen
+                    }, modifier = Modifier.heightIn(min = 48.dp)) { Text("在口袋知識庫查看／提問") }
+                    if (knowledgeOpen && (!preferences.formal || preferences.knowledge)) {
+                    SectionTitle("離線知識庫問答")
+                    TextButton(onClick = { onKnowledge(hazard.orEmpty(), question) }) { Text("查看知識庫搜尋結果") }
                     OutlinedTextField(value = question, onValueChange = { question = it.take(160) },
                         label = { Text("我想查找的問題") }, modifier = Modifier.fillMaxWidth(), maxLines = 3)
                     TextButton(onClick = { model.askKnowledge(question) }, enabled = question.isNotBlank() && !state.answerBusy,
@@ -171,7 +268,31 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         for (source in answer.sources) TextButton(onClick = { uriHandler.openUri(source.url) },
                             modifier = Modifier.heightIn(min = 48.dp)) { Text(source.agency+"｜"+source.title) }
                     }
-                    if (review.flag("canRetry")) Button(onClick = model::retry, enabled = !state.busy, modifier = Modifier.testTag("choice_retry").heightIn(min = 48.dp)) {
+                    }
+                    val transfer = state.transferQuiz
+                    if (transfer != null) {
+                        SectionTitle("換個場所再想一次")
+                        for (place in transfer.rows("locations")) {
+                            FilterChip(selected = place["id"] == locationId,
+                                onClick = { locationId = place.text("id"); transferAnswer = "" },
+                                label = { Text(place.text("label")) }, modifier = Modifier.heightIn(min = 48.dp))
+                        }
+                        if (locationId.isNotEmpty()) {
+                            Text(transfer.text("prompt"))
+                            for (option in transfer.rows("choices")) OutlinedButton(enabled = !state.busy && transferAnswer.isEmpty(),
+                                onClick = { model.transfer(locationId, option); transferAnswer = option.text("feedback") },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(option.text("text")) }
+                            if (transferAnswer.isNotEmpty()) Text(transferAnswer, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        }
+                    } else {
+                        SectionTitle("帶走一個思考題")
+                        Text(review.text("reflection"))
+                    }
+                    if (preferences.formal && retryAvailable && progress?.get("ending")?.obj()?.get("type") !in setOf("SAFE_RESCUE", "SELF_EVACUATION")) {
+                        Text("請從關鍵決定再試一次，練習走到安全結局。")
+                    }
+                    if (review.flag("canRetry") && retryAvailable) Button(onClick = { knowledgeOpen = false; model.retry() },
+                        enabled = !state.busy, modifier = Modifier.testTag("choice_retry").heightIn(min = 48.dp)) {
                         Text("從這個決定重來")
                     }
                     TextButton(onClick = { export.launch("pocketkb-choice.jsonl") }) { Text("匯出本場研究紀錄") }
@@ -181,14 +302,25 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             decision != null && progress != null -> {
                 item {
                     SectionTitle("現在發生什麼")
-                    (state.narration ?: view.getValue("lines").list()).forEach { Text(it.toString()) }
+                    val exposed = progress.getValue("exposure").obj().values.any { (it as? Int ?: 0) > 0 }
+                    val cue = if (state.highContrast || !exposed) Color.Transparent else when (profile) {
+                        "fire" -> Color.Gray.copy(alpha = .23f)
+                        "flood" -> Color(0xFF517C9C).copy(alpha = .24f)
+                        else -> Color.Black.copy(alpha = .08f)
+                    }
+                    Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, cue))).padding(bottom = 8.dp)) {
+                        view.getValue("lines").list().forEach { Text(it.toString()) }
+                    }
                     val status = view.getValue("status").list().take(2)
                     if (status.isNotEmpty()) Text("現場狀態｜"+status.joinToString("、"))
                     SectionTitle("我面臨什麼決定")
                     Text(decision.text("prompt"),
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_prompt"))
                 }
-                items(decision.rows("options"), key = { it.text("id") }) { option ->
+                if (!state.optionsVisible) item {
+                    TextButton(onClick = { model.reveal(view.number("revision")) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("我想好了") }
+                }
+                items(if (state.optionsVisible) decision.rows("options") else emptyList(), key = { it.text("id") }) { option ->
                     OutlinedButton(onClick = { model.choose(option.text("id"), view.number("revision")) }, enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice_"+option.text("id")),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
@@ -203,6 +335,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     state.observation?.let {
                         Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_inspection"))
                     }
+                    TextButton(onClick = { model.setImmersive(preferences.copy(audio = !preferences.audio)) },
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text(if (preferences.audio) "靜音" else "開啟環境音") }
                     TextButton(onClick = { exit = true }, enabled = !state.busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("停止演練") }
                 }
             }
@@ -213,16 +347,22 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 Text("點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
                 Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
-                    Text(if (state.preview?.get("status") == "draft") "跳過此情境" else "回到情境清單")
+                    Text(if (state.preview?.get("status") == "draft" || state.preview?.get("contentNotice") != null) "跳過此情境" else "回到情境清單")
                 }
             }
             else -> {
-                items(state.packs.filter { showDrafts || it["status"] != "draft" }, key = { it.text("id") }) { pack ->
+                val packs = state.packs.filterNot { it["status"] in setOf("practice_review", "draft") }
+                val extras = if (preferences.formal) emptyList() else state.packs.filter { it["status"] == "practice_review" }
+                val drafts = if (showDrafts && !preferences.formal) state.packs.filter { it["status"] == "draft" } else emptyList()
+                items(packs + extras + drafts, key = { it.text("id") }) { pack ->
+                    if (pack == extras.firstOrNull()) SectionTitle("自主練習")
+                    if (pack == drafts.firstOrNull()) SectionTitle("草稿情境")
                     OutlinedButton(onClick = { model.preview(pack) }, enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice_pack_"+pack.text("id"))) {
                         val prefix = when (pack["status"]) {
                             "draft" -> "草稿・"
                             "pending_review" -> "待審查・"
+                            "practice_review" -> "待專家審查・"
                             else -> ""
                         }
                         Text(prefix + pack.text("title"))
@@ -245,10 +385,36 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         if (state.model == ChoiceModelKind.LLAMA) TextButton(onClick = { import.launch(arrayOf("application/octet-stream", "*/*")) },
                             enabled = !state.modelBusy) { Text("匯入 GGUF") }
                         if (state.modelStatus.isNotBlank()) Text(state.modelStatus)
+                        var developer by rememberSaveable { mutableStateOf(false) }
+                        TextButton(onClick = { developer = !developer }) { Text("開發者設定") }
+                        if (developer) TextButton(onClick = { evaluation = true }) { Text("RQ1 評估模式") }
+                        ImmersiveSettings(preferences, model::setImmersive)
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ImmersiveSettings(value: ChoiceImmersiveSettings, onChange: (ChoiceImmersiveSettings) -> Unit) {
+    val toggles = listOf(
+        "播放環境音" to (value.audio to value.copy(audio = !value.audio)),
+        "觸覺提示" to (value.haptic to value.copy(haptic = !value.haptic)),
+        "正式實驗模式" to (value.formal to value.copy(formal = !value.formal)),
+        "正式實驗可開啟知識庫" to (value.knowledge to value.copy(knowledge = !value.knowledge)),
+    )
+    for ((label, setting) in toggles) FilterChip(selected = setting.first, onClick = { onChange(setting.second) },
+        label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))
+    SectionTitle("作答前緩衝（秒）")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (seconds in listOf(0, 3, 5, 8)) FilterChip(value.buffer == seconds, { onChange(value.copy(buffer = seconds)) },
+            { Text(seconds.toString()) }, modifier = Modifier.heightIn(min = 48.dp))
+    }
+    SectionTitle("正式實驗重來上限")
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (count in 1..3) FilterChip(value.retries == count, { onChange(value.copy(retries = count)) },
+            { Text(count.toString()) }, modifier = Modifier.heightIn(min = 48.dp))
     }
 }
 

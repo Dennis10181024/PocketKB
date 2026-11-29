@@ -22,15 +22,21 @@ async function main(){
       await page.locator('[data-choice-pack="'+id+'"]').click();
       await page.getByText('演練中可能出現受傷的結果，你可以隨時停止。',{exact:true}).waitFor();
       await page.locator('#choice-start').click();
+      await page.locator('#choice-reveal').click();
       await page.locator('.choice-option[data-choice-option]').first().waitFor();
     };
     const play=async(file,id)=>{
       const run=vectors.scenarios.find(row=>row.file===file).cases.find(row=>row.id===id);
-      for(const option of run.choices)await page.locator('[data-choice-option="'+option+'"]').click();
+      for(const option of run.choices){
+        const ready=page.locator('#choice-reveal');
+        if(await ready.count())await ready.click();
+        await page.locator('[data-choice-option="'+option+'"]').click();
+      }
     };
     await page.goto(base+'/');
     await page.locator('[data-choice-pack]').nth(1).waitFor();
-    assert.equal(await page.locator('[data-choice-pack]').count(),3);
+    assert.equal(await page.locator('[data-choice-pack]').count(),5);
+    assert.equal(await page.getByRole('heading',{name:'自主練習'}).count(),1);
     assert.match(await page.locator('[data-choice-pack="flood_low_home_draft"]').innerText(), /待審查/);
     assert.equal(await page.locator('a[href*="?scenario="]').count(),0);
     await page.getByText('演練設定',{exact:true}).click();
@@ -44,7 +50,7 @@ async function main(){
       await page.getByText(/包含突發攻擊/).waitFor();
       await page.getByRole('button',{name:'跳過此情境'}).click();
       await page.getByLabel('顯示草稿情境').uncheck();
-      assert.equal(await page.locator('[data-choice-pack]').count(),3);
+      assert.equal(await page.locator('[data-choice-pack]').count(),5);
     }
     await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>undefined));
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
@@ -73,12 +79,31 @@ async function main(){
     await play('fire-dorm.json','all-correct');
     assert.match(await page.locator('#choice-heading').innerText(),/獲救/);
     assert.match(await page.locator('.choice-grade').innerText(),/無傷/);
+    await page.getByRole('heading',{name:'本場最關鍵的正確判斷'}).waitFor();
+    assert.equal(await page.getByRole('heading',{name:'關鍵轉折',exact:true}).count(),0);
+    await page.locator('#choice-transfer').selectOption('rental');
+    await page.locator('[data-transfer-option="exit"]').click();
+    assert.match(await page.locator('[role="status"]').last().innerText(),/先判斷路線/);
+    await page.locator('#choice-kb').click();
+    assert.equal(await page.locator('#searchInput').inputValue(),'濃煙');
+    await page.getByRole('button',{name:'演練',exact:true}).click();
     await page.locator('#choice-reset').click();
     await open('earthquake_school');
     await play('earthquake-school.json','reckless');
     assert.match(await page.locator('.choice-grade').innerText(),/中度傷勢・需送醫/);
     for(const line of ['手臂擦傷','小腿撞傷','腳踝扭傷','小維｜手腕受傷'])
       assert.ok((await page.locator('.choice-drill').innerText()).includes(line));
+    await page.locator('#choice-reset').click();
+    await page.getByText('演練設定',{exact:true}).click();
+    await page.getByLabel('正式實驗模式',{exact:true}).check();
+    assert.equal(await page.locator('[data-choice-pack]').count(),3);
+    await open('drill_fire_dorm');
+    await play('fire-dorm.json','fatal');
+    assert.equal(await page.locator('#choice-kb').count(),0);
+    await page.getByText('請從關鍵決定再試一次，練習走到安全結局。').waitFor();
+    await page.locator('#choice-retry').click();
+    await play('fire-dorm.json','fatal');
+    assert.equal(await page.locator('#choice-retry').count(),0);
     assert.deepEqual(pageErrors,[]);
     assert.deepEqual(api,[]);
     console.log('PASS choice PWA: mobile widths, legacy toggle, offline cold reload, observe, ask, fatal, retry, rescue, injuries, no API');

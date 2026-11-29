@@ -6,6 +6,8 @@ plugins {
 }
 
 val syncScenarioAssets by tasks.registering(Sync::class) {
+    from("../../web-pwa/choice-audio") { into("choice-audio") }
+    from("../../scripts/rq1-eval") { include("dataset.json"); into("rq1") }
     from("../../web-pwa/scenarios") { exclude("choice/**") }
     from("../../web-pwa/scenarios/choice") {
         exclude("test-vectors.json", "parity-v1.json")

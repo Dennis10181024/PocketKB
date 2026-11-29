@@ -1,13 +1,16 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v9';
+const cacheName = prefix + 'v10-immersion';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [
   './play.html', './play.js', './play.webmanifest', './play-icon-192.png',
   './play-icon-512.png', './styles.css', './vendor/sha256.min.js',
-  './choice-pack.js', './choice-runtime.js', './choice-view.js', './play-study-log.js', packDirectory + 'schema-v1.json'
+  './choice-pack.js', './choice-runtime.js', './choice-view.js', './play-study-log.js',
+  packDirectory + 'schema-v1.json', packDirectory + 'transfer-v1.json',
+  ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
+    [1, 2].map(track => './choice-audio/' + profile + '-' + track + '.wav'))
 ];
 
 self.addEventListener('install', event => {

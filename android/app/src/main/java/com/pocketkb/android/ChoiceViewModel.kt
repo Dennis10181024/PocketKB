@@ -11,7 +11,6 @@ import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ChoiceModelServices
 import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
-import com.pocketkb.android.ai.NarrationDraft
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
 import com.pocketkb.android.data.DrillTurnEntity
@@ -35,8 +34,15 @@ internal data class ChoiceScreenState(
     val observation: String? = null, val error: String? = null,
     val model: ChoiceModelKind = ChoiceModelKind.E2B, val modelStatus: String = "",
     val modelBusy: Boolean = false, val answer: ChoiceKnowledgeAnswer? = null, val answerBusy: Boolean = false,
-    val narration: List<String>? = null,
     val readingSize: Int = 0, val highContrast: Boolean = false,
+    val immersive: ChoiceImmersiveSettings = ChoiceImmersiveSettings(),
+    val optionsVisible: Boolean = false, val reducedCue: Boolean = false,
+    val transferQuiz: PackObject? = null,
+)
+
+internal data class ChoiceImmersiveSettings(
+    val audio: Boolean = true, val haptic: Boolean = true, val buffer: Int = 3,
+    val formal: Boolean = false, val retries: Int = 1, val knowledge: Boolean = false,
 )
 
 internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
@@ -53,20 +59,27 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var inspectionStarted: Long? = null
     private var pausedTotal = 0L
     private val replies = ChoiceReplyGate()
-    private var narrationJob: Job? = null
     private var answerJob: Job? = null
+    private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
+    private var transfers: PackObject? = null
 
     init {
         execute(force = true) {
             mutableState.value = mutableState.value.copy(model = models.selected)
             val packs = withContext(Dispatchers.IO) {
+                transfers = runCatching { assets.open("packs/transfer-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }.getOrNull()
                 assets.open("packs/manifest.json").bufferedReader().use { parsePackJson(it.readText()).rows("packs") }
             }
             val (readingSize, highContrast) = withContext(Dispatchers.IO) {
                 readingPreferences.getInt("size", 0).coerceIn(0, 2) to readingPreferences.getBoolean("contrast", false)
             }
-            mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast)
+            val immersive = ChoiceImmersiveSettings(
+                readingPreferences.getBoolean("audio", true), readingPreferences.getBoolean("haptic", true),
+                readingPreferences.getInt("buffer", 3).coerceIn(0, 8), readingPreferences.getBoolean("formal", false),
+                readingPreferences.getInt("retries", 1).coerceIn(1, 3), readingPreferences.getBoolean("knowledge", false),
+            )
+            mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast, immersive = immersive)
             val saved = dao.choiceResume() ?: return@execute
             val entry = packs.firstOrNull { it["id"] == saved.scenarioId }
             if (entry != null) {
@@ -107,6 +120,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         readingPreferences.edit().putInt("size", size).putBoolean("contrast", contrast).apply()
         mutableState.update { it.copy(readingSize = size, highContrast = contrast) }
     }
+    fun setImmersive(value: ChoiceImmersiveSettings) {
+        readingPreferences.edit().putBoolean("audio", value.audio).putBoolean("haptic", value.haptic)
+            .putInt("buffer", value.buffer).putBoolean("formal", value.formal).putInt("retries", value.retries)
+            .putBoolean("knowledge", value.knowledge).apply()
+        mutableState.update { it.copy(immersive = value) }
+    }
     fun start() = execute {
         val entry = state.value.preview ?: return@execute
         val loaded = load(entry)
@@ -118,22 +137,24 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private fun display(engine: ChoiceRuntime, target: ChoiceRuntime.Session) {
         val view = engine.snapshot(target)
         val review = if (view["decision"] == null) engine.debrief(target) else null
+        val hazard = engine.pack.meta.text("hazard")
+        val quiz = transfers?.get("hazards")?.obj()?.get(hazard)?.obj()?.let { it + ("locations" to transfers?.get("locations")) }
+        val previous = engine.records(target).lastOrNull { it["optionId"] != null && it["eventType"] != "transfer" }
+        val decision = view["decision"]?.obj()
         runtime = engine
         session = target
-        mutableState.value = state.value.copy(title = engine.pack.title, view = view, review = review, preview = null, observation = null)
-        decisionStarted = SystemClock.elapsedRealtime()
-        pausedTotal = 0
-        if (pausedAt != null) pausedAt = decisionStarted
+        bufferEndedAtMs = null
+        mutableState.value = state.value.copy(title = engine.pack.title, view = view + ("hazard" to hazard), review = review, preview = null,
+            observation = null, optionsVisible = false, transferQuiz = quiz,
+            reducedCue = previous?.get("hazards")?.list().orEmpty().isNotEmpty() || decision?.get("id") in setOf("main", "aftershock"))
         inspectionStarted = null
         invalidateModelReplies()
-        if (review == null) narrate(engine, target, view)
     }
 
     private fun invalidateModelReplies() {
         replies.clear()
-        narrationJob?.cancel()
         answerJob?.cancel()
-        mutableState.value = state.value.copy(narration = null, answer = null, answerBusy = false)
+        mutableState.value = state.value.copy(answer = null, answerBusy = false)
     }
 
     private fun key(engine: ChoiceRuntime, target: ChoiceRuntime.Session, view: PackObject): ChoiceRequestKey {
@@ -143,20 +164,22 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         return ChoiceRequestKey(engine.pack.digest, target.id, view.number("attempt"), decision, occurrence, UUID.randomUUID().toString())
     }
 
-    private fun narrate(engine: ChoiceRuntime, target: ChoiceRuntime.Session, view: PackObject) {
-        val fixed = view.getValue("lines").list().map { it as String }
-        if (state.value.model == ChoiceModelKind.OFF || fixed.size !in 1..3) return
-        val choices = engine.pack.data.getValue("presentation").obj().getValue("narration").obj().values
-        val groups = fixed.map { line ->
-            choices.map { it.list().map { text -> text as String } }.filter { line in it }.singleOrNull() ?: listOf(line)
-        }
-        val events = engine.records(target).lastOrNull()?.rows("events")?.map { it.text("id") }.orEmpty()
-        val request = key(engine, target, view)
-        replies.expect(ChoiceReplyGate.Slot.NARRATION, request)
-        narrationJob = viewModelScope.launch {
-            val outcome = models.assistant.narrate(NarrationDraft(events, groups, fixed))
-            if (replies.accept(ChoiceReplyGate.Slot.NARRATION, request)) mutableState.value = state.value.copy(narration = outcome)
-        }
+    fun reveal(revision: Int) {
+        val view = state.value.view ?: return
+        if (view["decision"] == null || view["revision"] != revision || state.value.optionsVisible) return
+        decisionStarted = SystemClock.elapsedRealtime()
+        bufferEndedAtMs = System.currentTimeMillis()
+        pausedTotal = 0
+        if (pausedAt != null) pausedAt = decisionStarted
+        inspectionStarted = null
+        mutableState.update { it.copy(optionsVisible = true) }
+    }
+
+    fun transfer(locationId: String, option: PackObject) = execute {
+        val engine = runtime ?: return@execute
+        val target = session ?: return@execute
+        engine.recordTransfer(target, locationId, option.text("id"), option.flag("safe"))
+        persist(engine, target, record = true)
     }
 
     fun askKnowledge(question: String) {
@@ -261,12 +284,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         val current = session ?: return@execute
         val target = engine.restore(engine.save(current))
         val view = engine.snapshot(target)
-        if (view.number("revision") != revision) return@execute
+        if (view.number("revision") != revision || !state.value.optionsVisible) return@execute
         val decision = view.getValue("decision").obj()
         val now = SystemClock.elapsedRealtime()
         fun millis(value: Long) = value.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
         engine.submitChoice(target, ChoiceInput(decision.text("id"), optionId, "choice-$revision", revision,
-            millis(now-decisionStarted-pausedTotal), inspectionStarted?.let { millis(now-pausedTotal-it) } ?: 0, millis(pausedTotal)))
+            millis(now-decisionStarted-pausedTotal), inspectionStarted?.let { millis(now-pausedTotal-it) } ?: 0, millis(pausedTotal), bufferEndedAtMs))
         persist(engine, target, record = true)
         display(engine, target)
     }
@@ -274,6 +297,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     fun retry() = execute {
         val engine = runtime ?: return@execute
         val current = session ?: return@execute
+        val prefs = state.value.immersive
+        if (prefs.formal && engine.snapshot(current).number("attempt") - 1 >= prefs.retries) return@execute
         val target = engine.restore(engine.save(current))
         engine.retry(target)
         persist(engine, target, record = true)

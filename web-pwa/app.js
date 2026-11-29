@@ -200,7 +200,15 @@ state.saved = false;
 state.inputIntent = 'action';
 state.draft = '';
 const app = document.querySelector("#app");
-const choiceView = globalThis.location?.hash === '#legacy-drill' ? null : globalThis.PocketChoiceView?.create(() => render());
+const choiceView = globalThis.location?.hash === '#legacy-drill' ? null : globalThis.PocketChoiceView?.create(() => render(),
+  { study: globalThis.PocketPlayStudyLog, onKnowledge: (hazard, keyword) => {
+    if (!searchKnowledge(keyword).some(chunk => chunk.category.toLowerCase() === hazard)) return false;
+    state.tab = 'guide';
+    state.searchTerm = keyword;
+    render();
+    document.querySelector('#searchInput')?.focus();
+    return true;
+  } });
 
 function installFireSpec(spec) {
   fireSpec = spec;

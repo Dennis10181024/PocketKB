@@ -15,6 +15,8 @@
     const decisions=byId(pack.decisions);
     const endings=byId(pack.endings);
     const sources=byId(pack.meta.sources);
+    const downhillNodes=new Set(pack.catalog.hazards.flatMap(rule=>rule.downhill?.decisions||[]));
+    const hasDownhill=downhillNodes.size>0;
     const path=(step)=>step.kind+':'+step.id;
     const sessionLookup=new WeakMap();
     let sequence=0;
@@ -135,6 +137,11 @@
         turn.nextClock=state.clock;
         turn.hazards.push(fatal.id);
         impact(fatal.id,rule,selectedResult(rule),{fatal:true});
+        if(rule.downhill){
+          state.downhill={hazardId:fatal.id,index:0,mitigated:true};
+          state.decisionId=rule.downhill.decisions[0];
+          return projected();
+        }
         const fatalEnding=endings.get(rule.fatalEndingId);
         if(!matches(fatalEnding.when,ctx))throw new TypeError('Fatal ending guard is false');
         ending(fatalEnding,fatal.id);
@@ -182,6 +189,16 @@
       }
       const actionText=lines.filter(line=>!impacts.some(item=>item.outcome===line));
       actionLines.push(...actionText);
+      if(state.downhill){
+        const progress=state.downhill;
+        const rule=actions.hazard.get(progress.hazardId);
+        progress.index++;
+        progress.mitigated=progress.mitigated&&allStepsApplied&&option.safety==='safe';
+        state.clock=turn.nextClock;
+        if(progress.index<rule.downhill.decisions.length)state.decisionId=rule.downhill.decisions[progress.index];
+        else ending(endings.get(progress.mitigated?rule.downhill.mitigatedEndingId:rule.fatalEndingId),progress.hazardId);
+        return projected();
+      }
 
       function phase(name){
         let skip=false;
@@ -223,7 +240,7 @@
       const after=pack.endings.find(rule=>rule.phase==='afterBeats'&&matches(rule.when,ctx));
       if(after){ending(after);return projected();}
       if(state.clock>=pack.limits.maxTurns)throw new TypeError('Pack exceeded its turn limit');
-      const next=pending?decisions.get(pending):pick(pack.decisions,ctx);
+      const next=pending?decisions.get(pending):pick(pack.decisions.filter(row=>!downhillNodes.has(row.id)),ctx);
       if(!next||!matches(next.when,ctx))throw new TypeError('No reachable decision after '+decision.id);
       state.decisionId=next.id;
       return projected();
@@ -266,8 +283,9 @@
       return session;
     }
     function inspect(session,kind){
-      const {state}=current(session);
+      const {state,lines}=current(session);
       if(state.ending)throw new TypeError('Session ended');
+      if(state.downhill)return lines.at(-1);
       const row=pick(pack.presentation[kind],context(state));
       return pack.presentation.narration[row.narration][0];
     }
@@ -340,6 +358,7 @@
       const delays=[...new Set(history.filter(row=>row.safety==='unsafe').flatMap(row=>row.delays)
         .map(item=>item.reason))].slice(0,2);
       const point=turningPoint(history);
+      const clean=hasDownhill&&history.every(row=>row.optionClass==='correct');
       const featured=history.filter(row=>row.safety==='unsafe').flatMap(row=>
         row.impacts.filter(item=>item.direct).map(impact=>({row,impact}))).sort((a,b)=>
           Number(b.row===point)-Number(a.row===point)||impactPriority(a.impact,b.impact));
@@ -394,10 +413,28 @@
       }
       const sourceIds=new Set([...selected.flatMap(x=>x.sourceIds),...improvements.flatMap(x=>x.sourceIds),...good.flatMap(x=>x.sourceIds),
         ...(pointImpact?.sourceIds||point?.sourceIds||[])]);
+      const timelineRows=history;
+      const filtered=timelineRows.length<=5?timelineRows:[...timelineRows.slice(0,2),...timelineRows.slice(-3)];
+      if(timelineRows.length>5&&point&&!clean&&!downhillNodes.has(point.decisionId)&&!filtered.includes(point)){
+        filtered[2]=point;
+        filtered.sort((a,b)=>history.indexOf(a)-history.indexOf(b));
+      }
+      const companion=pack.review.companion;
+      const copingDecision=companion&&pack.decisions.find(d=>!downhillNodes.has(d.id)&&
+        d.options.find(o=>o.class==='correct')?.steps.some(step=>step.id===companion.principleId));
+      const copingEncountered=encountered.has(copingDecision?.id);
+      const timeline=filtered.map(row=>({action:row.text,safe:decisions.get(row.decisionId).options.find(option=>option.class==='correct').text,
+        outcome:row.impacts.find(x=>x.direct)?.outcome??row.actionLines[0]??''}));
+      timeline.push({action:type,safe:'安全路徑會先避開造成受困或延誤的選擇。',outcome:''});
       return copy({attempt,type,injury:ending.injury==='NOT_ASSESSED'?null:grades[ending.injury],injuries,delays,
         result,summary:parts.length?parts.join('，').replace(/。$/,'')+'。':pick(rule.summaries,ctx)?.text||'本場未記錄傷勢或延誤。',
         good,improvements,encountered:[...encountered],dangers:selected,
-        turning:turning?.outcome?turning:null,
+        turning:!clean&&turning?.outcome?turning:null,
+        ...(hasDownhill?{bestJudgment:clean?(good[0]??null):null,
+          companion:copingEncountered?companion[Object.hasOwn(state.met,companion.principleId)?'safe':'unsafe']:null,
+          copingWhy:copingEncountered?actions.principle.get(companion.principleId).review.why:null,
+          timeline,
+          downhillGood:history.filter(row=>downhillNodes.has(row.decisionId)&&row.optionClass==='correct').map(row=>row.text)}:{}),
         sources:[...sourceIds].map(id=>sources.get(id)),reflection:decisions.get(point?.decisionId)?.reflectionPrompt||pack.review.reflectionPrompt,
         canRetry:Boolean(point)});
     }
@@ -438,7 +475,7 @@
         const {clock,decisionId,facts,npc,exposure,met,counters,beats,injuries}=state;
         // Ignore text and review history, which the DSL cannot read.
         const peak=consistentInjury?Math.max(0,...injuries.filter(item=>item.subject==='player').map(item=>severity[item.severity])):null;
-        const key=JSON.stringify([clock,decisionId,facts,npc,exposure,Object.keys(met).sort(),sorted(counters),beats,injuries.length>0,peak]);
+        const key=JSON.stringify([clock,decisionId,state.downhill,facts,npc,exposure,Object.keys(met).sort(),sorted(counters),beats,injuries.length>0,peak]);
         if(seen.has(key))continue;
         seen.add(key);
         if(seen.size>maxStates)throw new TypeError('Reachability capacity exceeded');

@@ -39,6 +39,12 @@ class ChoiceScreenTest {
         rule.onNodeWithText("先看看四周").performScrollTo().performClick()
         rule.onNodeWithTag("choice_inspection").assertTextContains("門仍開著", substring = true)
         rule.onNodeWithTag("choice_elevator").performScrollTo().performClick()
+        for (id in listOf("elevator_d1_risk", "elevator_d2_risk")) {
+            rule.onNode(hasScrollAction()).performScrollToNode(hasText("我想好了"))
+            rule.onNodeWithText("我想好了").performClick()
+            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_$id"))
+            rule.onNodeWithTag("choice_$id").performClick()
+        }
         rule.waitUntil(10_000) { rule.onAllNodesWithText("受困電梯，等待救援").fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodesWithTag("choice_grade").assertCountEquals(0)
         capture("step52-fatal")
@@ -48,6 +54,8 @@ class ChoiceScreenTest {
         val safe = listOf("close_warn", "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
         for (id in safe) {
             rule.waitForIdle()
+            rule.onNode(hasScrollAction()).performScrollToNode(hasText("我想好了"))
+            rule.onNodeWithText("我想好了").performClick()
             list.performScrollToNode(hasTestTag("choice_$id"))
             rule.onNodeWithTag("choice_$id").performClick()
         }
@@ -61,12 +69,10 @@ class ChoiceScreenTest {
     @Test fun draftIsHiddenUntilOptInAndCanBeSkipped() {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithTag("choice_pack_metro_attack_draft").assertCountEquals(0)
+        rule.onAllNodesWithTag("choice_pack_typhoon_outage_draft").assertCountEquals(0)
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_flood_low_home_draft"))
         rule.onNodeWithTag("choice_pack_flood_low_home_draft").assertTextContains("待審查", substring = true)
-        rule.onNodeWithText("演練設定").performClick()
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("顯示草稿情境"))
-        rule.onNodeWithText("顯示草稿情境").performClick()
+        rule.onNode(hasScrollAction()).performScrollToNode(hasText("自主練習"))
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_metro_attack_draft"))
         rule.onNodeWithTag("choice_pack_metro_attack_draft").performClick()
         rule.onNodeWithText("包含突發攻擊", substring = true).assertIsDisplayed()

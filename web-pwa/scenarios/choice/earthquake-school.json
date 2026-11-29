@@ -3,14 +3,32 @@
   "meta": {
     "id": "earthquake_school",
     "title": "學校地震",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "hazard": "earthquake",
     "skeletonVersion": "director-4.2b",
     "sources": [
-      {"id":"cwa-school","title":"地震防護","url":"https://scweb.cwa.gov.tw/zh-tw/page/intro/11"},
-      {"id":"moi-earthquake","title":"機關安全宣導：地震防災預防措施","url":"https://ws.moi.gov.tw/Download.ashx?n=5qmf6Zec5a6J5YWo5a6j5bCOIOKAlOWcsOmch%2BmYsueBvemgkOmYsuaOquaWvS5wZGY%3D&u=LzAwMS9VcGxvYWQvNDA5L3JlbGZpbGUvMTEwNzIvMjgxODU3LzNmMGY5ZTMzLTE4MzQtNGEwZi1hNzJlLTVlZjY3YTM5MmYzNi5wZGY%3D"},
-      {"id":"ntfd-cover","title":"地震來了，立即三步驟","url":"https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=6259"}
-    ]
+      {
+        "id": "cwa-school",
+        "title": "地震防護",
+        "url": "https://scweb.cwa.gov.tw/zh-tw/page/intro/11"
+      },
+      {
+        "id": "moi-earthquake",
+        "title": "機關安全宣導：地震防災預防措施",
+        "url": "https://ws.moi.gov.tw/Download.ashx?n=5qmf6Zec5a6J5YWo5a6j5bCOIOKAlOWcsOmch%2BmYsueBvemgkOmYsuaOquaWvS5wZGY%3D&u=LzAwMS9VcGxvYWQvNDA5L3JlbGZpbGUvMTEwNzIvMjgxODU3LzNmMGY5ZTMzLTE4MzQtNGEwZi1hNzJlLTVlZjY3YTM5MmYzNi5wZGY%3D"
+      },
+      {
+        "id": "ntfd-cover",
+        "title": "地震來了，立即三步驟",
+        "url": "https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=6259"
+      },
+      {
+        "id": "elevator-assistance",
+        "title": "花蓮縣消防局：電梯受困的通報方式與應變",
+        "url": "https://www.hlcfd.gov.tw/News_Content.aspx?n=5624&s=104953"
+      }
+    ],
+    "status": "pending_review"
   },
   "initial": {
     "facts": {
@@ -48,67 +66,2860 @@
   },
   "catalog": {
     "principles": [
-      {"id":"cover","sourceIds":["ntfd-cover"],"when":{"fact":"shaking","eq":true},"review":{"why":"桌下的掩護可減少掉落物造成的傷害。","tip":"一搖晃就趴下、掩護、穩住。","eligibleWhen":{"fact":"shaking","eq":true},"priority":5},"normal":{"narration":"principle_cover","effect":{"set":{"facts.covered":true},"add":{}}},"cases":[{"when":{"has":{"set":"turnCues","id":"no_grip"}},"result":{"narration":"option_cover_only","effect":{"set":{"facts.covered":true},"add":{}}}}]},
-      {"id":"stop_npc","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"主震中一起留在掩護處，可減少掉落物暴露。","tip":"提醒同伴先就地掩護。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_stop_npc","effect":{"set":{"facts.stopped":true,"npc.xiaowei.state":"stopped"},"add":{}}}},
-      {"id":"reassure","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"給同伴一件可做的事，有助於維持原位。","tip":"回應同伴的擔心，商量停震後如何聯絡。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_reassure","effect":{"set":{"facts.calmed":true},"add":{}}}},
-      {"id":"wait","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"持續搖晃時移動可能遇到墜落物。","tip":"停震後再依指示疏散。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_wait","effect":{"set":{"facts.waited":true},"add":{}}}},
-      {"id":"aftershock_cover","sourceIds":["cwa-school"],"when":{"fact":"aftershock","eq":true},"review":{"why":"餘震也可能讓物品移動或掉落。","tip":"餘震來時再次趴下、掩護、穩住。","eligibleWhen":{"fact":"aftershock","eq":true},"priority":5},"normal":{"narration":"principle_aftershock_cover","effect":{"set":{"facts.afterCovered":true},"add":{}}}},
-      {"id":"head","sourceIds":["moi-earthquake"],"when":{"not":{"fact":"shaking","eq":true}},"review":{"why":"疏散時護頭可減少落物風險。","tip":"停震後疏散時護頭，留意落物。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_head","effect":{"set":{"facts.head":true},"add":{}}}},
-      {"id":"orderly","sourceIds":["moi-earthquake"],"when":{"not":{"fact":"shaking","eq":true}},"review":{"why":"留出距離可降低推擠和跌倒風險。","tip":"走樓梯時不推不跑，與前方留出距離。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_orderly","effect":{"set":{"facts.orderly":true},"add":{}}}},
-      {"id":"stairs","sourceIds":["moi-earthquake"],"when":{"not":{"fact":"shaking","eq":true}},"review":{"why":"電梯可能停在樓層間。","tip":"停震後走可通行的樓梯疏散。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_stairs","effect":{"set":{"facts.stairs":true},"add":{}}}},
-      {"id":"open_area","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"空曠處可遠離外牆落物與電線。","tip":"到戶外後遠離外牆及掉落的電線。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_open_area","effect":{"set":{"facts.openArea":true},"add":{}}}},
-      {"id":"stay_group","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"留在班級位置有助於清點。","tip":"抵達集合點後留在班級隊伍。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_stay_group","effect":{"set":{"facts.group":true},"add":{}}}},
-      {"id":"roll_call","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"明確的回報可免去不必要的尋人。","tip":"點到名字時回應，說清尚未確認的人。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"principle_roll_call","effect":{"set":{"facts.counted":true},"add":{}}}}
+      {
+        "id": "cover",
+        "sourceIds": [
+          "ntfd-cover"
+        ],
+        "when": {
+          "fact": "shaking",
+          "eq": true
+        },
+        "review": {
+          "why": "桌下的掩護可減少掉落物造成的傷害。",
+          "tip": "一搖晃就趴下、掩護、穩住。",
+          "eligibleWhen": {
+            "fact": "shaking",
+            "eq": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_cover",
+          "effect": {
+            "set": {
+              "facts.covered": true
+            },
+            "add": {}
+          }
+        },
+        "cases": [
+          {
+            "when": {
+              "has": {
+                "set": "turnCues",
+                "id": "no_grip"
+              }
+            },
+            "result": {
+              "narration": "option_cover_only",
+              "effect": {
+                "set": {
+                  "facts.covered": true
+                },
+                "add": {}
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "stop_npc",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "主震中一起留在掩護處，可減少掉落物暴露。",
+          "tip": "提醒同伴先就地掩護。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_stop_npc",
+          "effect": {
+            "set": {
+              "facts.stopped": true,
+              "npc.xiaowei.state": "stopped"
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "reassure",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "給同伴一件可做的事，有助於維持原位。",
+          "tip": "回應同伴的擔心，商量停震後如何聯絡。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_reassure",
+          "effect": {
+            "set": {
+              "facts.calmed": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "wait",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "承認小維想提醒他人的心情，再給他留在桌下、一起聽指示的工作，可避免搖晃中移動。",
+          "tip": "停震後再依指示疏散。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_wait",
+          "effect": {
+            "set": {
+              "facts.waited": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "aftershock_cover",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "fact": "aftershock",
+          "eq": true
+        },
+        "review": {
+          "why": "餘震也可能讓物品移動或掉落。",
+          "tip": "餘震來時再次趴下、掩護、穩住。",
+          "eligibleWhen": {
+            "fact": "aftershock",
+            "eq": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_aftershock_cover",
+          "effect": {
+            "set": {
+              "facts.afterCovered": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "head",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "not": {
+            "fact": "shaking",
+            "eq": true
+          }
+        },
+        "review": {
+          "why": "疏散時護頭可減少落物風險。",
+          "tip": "停震後疏散時護頭，留意落物。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_head",
+          "effect": {
+            "set": {
+              "facts.head": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "orderly",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "not": {
+            "fact": "shaking",
+            "eq": true
+          }
+        },
+        "review": {
+          "why": "留出距離可降低推擠和跌倒風險。",
+          "tip": "走樓梯時不推不跑，與前方留出距離。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_orderly",
+          "effect": {
+            "set": {
+              "facts.orderly": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "stairs",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "not": {
+            "fact": "shaking",
+            "eq": true
+          }
+        },
+        "review": {
+          "why": "電梯可能停在樓層間。",
+          "tip": "停震後走可通行的樓梯疏散。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_stairs",
+          "effect": {
+            "set": {
+              "facts.stairs": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "open_area",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "空曠處可遠離外牆落物與電線。",
+          "tip": "到戶外後遠離外牆及掉落的電線。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_open_area",
+          "effect": {
+            "set": {
+              "facts.openArea": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "stay_group",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "留在班級位置有助於清點。",
+          "tip": "抵達集合點後留在班級隊伍。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_stay_group",
+          "effect": {
+            "set": {
+              "facts.group": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "roll_call",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "明確的回報可免去不必要的尋人。",
+          "tip": "點到名字時回應，說清尚未確認的人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "principle_roll_call",
+          "effect": {
+            "set": {
+              "facts.counted": true
+            },
+            "add": {}
+          }
+        }
+      },
+      {
+        "id": "jump_window_d1_ok",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "跌落後勉強移動可能加重傷勢。",
+          "tip": "保持不動並讓師長或救援人員知道位置。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d1_ok"
+        }
+      },
+      {
+        "id": "jump_window_d2_ok",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "持續回應能幫助外界監測狀況。",
+          "tip": "依指示等待，不自行起身或攀回。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d2_ok"
+        }
+      },
+      {
+        "id": "elevator_d1_ok",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "救援人員需要知道哪一部電梯有人。",
+          "tip": "使用緊急對講，不自行打開車門。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_ok"
+        }
+      },
+      {
+        "id": "elevator_d2_ok",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "依專業指示等待可避免進入電梯井或未知樓層空隙。",
+          "tip": "不自行脫困，維持聯絡。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_ok"
+        }
+      },
+      {
+        "id": "wire_d1_ok",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "電線是否仍帶電未知，旁人靠近可能造成更多傷者。",
+          "tip": "不要接觸傷者或電線，先隔離並通報專業人員。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d1_ok"
+        }
+      },
+      {
+        "id": "wire_d2_ok",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "未知電力狀態下不應自行或由旁人搬動。",
+          "tip": "等專業人員確認斷電與現場安全。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 1
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d2_ok"
+        }
+      }
     ],
     "hazards": [
-      {"id":"rush_open","sourceIds":["cwa-school"],"when":{"fact":"shaking","eq":true},"review":{"why":"搖晃中跑動時，掉落物擦傷手臂。","tip":"先趴下、掩護、穩住，等搖晃停止再移動。","eligibleWhen":{"always":true},"priority":5,"principleId":"cover"},"normal":{"narration":"hazard_rush_open","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":1},"delay":"搖晃中離開掩護處","injuries":[{"id":"arm_scrape","label":"手臂擦傷","severity":"MILD","subject":"player"}]}},"cases":[{"when":{"fact":"aftershock","eq":true},"result":{"narration":"rush_later","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":2},"injuries":[{"id":"leg_bruise","label":"小腿撞傷","severity":"MODERATE","subject":"player"}]}}}]},
-      {"id":"triangle","sourceIds":["ntfd-cover"],"when":{"fact":"shaking","eq":true},"review":{"why":"靠在櫃旁會暴露在落物下。","tip":"靠近堅固桌子時，趴下、掩護並抓牢桌腳。","eligibleWhen":{"always":true},"priority":5,"principleId":"cover"},"normal":{"narration":"hazard_triangle","effect":{"set":{"facts.delayed":true},"add":{},"delay":"把靠在櫃旁當成掩護"}}},
-      {"id":"collect","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"折返使清點與疏散延誤。","tip":"留在班級隊伍，等學校確認後再取物。","eligibleWhen":{"always":true},"priority":5,"principleId":"stay_group"},"normal":{"narration":"hazard_collect","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":1},"delay":"回頭找個人物品"}}},
-      {"id":"pushing","sourceIds":["moi-earthquake"],"when":{"not":{"fact":"shaking","eq":true}},"review":{"why":"樓梯推擠奔跑導致跌倒及腳踝扭傷。","tip":"不推不跑，等前方有空間再走。","eligibleWhen":{"always":true},"priority":5,"principleId":"orderly"},"normal":{"narration":"hazard_pushing","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":2},"injuries":[{"id":"ankle_sprain","label":"腳踝扭傷","severity":"MODERATE","subject":"player"}]}}},
-      {"id":"jump_window","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"我跨出窗台後失去支撐，落到下方，已無法自行移動。","tip":"搖晃時先掩護，停震後走可通行的樓梯。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"hazard_jump_window","effect":{"set":{},"add":{}}},"fatalEndingId":"jump_window_fatal"},
-      {"id":"elevator","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"電梯停在樓層之間，門打不開。","tip":"停震後依疏散指示走可通行的樓梯。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"hazard_elevator","effect":{"set":{},"add":{}}},"fatalEndingId":"elevator_fatal"},
-      {"id":"wire","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"我碰到下垂電線，隨即倒下，無法繼續走。","tip":"遠離掉落電線，將位置告訴老師或交給專業人員。","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"hazard_wire","effect":{"set":{},"add":{}}},"fatalEndingId":"wire_fatal"},
-      {"id":"send_peer_to_door","sourceIds":["cwa-school"],"when":{"always":true},"review":{"why":"小維離開原本的掩護位置，走到門邊。","tip":"搖晃中讓同伴一起留在掩護處。","principleId":"stop_npc","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"option_wait_peer","effect":{"set":{"npc.xiaowei.state":"at_door","facts.delayed":true},"delay":"同伴離開掩護處"}}},
-      {"id":"stay_at_wall","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"外牆落物可能打中貼著牆走的人。","tip":"到戶外後離開外牆與電線，前往空曠處。","principleId":"open_area","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"option_follow_wall","effect":{}}},
-      {"id":"leave_assembly","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"清點時原班無法在隊伍裡找到我。","tip":"到自己班的集合位置等候。","principleId":"stay_group","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"option_join_other_class","effect":{}}},
-      {"id":"miss_roll_call","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"點名時沒有回應，老師無法確認人員。","tip":"聽到自己的名字就回應並說明同行者的情況。","principleId":"roll_call","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"option_wait_roll","effect":{}}},
-      {"id":"leave_group_search","sourceIds":["moi-earthquake"],"when":{"always":true},"review":{"why":"我離開集合位置，老師同時需要確認兩個人的去向。","tip":"留在集合位置應聲，由老師協調尋人。","principleId":"roll_call","eligibleWhen":{"always":true},"priority":5},"normal":{"narration":"option_go_back_after_roll","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":1},"delay":"離隊尋人使自身位置也待確認"}}}
+      {
+        "id": "rush_open",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "fact": "shaking",
+          "eq": true
+        },
+        "review": {
+          "why": "搖晃中跑動時，掉落物擦傷手臂。",
+          "tip": "先趴下、掩護、穩住，等搖晃停止再移動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "cover"
+        },
+        "normal": {
+          "narration": "hazard_rush_open",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.trauma": 1
+            },
+            "delay": "搖晃中離開掩護處",
+            "injuries": [
+              {
+                "id": "arm_scrape",
+                "label": "手臂擦傷",
+                "severity": "MILD",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "cases": [
+          {
+            "when": {
+              "fact": "aftershock",
+              "eq": true
+            },
+            "result": {
+              "narration": "rush_later",
+              "effect": {
+                "set": {
+                  "facts.delayed": true
+                },
+                "add": {
+                  "exposure.trauma": 2
+                },
+                "injuries": [
+                  {
+                    "id": "leg_bruise",
+                    "label": "小腿撞傷",
+                    "severity": "MODERATE",
+                    "subject": "player"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "triangle",
+        "sourceIds": [
+          "ntfd-cover"
+        ],
+        "when": {
+          "fact": "shaking",
+          "eq": true
+        },
+        "review": {
+          "why": "靠在櫃旁會暴露在落物下。",
+          "tip": "靠近堅固桌子時，趴下、掩護並抓牢桌腳。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "cover"
+        },
+        "normal": {
+          "narration": "hazard_triangle",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {},
+            "delay": "把靠在櫃旁當成掩護"
+          }
+        }
+      },
+      {
+        "id": "collect",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "折返使清點與疏散延誤。",
+          "tip": "留在班級隊伍，等學校確認後再取物。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "stay_group"
+        },
+        "normal": {
+          "narration": "hazard_collect",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.separation": 1
+            },
+            "delay": "回頭找個人物品"
+          }
+        }
+      },
+      {
+        "id": "pushing",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "not": {
+            "fact": "shaking",
+            "eq": true
+          }
+        },
+        "review": {
+          "why": "樓梯推擠奔跑導致跌倒及腳踝扭傷。",
+          "tip": "不推不跑，等前方有空間再走。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5,
+          "principleId": "orderly"
+        },
+        "normal": {
+          "narration": "hazard_pushing",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.trauma": 2
+            },
+            "injuries": [
+              {
+                "id": "ankle_sprain",
+                "label": "腳踝扭傷",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "jump_window",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我跨出窗台後失去支撐，落到下方，已無法自行移動。",
+          "tip": "搖晃時先掩護，停震後走可通行的樓梯。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "hazard_jump_window",
+          "effect": {
+            "set": {},
+            "add": {},
+            "injuries": [
+              {
+                "id": "fall_school",
+                "label": "墜落後疑似四肢傷勢",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "jump_window_fatal",
+        "downhill": {
+          "decisions": [
+            "jump_window_d1",
+            "jump_window_d2"
+          ],
+          "mitigatedEndingId": "jump_window_assisted"
+        }
+      },
+      {
+        "id": "elevator",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "電梯停在樓層之間，門打不開。",
+          "tip": "停震後依疏散指示走可通行的樓梯。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "hazard_elevator",
+          "effect": {
+            "set": {},
+            "add": {}
+          }
+        },
+        "fatalEndingId": "elevator_fatal",
+        "downhill": {
+          "decisions": [
+            "elevator_d1",
+            "elevator_d2"
+          ],
+          "mitigatedEndingId": "elevator_assisted"
+        }
+      },
+      {
+        "id": "wire",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我碰到下垂電線，隨即倒下，無法繼續走。",
+          "tip": "遠離掉落電線，將位置告訴老師或交給專業人員。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "hazard_wire",
+          "effect": {
+            "set": {},
+            "add": {},
+            "injuries": [
+              {
+                "id": "power_contact",
+                "label": "感電後需醫療評估",
+                "severity": "MODERATE",
+                "subject": "player"
+              }
+            ]
+          }
+        },
+        "fatalEndingId": "wire_fatal",
+        "downhill": {
+          "decisions": [
+            "wire_d1",
+            "wire_d2"
+          ],
+          "mitigatedEndingId": "wire_assisted"
+        }
+      },
+      {
+        "id": "send_peer_to_door",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "小維離開原本的掩護位置，走到門邊。",
+          "tip": "搖晃中讓同伴一起留在掩護處。",
+          "principleId": "stop_npc",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "option_wait_peer",
+          "effect": {
+            "set": {
+              "npc.xiaowei.state": "at_door",
+              "facts.delayed": true
+            },
+            "delay": "同伴離開掩護處"
+          }
+        }
+      },
+      {
+        "id": "stay_at_wall",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "外牆落物可能打中貼著牆走的人。",
+          "tip": "到戶外後離開外牆與電線，前往空曠處。",
+          "principleId": "open_area",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "option_follow_wall",
+          "effect": {}
+        }
+      },
+      {
+        "id": "leave_assembly",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "清點時原班無法在隊伍裡找到我。",
+          "tip": "到自己班的集合位置等候。",
+          "principleId": "stay_group",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "option_join_other_class",
+          "effect": {}
+        }
+      },
+      {
+        "id": "miss_roll_call",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "點名時沒有回應，老師無法確認人員。",
+          "tip": "聽到自己的名字就回應並說明同行者的情況。",
+          "principleId": "roll_call",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "option_wait_roll",
+          "effect": {}
+        }
+      },
+      {
+        "id": "leave_group_search",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "我離開集合位置，老師同時需要確認兩個人的去向。",
+          "tip": "留在集合位置應聲，由老師協調尋人。",
+          "principleId": "roll_call",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 5
+        },
+        "normal": {
+          "narration": "option_go_back_after_roll",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "add": {
+              "exposure.separation": 1
+            },
+            "delay": "離隊尋人使自身位置也待確認"
+          }
+        }
+      },
+      {
+        "id": "jump_window_d1_myth",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保護頭頸合理，但仍需要主動讓外界定位。",
+          "tip": "當下可以改成「我維持原姿勢，喊出自己在教室窗下。」跌落後勉強移動可能加重傷勢。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d1_myth"
+        }
+      },
+      {
+        "id": "jump_window_d1_risk",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "由安全位置的同學代為通報，可避免新增受傷者。",
+          "tip": "當下可以改成「我維持原姿勢，喊出自己在教室窗下。」跌落後勉強移動可能加重傷勢。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d1_risk"
+        }
+      },
+      {
+        "id": "jump_window_d2_myth",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保留體力有助於等待，但仍需回應救援方。",
+          "tip": "當下可以改成「我留在原地，向外回報身體疼痛的情況。」持續回應能幫助外界監測狀況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d2_myth"
+        }
+      },
+      {
+        "id": "jump_window_d2_risk",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "管制窗邊可避免次生事故和干擾救援。",
+          "tip": "當下可以改成「我留在原地，向外回報身體疼痛的情況。」持續回應能幫助外界監測狀況。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "jump_window_d2_risk"
+        }
+      },
+      {
+        "id": "elevator_d1_myth",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "遠離門邊有幫助，但被動等待會延誤定位。",
+          "tip": "當下可以改成「我按緊急對講，說有人困在學校電梯。」救援人員需要知道哪一部電梯有人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_myth"
+        }
+      },
+      {
+        "id": "elevator_d1_risk",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "電話可作備援，但位置資訊必須足夠。",
+          "tip": "當下可以改成「我按緊急對講，說有人困在學校電梯。」救援人員需要知道哪一部電梯有人。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d1_risk"
+        }
+      },
+      {
+        "id": "elevator_d2_myth",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "維持秩序和通訊有助於等待。",
+          "tip": "當下可以改成「我留在轎廂內，向外回報人和位置。」依專業指示等待可避免進入電梯井或未知樓層空隙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_myth"
+        }
+      },
+      {
+        "id": "elevator_d2_risk",
+        "sourceIds": [
+          "cwa-school",
+          "elevator-assistance"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "共同遵守指示可降低慌亂操作。",
+          "tip": "當下可以改成「我留在轎廂內，向外回報人和位置。」依專業指示等待可避免進入電梯井或未知樓層空隙。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "elevator_d2_risk"
+        }
+      },
+      {
+        "id": "wire_d1_myth",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保持距離並通報能避免同學進入可能帶電區。",
+          "tip": "當下可以改成「我喊大家退開，請老師通報電線和位置。」電線是否仍帶電未知，旁人靠近可能造成更多傷者。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d1_myth"
+        }
+      },
+      {
+        "id": "wire_d1_risk",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "明確指出危險物可防止旁人誤入。",
+          "tip": "當下可以改成「我喊大家退開，請老師通報電線和位置。」電線是否仍帶電未知，旁人靠近可能造成更多傷者。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d1_risk"
+        }
+      },
+      {
+        "id": "wire_d2_myth",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "必要資訊能協助救援評估，且不增加接觸風險。",
+          "tip": "當下可以改成「我維持原姿勢，用聲音向老師報平安。」未知電力狀態下不應自行或由旁人搬動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d2_myth"
+        }
+      },
+      {
+        "id": "wire_d2_risk",
+        "sourceIds": [
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "持續管制可避免次生感電。",
+          "tip": "當下可以改成「我維持原姿勢，用聲音向老師報平安。」未知電力狀態下不應自行或由旁人搬動。",
+          "eligibleWhen": {
+            "always": true
+          },
+          "priority": 2
+        },
+        "normal": {
+          "effect": {},
+          "narration": "wire_d2_risk"
+        }
+      }
     ],
     "channels": []
   },
   "beats": [
-    {"id":"peer_proposal","at":1,"when":{"always":true},"repeat":false,"normal":{"narration":"peer_proposal","effect":{"set":{},"add":{}}},"decisionId":"companion"},
-    {"id":"aftershock_event","at":2,"when":{"always":true},"repeat":false,"normal":{"narration":"aftershock_event","effect":{"set":{"facts.aftershock":true,"facts.shaking":true},"add":{}}},"after":{"beat":"peer_proposal","turns":1},"decisionId":"aftershock"},
-    {"id":"route_ready","at":3,"when":{"always":true},"repeat":false,"normal":{"narration":"route_ready","effect":{"set":{"facts.shaking":false},"add":{}}},"after":{"beat":"aftershock_event","turns":1},"decisionId":"stairs"},
-    {"id":"outside_event","at":4,"when":{"always":true},"repeat":false,"normal":{"narration":"outside_event","effect":{"set":{},"add":{}}},"after":{"beat":"route_ready","turns":1},"decisionId":"outside"},
-    {"id":"assembly_event","at":5,"when":{"always":true},"repeat":false,"normal":{"narration":"assembly_event","effect":{"set":{},"add":{}}},"after":{"beat":"outside_event","turns":1},"decisionId":"assembly"},
-    {"id":"gather","at":6,"when":{"always":true},"repeat":false,"normal":{"narration":"gather","effect":{"set":{},"add":{}}},"after":{"beat":"assembly_event","turns":1},"decisionId":"roll_call"}
+    {
+      "id": "peer_proposal",
+      "at": 1,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "peer_proposal",
+        "effect": {
+          "set": {},
+          "add": {}
+        }
+      },
+      "decisionId": "companion"
+    },
+    {
+      "id": "aftershock_event",
+      "at": 2,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "aftershock_event",
+        "effect": {
+          "set": {
+            "facts.aftershock": true,
+            "facts.shaking": true
+          },
+          "add": {}
+        }
+      },
+      "after": {
+        "beat": "peer_proposal",
+        "turns": 1
+      },
+      "decisionId": "aftershock"
+    },
+    {
+      "id": "route_ready",
+      "at": 3,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "route_ready",
+        "effect": {
+          "set": {
+            "facts.shaking": false
+          },
+          "add": {}
+        }
+      },
+      "after": {
+        "beat": "aftershock_event",
+        "turns": 1
+      },
+      "decisionId": "stairs"
+    },
+    {
+      "id": "outside_event",
+      "at": 4,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "outside_event",
+        "effect": {
+          "set": {},
+          "add": {}
+        }
+      },
+      "after": {
+        "beat": "route_ready",
+        "turns": 1
+      },
+      "decisionId": "outside"
+    },
+    {
+      "id": "assembly_event",
+      "at": 5,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "assembly_event",
+        "effect": {
+          "set": {},
+          "add": {}
+        }
+      },
+      "after": {
+        "beat": "outside_event",
+        "turns": 1
+      },
+      "decisionId": "assembly"
+    },
+    {
+      "id": "gather",
+      "at": 6,
+      "when": {
+        "always": true
+      },
+      "repeat": false,
+      "normal": {
+        "narration": "gather",
+        "effect": {
+          "set": {},
+          "add": {}
+        }
+      },
+      "after": {
+        "beat": "assembly_event",
+        "turns": 1
+      },
+      "decisionId": "roll_call"
+    }
   ],
   "decisions": [
-    {"id":"main","prompt":"教室突然劇烈搖晃，桌椅開始移動。我第一步做什麼？","when":{"clock":{"eq":0}},"options":[{"id":"take_cover","text":"我趴到桌下護頭頸，牢牢抓穩桌腳。","class":"correct","safety":"safe","sourceIds":["cwa-school","ntfd-cover"],"steps":[{"kind":"principle","id":"cover"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_take_cover"},{"id":"use_triangle","text":"我蹲進櫃子旁的空隙，扶著櫃子穩住。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","ntfd-cover"],"steps":[{"kind":"hazard","id":"triangle"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_use_triangle"},{"id":"rush_door","text":"我扶著桌沿站起來，趁門開著跑到走廊。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"rush_open"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_rush_door"},{"id":"cover_only","text":"我縮進桌下，雙手抱住頭頸擋落物。","class":"partial","safety":"safe","sourceIds":["cwa-school","ntfd-cover"],"steps":[{"kind":"principle","id":"cover"}],"cues":["no_grip"],"effect":{"set":{},"add":{}},"narration":"option_cover_only","missingStep":"護住頭頸後，還要抓牢桌腳，免得桌子在搖晃時滑開。"}]},
-    {"id":"companion","prompt":"小維說：「我想拉開後門，叫隔壁班一起走。」我怎麼回他？","when":{"clock":{"eq":1}},"options":[{"id":"reassure_peer","text":"我請小維留在桌下，陪他等搖晃停止。","class":"correct","safety":"safe","sourceIds":["cwa-school"],"steps":[{"kind":"principle","id":"stop_npc"},{"kind":"principle","id":"reassure"},{"kind":"principle","id":"wait"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_reassure_peer"},{"id":"wait_peer","text":"我叫小維先走到門邊，扶住門框等開門。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"send_peer_to_door"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_wait_peer"},{"id":"watch_door","text":"我招手叫小維跟來，跑到門邊看隔壁班。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"rush_open"}],"cues":["invite"],"effect":{"set":{},"add":{}},"narration":"option_watch_door"},{"id":"stop_peer","text":"我示意小維回桌下，自己也留在桌邊。","class":"partial","safety":"safe","sourceIds":["cwa-school"],"steps":[{"kind":"principle","id":"stop_npc"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_stop_peer","missingStep":"勸小維回到桌下後，回應他的擔心，陪他等搖晃停止。"}]},
-    {"id":"aftershock","prompt":"剛要起身，教室又晃了起來，桌腳在地上滑。我怎麼應對？","when":{"clock":{"eq":2}},"options":[{"id":"cover_aftershock","text":"我趴回桌下護頭頸，抓牢桌腳等震動過去。","class":"correct","safety":"safe","sourceIds":["cwa-school"],"steps":[{"kind":"principle","id":"aftershock_cover"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_cover_aftershock"},{"id":"stand_by_desk","text":"我移到櫃旁蹲低，扶櫃等搖晃變小。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","ntfd-cover"],"steps":[{"kind":"hazard","id":"triangle"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_stand_by_desk"},{"id":"rush_aftershock","text":"我扶著桌沿起身，趁空檔跑出教室。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"rush_open"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_rush_aftershock"},{"id":"climb_window","text":"我翻過窗台，想沿低處平台避開落物。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"jump_window"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_climb_window"}]},
-    {"id":"stairs","prompt":"老師說可以疏散。樓梯前已排了幾個班，另一側有電梯。我怎麼離開？","when":{"clock":{"eq":3}},"options":[{"id":"orderly_stairs","text":"我護好頭頸，留出距離跟隊走樓梯。","class":"correct","safety":"safe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"principle","id":"head"},{"kind":"principle","id":"orderly"},{"kind":"principle","id":"stairs"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_orderly_stairs"},{"id":"rush_stairs","text":"我貼著扶手快步下樓，趕在後隊之前。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"pushing"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_rush_stairs"},{"id":"take_elevator","text":"我改走電梯，按一樓去外面找隊伍。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school"],"steps":[{"kind":"hazard","id":"elevator"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_take_elevator"},{"id":"stairs_only","text":"我跟著班級走樓梯，和前面留好距離。","class":"partial","safety":"safe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"principle","id":"orderly"},{"kind":"principle","id":"stairs"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_stairs_only","missingStep":"跟隊走樓梯時，也要護住頭頸，減少掉落物傷害。"}]},
-    {"id":"outside","prompt":"出口外牆掉了幾塊碎片，前方還垂著一條線。我選哪條路？","when":{"clock":{"eq":4}},"options":[{"id":"avoid_wire","text":"我繞開外牆和電線，往操場空地走。","class":"correct","safety":"safe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"principle","id":"open_area"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_avoid_wire"},{"id":"follow_wall","text":"我貼著外牆走，順著牆繞開正前方的線。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"stay_at_wall"}],"cues":["wall"],"effect":{"set":{},"add":{}},"narration":"option_follow_wall"},{"id":"move_wire","text":"我走上前抓住電線，挪開替同學開路。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"wire"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_move_wire"}]},
-    {"id":"assembly","prompt":"操場上幾個班正在集合，熟識的同學朝我招手。我在哪裡等？","when":{"clock":{"eq":5}},"options":[{"id":"join_class","text":"我找到本班老師，回到原班位置等候。","class":"correct","safety":"safe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"principle","id":"stay_group"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_join_class"},{"id":"join_other_class","text":"我先到朋友班上，站到隊尾等老師點名。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"leave_assembly"}],"cues":["leave"],"effect":{"set":{},"add":{}},"narration":"option_join_other_class"},{"id":"retrieve_phone","text":"我先回教室找手機，拿到後趕回操場。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"collect"}],"cues":["leave"],"effect":{"set":{},"add":{}},"narration":"option_retrieve_phone"}]},
-    {"id":"roll_call","prompt":"老師正喊我的名字，小維還沒被確認。我回應什麼？","when":{"clock":{"gte":6}},"options":[{"id":"answer_roll","text":"我應聲確認到場，回報小維的位置和傷勢。","class":"correct","safety":"safe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"principle","id":"roll_call"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_answer_roll"},{"id":"wait_roll","text":"我跟同學核對名單，等老師再叫一次。","class":"misconception","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"miss_roll_call"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_wait_roll"},{"id":"go_back_after_roll","text":"我離開隊伍找小維，想和他一起回報。","class":"risk_or_delay","safety":"unsafe","sourceIds":["cwa-school","moi-earthquake"],"steps":[{"kind":"hazard","id":"leave_group_search"}],"cues":[],"effect":{"set":{},"add":{}},"narration":"option_go_back_after_roll"}]}
+    {
+      "id": "main",
+      "prompt": "教室突然劇烈搖晃，桌椅開始移動。我第一步做什麼？",
+      "when": {
+        "clock": {
+          "eq": 0
+        }
+      },
+      "options": [
+        {
+          "id": "take_cover",
+          "text": "我立刻趴到桌下護住頭頸，抓牢桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "cover"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_take_cover"
+        },
+        {
+          "id": "use_triangle",
+          "text": "我迅速蹲進櫃子旁的空隙，扶住櫃子。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "triangle"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_use_triangle"
+        },
+        {
+          "id": "rush_door",
+          "text": "我扶著桌沿站起來，直接跑向開著的教室門。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "rush_open"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_rush_door"
+        },
+        {
+          "id": "cover_only",
+          "text": "我縮進桌下抱住頭頸，先停在原處。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "cover"
+            }
+          ],
+          "cues": [
+            "no_grip"
+          ],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_cover_only",
+          "missingStep": "護住頭頸後，還要抓牢桌腳，免得桌子在搖晃時滑開。"
+        }
+      ]
+    },
+    {
+      "id": "companion",
+      "prompt": "小維說：「我想拉開後門，叫隔壁班一起走。」我怎麼回他？",
+      "when": {
+        "clock": {
+          "eq": 1
+        }
+      },
+      "options": [
+        {
+          "id": "reassure_peer",
+          "text": "我說：「我知道你想提醒人。留在桌下，幫我聽指示。」",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stop_npc"
+            },
+            {
+              "kind": "principle",
+              "id": "reassure"
+            },
+            {
+              "kind": "principle",
+              "id": "wait"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_reassure_peer"
+        },
+        {
+          "id": "wait_peer",
+          "text": "我叫小維起身、走到門邊、扶住門框，再等候老師明確回應。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "send_peer_to_door"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_wait_peer"
+        },
+        {
+          "id": "watch_door",
+          "text": "我同意他的想法，帶他一起到門邊查看走廊的情況。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "rush_open"
+            }
+          ],
+          "cues": [
+            "invite"
+          ],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_watch_door"
+        },
+        {
+          "id": "stop_peer",
+          "text": "我喝令小維回到桌下，接著留在原地觀察他的反應。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stop_npc"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_stop_peer",
+          "missingStep": "勸小維回到桌下後，回應他的擔心，陪他等搖晃停止。"
+        }
+      ]
+    },
+    {
+      "id": "aftershock",
+      "prompt": "剛要起身，教室又晃了起來，桌腳在地上滑。我怎麼應對？",
+      "when": {
+        "clock": {
+          "eq": 2
+        }
+      },
+      "options": [
+        {
+          "id": "cover_aftershock",
+          "text": "我立刻趴回桌下護頭頸，再抓牢桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "aftershock_cover"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_cover_aftershock"
+        },
+        {
+          "id": "stand_by_desk",
+          "text": "我移到櫃旁蹲低，扶著櫃子等搖晃變小。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "triangle"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_stand_by_desk"
+        },
+        {
+          "id": "rush_aftershock",
+          "text": "我趁空檔站起來，直接衝出教室。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "rush_open"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_rush_aftershock"
+        },
+        {
+          "id": "climb_window",
+          "text": "我翻過窗台，沿外側低處平台避開落物。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_window"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_climb_window"
+        }
+      ]
+    },
+    {
+      "id": "stairs",
+      "prompt": "老師說可以疏散。樓梯前已排了幾個班，另一側有電梯。我怎麼離開？",
+      "when": {
+        "clock": {
+          "eq": 3
+        }
+      },
+      "options": [
+        {
+          "id": "orderly_stairs",
+          "text": "我護住頭頸，和前隊保持距離走樓梯。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "head"
+            },
+            {
+              "kind": "principle",
+              "id": "orderly"
+            },
+            {
+              "kind": "principle",
+              "id": "stairs"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_orderly_stairs"
+        },
+        {
+          "id": "rush_stairs",
+          "text": "我貼著扶手快步下樓，先超過前面的隊伍。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "pushing"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_rush_stairs"
+        },
+        {
+          "id": "take_elevator",
+          "text": "我改走電梯，直接按一樓去外面集合。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_take_elevator"
+        },
+        {
+          "id": "stairs_only",
+          "text": "我跟著班級走樓梯，和前方保持距離。",
+          "class": "partial",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "orderly"
+            },
+            {
+              "kind": "principle",
+              "id": "stairs"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_stairs_only",
+          "missingStep": "跟隊走樓梯時，也要護住頭頸，減少掉落物傷害。"
+        }
+      ]
+    },
+    {
+      "id": "outside",
+      "prompt": "出口外牆掉了幾塊碎片，前方還垂著一條線。我選哪條路？",
+      "when": {
+        "clock": {
+          "eq": 4
+        }
+      },
+      "options": [
+        {
+          "id": "avoid_wire",
+          "text": "我繞開外牆碎片和下垂電線，走向操場空地。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "open_area"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_avoid_wire"
+        },
+        {
+          "id": "follow_wall",
+          "text": "我貼著外牆慢慢走，沿牆繞過前方的電線。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "stay_at_wall"
+            }
+          ],
+          "cues": [
+            "wall"
+          ],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_follow_wall"
+        },
+        {
+          "id": "move_wire",
+          "text": "我直接抓住下垂電線，把它挪開替同學清出道路。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "wire"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_move_wire"
+        }
+      ]
+    },
+    {
+      "id": "assembly",
+      "prompt": "操場上幾個班正在集合，熟識的同學朝我招手。我在哪裡等？",
+      "when": {
+        "clock": {
+          "eq": 5
+        }
+      },
+      "options": [
+        {
+          "id": "join_class",
+          "text": "我找到本班老師，回到原班位置等候。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stay_group"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_join_class"
+        },
+        {
+          "id": "join_other_class",
+          "text": "我先去朋友班上，站到他們隊尾等點名。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "leave_assembly"
+            }
+          ],
+          "cues": [
+            "leave"
+          ],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_join_other_class"
+        },
+        {
+          "id": "retrieve_phone",
+          "text": "我立刻離隊回教室拿手機，再趕回操場。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "collect"
+            }
+          ],
+          "cues": [
+            "leave"
+          ],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_retrieve_phone"
+        }
+      ]
+    },
+    {
+      "id": "roll_call",
+      "prompt": "老師正喊我的名字，小維還沒被確認。我回應什麼？",
+      "when": {
+        "clock": {
+          "gte": 6
+        }
+      },
+      "options": [
+        {
+          "id": "answer_roll",
+          "text": "我立刻應聲到場，再回報小維的位置和傷勢。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "roll_call"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_answer_roll"
+        },
+        {
+          "id": "wait_roll",
+          "text": "我先和同學核對名單，等老師再叫一次。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "miss_roll_call"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_wait_roll"
+        },
+        {
+          "id": "go_back_after_roll",
+          "text": "我離開隊伍去找小維，找到後再一起回來回報。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "leave_group_search"
+            }
+          ],
+          "cues": [],
+          "effect": {
+            "set": {},
+            "add": {}
+          },
+          "narration": "option_go_back_after_roll"
+        }
+      ]
+    },
+    {
+      "id": "jump_window_d1",
+      "prompt": "我跌落在窗下，無法自行移動。現在先怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "jump_window_d1_ok",
+          "text": "我維持原姿勢，喊出自己在教室窗下。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "jump_window_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d1_ok"
+        },
+        {
+          "id": "jump_window_d1_myth",
+          "text": "我遮住頭頸、試著移動右腿，再拍打地面。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_window_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d1_myth"
+        },
+        {
+          "id": "jump_window_d1_risk",
+          "text": "我請看見我的同學幫忙轉告老師。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_window_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "jump_window_d2",
+      "prompt": "我還在教室窗下，周圍有人聲傳過來。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "jump_window_d2_ok",
+          "text": "我留在原地，向外回報身體疼痛的情況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "jump_window_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d2_ok"
+        },
+        {
+          "id": "jump_window_d2_myth",
+          "text": "我把手機螢幕調暗、收好，閉眼等救援。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_window_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d2_myth"
+        },
+        {
+          "id": "jump_window_d2_risk",
+          "text": "我請老師讓同學離教室窗邊遠點。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "jump_window_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "jump_window_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "elevator_d1",
+      "prompt": "電梯停在樓層間，門無法打開。我先怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "elevator_d1_ok",
+          "text": "我按緊急對講，說有人困在學校電梯。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "elevator_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_ok"
+        },
+        {
+          "id": "elevator_d1_myth",
+          "text": "我離開門邊、拉住同學，坐下等外面回應。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_myth"
+        },
+        {
+          "id": "elevator_d1_risk",
+          "text": "我先查手機能否通話，再考慮求助。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "elevator_d2",
+      "prompt": "轎廂內的人已站穩，樓層仍不清楚。我接下來怎麼做？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "elevator_d2_ok",
+          "text": "我留在轎廂內，向外回報人和位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "elevator_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_ok"
+        },
+        {
+          "id": "elevator_d2_myth",
+          "text": "我靠牆坐穩、關掉螢幕，把手機收好等人來。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_myth"
+        },
+        {
+          "id": "elevator_d2_risk",
+          "text": "我提醒同學留意門外是不是已經有人。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "elevator-assistance"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "elevator_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "elevator_d2_risk"
+        }
+      ]
+    },
+    {
+      "id": "wire_d1",
+      "prompt": "我倒在電線附近但仍能出聲，周圍同學想靠近。我先說什麼？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "wire_d1_ok",
+          "text": "我喊大家退開，請老師通報電線和位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wire_d1_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d1_ok"
+        },
+        {
+          "id": "wire_d1_myth",
+          "text": "我移動手腳、轉向走道，再試著向老師招手。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "wire_d1_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d1_myth"
+        },
+        {
+          "id": "wire_d1_risk",
+          "text": "我喊出自己倒在離隊伍多遠的地方。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "wire_d1_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d1_risk"
+        }
+      ]
+    },
+    {
+      "id": "wire_d2",
+      "prompt": "電線仍在附近，我聽見老師和同學的聲音。我接下來怎麼配合？",
+      "when": {
+        "always": true
+      },
+      "options": [
+        {
+          "id": "wire_d2_ok",
+          "text": "我維持原姿勢，用聲音向老師報平安。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wire_d2_ok"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d2_ok"
+        },
+        {
+          "id": "wire_d2_myth",
+          "text": "我挪動手肘、試著起身，再伸手要人攙扶。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "wire_d2_myth"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d2_myth"
+        },
+        {
+          "id": "wire_d2_risk",
+          "text": "我喊旁邊同學離垂落的電線遠些。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "wire_d2_risk"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "wire_d2_risk"
+        }
+      ]
+    }
   ],
   "consequences": [
-    {"id":"missed_cover","kind":"missed","decisionId":null,"when":{"all":[{"fact":"shaking","eq":true},{"clock":{"lte":2}},{"not":{"fact":"covered","eq":true}}]},"tiers":[{"fromCount":1,"result":{"narration":"no_cover","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":1},"delay":"主震未掩護","injuries":[{"id":"arm_scrape","label":"手臂擦傷","severity":"MILD","subject":"player"}]}}},{"fromCount":2,"result":{"narration":"still_no_cover","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":2},"delay":"持續未取得掩護","injuries":[{"id":"falling_debris","label":"落物造成手臂受傷","severity":"MODERATE","subject":"player"}]}}}],"sourceIds":["ntfd-cover"],"review":{"why":"主震未掩護使落物接連打到身旁。","tip":"搖晃一開始就趴低、掩護、穩住。","eligibleWhen":{"always":true},"priority":5,"principleId":"cover"}},
-    {"id":"peer_followed","kind":"reckless","decisionId":"companion","when":{"has":{"set":"turnCues","id":"invite"}},"tiers":[{"fromCount":1,"result":{"narration":"peer_wrist","effect":{"set":{"npc.xiaowei.injured":true,"npc.xiaowei.state":"hurt"},"add":{},"injuries":[{"id":"peer_wrist","label":"手腕受傷","severity":"MILD","subject":"xiaowei"}]}}}],"sourceIds":["cwa-school"],"review":{"why":"小維跟著離開掩護，失去平衡時傷到手腕。","tip":"搖晃時讓同伴一起留在掩護處。","eligibleWhen":{"always":true},"priority":5,"principleId":"stop_npc"}},
-    {"id":"missed_aftershock","kind":"missed","decisionId":"aftershock","when":{"all":[{"not":{"fact":"afterCovered","eq":true}},{"not":{"has":{"set":"turnHazards","id":"rush_open"}}}]},"tiers":[{"fromCount":1,"result":{"narration":"no_aftercover","effect":{"set":{"facts.delayed":true},"add":{"exposure.trauma":2},"delay":"餘震時沒有就地掩護","injuries":[{"id":"leg_bruise","label":"小腿撞傷","severity":"MODERATE","subject":"player"}]}}}],"sourceIds":["cwa-school"],"review":{"why":"餘震時沒有掩護，移動的桌子撞傷小腿。","tip":"遇到餘震再就地趴下、掩護、穩住。","eligibleWhen":{"always":true},"priority":5,"principleId":"aftershock_cover"}},
-    {"id":"wall_delay","kind":"reckless","decisionId":"outside","when":{"has":{"set":"turnCues","id":"wall"}},"tiers":[{"fromCount":1,"result":{"narration":"wall_scraps","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":1},"delay":"貼外牆後折返繞行"}}}],"sourceIds":["moi-earthquake"],"review":{"why":"外牆掉落碎片，迫使我折返。","tip":"出大樓後往遠離外牆和電線的空曠處移動。","eligibleWhen":{"always":true},"priority":5,"principleId":"open_area"}},
-    {"id":"left_group","kind":"reckless","decisionId":"assembly","when":{"has":{"set":"turnCues","id":"leave"}},"tiers":[{"fromCount":1,"result":{"narration":"left_group","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":1},"delay":"離開班級集合處"}}}],"sourceIds":["moi-earthquake"],"review":{"why":"班級隊伍無法確認我在哪裡。","tip":"到操場後留在自己班的集合位置。","eligibleWhen":{"always":true},"priority":5,"principleId":"stay_group"}},
-    {"id":"missed_roll","kind":"missed","decisionId":"roll_call","when":{"not":{"fact":"counted","eq":true}},"tiers":[{"fromCount":1,"result":{"narration":"no_roll","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":1},"delay":"點名沒有回應"}}},{"fromCount":2,"result":{"narration":"no_roll_again","effect":{"set":{"facts.delayed":true},"add":{"exposure.separation":2},"delay":"老師另外查找後才確認人員"}}}],"sourceIds":["moi-earthquake"],"review":{"why":"點名無回覆使老師必須另外查找。","tip":"留在本班位置並在點名時應答。","eligibleWhen":{"always":true},"priority":5,"principleId":"roll_call"}}
+    {
+      "id": "missed_cover",
+      "kind": "missed",
+      "decisionId": null,
+      "when": {
+        "all": [
+          {
+            "fact": "shaking",
+            "eq": true
+          },
+          {
+            "clock": {
+              "lte": 2
+            }
+          },
+          {
+            "not": {
+              "fact": "covered",
+              "eq": true
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "no_cover",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.trauma": 1
+              },
+              "delay": "主震未掩護",
+              "injuries": [
+                {
+                  "id": "arm_scrape",
+                  "label": "手臂擦傷",
+                  "severity": "MILD",
+                  "subject": "player"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "still_no_cover",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.trauma": 2
+              },
+              "delay": "持續未取得掩護",
+              "injuries": [
+                {
+                  "id": "falling_debris",
+                  "label": "落物造成手臂受傷",
+                  "severity": "MODERATE",
+                  "subject": "player"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "ntfd-cover"
+      ],
+      "review": {
+        "why": "主震未掩護使落物接連打到身旁。",
+        "tip": "搖晃一開始就趴低、掩護、穩住。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "cover"
+      }
+    },
+    {
+      "id": "peer_followed",
+      "kind": "reckless",
+      "decisionId": "companion",
+      "when": {
+        "has": {
+          "set": "turnCues",
+          "id": "invite"
+        }
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "peer_wrist",
+            "effect": {
+              "set": {
+                "npc.xiaowei.injured": true,
+                "npc.xiaowei.state": "hurt"
+              },
+              "add": {},
+              "injuries": [
+                {
+                  "id": "peer_wrist",
+                  "label": "手腕受傷",
+                  "severity": "MILD",
+                  "subject": "xiaowei"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "cwa-school"
+      ],
+      "review": {
+        "why": "小維跟著離開掩護，失去平衡時傷到手腕。",
+        "tip": "搖晃時讓同伴一起留在掩護處。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "stop_npc"
+      }
+    },
+    {
+      "id": "missed_aftershock",
+      "kind": "missed",
+      "decisionId": "aftershock",
+      "when": {
+        "all": [
+          {
+            "not": {
+              "fact": "afterCovered",
+              "eq": true
+            }
+          },
+          {
+            "not": {
+              "has": {
+                "set": "turnHazards",
+                "id": "rush_open"
+              }
+            }
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "no_aftercover",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.trauma": 2
+              },
+              "delay": "餘震時沒有就地掩護",
+              "injuries": [
+                {
+                  "id": "leg_bruise",
+                  "label": "小腿撞傷",
+                  "severity": "MODERATE",
+                  "subject": "player"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "cwa-school"
+      ],
+      "review": {
+        "why": "餘震時沒有掩護，移動的桌子撞傷小腿。",
+        "tip": "遇到餘震再就地趴下、掩護、穩住。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "aftershock_cover"
+      }
+    },
+    {
+      "id": "wall_delay",
+      "kind": "reckless",
+      "decisionId": "outside",
+      "when": {
+        "has": {
+          "set": "turnCues",
+          "id": "wall"
+        }
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "wall_scraps",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.separation": 1
+              },
+              "delay": "貼外牆後折返繞行"
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "moi-earthquake"
+      ],
+      "review": {
+        "why": "外牆掉落碎片，迫使我折返。",
+        "tip": "出大樓後往遠離外牆和電線的空曠處移動。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "open_area"
+      }
+    },
+    {
+      "id": "left_group",
+      "kind": "reckless",
+      "decisionId": "assembly",
+      "when": {
+        "has": {
+          "set": "turnCues",
+          "id": "leave"
+        }
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "left_group",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.separation": 1
+              },
+              "delay": "離開班級集合處"
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "moi-earthquake"
+      ],
+      "review": {
+        "why": "班級隊伍無法確認我在哪裡。",
+        "tip": "到操場後留在自己班的集合位置。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "stay_group"
+      }
+    },
+    {
+      "id": "missed_roll",
+      "kind": "missed",
+      "decisionId": "roll_call",
+      "when": {
+        "not": {
+          "fact": "counted",
+          "eq": true
+        }
+      },
+      "tiers": [
+        {
+          "fromCount": 1,
+          "result": {
+            "narration": "no_roll",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.separation": 1
+              },
+              "delay": "點名沒有回應"
+            }
+          }
+        },
+        {
+          "fromCount": 2,
+          "result": {
+            "narration": "no_roll_again",
+            "effect": {
+              "set": {
+                "facts.delayed": true
+              },
+              "add": {
+                "exposure.separation": 2
+              },
+              "delay": "老師另外查找後才確認人員"
+            }
+          }
+        }
+      ],
+      "sourceIds": [
+        "moi-earthquake"
+      ],
+      "review": {
+        "why": "點名無回覆使老師必須另外查找。",
+        "tip": "留在本班位置並在點名時應答。",
+        "eligibleWhen": {
+          "always": true
+        },
+        "priority": 5,
+        "principleId": "roll_call"
+      }
+    }
   ],
   "phaseRules": [],
   "endings": [
-    {"id":"jump_window_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_jump_window_fatal","labels":[{"when":{"always":true},"text":"墜落後無法自行撤離"}],"summaries":[{"when":{"always":true},"text":"我跨出窗台後失去支撐，落到下方，已無法自行移動。"}]},
-    {"id":"elevator_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_elevator_fatal","labels":[{"when":{"always":true},"text":"受困電梯，等待救援"}],"summaries":[{"when":{"always":true},"text":"電梯停在樓層之間，門打不開。"}]},
-    {"id":"wire_fatal","type":"CRITICAL_FAILURE","phase":"fatal","when":{"always":true},"injury":"NOT_ASSESSED","narration":"end_wire_fatal","labels":[{"when":{"always":true},"text":"接觸掉落電線，撤離中斷"}],"summaries":[{"when":{"always":true},"text":"我碰到下垂電線，隨即倒下，無法繼續走。"}]},
-    {"id":"safe_exit","type":"SELF_EVACUATION","phase":"afterBeats","when":{"all":[{"fact":"counted","eq":true},{"not":{"fact":"delayed","eq":true}},{"fact":"group","eq":true},{"fact":"openArea","eq":true}]},"injury":"fromInjuries","narration":"end_safe_exit","labels":[{"when":{"always":true},"text":"安全撤離"}],"summaries":[{"when":{"always":true},"text":"我跟隊到集合處並完成點名。"}]},
-    {"id":"delayed_exit","type":"DELAYED_EVACUATION","phase":"afterBeats","when":{"fact":"counted","eq":true},"injury":"fromInjuries","narration":"end_delayed_exit","labels":[{"when":{"always":true},"text":"延誤撤離"}],"summaries":[{"when":{"always":true},"text":"老師重新核對人員後才完成清點。"}]},
-    {"id":"assisted_exit","type":"DELAYED_EVACUATION","phase":"afterBeats","when":{"clock":{"gte":8}},"injury":"fromInjuries","narration":"end_assisted_exit","labels":[{"when":{"always":true},"text":"延誤後由老師協助撤離"}],"summaries":[{"when":{"always":true},"text":"未回應點名，老師另外花時間查找。"}]}
+    {
+      "id": "jump_window_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_jump_window_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "墜落後無法自行撤離"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我跨出窗台後失去支撐，落到下方，已無法自行移動。"
+        }
+      ]
+    },
+    {
+      "id": "elevator_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_elevator_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "受困電梯，等待救援"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "電梯停在樓層之間，門打不開。"
+        }
+      ]
+    },
+    {
+      "id": "wire_fatal",
+      "type": "CRITICAL_FAILURE",
+      "phase": "fatal",
+      "when": {
+        "always": true
+      },
+      "injury": "NOT_ASSESSED",
+      "narration": "end_wire_fatal",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "接觸掉落電線，撤離中斷"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我碰到下垂電線，隨即倒下，無法繼續走。"
+        }
+      ]
+    },
+    {
+      "id": "safe_exit",
+      "type": "SELF_EVACUATION",
+      "phase": "afterBeats",
+      "when": {
+        "all": [
+          {
+            "fact": "counted",
+            "eq": true
+          },
+          {
+            "not": {
+              "fact": "delayed",
+              "eq": true
+            }
+          },
+          {
+            "fact": "group",
+            "eq": true
+          },
+          {
+            "fact": "openArea",
+            "eq": true
+          }
+        ]
+      },
+      "injury": "fromInjuries",
+      "narration": "end_safe_exit",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "安全撤離"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "我跟隊到集合處並完成點名。"
+        }
+      ]
+    },
+    {
+      "id": "delayed_exit",
+      "type": "DELAYED_EVACUATION",
+      "phase": "afterBeats",
+      "when": {
+        "fact": "counted",
+        "eq": true
+      },
+      "injury": "fromInjuries",
+      "narration": "end_delayed_exit",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤撤離"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "老師重新核對人員後才完成清點。"
+        }
+      ]
+    },
+    {
+      "id": "assisted_exit",
+      "type": "DELAYED_EVACUATION",
+      "phase": "afterBeats",
+      "when": {
+        "clock": {
+          "gte": 8
+        }
+      },
+      "injury": "fromInjuries",
+      "narration": "end_assisted_exit",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "延誤後由老師協助撤離"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "未回應點名，老師另外花時間查找。"
+        }
+      ]
+    },
+    {
+      "id": "jump_window_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "jump_window_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "停止移動並完成窗下定位"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "elevator_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "elevator_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "完成震後電梯待援"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    },
+    {
+      "id": "wire_assisted",
+      "type": "DELAYED_RESCUE",
+      "phase": "downhill",
+      "when": {
+        "always": true
+      },
+      "injury": "fromInjuries",
+      "narration": "wire_assisted",
+      "labels": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "隔離電線區並等待專業處置"
+        }
+      ],
+      "summaries": [
+        {
+          "when": {
+            "always": true
+          },
+          "text": "先前的錯誤使我受困，後續求援或減少暴露讓我得到協助。"
+        }
+      ]
+    }
   ],
   "injury": {
     "score": {
@@ -119,300 +2930,435 @@
     "moderateMax": 3
   },
   "review": {
-    "reflectionPrompt": "如果地點換成圖書館，搖晃停止後，我要如何確認路線與同行者？"
+    "reflectionPrompt": "如果地點換成圖書館，搖晃停止後，我要如何確認路線與同行者？",
+    "companion": {
+      "principleId": "wait",
+      "safe": "小維縮回桌下：「好，我先陪你等搖晃停。」",
+      "unsafe": "小維仍盯著後門，身體已經往外移。"
+    }
   },
   "presentation": {
     "narration": {
       "principle_cover": [
-        "我縮到桌下，抓住桌腳。",
-        "桌腳晃得厲害，我趴低身子握住它。"
+        "我能聽見離身體最近的動靜。我縮到桌下，抓住桌腳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。桌腳晃得厲害，我趴低身子握住它。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_stop_npc": [
-        "小維縮回跨向走道的腳。",
-        "小維聽到我的話，把腳收回桌邊。"
+        "我聽著身邊的動靜，肩膀還繃著。小維縮回跨向走道的腳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。小維聽到我的話，把腳收回桌邊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_reassure": [
-        "小維聽完，把手放回桌腳。",
-        "小維點點頭，沒有離開我身邊。"
+        "我能聽見離身體最近的動靜。小維聽完，把手放回桌腳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。小維點點頭，沒有離開我身邊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_wait": [
-        "我留在原處，聽著桌椅的聲音慢下來。",
-        "我沒有往門邊移動。"
+        "我能聽見離身體最近的動靜。我留在原處，聽著桌椅的聲音慢下來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我沒有往門邊移動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_aftershock_cover": [
-        "我再次低下身子，穩住桌腳。",
-        "桌子滑動，我護住頭頸並抓住桌腳。"
+        "我能聽見離身體最近的動靜。我再次低下身子，穩住桌腳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。桌子滑動，我護住頭頸並抓住桌腳。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_head": [
-        "我護著頭頸跟上隊伍。",
-        "我遮護頭部，視線留在樓梯。"
+        "我能聽見離身體最近的動靜。我護著頭頸跟上隊伍。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我遮護頭部，視線留在樓梯。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_orderly": [
-        "我和前方同學留著距離。",
-        "我沿著方向走，沒有擠向前面。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我和前方同學留著距離。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我沿著方向走，沒有擠向前面。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_stairs": [
-        "我跟著班級從樓梯下樓。",
-        "老師的隊伍沿這側樓梯往下，我也跟上。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我跟著班級從樓梯下樓。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。老師的隊伍沿這側樓梯往下，我也跟上。"
       ],
       "principle_open_area": [
-        "我避開外牆和垂落的電線，往開闊處走。",
-        "我繞過電線垂落的位置，走到操場空地。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我避開外牆和垂落的電線，往開闊處走。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我繞過電線垂落的位置，走到操場空地。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_stay_group": [
-        "我留在班級指定位置。",
-        "我走到自己的隊伍旁，保持在老師視線內。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我留在班級指定位置。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我走到自己的隊伍旁，保持在老師視線內。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "principle_roll_call": [
-        "我回應自己的名字，說明同伴的位置。",
-        "老師叫到我時，我回應並說小維在哪裡。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我回應自己的名字，說明同伴的位置。",
+        "我側過頭，注意聲音和旁邊的動靜。老師叫到我時，我回應並說小維在哪裡。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "rush_later": [
-        "地板再次晃動，滑過來的桌子撞上我的小腿。",
-        "我往門邊走，桌腳移位撞到腿，落腳時一陣痛。"
+        "我能聽見離身體最近的動靜。地板再次晃動，滑過來的桌子撞上我的小腿。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我往門邊走，桌腳移位撞到腿，落腳時一陣痛。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_rush_open": [
-        "門框旁的物品掉下來，擦過我手臂。",
-        "我離開桌邊，一件掉落的物品擦到手臂。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。門框旁的物品掉下來，擦過我手臂。",
+        "近處的聲音每響一下，我都聽得很清楚。我離開桌邊，一件掉落的物品擦到手臂。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_triangle": [
-        "我留在櫃旁，頭頂沒有遮擋。",
-        "櫃子晃動，我身上方沒有掩護。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我留在櫃旁，頭頂沒有遮擋。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。櫃子晃動，我身上方沒有掩護。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "hazard_collect": [
-        "我停下找自己的東西，隊伍已離我更遠。",
-        "我把注意力放在物品上，老師暫時看不到我。"
+        "我聽著身邊的動靜，肩膀還繃著。我停下找自己的東西，隊伍已離我更遠。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我把注意力放在物品上，老師暫時看不到我。"
       ],
       "hazard_pushing": [
-        "樓梯轉角有人停下，我收不住腳，腳踝一拐。",
-        "隊伍在樓梯口擠成一團，我踩空扭傷腳踝。"
+        "我聽著身邊的動靜，肩膀還繃著。樓梯轉角有人停下，我收不住腳，腳踝一拐。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。隊伍在樓梯口擠成一團，我踩空扭傷腳踝。"
       ],
       "hazard_jump_window": [
-        "我跨出窗台後失去支撐，落到下方，已無法自行移動。",
-        "通路中斷，我無法繼續跟隊撤離。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我跨出窗台後失去支撐，落到下方，已無法自行移動。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。通路中斷，我無法繼續跟隊撤離。"
       ],
       "end_jump_window_fatal": [
-        "我只能留在原處，其他人得等待救難人員確認。",
-        "撤離中斷，救難人員得先確認現場狀況。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我只能留在原處，其他人得等待救難人員確認。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。撤離中斷，救難人員得先確認現場狀況。"
       ],
       "hazard_elevator": [
-        "電梯停在樓層之間，門打不開。",
-        "通路中斷，我無法繼續跟隊撤離。"
+        "近處傳來的聲音在狹窄空間裡格外清楚。電梯停在樓層之間，門打不開。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。通路中斷，我無法繼續跟隊撤離。"
       ],
       "end_elevator_fatal": [
-        "我只能留在原處，其他人得等待救難人員確認。",
-        "撤離中斷，救難人員得先確認現場狀況。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我只能留在原處，其他人得等待救難人員確認。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。撤離中斷，救難人員得先確認現場狀況。"
       ],
       "hazard_wire": [
-        "我碰到下垂電線，隨即倒下，無法繼續走。",
-        "通路中斷，我無法繼續跟隊撤離。"
+        "我聽著身邊的動靜，肩膀還繃著。我碰到下垂電線，隨即倒下，無法繼續走。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。通路中斷，我無法繼續跟隊撤離。"
       ],
       "end_wire_fatal": [
-        "我只能留在原處，其他人得等待救難人員確認。",
-        "撤離中斷，救難人員得先確認現場狀況。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我只能留在原處，其他人得等待救難人員確認。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。撤離中斷，救難人員得先確認現場狀況。"
       ],
       "option_take_cover": [
-        "我握住了桌腳。",
-        "桌面遮住我的頭頸。"
+        "我能聽見離身體最近的動靜。我握住了桌腳。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。桌面遮住我的頭頸。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_use_triangle": [
-        "我蹲在櫃旁。",
-        "我背靠著晃動的櫃子。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我蹲在櫃旁。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我背靠著晃動的櫃子。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_rush_door": [
-        "我離開了桌邊。",
-        "我往教室外跑。"
+        "我能聽見離身體最近的動靜。我離開了桌邊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我往教室外跑。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_cover_only": [
-        "我縮到桌下。",
-        "我的頭暫時有桌面遮住。"
+        "我能聽見離身體最近的動靜。我縮到桌下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我的頭暫時有桌面遮住。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_reassure_peer": [
-        "小維回到桌邊。",
-        "我和小維留在原地。"
+        "我能聽見離身體最近的動靜。小維回到桌邊。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。我和小維留在原地。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_wait_peer": [
-        "小維挪到了門邊，手扶著還在晃的門框。",
-        "小維離開桌旁，站到走道的門邊。"
+        "我朝身邊看去，先分辨近處聲音的方向。小維挪到了門邊，手扶著還在晃的門框。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。小維離開桌旁，站到走道的門邊。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_watch_door": [
-        "小維跟了過來。",
-        "小維也走離桌子。"
+        "我朝身邊看去，先分辨近處聲音的方向。小維跟了過來。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。小維也走離桌子。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_stop_peer": [
-        "小維收回腳步。",
-        "他回到桌旁。"
+        "我朝身邊看去，先分辨近處聲音的方向。小維收回腳步。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。他回到桌旁。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_cover_aftershock": [
-        "我維持低姿勢。",
-        "我抓住桌腳等震動退去。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我維持低姿勢。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我抓住桌腳等震動退去。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_stand_by_desk": [
-        "頭頂仍沒有遮擋。",
-        "櫃子仍晃動。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。頭頂仍沒有遮擋。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。櫃子仍晃動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_rush_aftershock": [
-        "我往門邊移動。",
-        "我站了起來。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我往門邊移動。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我站了起來。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_climb_window": [
-        "我的腳越過窗台。",
-        "我離開了教室的地面。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我的腳越過窗台。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我離開了教室的地面。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_orderly_stairs": [
-        "我沿著樓梯下去。",
-        "我跟上班級隊伍。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我沿著樓梯下去。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我跟上班級隊伍。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_rush_stairs": [
-        "轉角的隊伍突然停住。",
-        "我和前方的距離一下縮短。"
+        "我聽著身邊的動靜，肩膀還繃著。轉角的隊伍突然停住。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我和前方的距離一下縮短。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_take_elevator": [
-        "我按下一樓。",
-        "電梯門關上了。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我按下一樓。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "聲音貼著四周傳來，我先分辨它的方向。電梯門關上了。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_stairs_only": [
-        "我跟著隊伍走。",
-        "樓梯上仍有同學。"
+        "我聽著身邊的動靜，肩膀還繃著。我跟著隊伍走。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。樓梯上仍有同學。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_avoid_wire": [
-        "我走向操場。",
-        "外牆離我越來越遠。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我走向操場。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。外牆離我越來越遠。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_follow_wall": [
-        "我走近了外牆。",
-        "頭頂有碎屑落下。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我走近了外牆。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。頭頂有碎屑落下。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_move_wire": [
-        "我伸手碰線。",
-        "我接觸到垂下的電線。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我伸手碰線。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我接觸到垂下的電線。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_join_class": [
-        "我回到自己的班級隊伍。",
-        "老師在我面前核對名單。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我回到自己的班級隊伍。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。老師在我面前核對名單。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_join_other_class": [
-        "我走到另一班。",
-        "自己班的隊伍已聽不到我。"
+        "我聽著身邊的動靜，肩膀還繃著。我走到另一班。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。自己班的隊伍已聽不到我。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_retrieve_phone": [
-        "我轉頭走向大樓。",
-        "我離開了班級集合處。"
+        "我聽著身邊的動靜，肩膀還繃著。我轉頭走向大樓。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我離開了班級集合處。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_answer_roll": [
-        "老師把我和小維的位置記下。",
-        "老師聽見我的回報，更新了名單。"
+        "我朝身邊看去，先分辨近處聲音的方向。老師把我和小維的位置記下。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。老師聽見我的回報，更新了名單。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_wait_roll": [
-        "名單上我的狀態仍待確認。",
-        "老師叫了下一個名字。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。名單上我的狀態仍待確認。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。老師叫了下一個名字。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "option_go_back_after_roll": [
-        "我離開本班隊伍去找小維，老師點名時也找不到我。",
-        "我走出點名隊伍去找小維，老師眼前又少了一個人。"
+        "我朝身邊看去，先分辨近處聲音的方向。我離開本班隊伍去找小維，老師點名時也找不到我。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。我走出點名隊伍去找小維，老師眼前又少了一個人。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "peer_proposal": [
-        "小維挪開椅子，說想拉開後門去叫人。",
-        "我聽見小維說要出去找隔壁班。"
+        "我能聽見離身體最近的動靜。小維挪開椅子，說想拉開後門去叫人，小維壓低聲音：「桌腳還在晃，我們待在這裡。」",
+        "近處的聲音每響一下，我都聽得很清楚。我聽見小維說要出去找隔壁班，我聽見小維低聲說：「桌腳還在動。」"
       ],
       "aftershock_event": [
-        "主震鬆了不到一會，窗玻璃又震出一陣低聲。",
-        "桌椅剛停下，腳底又傳來第二波震動。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。主震鬆了不到一會，窗玻璃又震出一陣低聲。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。桌椅剛停下，腳底又傳來第二波震動。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "route_ready": [
-        "地板慢慢停住，老師在門口集結班級。",
-        "餘震過去後，老師指向能走的樓梯。"
+        "我聽著身邊的動靜，肩膀還繃著。地板慢慢停住，老師在門口集結班級。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。餘震過去後，老師指向能走的樓梯。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "outside_event": [
-        "出口外有碎屑，前方電線低垂。",
-        "亮光從出口照進來，外牆旁有一條線垂下。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。出口外有碎屑，前方電線低垂。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。亮光從出口照進來，外牆旁有一條線垂下。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "assembly_event": [
-        "操場上傳來各班老師集合的聲音。",
-        "幾個班在操場拉開隊伍，我聽見人喊班級。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。操場上傳來各班老師集合的聲音。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。幾個班在操場拉開隊伍，我聽見人喊班級。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "gather": [
-        "名單翻動，老師開始叫名字。",
-        "老師清了清嗓子，按名單點名。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。名單翻動，老師開始叫名字。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。老師清了清嗓子，按名單點名。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "no_cover": [
-        "有碎物擦過我的手臂。",
-        "我還站在桌外，手臂被掉落的物品擦了一下。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。有碎物擦過我的手臂。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我還站在桌外，手臂被掉落的物品擦了一下。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "still_no_cover": [
-        "頭頂響了一聲，燈具碎片落到我伸手就碰得到的位置。",
-        "碎片接連掉下，我往後縮，手臂又被擦到。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。頭頂響了一聲，燈具碎片落到我伸手就碰得到的位置。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。碎片接連掉下，我往後縮，手臂又被擦到。"
       ],
       "peer_wrist": [
-        "小維跟我走出桌邊，踉蹌時用手撐住門框，手腕痛得縮了回去。",
-        "小維在我後面失去平衡，撐了一下門框後握住自己的手腕。"
+        "我能聽見離身體最近的動靜。小維跟我走出桌邊，踉蹌時用手撐住門框，手腕痛得縮了回去。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。小維在我後面失去平衡，撐了一下門框後握住自己的手腕。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "no_aftercover": [
-        "桌腳突然滑動，撞到我的小腿。",
-        "我還沒找到掩護，桌子就撞上小腿。"
+        "我能聽見離身體最近的動靜。桌腳突然滑動，撞到我的小腿。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我還沒找到掩護，桌子就撞上小腿。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "wall_scraps": [
-        "外牆落下小碎片，我只好折回再繞。",
-        "牆邊響起碎石聲，我退回原來路口。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。外牆落下小碎片，我只好折回再繞。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。牆邊響起碎石聲，我退回原來路口。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "left_group": [
-        "我離開了自己班的位置，老師清點不到我。",
-        "班級隊伍已在核對名單，我不在他們那一排。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我離開了自己班的位置，老師清點不到我。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。班級隊伍已在核對名單，我不在他們那一排。"
       ],
       "no_roll": [
-        "老師停下點名，重新掃視隊伍。",
-        "名單旁多了一個待確認記號。"
+        "我聽著身邊的動靜，肩膀還繃著。老師停下點名，重新掃視隊伍。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。名單旁多了一個待確認記號。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "no_roll_again": [
-        "老師花時間在隊伍外找到我，才確認沒有人失聯。",
-        "另一位老師過來確認我的身分，清點這才繼續。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。老師花時間在隊伍外找到我，才確認沒有人失聯。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。另一位老師過來確認我的身分，清點這才繼續。"
       ],
       "end_safe_exit": [
-        "老師在我的名字旁畫了勾，我留在操場上和大家等候。",
-        "班級名單核對完，我在操場和同學一起等通知。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。老師在我的名字旁畫了勾，我留在操場上和大家等候。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。班級名單核對完，我在操場和同學一起等通知。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "end_delayed_exit": [
-        "老師記下我的位置，等我跟上後完成清點。",
-        "我終於回到隊伍，老師重新核對名單。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。老師記下我的位置，等我跟上後完成清點。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我終於回到隊伍，老師重新核對名單。"
       ],
       "end_assisted_exit": [
-        "老師在集合處外找到我，叫同學過來協助，我這才和班級會合。",
-        "我聽到老師在隊伍外叫我，身旁有人扶我回到集合處。"
+        "光線落在眼前，我先讓視線停在看得清楚的地方。老師在集合處外找到我，叫同學過來協助，我這才和班級會合。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我聽到老師在隊伍外叫我，身旁有人扶我回到集合處。"
       ],
       "opening": [
-        "我是上午上課的學生，小維坐在隔壁桌。椅腳猛地刮過地板，窗邊也在響。老師的聲音被桌椅碰撞蓋住。",
-        "我在教室上課，小維在我隔壁。桌腳忽然滑動，整間教室響起碰撞聲。"
+        "上午上課，我坐在教室裡抄講義，同班的小維就在我隔壁。椅腳突然刮過地板，桌面上的東西也跟著往一側滑動，我這才感覺腳下正一陣一陣地晃。老師的聲音剛傳過來，就被桌椅碰撞和窗邊的聲音蓋掉。小維轉頭看我，前後幾排的同學還來不及離開座位。",
+        "上午第二節課，我和同班的小維坐在相鄰的桌子旁。原本只聽得見老師的聲音，腳下卻忽然一晃，桌椅碰撞的聲音由後排一路傳到窗邊。我捏著桌緣，感覺它在指尖下移動，才發現整間教室都在搖。老師還在前面說話，小維就在我身旁，周圍同學都還在座位附近。"
       ],
       "look_shaking": [
-        "桌椅仍在晃，教室後門在走道另一端。",
-        "我手邊有一張堅固的桌，離門還有一段路。"
+        "我能聽見離身體最近的動靜。桌椅仍在晃，教室後門在走道另一端。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我手邊有一張堅固的桌，離門還有一段路。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "look_school": [
-        "我看得到老師和班級隊伍。",
-        "老師正沿著隊伍一側查看。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我看得到老師和班級隊伍。我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。老師正沿著隊伍一側查看。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "ask_peer": [
-        "小維說：「我聽到老師的聲音，但人有點多。」",
-        "小維看向老師的方向，說他還找得到自己的班。"
+        "我朝身邊看去，先分辨近處聲音的方向。小維說：「我聽到老師的聲音，但人有點多。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "我側過頭，注意聲音和旁邊的動靜。小維看向老師的方向，說他還找得到自己的班。其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
       ],
       "idle": [
-        "我等了一下，周圍人的腳步重新響起。",
-        "我聽到旁邊有人在喊同學的名字。"
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我等了一下，周圍人的腳步重新響起。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我聽到旁邊有人在喊同學的名字。"
+      ],
+      "companion_observation": [
+        "我能聽見離身體最近的動靜。小維壓低聲音：「桌腳還在晃，我們待在這裡。」我一時還能清楚聽見自己的呼吸聲，注意力停在離自己最近的地方。",
+        "近處的聲音每響一下，我都聽得很清楚。我聽見小維低聲說：「桌腳還在動。」其餘動靜還混在一塊，我盯著眼前的輪廓，慢慢分辨聲音遠近。"
+      ],
+      "jump_window_assisted": [
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我留在窗下沒有再移動，老師已掌握位置與狀況，其他同學也退離窗邊。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。救援方已接到教室與窗下位置，我依老師指示保持回應，等待專業人員接近。"
+      ],
+      "jump_window_d1_ok": [
+        "光線落在眼前，我先讓視線停在看得清楚的地方。我不再嘗試起身，改用聲音說明自己在教室窗下，讓老師和同學能定位。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。我保持原處呼救，清楚喊出所在教室的窗下位置，避免在未知傷勢下再移動。"
+      ],
+      "jump_window_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我遮住頭頸、試著移動右腿，再拍打地面，周圍還沒有傳來新的救援訊息。",
+        "近處的聲音每響一下，我都聽得很清楚。眼前的輪廓一時分不清楚，我遮住頭頸、試著移動右腿，再拍打地面，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_window_d1_risk": [
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。近處的聲音壓過遠處的動靜，我請看見我的同學幫忙轉告老師，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我請看見我的同學幫忙轉告老師，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_window_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在原地，向外回報身體疼痛的情況，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在原地，向外回報身體疼痛的情況，把視線留在自己所在的位置。"
+      ],
+      "jump_window_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我把手機螢幕調暗、收好，閉眼等救援，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我把手機螢幕調暗、收好，閉眼等救援，我還得等周圍的人確認我的位置。"
+      ],
+      "jump_window_d2_risk": [
+        "光線落在眼前，我先讓視線停在看得清楚的地方。近處的聲音壓過遠處的動靜，我請老師讓同學離教室窗邊遠點，周圍還沒有傳來新的救援訊息。",
+        "我看向近處的輪廓，眼睛一時還沒適應光線。眼前的輪廓一時分不清楚，我請老師讓同學離教室窗邊遠點，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_assisted": [
+        "近處傳來的聲音在狹窄空間裡格外清楚。緊急對講已確認受困電梯與人數，大家遠離車門，依救援指示留在轎廂。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我沒有自行開門，持續回報轎廂內狀況，後續由專業人員接手。"
+      ],
+      "elevator_d1_ok": [
+        "近處傳來的聲音在狹窄空間裡格外清楚。我按下轎廂緊急對講，清楚回報受困人數，並依設備資訊說明這部電梯的位置。",
+        "聲音貼著四周傳來，我先分辨它的方向。對講接通後，我先讓管理或救援人員知道有人受困，再回答位置確認問題。"
+      ],
+      "elevator_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我離開門邊、拉住同學，坐下等外面回應，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我離開門邊、拉住同學，坐下等外面回應，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d1_risk": [
+        "我側耳分辨近處傳來的聲音。近處的聲音壓過遠處的動靜，我先查手機能否通話，再考慮求助，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我先查手機能否通話，再考慮求助，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d2_ok": [
+        "我側耳分辨近處傳來的聲音。近處的聲音忽然清楚了一些，我留在轎廂內，向外回報人和位置，我留意外面能不能聽清楚。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。我側耳分辨四周的聲音，我留在轎廂內，向外回報人和位置，把視線留在自己所在的位置。"
+      ],
+      "elevator_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我靠牆坐穩、關掉螢幕，把手機收好等人來，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。眼前的輪廓一時分不清楚，我靠牆坐穩、關掉螢幕，把手機收好等人來，我還得等周圍的人確認我的位置。"
+      ],
+      "elevator_d2_risk": [
+        "近處的聲音壓過遠處的動靜。我提醒同學留意門外是不是已經有人，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我提醒同學留意門外是不是已經有人，我還得等周圍的人確認我的位置。"
+      ],
+      "wire_assisted": [
+        "我側耳分辨近處傳來的聲音。同學與老師都留在安全距離，現場已通報，我持續回應並等待斷電確認。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。沒有人再碰觸下垂電線或靠近傷者，後續由專業救援與電力人員處理。"
+      ],
+      "wire_d1_ok": [
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。我立刻警告同學遠離電線與我所在區域，並請他們通知老師和專業救援。",
+        "周圍的聲音離得很近，我把聲音和眼前的動靜分開。周圍同學聽到警告後停下腳步，改由安全距離通報老師與救援人員。"
+      ],
+      "wire_d1_myth": [
+        "近處的聲音壓過遠處的動靜。我移動手腳、轉向走道，再試著向老師招手，周圍還沒有傳來新的救援訊息。",
+        "我的衣料擦過皮膚，近處的聲音也變得清楚。眼前的輪廓一時分不清楚，我移動手腳、轉向走道，再試著向老師招手，我還得等周圍的人確認我的位置。"
+      ],
+      "wire_d1_risk": [
+        "近處的聲音壓過遠處的動靜。我喊出自己倒在離隊伍多遠的地方，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我喊出自己倒在離隊伍多遠的地方，我還得等周圍的人確認我的位置。"
+      ],
+      "wire_d2_ok": [
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。近處的聲音忽然清楚了一些，我維持原姿勢，用聲音向老師報平安，我留意外面能不能聽清楚。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。我側耳分辨四周的聲音，我維持原姿勢，用聲音向老師報平安，把視線留在自己所在的位置。"
+      ],
+      "wire_d2_myth": [
+        "近處的聲音壓過遠處的動靜。我挪動手肘、試著起身，再伸手要人攙扶，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我挪動手肘、試著起身，再伸手要人攙扶，我還得等周圍的人確認我的位置。"
+      ],
+      "wire_d2_risk": [
+        "我聽著近處的聲音，注意手腳碰到的地方，一時不敢讓視線離開眼前。近處的聲音壓過遠處的動靜，我喊旁邊同學離垂落的電線遠些，周圍還沒有傳來新的救援訊息。",
+        "周圍的聲音一時分不清遠近，我把注意力拉回身邊能確認的地方。眼前的輪廓一時分不清楚，我喊旁邊同學離垂落的電線遠些，我還得等周圍的人確認我的位置。"
       ]
     },
     "look": [
-      {"when":{"fact":"shaking","eq":true},"narration":"look_shaking"},
-      {"when":{"always":true},"narration":"look_school"}
+      {
+        "when": {
+          "fact": "shaking",
+          "eq": true
+        },
+        "narration": "look_shaking"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "look_school"
+      }
     ],
     "askCompanion": [
-      {"when":{"always":true},"narration":"ask_peer"}
+      {
+        "when": {
+          "has": {
+            "set": "seenBeats",
+            "id": "peer_proposal"
+          }
+        },
+        "narration": "companion_observation"
+      },
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "ask_peer"
+      }
     ],
     "idle": [
-      {"when":{"always":true},"narration":"idle"}
+      {
+        "when": {
+          "always": true
+        },
+        "narration": "idle"
+      }
     ],
     "status": [
-      {"when":{"fact":"shaking","eq":true},"text":"教室仍在搖晃"},
-      {"when":{"fact":"aftershock","eq":true},"text":"已出現餘震"}
+      {
+        "when": {
+          "fact": "shaking",
+          "eq": true
+        },
+        "text": "教室仍在搖晃"
+      },
+      {
+        "when": {
+          "fact": "aftershock",
+          "eq": true
+        },
+        "text": "已出現餘震"
+      }
     ]
   },
   "assets": []
