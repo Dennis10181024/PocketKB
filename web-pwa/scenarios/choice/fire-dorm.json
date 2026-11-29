@@ -1991,7 +1991,7 @@
       "options": [
         {
           "id": "help_roommate",
-          "text": "我說：「先別開門，你在宿舍群組叫大家，我來打 119。」",
+          "text": "我說：「先別開門，你傳群組叫醒大家，我打119。」",
           "class": "correct",
           "safety": "safe",
           "sourceIds": [
@@ -2014,7 +2014,7 @@
         },
         {
           "id": "open_together",
-          "text": "我陪她走到門邊開一條縫，探頭朝隔壁大喊學姊。",
+          "text": "我陪她走到門邊開一條縫，探頭朝隔壁大喊學姊起床。",
           "class": "misconception",
           "safety": "unsafe",
           "sourceIds": [
@@ -2033,7 +2033,7 @@
         },
         {
           "id": "bathroom",
-          "text": "我不想跟她爭，自己帶著手機躲進浴室冷靜。",
+          "text": "我不想跟她爭，自己帶著手機躲進浴室裡冷靜一下。",
           "class": "risk_or_delay",
           "safety": "unsafe",
           "sourceIds": [
@@ -2051,7 +2051,7 @@
         },
         {
           "id": "warn_only",
-          "text": "我叫小岑別開門，隔壁的事等消防員來了再說。",
+          "text": "我厲聲叫小岑別開門，隔壁的事等消防員到了再說。",
           "class": "partial",
           "safety": "safe",
           "sourceIds": [
@@ -2394,7 +2394,7 @@
       "options": [
         {
           "id": "keep_line",
-          "text": "我再打 119 補報 503，電話不掛，讓對方隨時找得到我。",
+          "text": "我再打119補報503，電話不掛，讓對方找得到我。",
           "class": "correct",
           "safety": "safe",
           "sourceIds": [
@@ -2450,7 +2450,7 @@
         },
         {
           "id": "bathroom_phone",
-          "text": "我帶手機進浴室、關上門，蹲在角落重撥電話。",
+          "text": "我帶手機進浴室、關上門，蹲在角落一直重撥電話。",
           "class": "risk_or_delay",
           "safety": "unsafe",
           "sourceIds": [
