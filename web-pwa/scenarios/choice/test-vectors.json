@@ -3185,7 +3185,7 @@
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "9633cee630d1fea445562189dec1b9e974cc2fe1ae04f2a7810d3d4831d22ce8",
+      "packSha256": "725b24b97b3d7974a9a7350b6cc20e06304cf162d7245b92f2eb7ed0d3ece498",
       "cases": [
         {
           "id": "all-correct",

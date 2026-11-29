@@ -280,17 +280,17 @@
     "tone": "果斷"
   },
   "metro_distance_ok": {
-    "text": "我說：「先別回頭，跟我往前，幫我看前面空位。」",
+    "text": "我說：「別慌，跟我往前，幫我看看哪裡走得過去。」",
     "visibleActions": 2,
     "tone": "果斷"
   },
   "metro_distance_myth": {
-    "text": "我拿出手機、靠近後方、拍下畫面，再大聲詢問。",
+    "text": "我拿手機、往後靠、拍下畫面，再問乘客發生什麼事。",
     "visibleActions": 4,
     "tone": "果斷"
   },
   "metro_distance_risk": {
-    "text": "我直接朝騷動走去，想當面要求眾人停下。",
+    "text": "我直接朝後方的騷動走去，想當面請人先停下來。",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -300,12 +300,12 @@
     "tone": "果斷"
   },
   "metro_intercom_myth": {
-    "text": "我把影片傳給朋友，留在原地等他回覆。",
+    "text": "我傳訊給朋友，問他遇到這種情況要找誰。",
     "visibleActions": 1,
     "tone": "中立"
   },
   "metro_intercom_risk": {
-    "text": "我走回後方、呼喊旁人，再請他們代為完成通報。",
+    "text": "我走回後面、喊住附近乘客，再請他們替我通報。",
     "visibleActions": 3,
     "tone": "果斷"
   },
@@ -315,27 +315,27 @@
     "tone": "中立"
   },
   "metro_doors_myth": {
-    "text": "我站到車門旁邊，留在原地等待開門。",
+    "text": "我站去車門邊，車一停就能排在前面下車。",
     "visibleActions": 1,
     "tone": "果斷"
   },
   "metro_doors_risk": {
-    "text": "我拉動車門、踏向外側，再沿著軌道旁邊移動。",
+    "text": "我拉門先離車、踩到車外，再往月台的方向移動。",
     "visibleActions": 3,
     "tone": "果斷"
   },
   "metro_platform_ok": {
-    "text": "我叫小宇別停，和他順著人流走到月台。",
+    "text": "我跟小宇說「我在這」，和他順著隊伍下車。",
     "visibleActions": 2,
     "tone": "果斷"
   },
   "metro_platform_myth": {
-    "text": "我停在門邊替小宇撿耳機，再一起離開。",
+    "text": "我在門邊彎腰撿小宇的耳機，免得他再回頭找。",
     "visibleActions": 1,
     "tone": "中立"
   },
   "metro_platform_risk": {
-    "text": "我擠向前排、推開人群，再搶先走出車門。",
+    "text": "我擠往前、推開人群，再搶先跨出車門。",
     "visibleActions": 3,
     "tone": "果斷"
   },
@@ -375,7 +375,7 @@
     "tone": "果斷"
   },
   "metro_report_myth": {
-    "text": "我上傳影片，留在站外等轉發者替我聯絡警方。",
+    "text": "我寫貼文交代現況，請看到的人替我報警。",
     "visibleActions": 1,
     "tone": "中立"
   },
