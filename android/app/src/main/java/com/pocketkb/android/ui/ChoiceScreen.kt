@@ -412,7 +412,11 @@ private fun EscapeScore(score: PackObject, firstScore: Int?) {
         val decision = score.getValue("decision").obj()
         val result = score.getValue("result").obj()
         Text("決策品質 ${decision.number("points")} / ${decision.number("max")}｜正確 ${decision.number("correct")} 題、不完整 ${decision.number("partial")} 題、錯誤 ${decision.number("wrong")} 題、未作答 ${decision.number("unanswered")} 題。正確給全分、不完整給半分。")
+        score["descent"]?.obj()?.let {
+            Text("受困應變 ${it["points"]} / ${it.number("max")}。受困後做對的事有被計分，但無法彌補最初的致命選擇。")
+        }
         Text("結果 ${result.number("points")} / ${result.number("max")}｜結局基礎 ${result.number("base")} 分、本人傷勢扣 ${result.number("injuryDeduction")} 分、同伴傷勢扣 ${result.number("companionDeduction")} 分。此項最低為 0 分。")
+        (score["cap"] as? Int)?.let { Text("總分四捨五入至整數。致命路線總分上限 $it 分。") }
     }
 }
 

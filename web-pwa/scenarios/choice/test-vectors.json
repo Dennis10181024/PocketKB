@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "file": "fire-dorm.json",
-      "packSha256": "0293baf4bb550f7c85f17220038f030ccfaec72635eeb2e0685accfa1de6876f",
+      "packSha256": "4f7aa7f3fe2ffd2cd9b11e9af0b3bb6138e95a4d977162f1cd47dde87166791f",
       "cases": [
         {
           "id": "all-correct",
@@ -131,6 +131,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -233,8 +241,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -272,8 +288,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -311,8 +335,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -350,8 +382,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -389,8 +429,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -428,8 +476,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -467,8 +523,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -506,8 +570,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -545,8 +617,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -586,6 +666,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -627,8 +715,16 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 15,
+              "total": 30,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -670,8 +766,16 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 15,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -713,8 +817,16 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -756,8 +868,16 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 15,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -799,8 +919,16 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 21,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -842,8 +970,16 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 18,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -885,8 +1021,16 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -928,8 +1072,16 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 18,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -973,6 +1125,14 @@
             "score": {
               "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1014,8 +1174,16 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 15,
+              "total": 30,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1057,8 +1225,16 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 15,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1100,8 +1276,16 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1143,8 +1327,16 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 15,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1186,8 +1378,16 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 21,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1229,8 +1429,16 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 18,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1272,8 +1480,16 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1315,8 +1531,16 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 18,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1360,6 +1584,14 @@
             "score": {
               "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -1403,8 +1635,16 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 23,
+              "total": 38,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1448,8 +1688,16 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 23,
+              "total": 34,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1493,8 +1741,16 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 31,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1538,8 +1794,16 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 23,
+              "total": 34,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1583,8 +1847,16 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 29,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1628,8 +1900,16 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1673,8 +1953,16 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 31,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1718,8 +2006,16 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1765,6 +2061,14 @@
             "score": {
               "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -1784,12 +2088,109 @@
               }
             }
           }
+        },
+        {
+          "id": "descent-late-fatal-cap",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "walk_smoke",
+            "smoke_d1_ok",
+            "smoke_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "smoke_assisted",
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 1
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "safe-score-floor",
+          "choices": [
+            "close_only",
+            "warn_only",
+            "full_call",
+            "seal_gap",
+            "look_window",
+            "keep_room",
+            "stay_still",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "SAFE_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "endingId": "handoff_safe",
+            "score": {
+              "total": 81,
+              "rating": "大致安全",
+              "decision": {
+                "points": 41,
+                "max": 60,
+                "questions": 8,
+                "correct": 3,
+                "partial": 5,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "3f94b1dea778131c8890bb29a471adede83cefcb9e6c72f381f3d8d69c08c88e",
+      "packSha256": "cdd54ec5ebfc1a4a65fd7af4c0b6a678c9093ef69893a07bbe7dc29baa295b71",
       "cases": [
         {
           "id": "all-correct",
@@ -1916,6 +2317,14 @@
             "score": {
               "total": 26,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 26,
                 "max": 60,
@@ -2025,8 +2434,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 26,
+              "total": 40,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 26,
                 "max": 60,
@@ -2066,8 +2483,16 @@
             },
             "endingId": "jump_window_assisted",
             "score": {
-              "total": 9,
+              "total": 24,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2107,8 +2532,16 @@
             },
             "endingId": "jump_window_assisted",
             "score": {
-              "total": 9,
+              "total": 20,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2148,8 +2581,16 @@
             },
             "endingId": "jump_window_fatal",
             "score": {
-              "total": 9,
+              "total": 17,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2189,8 +2630,16 @@
             },
             "endingId": "jump_window_assisted",
             "score": {
-              "total": 9,
+              "total": 20,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2230,8 +2679,16 @@
             },
             "endingId": "jump_window_fatal",
             "score": {
-              "total": 9,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2271,8 +2728,16 @@
             },
             "endingId": "jump_window_fatal",
             "score": {
-              "total": 9,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2312,8 +2777,16 @@
             },
             "endingId": "jump_window_fatal",
             "score": {
-              "total": 9,
+              "total": 17,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2353,8 +2826,16 @@
             },
             "endingId": "jump_window_fatal",
             "score": {
-              "total": 9,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2396,6 +2877,14 @@
             "score": {
               "total": 9,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2436,8 +2925,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 9,
+              "total": 24,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2478,8 +2975,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 9,
+              "total": 20,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2520,8 +3025,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 9,
+              "total": 17,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2562,8 +3075,16 @@
             },
             "endingId": "elevator_assisted",
             "score": {
-              "total": 9,
+              "total": 20,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2604,8 +3125,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 9,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2646,8 +3175,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 9,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2688,8 +3225,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 9,
+              "total": 17,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2730,8 +3275,16 @@
             },
             "endingId": "elevator_fatal",
             "score": {
-              "total": 9,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2774,6 +3327,14 @@
             "score": {
               "total": 9,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 9,
                 "max": 60,
@@ -2815,8 +3376,16 @@
             },
             "endingId": "wire_assisted",
             "score": {
-              "total": 13,
+              "total": 28,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -2858,8 +3427,16 @@
             },
             "endingId": "wire_assisted",
             "score": {
-              "total": 13,
+              "total": 24,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -2901,8 +3478,16 @@
             },
             "endingId": "wire_fatal",
             "score": {
-              "total": 13,
+              "total": 21,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -2944,8 +3529,16 @@
             },
             "endingId": "wire_assisted",
             "score": {
-              "total": 13,
+              "total": 24,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -2987,8 +3580,16 @@
             },
             "endingId": "wire_fatal",
             "score": {
-              "total": 13,
+              "total": 19,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -3030,8 +3631,16 @@
             },
             "endingId": "wire_fatal",
             "score": {
-              "total": 13,
+              "total": 16,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -3073,8 +3682,16 @@
             },
             "endingId": "wire_fatal",
             "score": {
-              "total": 13,
+              "total": 21,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -3116,8 +3733,16 @@
             },
             "endingId": "wire_fatal",
             "score": {
-              "total": 13,
+              "total": 16,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -3161,6 +3786,14 @@
             "score": {
               "total": 13,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 13,
                 "max": 60,
@@ -3180,12 +3813,55 @@
               }
             }
           }
+        },
+        {
+          "id": "safe-score-floor",
+          "choices": [
+            "cover_only",
+            "stop_peer",
+            "cover_aftershock",
+            "stairs_only",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "SELF_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "endingId": "safe_exit",
+            "score": {
+              "total": 87,
+              "rating": "大致安全",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 7,
+                "correct": 4,
+                "partial": 3,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "725b24b97b3d7974a9a7350b6cc20e06304cf162d7245b92f2eb7ed0d3ece498",
+      "packSha256": "f49cba18daee3b494c42b6cb7a3a806a9a8c3d8b7ce8935f2e2c14882f50c096",
       "cases": [
         {
           "id": "all-correct",
@@ -3289,6 +3965,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3329,6 +4013,14 @@
             "score": {
               "total": 17,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 17,
                 "max": 60,
@@ -3390,8 +4082,16 @@
             },
             "endingId": "metro_distance_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3429,8 +4129,16 @@
             },
             "endingId": "metro_distance_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3468,8 +4176,16 @@
             },
             "endingId": "metro_distance_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3507,8 +4223,16 @@
             },
             "endingId": "metro_distance_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3546,8 +4270,16 @@
             },
             "endingId": "metro_distance_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3585,8 +4317,16 @@
             },
             "endingId": "metro_distance_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3624,8 +4364,16 @@
             },
             "endingId": "metro_distance_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3663,8 +4411,16 @@
             },
             "endingId": "metro_distance_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3702,8 +4458,16 @@
             },
             "endingId": "metro_distance_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3743,6 +4507,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3782,8 +4554,16 @@
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3823,8 +4603,16 @@
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3864,8 +4652,16 @@
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3905,8 +4701,16 @@
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3946,8 +4750,16 @@
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -3987,8 +4799,16 @@
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4028,8 +4848,16 @@
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4069,8 +4897,16 @@
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4112,6 +4948,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4136,7 +4980,7 @@
     },
     {
       "file": "flood-low-home-draft.json",
-      "packSha256": "f12861e09fcc09092b4d1a5d76b8149d5854a1d89ea080dd6215c62c3a3c4d0b",
+      "packSha256": "7099444497b5509ce60200d4a773a1d0a5977f5e207d21834338445594eb78e6",
       "cases": [
         {
           "id": "all-correct",
@@ -4265,6 +5109,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4306,6 +5158,14 @@
             "score": {
               "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 15,
                 "max": 60,
@@ -4348,6 +5208,14 @@
             "score": {
               "total": 23,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 23,
                 "max": 60,
@@ -4522,8 +5390,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4562,8 +5438,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4602,8 +5486,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4642,8 +5534,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4682,8 +5582,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4722,8 +5630,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4762,8 +5678,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4802,8 +5726,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4842,8 +5774,16 @@
             },
             "endingId": "flood_wet_panel_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4884,6 +5824,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4923,8 +5871,16 @@
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -4964,8 +5920,16 @@
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5005,8 +5969,16 @@
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5046,8 +6018,16 @@
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5087,8 +6067,16 @@
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5128,8 +6116,16 @@
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5169,8 +6165,16 @@
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5210,8 +6214,16 @@
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5253,6 +6265,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -5293,8 +6313,16 @@
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 4,
+              "total": 19,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5335,8 +6363,16 @@
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 4,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5377,8 +6413,16 @@
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5419,8 +6463,16 @@
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 4,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5461,8 +6513,16 @@
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 10,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5503,8 +6563,16 @@
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 7,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5545,8 +6613,16 @@
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 12,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5587,8 +6663,16 @@
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 7,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5631,6 +6715,14 @@
             "score": {
               "total": 4,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 4,
                 "max": 60,
@@ -5645,6 +6737,50 @@
                 "max": 40,
                 "base": 0,
                 "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "safe-score-floor",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "SAFE_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "endingId": "recovery_check_delay",
+            "score": {
+              "total": 93,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
                 "companionDeduction": 0,
                 "injuredCompanions": 0
               }
@@ -6077,7 +7213,7 @@
     },
     {
       "file": "earthquake-fire-draft.json",
-      "packSha256": "f06cd819bc68a25a3aec67bad08aff97da5f58e535d3c0d218778cfc4a8b718f",
+      "packSha256": "d3e096b74a77511fd05a4baab681a75e853981d2146e6f1e9ec5174cc39d2dca",
       "cases": [
         {
           "id": "all-correct",
@@ -6185,6 +7321,14 @@
             "score": {
               "total": 34,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 34,
                 "max": 60,
@@ -6250,8 +7394,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_assisted",
             "score": {
-              "total": 34,
+              "total": 40,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 34,
                 "max": 60,
@@ -6293,8 +7445,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 15,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6336,8 +7496,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6379,8 +7547,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6422,8 +7598,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_assisted",
             "score": {
-              "total": 0,
+              "total": 11,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6465,8 +7649,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 6,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6508,8 +7700,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6551,8 +7751,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 8,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6594,8 +7802,16 @@
             },
             "endingId": "quakefire_smoke_act_risk_ending",
             "score": {
-              "total": 0,
+              "total": 3,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,
@@ -6639,6 +7855,14 @@
             "score": {
               "total": 0,
               "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
               "decision": {
                 "points": 0,
                 "max": 60,

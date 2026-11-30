@@ -1,7 +1,7 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v12-narration-rewrite';
+const cacheName = prefix + 'v13-descent-score';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [

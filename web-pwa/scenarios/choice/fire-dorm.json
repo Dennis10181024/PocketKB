@@ -2083,7 +2083,7 @@
         },
         {
           "id": "warn_only",
-          "text": "我厲聲叫小岑別開門，隔壁的事等消防員到了再說。",
+          "text": "我對小岑說：「我知道你急。別開門，等消防員去叫她。」",
           "class": "partial",
           "safety": "safe",
           "sourceIds": [

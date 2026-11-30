@@ -34,6 +34,17 @@ function promptReview(row) {
   return { found, exclusive, duplicated, explicit: solutionCue.test(row.prompt) };
 }
 
+function quotedSpeechAudit(rows) {
+  const speech = /(?:說|問|喊|叫|提醒|勸|回答|應答|回應|告訴)[：:]?\s*(?:「[^」]+」|『[^』]+』|“[^”]+”|"[^"]+")/u;
+  const counts = { correct: { quoted: 0, total: 0 }, other: { quoted: 0, total: 0 } };
+  for (const row of rows) for (const option of row.options) {
+    const group = counts[option.class === 'correct' ? 'correct' : 'other'];
+    group.total++;
+    if (speech.test(option.text)) group.quoted++;
+  }
+  return { ...counts, onlyCorrect: counts.correct.quoted > 0 && counts.other.quoted === 0 };
+}
+
 function auditChoices(pack, rows) {
   const errors = [], reviews = [];
   const immersive = pack.catalog.hazards.some(hazard => hazard.downhill);
@@ -153,6 +164,8 @@ function lint({strictNarration=false}={}) {
       verifyVectors(pack, evidence);
       const rows = optionAudit([pack]);
       const audit = auditChoices(pack, rows);
+      const quotedSpeech = quotedSpeechAudit(rows);
+      if (quotedSpeech.onlyCorrect) errors.push(entry.file + '｜直接引語只出現在正確選項。');
       const descentIds=new Set(pack.catalog.hazards.flatMap(h=>h.downhill?.decisions??[]));
       if(descentIds.size){
         const descentAudit=auditChoices(pack,rows.filter(row=>descentIds.has(row.id)));
@@ -165,7 +178,7 @@ function lint({strictNarration=false}={}) {
       }
       errors.push(...audit.errors.map(message => entry.file + '｜' + message));
       if (pack.meta.status !== 'draft') base.push(...rows);
-      results.push({ pack, pathCheck, rows, pending, ...audit });
+      results.push({ pack, pathCheck, rows, pending, quotedSpeech, ...audit });
     } catch (error) {
       errors.push(entry.file + '｜' + error.message);
     }
@@ -189,6 +202,8 @@ if (require.main === module) {
         ' 個可達結局。Schema、語意、傷勢、共用向量通過。');
       console.log(Object.entries(item.amounts).map(([name, count]) =>
         describe[name] + ' ' + count + '／' + item.rows.length).join('；'));
+      const {correct,other} = item.quotedSpeech;
+      console.log('含直接引語｜正確 '+correct.quoted+'／'+correct.total+'，非正確 '+other.quoted+'／'+other.total);
       for (const review of item.reviews) console.log('  ' + review);
       if(item.pending.length)console.log('  待手寫旁白 '+item.pending.length+' 項，正式驗收請執行 --strict-narration。');
     }
@@ -201,4 +216,4 @@ if (require.main === module) {
     process.exitCode = 1;
   }
 }
-module.exports = { lint, promptReview };
+module.exports = { lint, promptReview, quotedSpeechAudit };

@@ -31,15 +31,18 @@
   }
   const sourceLink=row=>'<a href="'+esc(row.url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.title)+'</a>';
   function renderScore({score,firstScore}){
-    const {decision,result}=score;
+    const {decision,result,descent,cap}=score;
     return '<section aria-labelledby="choice-score-title"><h3 id="choice-score-title">逃生評分</h3>'+
       '<p><strong>'+score.total+' / 100</strong> · '+esc(score.rating)+'</p>'+
       (firstScore!=null?'<p>首次分數 '+firstScore+' → 重來後分數 '+score.total+'</p>':'')+
       '<details><summary>計分明細</summary><ul><li>決策品質 '+decision.points+' / '+decision.max+
       '：正確 '+decision.correct+' 題、不完整 '+decision.partial+' 題、錯誤 '+decision.wrong+' 題、未作答 '+decision.unanswered+
-      ' 題。正確給全分、不完整給半分。</li><li>結果 '+result.points+' / '+result.max+
+      ' 題。正確給全分、不完整給半分。</li>'+
+      (descent?'<li>受困應變 '+descent.points+' / '+descent.max+'。受困後做對的事有被計分，但無法彌補最初的致命選擇。</li>':'')+
+      '<li>結果 '+result.points+' / '+result.max+
       '：結局基礎 '+result.base+' 分、本人傷勢扣 '+result.injuryDeduction+' 分、同伴傷勢扣 '+result.companionDeduction+
-      ' 分。此項最低為 0 分。</li></ul></details></section>';
+      ' 分。此項最低為 0 分。</li></ul>'+
+      (cap?'<p>總分四捨五入至整數。致命路線總分上限 '+cap+' 分。</p>':'')+'</details></section>';
   }
   function renderReview(review){
     const modern=Array.isArray(review.mistakes);

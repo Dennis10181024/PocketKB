@@ -367,8 +367,24 @@
       const injuredCompanions=new Set(state.injuries.filter(item=>item.subject!=='player').map(item=>item.subject)).size;
       const companionDeduction=injuredCompanions*config.companionDeduction;
       const result=Math.max(0,base-injuryDeduction-companionDeduction);
-      const total=points+result;
+      const route=actions.hazard.get(state.downhill?.hazardId)?.downhill;
+      const descent=route&&{
+        max:15,
+        questions:route.decisions.length,
+        correct:0,
+        misconception:0
+      };
+      if(descent){
+        for(const id of route.decisions){
+          const choice=history.find(row=>row.decisionId===id)?.optionClass;
+          if(choice==='correct'||choice==='misconception')descent[choice]++;
+        }
+        descent.points=(15*descent.correct+6*descent.misconception)/descent.questions;
+      }
+      const cap=route||history.some(row=>row.fatal)?40:100;
+      const total=Math.min(cap,Math.round(points+(descent?.points??0)+result));
       return {total,rating:config.ratings.find(row=>total>=row.min).label,
+        ...(descent?{descent}:{}),...(cap<100?{cap}:{}),
         decision:{points,max:config.decisionMax,questions,correct,partial,wrong,unanswered:questions-correct-partial-wrong},
         result:{points:result,max:config.resultMax,base,injuryDeduction,companionDeduction,injuredCompanions}};
     }

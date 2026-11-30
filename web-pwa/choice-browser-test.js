@@ -71,20 +71,22 @@ async function main(){
       assert.ok((await page.locator('[data-choice-option]').first().boundingBox()).height>=48);
     }
     const beforeFatal=await page.locator('#choice-question + p').innerText();
-    await play('fire-dorm.json','fatal');
+    await play('fire-dorm.json','descent-elevator-ok-risk');
     assert.match(await page.locator('#choice-heading').innerText(),/受困電梯/);
     assert.match(await page.locator('.choice-grade').innerText(),/重傷/);
-    assert.match(await page.locator('[aria-labelledby="choice-score-title"]').innerText(),/0 \/ 100/);
-    assert.equal(await page.locator('.choice-review ol li').count(),3);
+    assert.match(await page.locator('[aria-labelledby="choice-score-title"]').innerText(),/8 \/ 100/);
+    assert.equal(await page.locator('.choice-review ol li').count(),2);
     await page.getByText('計分明細',{exact:true}).click();
     await page.getByText(/決策品質 0 \/ 60/).waitFor();
+    await page.getByText(/受困應變 7\.5 \/ 15/).waitFor();
+    await page.getByText(/致命路線總分上限 40 分/).waitFor();
     await page.locator('#choice-retry').click();
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await play('fire-dorm.json','all-correct');
     assert.match(await page.locator('#choice-heading').innerText(),/獲救/);
     assert.match(await page.locator('.choice-grade').innerText(),/無傷/);
     await page.getByRole('heading',{name:'做對的決定'}).waitFor();
-    await page.getByText('首次分數 0 → 重來後分數 100',{exact:true}).waitFor();
+    await page.getByText('首次分數 8 → 重來後分數 100',{exact:true}).waitFor();
     assert.equal(await page.getByRole('heading',{name:'錯誤逐條解析'}).count(),0);
     assert.equal(await page.getByRole('heading',{name:'關鍵轉折',exact:true}).count(),0);
     await page.locator('#choice-transfer').selectOption('rental');
@@ -115,6 +117,7 @@ async function main(){
     for await (const chunk of log)chunks.push(chunk);
     const records=Buffer.concat(chunks).toString('utf8').trim().split('\n').map(JSON.parse);
     assert.equal(records.find(record=>record.score).score.total,0);
+    assert.equal(records.find(record=>record.score).score.descent.points,0);
     await page.getByText('請從關鍵決定再試一次，練習走到安全結局。').waitFor();
     await page.locator('#choice-retry').click();
     await play('fire-dorm.json','fatal');

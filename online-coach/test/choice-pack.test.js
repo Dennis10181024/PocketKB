@@ -97,6 +97,10 @@ for(const scenario of vectors.scenarios){
         const log=runtime.records(session);
         assert.deepEqual(debrief.score,row.expected.score);
         assert.deepEqual(log.filter(turn=>turn.score).map(turn=>turn.score),[row.expected.score]);
+        if(['SELF_EVACUATION','SAFE_RESCUE'].includes(view.state.ending.type)){
+          assert.ok(debrief.score.total>40);
+          assert.equal(debrief.score.descent,undefined);
+        }
         assert.deepEqual(debrief.mistakes.map(item=>item.optionText),
           log.filter(turn=>turn.optionClass!=='correct').map(turn=>turn.text));
         assert.ok(debrief.mistakes.every(item=>item.problem&&item.risk&&item.betterText&&item.why&&item.sources.length));
@@ -136,6 +140,13 @@ for(const scenario of vectors.scenarios){
         const trigger=log.find(record=>record.fatal);
         assert.equal(log.filter(record=>record.fatal).length,1);
         assert.ok(trigger.impacts[0].injuries.some(item=>item.id===route.entryInjury.id));
+        const descentChoices=log.filter(record=>route.decisions.includes(record.decisionId));
+        const credit={correct:7.5,misconception:3,risk_or_delay:0};
+        assert.equal(debrief.score.descent.points,descentChoices.reduce((sum,record)=>sum+credit[record.optionClass],0));
+        const uncapped=debrief.score.decision.points+debrief.score.descent.points+debrief.score.result.points;
+        assert.equal(debrief.score.cap,40);
+        assert.equal(debrief.score.total,Math.min(40,Math.round(uncapped)));
+        if(row.id==='descent-late-fatal-cap')assert.ok(uncapped>40);
         assert.match(debrief.summary,/因為選擇.*受困或受傷/u);
         if(debrief.downhillGood.length)assert.match(debrief.summary,/先前造成的傷害仍須處理/u);
       }

@@ -50,8 +50,8 @@
     "tone": "中立"
   },
   "warn_only": {
-    "text": "我厲聲叫小岑別開門，隔壁的事等消防員到了再說。",
-    "visibleActions": 1,
+    "text": "我對小岑說：「我知道你急。別開門，等消防員去叫她。」",
+    "visibleActions": 2,
     "tone": "果斷"
   },
   "full_call": {
@@ -175,7 +175,7 @@
     "tone": "中立"
   },
   "reassure_peer": {
-    "text": "我說：「隔壁我也擔心。留桌下，幫我聽老師在說什麼。」",
+    "text": "我請小維留在桌下幫忙聽老師，也告訴他我擔心隔壁班。",
     "visibleActions": 3,
     "tone": "果斷"
   },
@@ -185,7 +185,7 @@
     "tone": "中立"
   },
   "watch_door": {
-    "text": "我帶小維一起去後門查看，早點弄清隔壁班要不要幫忙。",
+    "text": "我對小維說：「我也怕他們沒聽到，走，我陪你去後門看。」",
     "visibleActions": 2,
     "tone": "果斷"
   },
@@ -290,7 +290,7 @@
     "tone": "果斷"
   },
   "metro_distance_risk": {
-    "text": "我直接朝後方的騷動走去，想當面請人先停下來。",
+    "text": "我對小宇說：「陪你去後面，幫大家冷靜下來。」",
     "visibleActions": 1,
     "tone": "果斷"
   },
@@ -325,12 +325,12 @@
     "tone": "果斷"
   },
   "metro_platform_ok": {
-    "text": "我跟小宇說「我在這」，和他順著隊伍下車。",
+    "text": "我陪小宇順著人流下車，叫他一直跟在身旁。",
     "visibleActions": 2,
     "tone": "果斷"
   },
   "metro_platform_myth": {
-    "text": "我在門邊彎腰撿小宇的耳機，免得他再回頭找。",
+    "text": "我對小宇說：「我幫你撿耳機。」在門邊停下。",
     "visibleActions": 1,
     "tone": "中立"
   },
@@ -425,7 +425,7 @@
     "tone": "中立"
   },
   "flood_basement_risk": {
-    "text": "我同意他的判斷，陪他下樓並立刻把車開到戶外空地。",
+    "text": "我說：「我陪你下車庫移車，兩個人一起也有照應。」",
     "visibleActions": 2,
     "tone": "果斷"
   },
@@ -865,7 +865,7 @@
     "tone": "果斷"
   },
   "quakefire_gas_myth": {
-    "text": "我讓怡安走進廚房、按亮電燈，再把爐子和四周仔細看一遍。",
+    "text": "我對怡安說：「去開燈看一下爐子，我在門邊等你。」",
     "visibleActions": 4,
     "tone": "中立"
   },

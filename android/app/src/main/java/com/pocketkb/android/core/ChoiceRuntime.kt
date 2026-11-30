@@ -484,12 +484,26 @@ internal class ChoiceRuntime(
         val injuredCompanions = state.rows("injuries").filter { it["subject"] != "player" }.map { it["subject"] }.distinct().size
         val companionDeduction = injuredCompanions * config.number("companionDeduction")
         val result = (base - injuryDeduction - companionDeduction).coerceAtLeast(0)
-        val total = points + result
+        val hazardId = state["downhill"]?.obj()?.text("hazardId")
+        val route = hazardId?.let { actions.getValue("hazard").getValue(it)["downhill"]?.obj() }
+        val descentDecisions = route?.getValue("decisions")?.list().orEmpty()
+        val descentChoices = descentDecisions.map { id -> history.firstOrNull { it["decisionId"] == id }?.get("optionClass") }
+        val descentCorrect = descentChoices.count { it == "correct" }
+        val descentMisconception = descentChoices.count { it == "misconception" }
+        val descentHalfPoints = if (descentDecisions.isEmpty()) 0 else
+            (30 * descentCorrect + 12 * descentMisconception) / descentDecisions.size
+        val descentPoints: Number = if (descentHalfPoints % 2 == 0) descentHalfPoints / 2 else descentHalfPoints / 2.0
+        val cap = if (route != null || history.any { it.flag("fatal") }) 40 else 100
+        val total = (points + (descentHalfPoints + 1) / 2 + result).coerceAtMost(cap)
+        val descent = if (route == null) emptyMap() else mapOf("descent" to mapOf(
+            "points" to descentPoints, "max" to 15, "questions" to descentDecisions.size,
+            "correct" to descentCorrect, "misconception" to descentMisconception))
         return mapOf("total" to total, "rating" to config.rows("ratings").first { total >= it.number("min") }["label"],
             "decision" to mapOf("points" to points, "max" to config["decisionMax"], "questions" to questions,
                 "correct" to correct, "partial" to partial, "wrong" to wrong, "unanswered" to (questions-correct-partial-wrong)),
             "result" to mapOf("points" to result, "max" to config["resultMax"], "base" to base,
-                "injuryDeduction" to injuryDeduction, "companionDeduction" to companionDeduction, "injuredCompanions" to injuredCompanions))
+                "injuryDeduction" to injuryDeduction, "companionDeduction" to companionDeduction, "injuredCompanions" to injuredCompanions)) +
+            descent + if (cap < 100) mapOf("cap" to cap) else emptyMap()
     }
 
     private fun mistakeAnalysis(history: List<PackObject>): List<PackObject> = history.filter { it["optionClass"] != "correct" }.map { row ->
