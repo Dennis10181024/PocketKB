@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "contentKind": "SYNTHETIC_ENGINEERING",
+  "dataset": "pocketkb-synthetic-preview",
+  "version": "0.1.0",
+  "records": [
+    {
+      "id": "D1",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "地震資料的來源與版次",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-T6-D1",
+        "version": "0.1.0",
+        "title": "口袋知識庫合成查詢教材",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "fixture/D1",
+      "body": "橙盒校驗 索引樣本\n\n這是地震主題的合成索引紀錄。比對資料時，來源識別碼、版本和原文位置應一起核對。這筆紀錄只用於測試查詢與原文定位。",
+      "conditions": [],
+      "tags": [
+        "橙盒",
+        "地震",
+        "版本"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ]
+    },
+    {
+      "id": "D2",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "颱洪資料的時間欄位",
+      "category": "TYPHOON",
+      "source": {
+        "id": "SRC-SYN-T6-D2",
+        "version": "0.1.0",
+        "title": "口袋知識庫合成查詢教材",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "fixture/D2",
+      "body": "琥珀容器 驗證記錄\n\n這是颱洪主題的合成紀錄。資料產製、發布、更新及本機同步是不同事件。只知道其中一項時，其餘時間維持未知。",
+      "conditions": [],
+      "tags": [
+        "琥珀匣",
+        "琥珀容器",
+        "颱風",
+        "水災",
+        "更新"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ]
+    },
+    {
+      "id": "D3",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "橙盒陳列附錄",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-T6-D3",
+        "version": "0.1.0",
+        "title": "口袋知識庫合成查詢教材",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "fixture/D3",
+      "body": "這是合成復盤專用的索引附錄。",
+      "conditions": [
+        "僅供演練查閱的合成測試。"
+      ],
+      "tags": [
+        "復盤專用附錄"
+      ],
+      "regions": [],
+      "purposes": [
+        "DRILL"
+      ]
+    },
+    {
+      "id": "D4",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "火災主題標籤",
+      "category": "FIRE",
+      "source": {
+        "id": "SRC-SYN-T6-D4",
+        "version": "0.1.0",
+        "title": "口袋知識庫合成查詢教材",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "fixture/D4",
+      "body": "藍牌\n\n這是合成的火災主題分類標籤。它僅供索引與短詞檢索練習。",
+      "conditions": [],
+      "tags": [
+        "藍牌",
+        "火災"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ]
+    },
+    {
+      "id": "D5",
+      "admission": "NOT_REVIEWED"
+    },
+    {
+      "id": "D6",
+      "admission": "REVOKED"
+    },
+    {
+      "id": "EQ-01",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "怎麼讀演練房間示意圖？",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-T6-EQ-READER",
+        "version": "0.1.0",
+        "title": "住宅地震演練・合成查閱講義",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "合成講義第 1 頁",
+      "body": "本頁以矩形表示兩件虛構家具，以藍色和橘色圓點表示兩個觀察位置。藍色圓點位於圖的左下方，橘色圓點位於右側家具旁。記錄時可用圓點顏色區分位置。",
+      "conditions": [
+        "這張圖僅對應合成講義的示意房間。",
+        "圖中的標記是觀察位置，實際安全狀態未知。"
+      ],
+      "tags": [
+        "房間示意圖",
+        "圖例",
+        "標記"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ],
+      "figure": {
+        "file": "earthquake-reader-layout.png",
+        "sha256": "e866a9bf47bc45e13a219935346fa11beffd17cedd50216c961df6737f2a0eb7",
+        "description": "虛構房間示意圖。兩個矩形代表家具，藍色和橘色圓點代表觀察位置。"
+      }
+    },
+    {
+      "id": "EQ-02",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "演練復盤要看哪個時間點？",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-T6-EQ-READER",
+        "version": "0.1.0",
+        "title": "住宅地震演練・合成查閱講義",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "合成講義第 2 頁",
+      "body": "合成事件列依序保存開始演練、震停標記及後續觀察。復盤以事件次序定位當時畫面。缺少震停標記時，紀錄的時間分界保留為未知。",
+      "conditions": [
+        "只適用於本講義的合成事件列。",
+        "缺少震停標記時，時點顯示未知。"
+      ],
+      "tags": [
+        "事件時點",
+        "震停標記",
+        "演練復盤"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ]
+    },
+    {
+      "id": "EQ-03",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "怎麼回到同一版演練資料？",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-T6-EQ-READER",
+        "version": "0.1.0",
+        "title": "住宅地震演練・合成查閱講義",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "合成講義第 3 頁",
+      "body": "此合成講義的第一頁是房間示意圖，第二頁是事件列，第三頁是閱讀定位。查閱時以資料集、版次及頁次確認原文。",
+      "conditions": [
+        "使用對應的版次與頁次。",
+        "換版時重新核對位置。"
+      ],
+      "tags": [
+        "演練資料",
+        "原文位置",
+        "講義版次"
+      ],
+      "regions": [],
+      "purposes": [
+        "LOOKUP"
+      ]
+    },
+    {
+      "id": "P1",
+      "admission": "SYNTHETIC_ENGINEERING",
+      "title": "西區甲號收容點（虛構）",
+      "category": "EARTHQUAKE",
+      "source": {
+        "id": "SRC-SYN-TC-WEST",
+        "version": "0.1.0",
+        "title": "臺中市西區地點合成樣本",
+        "publisher": "PocketKB 工程測試"
+      },
+      "locator": "fixture/places/P1",
+      "body": "本筆為虛構的收容處所靜態登錄。預估容量欄位僅用於工程驗證。開設、可用名額與路線均未知。",
+      "conditions": [
+        "臺中市西區，地址 示例街（虛構）",
+        "登錄預估容量 50 人（合成）",
+        "開設狀態、可用名額、座標與路線均未知。"
+      ],
+      "tags": [
+        "臺中市",
+        "台中市",
+        "西區",
+        "收容",
+        "地震",
+        "避難所",
+        "收容所",
+        "避難收容處所"
+      ],
+      "regions": [
+        "臺中市西區"
+      ],
+      "purposes": [
+        "LOOKUP",
+        "DISASTER"
+      ]
+    }
+  ]
+}
