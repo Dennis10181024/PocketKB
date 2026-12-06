@@ -80,6 +80,10 @@ async function main(){
     await page.getByText(/決策品質 0 \/ 60/).waitFor();
     await page.getByText(/受困應變 7\.5 \/ 15/).waitFor();
     await page.getByText(/致命路線總分上限 40 分/).waitFor();
+    const rag = page.locator('.choice-rag');
+    await rag.getByRole('button',{name:'為什麼火災時不能搭電梯？'}).click();
+    await rag.getByText(/以下為原始資料/).waitFor();
+    await rag.getByRole('link',{name:/防火管理手冊/}).waitFor();
     await page.locator('#choice-retry').click();
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await play('fire-dorm.json','all-correct');
@@ -108,6 +112,7 @@ async function main(){
     assert.equal(await page.locator('[data-choice-pack]').count(),3);
     await open('drill_fire_dorm');
     await play('fire-dorm.json','fatal');
+    assert.equal(await page.locator('.choice-rag').count(),0);
     assert.equal(await page.locator('#choice-kb').count(),0);
     assert.equal(await page.locator('#choice-score-title').count(),0);
     const download=page.waitForEvent('download');

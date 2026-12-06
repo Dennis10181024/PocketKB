@@ -75,6 +75,12 @@ class ChoiceScreenTest {
         capture("step52-fatal")
         list.performScrollToNode(hasText("錯誤逐條解析"))
         rule.onNodeWithText("錯誤逐條解析").assertIsDisplayed()
+        val elevatorQuestion = hasText("為什麼火災時不能搭電梯？", substring = false)
+        list.performScrollToNode(elevatorQuestion)
+        rule.onNode(elevatorQuestion).performScrollTo().performClick()
+        val fallback = hasText("以下為原始資料", substring = true)
+        rule.waitUntil(10_000) { rule.onAllNodes(fallback).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNode(fallback).performScrollTo().assertIsDisplayed()
         list.performScrollToNode(hasTestTag("choice_retry"))
         rule.onNodeWithTag("choice_retry").performClick()
         await("choice_prompt")

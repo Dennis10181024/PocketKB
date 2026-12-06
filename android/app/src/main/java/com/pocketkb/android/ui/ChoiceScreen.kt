@@ -90,6 +90,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     val preferences = state.immersive
     val hazard = view?.get("hazard") as? String
     val revision = view?.get("revision") as? Int
+    val dormRag = state.ragSuggestions.isNotEmpty()
+    var ragQuestion by rememberSaveable(view?.get("sessionId"), revision) { mutableStateOf("") }
     val retryAvailable = !preferences.formal || (view?.number("attempt") ?: 1) <= preferences.retries
     var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) }
     var locationId by rememberSaveable(view?.get("sessionId"), revision) { mutableStateOf("") }
@@ -106,7 +108,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             if (event == Lifecycle.Event.ON_STOP) { foreground = false; model.background(true) }
         }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); model.background(true) }
+        onDispose { lifecycle.removeObserver(observer); model.background(true); model.cancelReviewQuestion() }
     }
     LaunchedEffect(revision, view?.get("sessionId"), foreground) {
         if (decision != null && revision != null && foreground && !state.optionsVisible) {
@@ -210,6 +212,38 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         }
                     }
                 }
+                if (dormRag && !preferences.formal) item(key = "dorm-rag") {
+                    SectionTitle("問口袋知識庫")
+                    Text("離線查詢。問題與回答會保存在試玩紀錄，請勿輸入個人資料。")
+                    for (suggestion in state.ragSuggestions) OutlinedButton(
+                        onClick = { ragQuestion = suggestion; model.askRag(suggestion, true) },
+                        enabled = !state.answerBusy, modifier = Modifier.heightIn(min = 48.dp),
+                    ) { Text(suggestion) }
+                    OutlinedTextField(value = ragQuestion, onValueChange = { ragQuestion = it.take(160) },
+                        label = { Text("輸入你的問題") }, modifier = Modifier.fillMaxWidth(), maxLines = 3)
+                    Button(onClick = { model.askRag(ragQuestion, false) }, enabled = ragQuestion.isNotBlank() && !state.answerBusy,
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text("查詢") }
+                    if (state.answerBusy) {
+                        Text("本地模型生成中…", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        TextButton(onClick = model::cancelReviewQuestion) { Text("取消查詢") }
+                    }
+                    state.ragReply?.let { reply ->
+                        val record = reply.record
+                        Text("查詢完成，耗時 ${record["totalMs"]} 毫秒", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        reply.answer?.let { Text(it) }
+                        if (record["fallback"] == true) Text(when (record["validation"]) {
+                            "model_unavailable" -> "未載入 Gemma 4 E2B，以下為原始資料。"
+                            "model_error" -> "本地模型無法完成查詢，以下為原始資料。"
+                            else -> "模型回答未通過檢查，以下為原始資料。"
+                        })
+                        reply.passages.forEachIndexed { index, source ->
+                            TextButton(onClick = { uriHandler.openUri(source.url) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text("[${index + 1}] ${source.title}")
+                            }
+                            if (record["fallback"] == true) Text(source.excerpt)
+                        }
+                    }
+                }
                 item {
                     if (review.rows("goodDecisions").isNotEmpty()) {
                         SectionTitle("做對的決定")
@@ -256,10 +290,10 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             else -> "疏散"
                         }
                         question = keyword
-                        if (state.model == ChoiceModelKind.OFF) onKnowledge(hazard.orEmpty(), keyword)
+                        if (dormRag || state.model == ChoiceModelKind.OFF) onKnowledge(hazard.orEmpty(), keyword)
                         else knowledgeOpen = !knowledgeOpen
                     }, modifier = Modifier.heightIn(min = 48.dp)) { Text("在口袋知識庫查看／提問") }
-                    if (knowledgeOpen && (!preferences.formal || preferences.knowledge)) {
+                    if (!dormRag && knowledgeOpen && (!preferences.formal || preferences.knowledge)) {
                     SectionTitle("離線知識庫問答")
                     TextButton(onClick = { onKnowledge(hazard.orEmpty(), question) }) { Text("查看知識庫搜尋結果") }
                     OutlinedTextField(value = question, onValueChange = { question = it.take(160) },

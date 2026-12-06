@@ -1,0 +1,14 @@
+[
+  {"id":"passed","question":"為什麼火災時不能躲浴室？","expected":["nfa-bathroom"],"model":"火災時不要躲進浴室。[1] 浴室的塑膠門可能因高溫變形，無法阻隔濃煙。[1]","validation":"pass"},
+  {"id":"citations","question":"還有電的電梯可以搭嗎？","expected":["nfa-elevator"],"model":"火災時不要搭乘電梯。[2] 應避免用電梯逃生。[1]","validation":"bad_citation"},
+  {"id":"simplified","question":"火災時可以搭電梯嗎？","expected":["nfa-elevator"],"model":"火灾时不要乘坐电梯。[1] 不要搭電梯逃生。[1]","validation":"simplified"},
+  {"id":"long","question":"火災時可以搭電梯嗎？","expected":["nfa-elevator"],"model":"火災時不要搭乘電梯。","repeat":40,"validation":"too_long"},
+  {"id":"contradiction","question":"洗手間安全嗎？","expected":["nfa-bathroom"],"model":"火災時可以躲進浴室。[1] 浴室的門可以阻隔濃煙。[1]","validation":"contradiction"},
+  {"id":"out_of_scope","question":"明天臺中會下雨嗎？","expected":[],"model":null,"validation":"no_match"},
+  {"id":"missing_model","question":"受困時打 １１９ 要說哪些資訊？","expected":["taipei-report","nfa-window"],"model":null,"validation":"model_unavailable"},
+  {"id":"order","question":"電梯和浴室可以用嗎？","expected":["nfa-bathroom","nfa-elevator"],"model":"火災時不可以躲浴室。[1] 也不要搭乘電梯逃生。[2]","validation":"pass"},
+  {"id":"uninformed","question":"打 119 要講什麼？","expected":["taipei-report"],"model":"請提供自己的身高。[1] 撥打後一律等待三小時。[1]","validation":"unsupported"},
+  {"id":"choice_context","question":"從窗邊要怎麼求救？","expected":["nfa-window"],"model":"可靠窗對外求救。[1] 等待救援時不要跳樓。[1]","validation":"pass"},
+  {"id":"explicit_no_answer","question":"升降機的載重是多少？","expected":["nfa-elevator"],"model":"目前知識庫沒有相關資料","validation":"model_no_answer"},
+  {"id":"time","question":"什麼時候打 119？","expected":["taipei-call-time","taipei-report"],"model":"受困時立即報案。[1] 向消防人員說明受困位置。[1][2]","validation":"pass"}
+]

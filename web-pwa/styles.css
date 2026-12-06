@@ -235,7 +235,7 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
   padding-inline-start: .85rem;
   border-inline-start: .2rem solid currentColor;
 }
-.choice-drill select, .choice-drill #choice-kb-query {
+.choice-drill select, .choice-drill #choice-kb-query, .choice-drill #choice-rag-question {
   min-height: 48px;
   font: inherit;
   max-width: 100%;

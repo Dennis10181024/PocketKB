@@ -24,7 +24,10 @@
       add({ eventType:'transfer', attempt:view.attempt, revision:view.revision,
         locationId, optionId:option.id, safety:option.safe?'safe':'unsafe' });
     }
-    return { marker, choice, transfer, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
+    function rag(view, fields) {
+      add({ ...fields, attempt:view.attempt, revision:view.revision });
+    }
+    return { marker, choice, transfer, rag, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
   }
 
   function save(sessionId, jsonl) {

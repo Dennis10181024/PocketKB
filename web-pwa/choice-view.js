@@ -44,7 +44,7 @@
       ' 分。此項最低為 0 分。</li></ul>'+
       (cap?'<p>總分四捨五入至整數。致命路線總分上限 '+cap+' 分。</p>':'')+'</details></section>';
   }
-  function renderReview(review){
+  function renderReview(review, followUp){
     const modern=Array.isArray(review.mistakes);
     const mistakes=modern&&review.mistakes.length?'<h4>錯誤逐條解析</h4><ol class="choice-timeline">'+
       review.mistakes.map(row=>'<li><h5>'+esc(row.topic)+'</h5>'+
@@ -54,7 +54,7 @@
         '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>'+
         row.sources.map(sourceLink).join('、')+'</p></li>').join('')+'</ol>':'';
     return '<div class="choice-review">'+
-      mistakes+
+      mistakes+followUp+
       (modern?review.goodDecisions.length?'<h4>做對的決定</h4>'+
         duties(review.goodDecisions,row=>'<strong>'+esc(row.topic)+'</strong> '+esc(row.why)):'':review.good.length?
         '<h4>做對的決定</h4>'+duties(review.good,row=>'「'+esc(row.optionText)+'」'+esc(row.why)):'')+
@@ -78,6 +78,8 @@
     let showDrafts=false;
     let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true};
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
+    let fireKb=null, ragQuestion='', ragReply=null, ragStatus='', ragBusy=false, ragRequest=0, modelBusy=false;
+    let modelStatus='', modelReady=false, reviewVisible=false;
     let mutedTrack=null, trackId='', revealTimer=null, revealed=false, bufferEndedAtMs=null;
     const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     try{
@@ -154,6 +156,7 @@
           manifest.packs.some(row=>!(/^[a-z0-9-]+\.json$/.test(row.file)&&/^[0-9a-f]{64}$/.test(row.sha256))))throw new Error('Invalid catalog');
         catalog=manifest.packs;
         transferData=await request('transfer-v1.json','json').catch(()=>null);
+        fireKb=await fetch('./kb/fire.json').then(response=>response.ok?response.json():null).catch(()=>null);
       }catch{error='目前無法載入情境清單。請確認資料已下載後重試。';}
       finally{loading=false;refresh();}
     }
@@ -186,6 +189,7 @@
       finally{loading=false;refresh(true);}
     }
     function reset(){
+      cancelRag();
       runtime=session=view=review=selected=currentPack=null;
       studyLog=null;
       info=error='';
@@ -194,7 +198,88 @@
       audio();
       refresh(true);
     }
+    function cancelRag(){
+      ragRequest++;
+      if(ragBusy)root.PocketRagWebModel?.cancel();
+      ragQuestion=ragStatus='';
+      ragReply=null;
+      ragBusy=false;
+    }
+    function canAskRag(){
+      return reviewVisible&&currentPack?.meta.id==='drill_fire_dorm'&&view?.state.ending&&!config.formal&&knowledge===null&&fireKb;
+    }
+    const modelMessage=state=>({
+      ready:'Gemma 4 E2B 已載入，可離線問答。',
+      not_downloaded:'尚未載入 Gemma 4 E2B，可直接查閱原文。',
+      unsupported:'此瀏覽器沒有相容的 WebGPU 或本機儲存，仍可查閱原文。',
+      sdk_missing:'尚未準備 LiteRT-LM Web SDK，請參考試玩說明。仍可查閱原文。',
+      storage_full:'Chrome 網站儲存空間不足，仍可查閱原文。',
+      error:'本地模型未能載入，仍可查閱原文。'
+    })[state];
+    async function prepareModel(download){
+      const model=root.PocketRagWebModel;
+      if(!model)return 'unsupported';
+      try{return await model.prepare({download,update:text=>{
+        if(!download)return;
+        modelStatus=text;
+        const element=document.querySelector('#choice-rag-model-status');
+        if(element)element.textContent=text;
+      }});}catch(error){
+        if(error.name==='QuotaExceededError'||error.message==='storage_full')return 'storage_full';
+        return error.message==='sdk_missing'?'sdk_missing':'error';
+      }
+    }
+    async function askRag(question,suggested){
+      if(!canAskRag()||ragBusy||!question.trim())return;
+      const id=++ragRequest;
+      const stillCurrent=()=>id===ragRequest&&canAskRag();
+      ragQuestion=question.trim().slice(0,fireKb.maxQuestion);
+      const started=performance.now();
+      const input=ragQuestion;
+      ragReply=null;
+      ragBusy=true;
+      ragStatus='查找離線資料…';
+      refresh();
+      const hasPassages=root.PocketRagQa.retrieve(fireKb,input).length>0;
+      const modelState=hasPassages?(modelReady?'ready':modelBusy?'not_downloaded':await prepareModel(false)):null;
+      if(!stillCurrent())return;
+      modelReady=modelState==='ready'||modelReady;
+      if(modelState){modelStatus=modelMessage(modelState);}
+      if(modelState==='ready'){ragStatus='本地模型生成中…';refresh();}
+      const reply=await root.PocketRagQa.answerQuestion(fireKb,input,suggested,modelState==='ready'?root.PocketRagWebModel:null);
+      if(!stillCurrent())return;
+      reply.record.totalMs=Math.round(performance.now()-started);
+      studyLog?.rag(view,reply.record);
+      ragReply=reply;
+      ragBusy=false;
+      ragStatus='查詢完成，耗時 '+reply.record.totalMs+' 毫秒';
+      refresh();
+      document.querySelector('#choice-rag-results')?.focus();
+    }
+    function ragSection(){
+      if(!canAskRag())return '';
+      const ids=runtime.records(session).filter(row=>row.attempt===view.attempt&&row.optionClass&&row.optionClass!=='correct')
+        .map(row=>row.optionId);
+      const suggestions=root.PocketRagQa.suggestions(fireKb,ids);
+      const busy=ragBusy?'disabled':'';
+      const sources=ragReply?.passages.map((source,index)=>'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">['+
+        (index+1)+'] '+esc(source.title)+'</a>'+(ragReply.record.fallback?'<p>'+esc(source.excerpt)+'</p>':'')+'</li>').join('')??'';
+      const fallback=ragReply?.record.fallback?'<p>'+esc(ragReply.record.validation==='model_unavailable'?
+        '本地模型尚未就緒，以下為原始資料。':'模型回答未能採用，以下為原始資料。')+'</p>':'';
+      return '<section class="choice-review choice-rag" aria-labelledby="choice-rag-title"><h4 id="choice-rag-title">問口袋知識庫</h4>'+
+        '<p>離線查詢。問題與回答會保存在試玩紀錄，請勿輸入個人資料。</p><div class="choice-options">'+
+        suggestions.map((text,index)=>'<button type="button" class="ghost" data-rag-suggest="'+index+'" '+busy+'>'+esc(text)+'</button>').join('')+'</div>'+
+        '<form id="choice-rag-form"><label for="choice-rag-question">輸入你的問題</label><input id="choice-rag-question" maxlength="160" value="'+esc(ragQuestion)+'" required '+busy+'>'+
+        '<div class="choice-tools"><button class="primary" type="submit" '+busy+'>查詢</button>'+
+        (ragBusy?'<button id="choice-rag-cancel" type="button" class="ghost">取消查詢</button>':'')+'</div></form>'+
+        '<p id="choice-rag-model-status" role="status">'+esc(modelStatus||'查閱原文不需模型。使用本地生成需另下載約 2.01 GB。')+'</p>'+
+        (!modelReady?'<button type="button" id="choice-rag-download" class="ghost" '+(modelBusy||ragBusy?'disabled':'')+'>準備 Gemma 4 E2B（約 2.01 GB）</button>':'')+
+        '<p role="status">'+esc(ragStatus)+'</p><div id="choice-rag-results" tabindex="-1">'+
+        (ragReply?.answer?'<p>'+esc(ragReply.answer)+'</p>':'')+fallback+(sources?'<ol>'+sources+'</ol>':'')+'</div></section>';
+    }
     function render(active){
+      reviewVisible=active;
+      if(!active&&ragBusy)cancelRag();
       let content;
       const button=(id,label,primary=false)=>'<button type="button" id="'+id+'" class="'+(primary?'primary':'ghost')+'">'+label+'</button>';
       const heading=title=>'<h2 id="choice-heading" tabindex="-1">'+esc(title)+'</h2>'+
@@ -219,7 +304,7 @@
           '<p>'+esc(review.summary)+'</p>'+
           (config.showScore&&review.score?renderScore(review):'')+
           duties(view.lines,esc)+'<h3>傷勢清單</h3>'+injuries(review.injuries)+
-          '<h3>演練回顧</h3>'+renderReview(review)+
+          '<h3>演練回顧</h3>'+renderReview(review,ragSection())+
           (!config.formal||config.kb?button('choice-kb','在口袋知識庫查看／提問'):'')+
           (transfer?'<h4>換個場所再想一次</h4><label for="choice-transfer">場所</label><select id="choice-transfer"><option value="">先選一個場所</option>'+
             transferData.locations.map(place=>'<option value="'+place.id+'" '+(place.id===locationId?'selected':'')+'>'+esc(place.label)+'</option>').join('')+'</select>'+
@@ -304,6 +389,7 @@
       el('reveal')?.addEventListener('click',reveal);
       el('mute')?.addEventListener('click',()=>{config.audio=!config.audio;saveConfig();audio();refresh();});
       el('kb')?.addEventListener('click',()=>{
+        cancelRag();
         const words={fire:'濃煙',earthquake:'掩護',flood:'積水',manmade:'離開',earthquake_fire:'煙'};
         const keyword=words[currentPack.meta.hazard]||currentPack.meta.title;
         if(onKnowledge?.(currentPack.meta.hazard,keyword))return;
@@ -312,6 +398,23 @@
       });
       el('kb-back')?.addEventListener('click',()=>{knowledge=null;refresh(true);});
       el('kb-query')?.addEventListener('input',event=>{knowledge=event.target.value;el('kb-results').innerHTML=knowledgeResults(knowledge);});
+      const questionInput=el('rag-question');
+      questionInput?.addEventListener('input',()=>{ragQuestion=questionInput.value;});
+      el('rag-form')?.addEventListener('submit',event=>{event.preventDefault();void askRag(questionInput.value,false);});
+      el('rag-cancel')?.addEventListener('click',()=>{const text=ragQuestion;cancelRag();ragQuestion=text;refresh();});
+      for(const button of document.querySelectorAll('[data-rag-suggest]'))button.addEventListener('click',()=>void askRag(button.textContent,true));
+      el('rag-download')?.addEventListener('click',async()=>{
+        if(modelBusy||!canAskRag())return;
+        modelBusy=true;
+        modelStatus='檢查本地模型…';
+        refresh();
+        let status=await prepareModel(false);
+        if(status==='not_downloaded'&&canAskRag()&&root.confirm('下載約 2.01 GB 的 Gemma 4 E2B 模型到這個瀏覽器？'))status=await prepareModel(true);
+        modelBusy=false;
+        modelReady=status==='ready';
+        modelStatus=modelMessage(status);
+        refresh();
+      });
       el('transfer')?.addEventListener('change',event=>{locationId=event.target.value;transferAnswer=null;refresh();el('transfer')?.focus();});
       for(const button of document.querySelectorAll('[data-transfer-option]'))button.addEventListener('click',()=>{
         if(transferAnswer)return;
@@ -321,6 +424,7 @@
       });
       for(const key of Object.keys(config))el('pref-'+key)?.addEventListener('change',event=>{
         config[key]=typeof config[key]==='boolean'?event.target.checked:Number(event.target.value);
+        if(key==='formal'&&config.formal)cancelRag();
         saveConfig();
         refresh();
         el('pref-'+key)?.closest('details')?.setAttribute('open','');
@@ -334,6 +438,7 @@
         reset();
       });
       el('retry')?.addEventListener('click',()=>{
+        cancelRag();
         view=runtime.retry(session);
         studyLog?.marker('retry',view);
         review=null;info='';transferAnswer=null;locationId='';queueOptions();audio();refresh(true);

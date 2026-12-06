@@ -8,6 +8,25 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DrillResearchRoomTest {
+    @Test fun questionAndRetryBothRemainInExport() = runBlocking<Unit> {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, PocketKbDatabase::class.java).build()
+        try {
+            val dao = database.drillHistoryDao()
+            val session = "dorm-replay"
+            val resume = ChoiceResumeEntity(scenarioId = "drill_fire_dorm", payload = "end")
+            dao.persistChoice(resume, session, """{"eventType":"choice"}""")
+            dao.appendChoiceTurn(session, """{"eventType":"rag_qa"}""")
+            dao.persistChoice(resume.copy(payload = "retry"), session, """{"eventType":"retry"}""")
+            dao.exitChoice(session, """{"eventType":"exit"}""")
+            assertEquals(listOf("choice", "rag_qa", "retry", "exit"),
+                dao.researchTurns(session).map { JSONObject(it).getString("eventType") })
+            assertEquals(null, dao.choiceResume())
+        } finally {
+            database.close()
+        }
+    }
+
     @Test fun exportsOnlyRequestedSessionInTurnOrder() = runBlocking<Unit> {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, PocketKbDatabase::class.java).build()

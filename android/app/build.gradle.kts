@@ -7,6 +7,7 @@ plugins {
 
 val syncScenarioAssets by tasks.registering(Sync::class) {
     from("../../web-pwa/choice-audio") { into("choice-audio") }
+    from("../../web-pwa/kb") { include("fire.json"); into("kb") }
     from("../../scripts/rq1-eval") { include("dataset.json"); into("rq1") }
     from("../../web-pwa/scenarios") { exclude("choice/**") }
     from("../../web-pwa/scenarios/choice") {
@@ -72,6 +73,7 @@ android {
     // One versioned scenario source, served directly by the PWA and bundled offline in APK.
     sourceSets.getByName("main").assets.srcDir(syncScenarioAssets.map { it.destinationDir })
     sourceSets.getByName("test").resources.srcDir("../../web-pwa/scenarios")
+    sourceSets.getByName("test").resources.srcDir("../../web-pwa/kb")
 
     externalNativeBuild {
         cmake {

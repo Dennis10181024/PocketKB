@@ -11,9 +11,10 @@ import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ChoiceModelServices
 import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
+import com.pocketkb.android.ai.DebriefRag
+import com.pocketkb.android.ai.RagReply
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
-import com.pocketkb.android.data.DrillTurnEntity
 import com.pocketkb.android.data.PocketKbDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
@@ -34,6 +35,7 @@ internal data class ChoiceScreenState(
     val observation: String? = null, val error: String? = null,
     val model: ChoiceModelKind = ChoiceModelKind.E2B, val modelStatus: String = "",
     val modelBusy: Boolean = false, val answer: ChoiceKnowledgeAnswer? = null, val answerBusy: Boolean = false,
+    val ragSuggestions: List<String> = emptyList(), val ragReply: RagReply? = null,
     val readingSize: Int = 0, val highContrast: Boolean = false,
     val immersive: ChoiceImmersiveSettings = ChoiceImmersiveSettings(),
     val optionsVisible: Boolean = false, val reducedCue: Boolean = false,
@@ -64,12 +66,14 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
     private var transfers: PackObject? = null
+    private var debriefRag: DebriefRag? = null
 
     init {
         execute(force = true) {
             mutableState.value = mutableState.value.copy(model = models.selected)
             val packs = withContext(Dispatchers.IO) {
                 transfers = runCatching { assets.open("packs/transfer-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }.getOrNull()
+                debriefRag = assets.open("kb/fire.json").bufferedReader().use { DebriefRag(parsePackJson(it.readText())) }
                 assets.open("packs/manifest.json").bufferedReader().use { parsePackJson(it.readText()).rows("packs") }
             }
             val (readingSize, highContrast) = withContext(Dispatchers.IO) {
@@ -123,6 +127,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.update { it.copy(readingSize = size, highContrast = contrast) }
     }
     fun setImmersive(value: ChoiceImmersiveSettings) {
+        if (value.formal) invalidateModelReplies()
         readingPreferences.edit().putBoolean("audio", value.audio).putBoolean("haptic", value.haptic)
             .putInt("buffer", value.buffer).putBoolean("formal", value.formal).putInt("retries", value.retries)
             .putBoolean("knowledge", value.knowledge).putBoolean("showScore", value.showScore).apply()
@@ -143,11 +148,15 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         val quiz = transfers?.get("hazards")?.obj()?.get(hazard)?.obj()?.let { it + ("locations" to transfers?.get("locations")) }
         val previous = engine.records(target).lastOrNull { it["optionId"] != null && it["eventType"] != "transfer" }
         val decision = view["decision"]?.obj()
+        val suggestions = if (review != null && engine.pack.id == "drill_fire_dorm") {
+            val mistakes = target.data.rows("history").filter { it["optionClass"] != "correct" }.map { it.text("optionId") }
+            debriefRag?.suggestions(mistakes).orEmpty()
+        } else emptyList()
         runtime = engine
         session = target
         bufferEndedAtMs = null
         mutableState.value = state.value.copy(title = engine.pack.title, view = view + ("hazard" to hazard), review = review, preview = null,
-            observation = null, optionsVisible = false, transferQuiz = quiz,
+            observation = null, optionsVisible = false, transferQuiz = quiz, ragSuggestions = suggestions,
             reducedCue = previous?.get("hazards")?.list().orEmpty().isNotEmpty() || decision?.get("id") in setOf("main", "aftershock"))
         inspectionStarted = null
         invalidateModelReplies()
@@ -156,8 +165,10 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private fun invalidateModelReplies() {
         replies.clear()
         answerJob?.cancel()
-        mutableState.value = state.value.copy(answer = null, answerBusy = false)
+        mutableState.value = state.value.copy(answer = null, answerBusy = false, ragReply = null)
     }
+
+    fun cancelReviewQuestion() = invalidateModelReplies()
 
     private fun key(engine: ChoiceRuntime, target: ChoiceRuntime.Session, view: PackObject): ChoiceRequestKey {
         val data = view.getValue("state").obj()
@@ -196,6 +207,31 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         answerJob = viewModelScope.launch {
             val outcome = models.assistant.answer(text)
             if (replies.accept(ChoiceReplyGate.Slot.KNOWLEDGE, request)) mutableState.value = state.value.copy(answer = outcome, answerBusy = false)
+        }
+    }
+
+    fun askRag(question: String, suggested: Boolean) {
+        val engine = runtime ?: return
+        val target = session ?: return
+        val rag = debriefRag ?: return
+        if (engine.pack.id != "drill_fire_dorm" || state.value.review == null || state.value.immersive.formal ||
+            state.value.answerBusy || state.value.busy || question.isBlank()) return
+        val view = engine.snapshot(target)
+        val request = key(engine, target, view)
+        replies.expect(ChoiceReplyGate.Slot.KNOWLEDGE, request)
+        mutableState.update { it.copy(ragReply = null, answerBusy = true) }
+        answerJob = viewModelScope.launch {
+            val result = rag.answer(question, suggested, models.debriefModelVersion,
+                now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 }, generate = models::answerDebrief)
+            if (!replies.accept(ChoiceReplyGate.Slot.KNOWLEDGE, request)) return@launch
+            val row = result.record + mapOf("sessionId" to target.id, "attempt" to view["attempt"],
+                "revision" to view["revision"], "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"],
+                "packDigest" to engine.pack.digest, "requestId" to request.requestId)
+            val saved = try { dao.appendChoiceTurn(target.id, row.json().toString()); true }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { false }
+            mutableState.update { it.copy(ragReply = result, answerBusy = false,
+                error = if (saved) it.error else "這次問答可查看，但紀錄儲存失敗。") }
         }
     }
 
@@ -260,10 +296,10 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false) {
         val (payload, turn) = withContext(Dispatchers.Default) {
-            val records = if (record) engine.records(target) else emptyList()
-            engine.save(target) to records.lastOrNull()?.let { DrillTurnEntity(target.id, records.size, it.json().toString()) }
+            val turnJson = if (record) engine.records(target).lastOrNull()?.json()?.toString() else null
+            engine.save(target) to turnJson
         }
-        dao.persistChoice(ChoiceResumeEntity(scenarioId = engine.pack.id, payload = payload), turn)
+        dao.persistChoice(ChoiceResumeEntity(scenarioId = engine.pack.id, payload = payload), target.id, turn)
     }
 
     fun inspect(ask: Boolean) {
@@ -315,7 +351,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val record = mapOf("sessionId" to target.id, "attempt" to view["attempt"], "revision" to view["revision"],
                 "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"], "packDigest" to engine.pack.digest,
                 "evaluatorVersion" to 1, "inputSource" to "choice", "ending" to "EXITED")
-            dao.exitChoice(DrillTurnEntity(target.id, engine.records(target).size + 1, record.json().toString()))
+            dao.exitChoice(target.id, record.json().toString())
         }
         runtime = null
         session = null

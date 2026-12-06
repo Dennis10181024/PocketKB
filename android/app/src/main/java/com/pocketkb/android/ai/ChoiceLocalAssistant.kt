@@ -116,6 +116,29 @@ internal class ChoiceModelCoordinator(
         runCatching { old?.close() }
     }
 
+    suspend fun answerDebrief(prompt: String): Rq1Generation? = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (selected != ChoiceModelKind.E2B) return@withLock null
+            try {
+                if (loaded != selected) {
+                    release()
+                    active = open(selected)
+                    if (active != null) loaded = selected
+                }
+                active?.evaluate(prompt)
+            } catch (cancelled: CancellationException) {
+                release()
+                throw cancelled
+            } catch (_: OutOfMemoryError) {
+                release()
+                null
+            } catch (_: LinkageError) {
+                release()
+                null
+            }
+        }
+    }
+
     suspend fun generate(prompt: String): String? = withContext(Dispatchers.IO) {
         lock.withLock {
             if (selected == ChoiceModelKind.OFF) return@withLock null
@@ -233,6 +256,8 @@ internal class ChoiceModelServices private constructor(private val context: Cont
     val models = ChoiceModelStore.onDevice(context)
     val gguf = File(context.noBackupFilesDir, "choice-local.gguf")
     val selected get() = ChoiceModelKind.entries.find { it.name == preferences.getString("selected", null) } ?: ChoiceModelKind.E2B
+    val debriefModelVersion = gemmaDownloads.getValue(ChoiceModelKind.E2B).let { "${it.file}@${it.sha256} (LiteRT-LM Android 0.16.1)" }
+    suspend fun answerDebrief(prompt: String): Rq1Generation? = withTimeoutOrNull(40_000) { coordinator.answerDebrief(prompt) }
     private val coordinator = ChoiceModelCoordinator(selected) { kind ->
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)

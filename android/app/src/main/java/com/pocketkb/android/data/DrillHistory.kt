@@ -83,19 +83,27 @@ interface DrillHistoryDao {
     suspend fun clearChoice()
 
     @Transaction
-    suspend fun persistChoice(resume: ChoiceResumeEntity, turn: DrillTurnEntity?) {
-        if (turn != null) insertTurn(turn)
+    suspend fun persistChoice(resume: ChoiceResumeEntity, sessionId: String, turnJson: String?) {
+        if (turnJson != null) appendChoiceTurn(sessionId, turnJson)
         saveChoice(resume)
     }
 
     @Transaction
-    suspend fun exitChoice(turn: DrillTurnEntity) {
-        insertTurn(turn)
+    suspend fun exitChoice(sessionId: String, turnJson: String) {
+        appendChoiceTurn(sessionId, turnJson)
         clearChoice()
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTurn(turn: DrillTurnEntity)
+
+    @Query("SELECT COALESCE(MAX(ordinal), 0) + 1 FROM drill_turns WHERE sessionId = :id")
+    suspend fun nextChoiceOrdinal(id: String): Int
+
+    @Transaction
+    suspend fun appendChoiceTurn(id: String, json: String) {
+        insertTurn(DrillTurnEntity(id, nextChoiceOrdinal(id), json))
+    }
 
     @Query("SELECT json FROM drill_turns WHERE sessionId = :id ORDER BY ordinal")
     suspend fun researchTurns(id: String): List<String>
