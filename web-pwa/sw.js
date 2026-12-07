@@ -1,4 +1,4 @@
-const CACHE_NAME = "pocketkb-pwa-v32-dorm-rag";
+const CACHE_NAME = "pocketkb-pwa-v33-rag-model-status";
 const CORE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./drill-language.js", "./drill-events.js", "./scenario-engine-v3.js",
   "./scenarios/v3/fire-dorm.json", "./manifest.webmanifest", "./icon.svg", "./choice-pack.js", "./choice-runtime.js", "./choice-view.js",

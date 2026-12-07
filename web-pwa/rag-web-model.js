@@ -28,6 +28,12 @@
     }
   }
 
+  async function availability() {
+    if (engine) return 'ready';
+    if (!root.navigator.gpu || !root.navigator.storage?.getDirectory) return 'unsupported';
+    return await cachedFile(await storage()) ? 'cached' : 'not_downloaded';
+  }
+
   async function support() {
     try {
       const adapter = await root.navigator.gpu?.requestAdapter();
@@ -70,7 +76,10 @@
           received += chunk.byteLength;
           if (received > bytes) throw new Error('wrong_size');
           const percent = Math.floor(received * 100 / bytes);
-          if (percent !== previous) { previous = percent; update('模型下載 '+percent+'%'); }
+          if (percent !== previous) {
+            previous = percent;
+            update(percent === 100 ? '正在將模型存入 Chrome…' : '模型下載 '+percent+'%');
+          }
           controller.enqueue(chunk);
         } });
         const handle = await directory.getFileHandle(storedName, { create:true });
@@ -78,7 +87,7 @@
         model = await cachedFile(directory);
         if (!model) throw new Error('wrong_size');
       }
-      update('正在載入本地模型…');
+      update('正在載入已下載的模型…');
       const module = await import(sdk + 'core/dist/index.js');
       sdkReady ??= module.loadLiteRtLm(new URL(sdk + 'core/wasm/', location.href).href).catch(error => { sdkReady = null; throw error; });
       await sdkReady;
@@ -113,5 +122,5 @@
     }
   }
 
-  root.PocketRagWebModel = { support, prepare, version, generate, cancel: () => conversation?.cancel() };
+  root.PocketRagWebModel = { support, availability, prepare, version, generate, cancel: () => conversation?.cancel() };
 })(globalThis);

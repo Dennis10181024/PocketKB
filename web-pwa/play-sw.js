@@ -1,7 +1,7 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v14-dorm-rag';
+const cacheName = prefix + 'v15-rag-model-status';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [
