@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "file": "fire-dorm.json",
-      "packSha256": "4f7aa7f3fe2ffd2cd9b11e9af0b3bb6138e95a4d977162f1cd47dde87166791f",
+      "packSha256": "faf90c237da01c1da24e78416906ffb789e3523aeeb6e8c1ad9339a814c78d59",
       "cases": [
         {
           "id": "all-correct",
@@ -69,7 +69,7 @@
             "bathroom_wait",
             "bathroom_wait",
             "wait_rescuer",
-            "wait_rescuer"
+            "listen_on_second_call"
           ],
           "expected": {
             "clock": 13,
@@ -91,15 +91,15 @@
               "smoke_severe"
             ],
             "score": {
-              "total": 8,
+              "total": 7,
               "rating": "需要再練習",
               "decision": {
-                "points": 8,
+                "points": 7,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 2,
-                "wrong": 6,
+                "wrong": 7,
                 "unanswered": 0
               },
               "result": {
@@ -2179,6 +2179,56 @@
                 "points": 40,
                 "max": 40,
                 "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "second-rescue-call",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "pack_rescuer",
+            "reply_on_second_call"
+          ],
+          "expected": {
+            "clock": 9,
+            "ending": "DELAYED_RESCUE",
+            "endingId": "handoff_delayed",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "facts": {
+              "doorClosed": true,
+              "rescuerAskedAgain": true,
+              "handedOff": true
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
                 "injuryDeduction": 0,
                 "companionDeduction": 0,
                 "injuredCompanions": 0

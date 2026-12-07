@@ -10,5 +10,7 @@
   {"id":"uninformed","question":"打 119 要講什麼？","expected":["taipei-report"],"model":"請提供自己的身高。[1] 撥打後一律等待三小時。[1]","validation":"unsupported"},
   {"id":"choice_context","question":"從窗邊要怎麼求救？","expected":["nfa-window"],"model":"可靠窗對外求救。[1] 等待救援時不要跳樓。[1]","validation":"pass"},
   {"id":"explicit_no_answer","question":"升降機的載重是多少？","expected":["nfa-elevator"],"model":"目前知識庫沒有相關資料","validation":"model_no_answer"},
-  {"id":"time","question":"什麼時候打 119？","expected":["taipei-call-time","taipei-report"],"model":"受困時立即報案。[1] 向消防人員說明受困位置。[1][2]","validation":"pass"}
+  {"id":"time","question":"什麼時候打 119？","expected":["taipei-call-time","taipei-report"],"model":"受困時立即報案。[1] 向消防人員說明受困位置。[1][2]","validation":"pass"},
+  {"id":"low_battery","question":"手機快沒電時要做甚麼","expected":["nfa-mobile-report"],"model":"手機快沒電時，報案先說出受困地址和位置。[1] 再說明報案原因。[1]","validation":"pass"},
+  {"id":"low_battery_contradiction","question":"手機電量不足怎麼報案？","expected":["nfa-mobile-report","taipei-report"],"model":"手機快沒電時應該先關機再確認地址。[1] 通話時再說明報案原因。[1]","validation":"contradiction"}
 ]

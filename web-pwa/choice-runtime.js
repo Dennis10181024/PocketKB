@@ -355,8 +355,13 @@
     }
     function escapeScore(state,history){
       const config=pack.review.scoring;
-      const main=pack.decisions.filter(decision=>!downhillNodes.has(decision.id));
-      const classes=main.map(decision=>history.find(row=>row.decisionId===decision.id)?.optionClass);
+      const firstChoices=new Map();
+      for(const row of history){
+        if(!firstChoices.has(row.decisionId))firstChoices.set(row.decisionId,row.optionClass);
+      }
+      const main=pack.decisions.filter(decision=>!downhillNodes.has(decision.id)&&
+        (!decision.scoreWhenEncountered||firstChoices.has(decision.id)));
+      const classes=main.map(decision=>firstChoices.get(decision.id));
       const correct=classes.filter(value=>value==='correct').length;
       const partial=classes.filter(value=>value==='partial').length;
       const wrong=classes.filter(value=>value==='misconception'||value==='risk_or_delay').length;

@@ -84,6 +84,9 @@ async function main(){
     await rag.getByRole('button',{name:'為什麼火災時不能搭電梯？'}).click();
     await rag.getByText(/以下為原始資料/).waitFor();
     await rag.getByRole('link',{name:/防火管理手冊/}).waitFor();
+    await rag.getByLabel('輸入你的問題').fill('手機快沒電時要做甚麼');
+    await rag.getByRole('button',{name:'查詢',exact:true}).click();
+    await rag.getByRole('link',{name:/用手機報案先提供所在地點/}).waitFor();
     await page.locator('#choice-retry').click();
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await play('fire-dorm.json','all-correct');
@@ -99,6 +102,27 @@ async function main(){
     await page.locator('#choice-kb').click();
     assert.equal(await page.locator('#searchInput').inputValue(),'濃煙');
     await page.getByRole('button',{name:'演練',exact:true}).click();
+    await page.locator('#choice-reset').click();
+    await open('drill_fire_dorm');
+    const fire=vectors.scenarios.find(bundle=>bundle.file==='fire-dorm.json');
+    const rescue=fire.cases.find(row=>row.id==='second-rescue-call');
+    for(const optionId of rescue.choices.slice(0,-3)){
+      const reveal=page.locator('#choice-reveal');
+      if(await reveal.count())await reveal.click();
+      await page.locator('[data-choice-option="'+optionId+'"]').click();
+    }
+    await page.locator('#choice-reveal').click();
+    await page.locator('[data-choice-option="stay_still"]').click();
+    await page.locator('#choice-reveal').click();
+    await page.locator('[data-choice-option="pack_rescuer"]').click();
+    await page.getByText(/消防員再次喊/).waitFor();
+    assert.equal(await page.locator('[data-choice-option="pack_rescuer"]').count(),0);
+    await page.locator('#choice-reveal').click();
+    await page.locator('[data-choice-option="reply_on_second_call"]').click();
+    await page.getByRole('heading',{name:'延誤後獲救'}).waitFor();
+    const waitReview=page.locator('.choice-review li').filter({hasText:'留在房內辨認救援訊號'}).first();
+    assert.match(await waitReview.innerText(),/把注意門外喊聲延後/);
+    assert.doesNotMatch(await waitReview.innerText(),/沒有維持關門/);
     await page.locator('#choice-reset').click();
     await open('earthquake_school');
     await play('earthquake-school.json','reckless');

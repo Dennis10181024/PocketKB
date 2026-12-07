@@ -135,9 +135,9 @@
     "tone": "中立"
   },
   "stay_ready": {
-    "text": "我關著房門留在房內，注意可辨認的救援喊聲。",
+    "text": "我讓房門保持關緊，仔細聽走廊傳來的呼喊。",
     "visibleActions": 2,
-    "tone": "果斷"
+    "tone": "中立"
   },
   "bathroom_wait": {
     "text": "我進浴室關門，靠牆安靜等待走廊煙霧自行散去。",
@@ -150,9 +150,9 @@
     "tone": "果斷"
   },
   "stay_still": {
-    "text": "我留在窗旁，仔細聽門外是否出現救援喊聲。",
-    "visibleActions": 1,
-    "tone": "中立"
+    "text": "我留在窗邊等消防車出現，再轉身注意門外。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "take_cover": {
     "text": "我立刻趴到桌下護住頭頸，抓牢桌腳。",
@@ -1342,6 +1342,21 @@
   "earthquake_fire_draft:quakefire_smoke_act_risk_d2_risk": {
     "text": "我掛斷電話、站起、摸牆，再往樓下快走。",
     "visibleActions": 4,
+    "tone": "果斷"
+  },
+  "reply_on_second_call": {
+    "text": "我朝房門外大聲喊出自己的房號和屋內人數。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "listen_on_second_call": {
+    "text": "我貼近房門仔細聽，確認門外的人是不是在找我們。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "window_on_second_call": {
+    "text": "我轉往窗邊朝樓下喊房號，請人幫忙轉達。",
+    "visibleActions": 3,
     "tone": "果斷"
   }
 }

@@ -472,8 +472,12 @@ internal class ChoiceRuntime(
     private fun escapeScore(state: PackObject, history: List<PackObject>): PackObject {
         val config = checkNotNull(scoring)
         val ending = state.getValue("ending").obj()
-        val main = decisions.keys.filterNot(downhillNodes::contains)
-        val classes = main.map { id -> history.firstOrNull { it["decisionId"] == id }?.get("optionClass") }
+        val firstChoices = history.groupBy { it.text("decisionId") }
+        val main = decisions.values.filter { decision ->
+            val id = decision.text("id")
+            id !in downhillNodes && (!decision.flag("scoreWhenEncountered") || id in firstChoices)
+        }
+        val classes = main.map { decision -> firstChoices[decision.text("id")]?.first()?.get("optionClass") }
         val correct = classes.count { it == "correct" }
         val partial = classes.count { it == "partial" }
         val wrong = classes.count { it == "misconception" || it == "risk_or_delay" }

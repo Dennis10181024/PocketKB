@@ -3,7 +3,7 @@
   "meta": {
     "id": "drill_fire_dorm",
     "title": "宿舍火災",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "hazard": "fire",
     "skeletonVersion": "director-4.2b",
     "sources": [
@@ -72,7 +72,8 @@
       "delayed": false,
       "smokeMild": false,
       "smokeModerate": false,
-      "smokeSevere": false
+      "smokeSevere": false,
+      "rescuerAskedAgain": false
     },
     "exposure": {
       "smoke": 0,
@@ -1826,6 +1827,85 @@
   ],
   "decisions": [
     {
+      "id": "handoff_followup",
+      "prompt": "消防員再次喊「裡面有沒有人？」這次我怎麼讓門外的人確認？",
+      "when": {
+        "fact": "rescuerAskedAgain",
+        "eq": true
+      },
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "reply_on_second_call",
+          "text": "我朝房門外大聲喊出自己的房號和屋內人數。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "handoff"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_answer_rescuer"
+        },
+        {
+          "id": "listen_on_second_call",
+          "text": "我貼近房門仔細聽，確認門外的人是不是在找我們。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_listen_on_second_call"
+        },
+        {
+          "id": "window_on_second_call",
+          "text": "我轉往窗邊朝樓下喊房號，請人幫忙轉達。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "wait_inside"
+            }
+          ],
+          "cues": [],
+          "effect": {},
+          "narration": "option_window_on_second_call"
+        }
+      ],
+      "review": {
+        "topic": "再次呼喊時確認房內有人",
+        "why": "隔著門報出房號和人數，正在搜房的消防員可以直接確認位置。",
+        "mistakes": {
+          "listen_on_second_call": {
+            "problem": "再聽一遍能確認對方在哪裡，卻沒有讓門外的人聽見房內有人。",
+            "risk": "消防員沒有收到回應，要繼續逐間確認。"
+          },
+          "window_on_second_call": {
+            "problem": "請樓下的人轉達拉長了傳話路徑，門外的消防員就在附近。",
+            "risk": "搜尋人員沒有在門口收到回應，可能往下一間移動。"
+          }
+        }
+      }
+    },
+    {
       "id": "handoff",
       "prompt": "門外有人喊「503 有人嗎？」我怎麼回應？",
       "when": {
@@ -2623,7 +2703,7 @@
       "options": [
         {
           "id": "stay_ready",
-          "text": "我關著房門留在房內，注意可辨認的救援喊聲。",
+          "text": "我讓房門保持關緊，仔細聽走廊傳來的呼喊。",
           "class": "correct",
           "safety": "safe",
           "sourceIds": [
@@ -2682,7 +2762,7 @@
         },
         {
           "id": "stay_still",
-          "text": "我留在窗旁，仔細聽門外是否出現救援喊聲。",
+          "text": "我留在窗邊等消防車出現，再轉身注意門外。",
           "class": "partial",
           "safety": "safe",
           "sourceIds": [
@@ -2697,12 +2777,12 @@
           "cues": [],
           "effect": {},
           "narration": "option_stay_still",
-          "missingStep": "等候時也應確認房門關緊，減少濃煙進入。"
+          "missingStep": "在窗邊也能留意門外呼喊，不必等看到消防車。"
         }
       ],
       "review": {
-        "topic": "保留隔煙與接應位置",
-        "why": "留在關門後的房內，辨識門外救援訊號，能維持隔煙並準備接應。",
+        "topic": "留在房內辨認救援訊號",
+        "why": "房門維持關閉，留意門外的呼喊，消防員到達時才能及時應答。",
         "mistakes": {
           "bathroom_wait": {
             "problem": "期待走廊煙自己散去，移入較難對外定位的浴室。",
@@ -2713,8 +2793,8 @@
             "risk": "可能失去方向、吸入更多煙霧，難以自行走回房內。"
           },
           "stay_still": {
-            "problem": "注意到門外可能有人，但沒有維持關門隔煙的安排。",
-            "risk": "若門仍未關緊，等候時煙可能繼續進入房內。"
+            "problem": "留在窗邊可以等候救援，但把注意門外喊聲延後到看見消防車才開始。",
+            "risk": "消防員可能先從走廊搜到房門口，錯過呼喊會延誤確認。"
           }
         }
       }
@@ -3660,15 +3740,47 @@
             "narration": "no_reply",
             "effect": {
               "set": {
-                "facts.delayed": true
+                "facts.delayed": true,
+                "facts.rescuerAskedAgain": true
               },
               "add": {},
               "delay": "沒有即時回應消防員"
             }
           }
+        }
+      ],
+      "sourceIds": [
+        "nfa"
+      ],
+      "review": {
+        "why": "消防員沒有收到房間裡的回音。",
+        "tip": "聽到呼喊時回應房號與人數。",
+        "eligibleWhen": {
+          "always": true
         },
+        "priority": 5,
+        "principleId": "handoff"
+      }
+    },
+    {
+      "id": "no_second_rescuer_reply",
+      "kind": "missed",
+      "decisionId": "handoff_followup",
+      "when": {
+        "all": [
+          {
+            "fact": "firefightersHere",
+            "eq": true
+          },
+          {
+            "fact": "handedOff",
+            "eq": false
+          }
+        ]
+      },
+      "tiers": [
         {
-          "fromCount": 2,
+          "fromCount": 1,
           "result": {
             "narration": "no_reply_again",
             "effect": {
@@ -4251,8 +4363,8 @@
         "我蹲在原地，把聽得到的聲音方向報給接線員。"
       ],
       "option_pack_rescuer": [
-        "門外又喊了一次，我還在把房卡塞進口袋，手忙腳亂地沒能回應。",
-        "我抓著背包拉鍊，聽見門外的喊聲漸漸往隔壁移，心裡一沉。"
+        "我把房卡往口袋裡塞，另一手還在抓桌上的手機，第一次喊話就這樣錯過了。",
+        "我忙著把桌上的東西收進背包，拉鍊卡了一下，門外第一次喊話沒等到我的回聲。"
       ],
       "hazard_open": [
         "房門一拉開，灰黑的濃煙像潮水般灌進房間，熱氣撲上臉，嗆得我睜不開眼。",
@@ -4487,8 +4599,8 @@
         "我一腳踩進煙裡，連自己的手都看不見。"
       ],
       "option_stay_still": [
-        "我站在窗旁不動，盯著樓下的路口。",
-        "我待在窗邊，屏息聽門外有沒有人喊。"
+        "我守在窗邊盯著樓下的路口，等著消防車出現。",
+        "我的視線一直在樓下，等看見消防車才打算聽門外。"
       ],
       "gap_first": [
         "門縫還沒塞，一縷灰煙貼著地板爬進來，帶著刺鼻的塑膠燒焦味。",
@@ -4585,6 +4697,14 @@
       "idle": [
         "走廊的警報還在一聲聲尖響，空氣裡的焦味始終沒有散去。",
         "警報聲不斷從門外傳來，我的心跳也跟著它的節奏加快。"
+      ],
+      "option_listen_on_second_call": [
+        "我把耳朵貼到門上，想分辨是在叫哪一間。",
+        "我屏住氣靠近房門，等著聽到自己的房號。"
+      ],
+      "option_window_on_second_call": [
+        "我轉向窗邊，試著把房號傳給樓下的人。",
+        "我往窗外大喊房號，盼樓下有人幫忙傳話。"
       ]
     },
     "look": [
@@ -4752,7 +4872,9 @@
       "look_closed": "world",
       "companion_observation": "npc",
       "ask_roommate": "npc",
-      "idle": "world"
+      "idle": "world",
+      "option_listen_on_second_call": "action",
+      "option_window_on_second_call": "action"
     }
   },
   "assets": []

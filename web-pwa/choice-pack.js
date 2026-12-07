@@ -377,7 +377,8 @@
       const {ratings}=pack.review.scoring;
       if(ratings.at(-1).min!==0||ratings.some((rating,index)=>index>0&&rating.min>=ratings[index-1].min))
         fail('Escape score ratings must descend to zero');
-      if(!pack.decisions.some(decision=>!descentDecisions.has(decision.id)))fail('Escape score requires main decisions');
+      if(!pack.decisions.some(decision=>!descentDecisions.has(decision.id)&&!decision.scoreWhenEncountered))
+        fail('Escape score requires a main decision counted on every route');
       const problems=new Set(), risks=new Set();
       for(const decision of pack.decisions){
         const mistakes=decision.review?.mistakes;

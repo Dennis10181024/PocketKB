@@ -127,7 +127,12 @@ for(const scenario of vectors.scenarios){
         assert.match(debrief.result,/延誤/);
         assert.ok(debrief.dangers.every((item,index)=>index===0||item.at>=debrief.dangers[index-1].at));
         const counters=view.state.counters;
-        assert.ok(Math.max(...Object.values(counters))>=2);
+        if(scenario.file==='fire-dorm.json'){
+          assert.equal(counters.no_rescuer_reply,1);
+          assert.equal(counters.no_second_rescuer_reply,1);
+        }else{
+          assert.ok(Math.max(...Object.values(counters))>=2);
+        }
       }
       if(row.id.startsWith('fatal')&&!view.state.downhill)assert.equal(debrief.injury,null);
       if(row.id.startsWith('descent-')){

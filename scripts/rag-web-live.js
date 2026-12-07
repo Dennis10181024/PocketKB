@@ -11,12 +11,13 @@ const { serve } = require('./play-server');
 const { cases } = require('../web-pwa/scenarios/choice/test-vectors.json').scenarios.find(row => row.file === 'fire-dorm.json');
 
 const artifact = process.argv[2];
-const questions = [
+const questions = process.argv.length > 3 ? process.argv.slice(3) : [
   '為什麼火災時不能躲浴室？',
   '為什麼火災時不能搭電梯？',
   '受困時打 119 要說哪些資訊？',
   '火災受困時，可以怎麼從窗邊求救？',
-  '樓梯或門外有濃煙時，我應該怎麼辦？'
+  '樓梯或門外有濃煙時，我應該怎麼辦？',
+  '手機快沒電時要做甚麼'
 ];
 
 async function main() {

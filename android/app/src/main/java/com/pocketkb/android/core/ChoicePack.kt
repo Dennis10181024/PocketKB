@@ -238,7 +238,7 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
             pack.getValue("review").obj()["scoring"]?.obj()?.let { scoring ->
                 val ratings = scoring.rows("ratings").map { it.number("min") }
                 require(ratings.last() == 0 && ratings.zipWithNext().all { (left,right) -> left > right })
-                require(pack.rows("decisions").any { it["id"] !in descentDecisions })
+                require(decisions.any { it["id"] !in descentDecisions && !it.flag("scoreWhenEncountered") })
                 val problems = mutableSetOf<String>()
                 val risks = mutableSetOf<String>()
                 for (decision in pack.rows("decisions")) {
