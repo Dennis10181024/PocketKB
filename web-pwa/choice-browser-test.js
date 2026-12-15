@@ -153,7 +153,9 @@ async function main(){
       assert.ok((await page.locator('.choice-drill').innerText()).includes(line));
     await page.locator('#choice-reset').click();
     await page.getByText('演練設定',{exact:true}).click();
+    assert.equal(await page.getByLabel('非關鍵題詢問理由（可略過）').isChecked(),true);
     await page.getByLabel('正式實驗模式',{exact:true}).check();
+    assert.equal(await page.getByLabel('非關鍵題詢問理由（可略過）').isChecked(),false);
     await page.getByLabel('顯示逃生評分',{exact:true}).uncheck();
     assert.equal(await page.locator('[data-choice-pack]').count(),3);
     await open('drill_fire_dorm');
@@ -175,7 +177,7 @@ async function main(){
     assert.equal(await page.locator('#choice-retry').count(),0);
     await page.locator('#choice-reset').click();
     await page.getByText('演練設定',{exact:true}).click();
-    await page.getByLabel('非關鍵題詢問理由（可略過）').uncheck();
+    assert.equal(await page.getByLabel('非關鍵題詢問理由（可略過）').isChecked(),false);
     await page.evaluate(()=>{
       PocketRagWebModel.prepare=async()=> 'ready';
       PocketRagWebModel.generate=async()=>{

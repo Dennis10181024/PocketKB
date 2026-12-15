@@ -1,7 +1,7 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v20-grounded-choice-coach';
+const cacheName = prefix + 'v21-coach-verdict';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [

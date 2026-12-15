@@ -6,7 +6,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { chromium } = require(process.env.POCKETKB_PLAYWRIGHT_MODULE || 'playwright');
 const { serve } = require('./play-server');
 const { finishChoiceCoach } = require('../web-pwa/test-choice-coach');
 const suite = require('../web-pwa/kb/coach-vectors.json').filter(row => row.kind);
@@ -25,11 +24,11 @@ const questions = requested.length ? requested : [
   ...(!fullSuite ? ['手機快沒電時要做甚麼'] : [])
 ];
 
-async function main() {
+async function withOfflineGemma(artifact, {checkGpu = true}, work) {
   const after = process.env.POCKETKB_GPU_READY_AFTER;
   if (after && (!Number.isFinite(Date.parse(after)) || Date.now() < Date.parse(after)))
     throw new Error('尚未達到允許啟動 WebGPU 的時間');
-  if (fullSuite && process.env.POCKETKB_GPU_EVALUATION_FINISHED !== '1')
+  if (checkGpu && process.env.POCKETKB_GPU_EVALUATION_FINISHED !== '1')
     throw new Error('請在原 GPU 評測確定結束後，才啟用真實 Gemma 驗收');
   const startedAt = new Date().toISOString();
   if (!artifact || fs.statSync(artifact).size !== 2008432640) throw new Error('需要官方固定版本的 Web .litertlm 路徑');
@@ -40,6 +39,7 @@ async function main() {
   const profile = fs.mkdtempSync(path.join(temporaryRoot, 'pocketkb-rag-'));
   let context;
   try {
+    const { chromium } = require(process.env.POCKETKB_PLAYWRIGHT_MODULE || 'playwright');
     context = await chromium.launchPersistentContext(profile, { executablePath: process.env.POCKETKB_CHROME ||
       'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, acceptDownloads:true });
     const page = context.pages()[0] || await context.newPage();
@@ -75,6 +75,21 @@ async function main() {
         };
       }
     });
+    const result=await work(page);
+    assert(requests.every(url=>url.startsWith(base+'/')), 'Offline generation attempted an external request');
+    return {startedAt,finishedAt:new Date().toISOString(),...result};
+  } finally {
+    await context?.close();
+    await new Promise(resolve => server.close(resolve));
+    const resolved = fs.realpathSync(profile);
+    if (path.dirname(resolved) === temporaryRoot && /^pocketkb-rag-[a-z0-9]+$/i.test(path.basename(resolved))) {
+      fs.rmSync(resolved, { recursive:true, maxRetries:2, force:true });
+    }
+  }
+}
+
+async function main() {
+  const result=await withOfflineGemma(artifact,{checkGpu:fullSuite},async page=>{
     async function runDrill(kind) {
       const selected = suite.filter(row => row.kind === kind);
       await page.locator('[data-choice-pack="drill_fire_dorm"]').click();
@@ -98,7 +113,7 @@ async function main() {
           const correct=decision.options.find(item=>item.class==='correct');
           const generated=await page.locator('.choice-coach-source').innerText()==='本地模型';
           const alternative=page.locator('#choice-coach-safer-option');
-          if(generated && correct.id!==option) assert((await alternative.innerText()).includes(correct.text));
+          if(correct.id!==option && (generated || await alternative.count())) assert((await alternative.innerText()).includes(correct.text));
           else assert.equal(await alternative.count(),0);
         }:undefined);
       }
@@ -139,17 +154,11 @@ async function main() {
     }
     assert.equal(qaRows.length,questions.length);
     if (fullSuite) assert.equal(coachRows.length,16);
-    console.log(JSON.stringify({startedAt,finishedAt:new Date().toISOString(),qa:qaRows,coach:coachRows,late:lateRows}));
     assert(qaRows.every(row=>row.modelAnswer&&row.modelVersion),'Some questions did not reach real model generation');
-    assert(requests.every(url=>url.startsWith(base+'/')), 'Offline generation attempted an external request');
-  } finally {
-    await context?.close();
-    await new Promise(resolve=>server.close(resolve));
-    const resolved = fs.realpathSync(profile);
-    if (path.dirname(resolved) === temporaryRoot && /^pocketkb-rag-[a-z0-9]+$/i.test(path.basename(resolved))) {
-      fs.rmSync(resolved, { recursive:true, maxRetries:2, force:true });
-    }
-  }
+    return {qa:qaRows,coach:coachRows,late:lateRows};
+  });
+  console.log(JSON.stringify(result));
 }
 
-main().catch(error => { console.error(error); process.exitCode=1; });
+module.exports={withOfflineGemma};
+if(require.main===module)main().catch(error => { console.error(error); process.exitCode=1; });

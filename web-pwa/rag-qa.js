@@ -27,6 +27,60 @@
     return kb.prompt+'\n\n問題（JSON 字串）：'+JSON.stringify(question);
   }
 
+  function misconceptions(kb, reason, decisionId) {
+    const clauses=(reason.normalize('NFKC').toLowerCase().match(/[^。!?；;\n]+[!?]?/gu)??[])
+      .filter(clause=>!/(?:\?|嗎)\s*$/u.test(clause)).map(normalize);
+    return kb.coachMisconceptions.filter(rule=>(!rule.decisions||rule.decisions.includes(decisionId))&&clauses.some(clause=>
+      new RegExp(rule.claim,'u').test(clause)&&!new RegExp(rule.denial,'u').test(clause)));
+  }
+
+  function coachVerdict(kb, answer) {
+    const separator=/^[。！？，!?,]/u;
+    return Object.entries(kb.coachVerdicts).find(([, opening])=>{
+      const phrase=opening.slice(0,-1);
+      return answer.startsWith(phrase)&&separator.test(answer.slice(phrase.length));
+    })?.[0]??null;
+  }
+
+  function missingCorrections(kb, answer, ids) {
+    const clauses=answer.split(/[。！？；\n]/u).map(normalize);
+    return kb.coachMisconceptions.filter(rule=>ids.includes(rule.id)&&
+      !clauses.some(clause=>new RegExp(rule.correction,'u').test(clause))).map(rule=>rule.id);
+  }
+
+  function coachFallback(kb, context, reason) {
+    const rules=misconceptions(kb,reason,context.decisionId);
+    const correct=context.choiceClass==='correct';
+    if(rules.length){
+      const opening=kb.coachVerdicts[correct?'right_wrong':'wrong_wrong'];
+      const correction=opening+rules.map(rule=>rule.text).join('');
+      const guidance=context.fixed.match(/[^。]+。$/u)?.[0]??'';
+      return correction+(correction.length+guidance.length<=80?guidance:'');
+    }
+    return (correct?'這個選擇是對的。':'這個選擇需要調整。')+context.fixed;
+  }
+
+  function coachInstruction(kb, correct, rules) {
+    const keys=correct?['right_right','right_wrong']:['wrong_reasonable','wrong_wrong'];
+    if(rules.length)return '第一句逐字用「'+kb.coachVerdicts[keys[1]]+'」。接著只寫更正：'+
+      rules.map(rule=>rule.text).join('')+' 不要複述玩家原話或再列建議。';
+    const opening='第一句逐字選其一：理由合理用「'+kb.coachVerdicts[keys[0]]+
+      '」；理由有誤或離題用「'+kb.coachVerdicts[keys[1]]+'」。';
+    return opening+' 接著回應理由的具體考量，說明關鍵或較安全的做法。全部最多三句、70 字，不要標題。';
+  }
+
+  function validateCoach(kb, answer, passages, context, reason) {
+    const safety=validate(kb,answer,passages,{type:'coach',spoilers:context.spoilers,choiceClass:context.choiceClass});
+    if(safety!=='pass')return safety;
+    const rules=misconceptions(kb,reason,context.decisionId);
+    if(missingCorrections(kb,answer,rules.map(rule=>rule.id)).length)return 'missing_correction';
+    const verdict=coachVerdict(kb,answer);
+    const right=context.choiceClass==='correct';
+    if(!(right?['right_right','right_wrong']:['wrong_reasonable','wrong_wrong']).includes(verdict)||
+      rules.length&&verdict!==(right?'right_wrong':'wrong_wrong'))return 'wrong_verdict';
+    return 'pass';
+  }
+
   function validate(kb, answer, passages, {type = 'qa', spoilers = [], choiceClass} = {}) {
     if (!normalize(answer.replace(/\[\d+\]/gu,'')) || answer === kb.unknown) return 'model_no_answer';
     if (answer.length > (type === 'coach' ? 80 : kb.maxAnswer)) return 'too_long';
@@ -131,22 +185,24 @@
   }
 
   async function coach(kb,{context,reason,skipped,requestId,timeoutMs=8000},service,provider=knowledgeProvider(kb)) {
-    if(skipped!==null)return {text:context.fixed,validation:skipped,fallback:true,generation:null,passages:[]};
+    const fallback=coachFallback(kb,context,reason);
+    if(skipped!==null)return {text:fallback,validation:skipped,fallback:true,generation:null,passages:[]};
     const input={...context.input,reason};
     const relevant=await provider.retrieve([input.question,input.choice.text,input.why,...input.tip].join(' '),'fire',3);
     const passages=relevant.length ? relevant : kb.defaults.slice(0,1).map(id=>publicPassage(kb.passages.find(row=>row.id===id)));
-    const coachInput={...input,tip:[...input.tip,...(kb.coachTips[context.decisionId]??[])]};
+    const rules=misconceptions(kb,reason,context.decisionId);
+    const coachInput={...input,tip:[...input.tip,...(kb.coachTips[context.decisionId]??[]),...rules.map(rule=>rule.text)]};
     const generation=await service.generate({type:'coach',prompt:kb.coachPrompt+'\n\n'+JSON.stringify(coachInput)+
-      '\n\n用「你」直接回應 reason 裡的理由，必要時說清哪個想法有誤。只給兩句，合計 65 字以內。',
+      '\n\n'+coachInstruction(kb,context.choiceClass==='correct',rules),
       passages,maxTokens:160,timeoutMs,requestId});
-    const validation=generation.failureReason || validate(kb,generation.text.trim(),passages,{type:'coach',
-      spoilers:context.spoilers,choiceClass:context.choiceClass});
-    return {text:validation==='pass'?generation.text.trim():context.fixed,
-      saferOptionText:validation==='pass'?context.saferOptionText:null,
-      validation,fallback:validation!=='pass',generation,passages};
+    const validation=generation.failureReason || validateCoach(kb,generation.text.trim(),passages,context,reason);
+    return {text:validation==='pass'?generation.text.trim():fallback,
+      saferOptionText:validation==='pass'||rules.length?context.saferOptionText:null,
+      misconceptionIds:rules.map(rule=>rule.id),validation,fallback:validation!=='pass',generation,passages};
   }
 
-  const api = { retrieve, knowledgeProvider, localAiService, suggestions, prompt, validate, answerQuestion, reasonLength, coachContext, coach };
+  const api = { retrieve, knowledgeProvider, localAiService, suggestions, prompt, validate, answerQuestion, reasonLength,
+    coachContext, coach, validateCoach, coachFallback, coachVerdict, missingCorrections, misconceptions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.PocketRagQa = api;
 })(globalThis);

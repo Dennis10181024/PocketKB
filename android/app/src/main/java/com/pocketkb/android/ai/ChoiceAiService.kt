@@ -79,6 +79,7 @@ internal data class CoachResult(
     val text: String, val validation: String, val fallback: Boolean,
     val generation: AiResult? = null, val passages: List<KnowledgePassage> = emptyList(),
     val saferOptionText: String? = null,
+    val misconceptionIds: List<String> = emptyList(),
 )
 
 internal fun coachContext(pack: PackObject, decisionId: String, optionId: String, state: PackObject): CoachContext {
@@ -112,17 +113,19 @@ internal suspend fun coachFeedback(
     rag: DebriefRag, context: CoachContext, reason: String, skipped: String?, requestId: String,
     service: LocalAiService, provider: KnowledgeProvider = rag, timeoutMs: Long = 8000,
 ): CoachResult {
-    if (skipped != null) return CoachResult(context.fixed, skipped, true)
+    val fallback = rag.coachFallback(context, reason)
+    if (skipped != null) return CoachResult(fallback, skipped, true)
     val input = context.input + ("reason" to reason)
     val query = listOf(input["question"], input["choice"].obj()["text"], input["why"]).joinToString(" ") +
         input.getValue("tip").list().joinToString(" ", prefix = " ")
     val passages = provider.retrieve(query, "fire", 3).ifEmpty { rag.defaultPassage() }
-    val coachInput = input + ("tip" to (input.getValue("tip").list() + rag.coachTips(context.decisionId)))
-    val instruction = "\n\n用「你」直接回應 reason 裡的理由，必要時說清哪個想法有誤。只給兩句，合計 65 字以內。"
+    val rules = rag.misconceptions(reason, context.decisionId)
+    val coachInput = input + ("tip" to (input.getValue("tip").list() + rag.coachTips(context.decisionId) + rules.map { it.text }))
+    val instruction = "\n\n" + rag.coachInstruction(context.choiceClass == "correct", rules)
     val generated = service.generate(AiRequest(AiType.COACH, rag.coachPrompt + "\n\n" + coachInput.json() + instruction,
         passages, 160, timeoutMs, requestId))
-    val validation = generated.failureReason ?: rag.validate(generated.text?.trim().orEmpty(), passages,
-        AiType.COACH, context.spoilers, context.choiceClass)
-    return CoachResult(if (validation == "pass") generated.text.orEmpty().trim() else context.fixed,
-        validation, validation != "pass", generated, passages, context.saferOptionText.takeIf { validation == "pass" })
+    val validation = generated.failureReason ?: rag.validateCoach(generated.text?.trim().orEmpty(), passages, context, reason)
+    return CoachResult(if (validation == "pass") generated.text.orEmpty().trim() else fallback,
+        validation, validation != "pass", generated, passages,
+        context.saferOptionText.takeIf { validation == "pass" || rules.isNotEmpty() }, rules.map { it.id })
 }

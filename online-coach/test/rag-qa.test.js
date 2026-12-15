@@ -50,10 +50,14 @@ for (const row of coachVectors) test('dorm coach shared vector: '+row.id, async 
     requestId:row.id, timeoutMs:row.delayMs?10:8000},service);
   assert.equal(result.validation,row.validation);
   assert.equal(called,row.skipped?0:1);
-  assert.equal(result.text,row.validation==='pass'?row.model:context.fixed);
+  assert.equal(result.text,row.validation==='pass'?row.model:qa.coachFallback(kb,context,row.reason));
+  if(row.misconceptions){
+    assert.deepEqual(result.misconceptionIds,row.misconceptions);
+    assert.deepEqual(qa.missingCorrections(kb,result.text,row.misconceptions),[]);
+  }
   const decision=pack.decisions.find(decision=>decision.id===row.decisionId);
   const selected=decision.options.find(option=>option.id===row.optionId);
-  assert.equal(result.saferOptionText??null,row.validation==='pass'&&selected.class!=='correct'?
+  assert.equal(result.saferOptionText??null,(row.validation==='pass'||result.misconceptionIds?.length)&&selected.class!=='correct'?
     decision.options.find(option=>option.class==='correct').text:null);
   assert.deepEqual(core.snapshot(session),snapshot);
   if(called){

@@ -81,7 +81,8 @@
     let displayOpen=false, textSize='standard', highContrast=false;
     let showLegacy=false;
     let showDrafts=false;
-    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true,optionalReasons:true};
+    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true,optionalReasons:true,formalOptionalReasons:false};
+    const optionalReasonsKey=()=>config.formal?'formalOptionalReasons':'optionalReasons';
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
     let fireKb=null, ragQuestion='', ragReply=null, ragStatus='', ragBusy=false, ragRequest=0, modelBusy=false;
     let modelStatus='', modelAvailability=null, reviewVisible=false;
@@ -337,7 +338,8 @@
       const recordView=view, logger=studyLog;
       const input={context:current.context,reason:current.reason,skipped,requestId:current.coachRequestId};
       const result=await root.PocketRagQa.coach(fireKb,input,ai).catch(()=>({
-        text:current.context.fixed,validation:'model_error',fallback:true,generation:null,passages:[]
+        text:root.PocketRagQa.coachFallback(fireKb,current.context,current.reason),
+        validation:'model_error',fallback:true,generation:null,passages:[]
       }));
       if(pendingCoach!==current)return;
       current.result=result;
@@ -345,7 +347,7 @@
       const fields={eventType:'coach_feedback',requestId:input.requestId,decisionId:current.decisionId,
         occurrence:current.occurrence,optionId:current.optionId,optionText:current.optionText,keyDecision:current.keyDecision,
         reason:current.reason,skipped:skipped!==null,reasonLength:skipped?0:count,reasonTimeMs,response:result.text,
-        saferOptionText:result.saferOptionText??null,
+        saferOptionText:result.saferOptionText??null,misconceptionIds:result.misconceptionIds??[],
         modelAnswer:result.generation?.text??null,validation:result.validation,fallback:result.fallback,
         ttftMs:result.generation?.ttftMs??null,totalMs:result.generation?.latencyMs??0,
         tokensPerSecond:result.generation?.tokensPerSec??null,modelVersion:result.generation?.model??null,
@@ -355,8 +357,7 @@
       void result.generation?.late?.then(late=>{
         if(late.text==null)return;
         logger?.feedback(recordView,{...fields,eventType:'coach_feedback_late',modelAnswer:late.text,
-          validation:root.PocketRagQa.validate(fireKb,late.text.trim(),result.passages,{type:'coach',
-            spoilers:current.context.spoilers,choiceClass:current.context.choiceClass}),
+          validation:root.PocketRagQa.validateCoach(fireKb,late.text.trim(),result.passages,current.context,current.reason),
           ttftMs:late.ttftMs,totalMs:late.latencyMs,tokensPerSecond:late.tokensPerSec,modelVersion:late.model});
       });
       refresh();
@@ -452,7 +453,7 @@
           (catalog?.some(row=>row.status==='draft')?'<label class="choice-setting"><input id="choice-drafts" type="checkbox" '+(showDrafts?'checked':'')+'>顯示草稿情境</label>':'')+
           switchSetting('audio','播放環境音')+switchSetting('haptic','觸覺提示')+switchSetting('formal','正式實驗模式')+
           switchSetting('kb','正式實驗可開啟知識庫')+switchSetting('showScore','顯示逃生評分')+
-          switchSetting('optionalReasons','非關鍵題詢問理由（可略過）')+
+          switchSetting(optionalReasonsKey(),'非關鍵題詢問理由（可略過）')+
           '<label for="choice-pref-buffer">作答前緩衝（秒）</label><select id="choice-pref-buffer">'+[0,3,5,8].map(n=>'<option '+(config.buffer===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           '<label for="choice-pref-retries">正式實驗重來上限</label><select id="choice-pref-retries">'+[1,2,3].map(n=>'<option '+(config.retries===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           (showLegacy?duties(legacyScenarios,([id,title])=>'<a href="./online.html?scenario='+esc(id)+'">'+esc(title)+'</a>')+
@@ -599,7 +600,7 @@
           pendingCoach={input,timing,decisionId:decision.id,optionId,occurrence,keyDecision,
             optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:performance.now(),
             coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state)};
-          if(!keyDecision&&!config.optionalReasons)void sendReason('not_asked');
+          if(!keyDecision&&!config[optionalReasonsKey()])void sendReason('not_asked');
           else{refresh();document.querySelector('#choice-coach-reason')?.focus();}
         });
       }

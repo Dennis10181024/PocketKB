@@ -508,7 +508,7 @@ private fun ImmersiveSettings(value: ChoiceImmersiveSettings, onChange: (ChoiceI
         "正式實驗模式" to (value.formal to value.copy(formal = !value.formal)),
         "正式實驗可開啟知識庫" to (value.knowledge to value.copy(knowledge = !value.knowledge)),
         "顯示逃生評分" to (value.showScore to value.copy(showScore = !value.showScore)),
-        "非關鍵題詢問理由（可略過）" to (value.optionalReasons to value.copy(optionalReasons = !value.optionalReasons)),
+        "非關鍵題詢問理由（可略過）" to (value.asksOptionalReasons to value.toggleOptionalReasons()),
     )
     for ((label, setting) in toggles) FilterChip(selected = setting.first, onClick = { onChange(setting.second) },
         label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))

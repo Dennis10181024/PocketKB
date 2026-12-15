@@ -13,7 +13,6 @@ import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
 import com.pocketkb.android.ai.DebriefRag
 import com.pocketkb.android.ai.RagReply
-import com.pocketkb.android.ai.AiType
 import com.pocketkb.android.ai.CoachContext
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.coachContext
@@ -59,7 +58,12 @@ internal data class ChoiceImmersiveSettings(
     val audio: Boolean = true, val haptic: Boolean = true, val buffer: Int = 3,
     val formal: Boolean = false, val retries: Int = 1, val knowledge: Boolean = false,
     val showScore: Boolean = true, val optionalReasons: Boolean = true,
-)
+    val formalOptionalReasons: Boolean = false,
+) {
+    val asksOptionalReasons get() = if (formal) formalOptionalReasons else optionalReasons
+    fun toggleOptionalReasons() = if (formal) copy(formalOptionalReasons = !formalOptionalReasons)
+        else copy(optionalReasons = !optionalReasons)
+}
 
 internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private val assets = app.assets
@@ -101,6 +105,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 readingPreferences.getInt("retries", 1).coerceIn(1, 3), readingPreferences.getBoolean("knowledge", false),
                 showScore = readingPreferences.getBoolean("showScore", true),
                 optionalReasons = readingPreferences.getBoolean("optionalReasons", true),
+                formalOptionalReasons = readingPreferences.getBoolean("formalOptionalReasons", false),
             )
             mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast, immersive = immersive)
             val saved = dao.choiceResume() ?: return@execute
@@ -152,7 +157,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         readingPreferences.edit().putBoolean("audio", value.audio).putBoolean("haptic", value.haptic)
             .putInt("buffer", value.buffer).putBoolean("formal", value.formal).putInt("retries", value.retries)
             .putBoolean("knowledge", value.knowledge).putBoolean("showScore", value.showScore)
-            .putBoolean("optionalReasons", value.optionalReasons).apply()
+            .putBoolean("optionalReasons", value.optionalReasons)
+            .putBoolean("formalOptionalReasons", value.formalOptionalReasons).apply()
         mutableState.update { it.copy(immersive = value) }
     }
     fun start() = execute {
@@ -360,7 +366,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val option = decision.rows("options").first { it["id"] == optionId }
             val context = coachContext(engine.pack.data, input.decisionId, optionId, view.getValue("state").obj())
             mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, now)) }
-            if (!keyDecision && !state.value.immersive.optionalReasons) sendCoachReason("not_asked")
+            if (!keyDecision && !state.value.immersive.asksOptionalReasons) sendCoachReason("not_asked")
         }
     }
 
@@ -388,7 +394,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val request = turn.request
             val result = try { coachFeedback(rag, turn.context, turn.reason, skipped, request.requestId, ai) }
                 catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { CoachResult(turn.context.fixed, "model_error", true) }
+                catch (_: Exception) { CoachResult(rag.coachFallback(turn.context, turn.reason), "model_error", true) }
             if (state.value.coach?.request != request) return@launch
             val generation = result.generation
             val row = mapOf("eventType" to "coach_feedback", "requestId" to request.requestId,
@@ -398,7 +404,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 "occurrence" to request.occurrence, "optionId" to turn.input.optionId, "optionText" to turn.optionText,
                 "keyDecision" to turn.keyDecision, "reason" to turn.reason, "skipped" to (skipped != null),
                 "reasonLength" to if (skipped == null) count else 0, "reasonTimeMs" to timing, "response" to result.text,
-                "saferOptionText" to result.saferOptionText,
+                "saferOptionText" to result.saferOptionText, "misconceptionIds" to result.misconceptionIds,
                 "modelAnswer" to generation?.text, "validation" to result.validation, "fallback" to result.fallback,
                 "ttftMs" to generation?.ttftMs, "totalMs" to (generation?.latencyMs ?: 0),
                 "tokensPerSecond" to generation?.tokensPerSec, "modelVersion" to generation?.model,
@@ -408,8 +414,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val late = generation?.late?.await() ?: return@launch
             val lateText = late.text ?: return@launch
             saveCoachRecord(target.id, row + mapOf("eventType" to "coach_feedback_late", "modelAnswer" to lateText,
-                "validation" to rag.validate(lateText.trim(), result.passages, AiType.COACH,
-                    turn.context.spoilers, turn.context.choiceClass),
+                "validation" to rag.validateCoach(lateText.trim(), result.passages, turn.context, turn.reason),
                 "ttftMs" to late.ttftMs, "totalMs" to late.latencyMs,
                 "tokensPerSecond" to late.tokensPerSec, "modelVersion" to late.model))
         }

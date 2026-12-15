@@ -1,6 +1,7 @@
 package com.pocketkb.android.ai
 
 import com.pocketkb.android.core.*
+import com.pocketkb.android.ChoiceImmersiveSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -15,6 +16,16 @@ class DebriefRagTest {
         override suspend fun generate(request: AiRequest) = make(request)
         override fun cancel(requestId: String) = Unit
         override fun status() = "available"
+    }
+
+    @Test fun formalReasonsDefaultOffAndHaveAnIndependentPreference() {
+        val practice = ChoiceImmersiveSettings()
+        assertTrue(practice.asksOptionalReasons)
+        val formal = practice.copy(formal = true)
+        assertFalse(formal.asksOptionalReasons)
+        assertTrue(formal.toggleOptionalReasons().asksOptionalReasons)
+        assertTrue(formal.copy(formal = false).asksOptionalReasons)
+        assertFalse(practice.toggleOptionalReasons().copy(formal = true).asksOptionalReasons)
     }
 
     @Test fun sharedVectors() = runBlocking {
@@ -73,12 +84,14 @@ class DebriefRagTest {
             }
             val result = coachFeedback(rag, context, reason, skipped, id, service, timeoutMs = if (slow == null) 8000 else 10)
             assertEquals(id, row["validation"], result.validation)
-            assertEquals(id, if (result.fallback) context.fixed else model, result.text)
+            assertEquals(id, if (result.fallback) rag.coachFallback(context, reason) else model, result.text)
+            if ("misconceptions" in row) assertEquals(id, row["misconceptions"], result.misconceptionIds)
             val decision = pack.rows("decisions").first { it["id"] == row["decisionId"] }
             val options = decision.rows("options")
             val selected = options.first { it["id"] == row["optionId"] }
             val saferOption = options.first { it["class"] == "correct" }.text("text")
-            assertEquals(id, saferOption.takeIf { !result.fallback && selected["class"] != "correct" }, result.saferOptionText)
+            assertEquals(id, saferOption.takeIf { (!result.fallback || result.misconceptionIds.isNotEmpty()) &&
+                selected["class"] != "correct" }, result.saferOptionText)
             if (slow != null) assertEquals(id, model, result.generation?.late?.await()?.text)
             assertEquals(id, if (skipped == null) 1 else 0, called)
             assertEquals(view, runtime.snapshot(session))

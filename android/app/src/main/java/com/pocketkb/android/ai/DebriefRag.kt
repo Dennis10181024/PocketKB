@@ -11,6 +11,9 @@ import java.util.Locale
 import kotlin.math.roundToLong
 
 internal data class RagReply(val passages: List<KnowledgePassage>, val answer: String?, val record: PackObject)
+internal data class CoachMisconception(
+    val id: String, val claim: Regex, val denial: Regex, val correction: Regex, val text: String, val decisions: List<String>?,
+)
 
 private val separators = Regex("[\\p{IsWhite_Space}\\p{P}]")
 private fun normalize(text: String) = Normalizer.normalize(text, Normalizer.Form.NFKC)
@@ -34,6 +37,58 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
     private val insults = rules.strings("insults")
     private val unknown = spec.text("unknown")
     val coachPrompt = spec.text("coachPrompt")
+    private val verdicts = spec.getValue("coachVerdicts").obj()
+    private val misconceptionRules = spec.rows("coachMisconceptions").map {
+        CoachMisconception(it.text("id"), Regex(it.text("claim")), Regex(it.text("denial")),
+            Regex(it.text("correction")), it.text("text"), it["decisions"]?.let { _ -> it.strings("decisions") })
+    }
+    private val reasonClauses = Regex("""[^。!?；;\n]+[!?]?""")
+    private val questionEnd = Regex("""(?:\?|嗎)\s*$""")
+
+    fun misconceptions(reason: String, decisionId: String): List<CoachMisconception> {
+        val clauses = reasonClauses.findAll(Normalizer.normalize(reason, Normalizer.Form.NFKC))
+            .map { it.value }.filterNot(questionEnd::containsMatchIn).map(::normalize).toList()
+        return misconceptionRules.filter { rule ->
+            (rule.decisions == null || decisionId in rule.decisions) &&
+                clauses.any { rule.claim.containsMatchIn(it) && !rule.denial.containsMatchIn(it) }
+        }
+    }
+
+    fun coachFallback(context: CoachContext, reason: String): String {
+        val rules = misconceptions(reason, context.decisionId)
+        val correct = context.choiceClass == "correct"
+        if (rules.isNotEmpty()) {
+            val correction = verdicts.text(if (correct) "right_wrong" else "wrong_wrong") + rules.joinToString("") { it.text }
+            val guidance = Regex("[^。]+。$").find(context.fixed)?.value.orEmpty()
+            return correction + guidance.takeIf { correction.length + it.length <= 80 }.orEmpty()
+        }
+        return (if (correct) "這個選擇是對的。" else "這個選擇需要調整。") + context.fixed
+    }
+
+    fun coachInstruction(correct: Boolean, rules: List<CoachMisconception>): String {
+        val good = verdicts.text(if (correct) "right_right" else "wrong_reasonable")
+        val wrong = verdicts.text(if (correct) "right_wrong" else "wrong_wrong")
+        if (rules.isNotEmpty()) return "第一句逐字用「${wrong}」。接著只寫更正：" +
+            rules.joinToString("") { it.text } + " 不要複述玩家原話或再列建議。"
+        val opening = "第一句逐字選其一：理由合理用「${good}」；理由有誤或離題用「${wrong}」。"
+        return opening + " 接著回應理由的具體考量，說明關鍵或較安全的做法。全部最多三句、70 字，不要標題。"
+    }
+
+    fun validateCoach(answer: String, found: List<KnowledgePassage>, context: CoachContext, reason: String): String {
+        val safety = validate(answer, found, AiType.COACH, context.spoilers, context.choiceClass)
+        if (safety != "pass") return safety
+        val rules = misconceptions(reason, context.decisionId)
+        val clauses = answer.split('。', '！', '？', '；', '\n').map(::normalize)
+        if (rules.any { rule -> clauses.none(rule.correction::containsMatchIn) }) return "missing_correction"
+        val correct = context.choiceClass == "correct"
+        val acceptable = if (correct) listOf("right_right", "right_wrong") else listOf("wrong_reasonable", "wrong_wrong")
+        val verdict = verdicts.entries.firstOrNull {
+            val phrase = (it.value as String).dropLast(1)
+            answer.startsWith(phrase) && answer.getOrNull(phrase.length)?.let { ch -> ch in "。！？，!?," } == true
+        }?.key
+        if (verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last()) return "wrong_verdict"
+        return "pass"
+    }
     fun coachTips(decisionId: String) = spec.getValue("coachTips").obj()[decisionId]
         .let { it as? List<*> }.orEmpty().filterIsInstance<String>()
 
