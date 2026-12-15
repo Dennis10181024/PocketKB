@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.POCKETKB_PLAYWRIGHT_MODULE || 'playwright');
 const { serve } = require('../scripts/play-server');
+const { finishChoiceCoach } = require('./test-choice-coach');
 
 async function test() {
   const { server } = serve({ port: 0 });
@@ -11,7 +12,7 @@ async function test() {
   let browser;
   try {
     browser = await chromium.launch({ executablePath: process.env.POCKETKB_CHROME ||
-      'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+      'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args:["--disable-gpu"] });
     const context = await browser.newContext({ serviceWorkers: 'block' });
     let remoteRequests = 0;
     await context.route('**/*', route => {
@@ -34,6 +35,7 @@ async function test() {
         } })
       });
     });
+    await page.route("**/vendor/rag-sdk/manifest.json", route => route.fulfill({status:404}));
     const finish = async () => {
       await page.locator('[data-choice-pack="drill_fire_dorm"]').click();
       await page.locator('#choice-start').click();
@@ -41,6 +43,7 @@ async function test() {
         const reveal = page.locator('#choice-reveal');
         if (await reveal.count()) await reveal.click();
         await page.locator(`[data-choice-option="${id}"]`).click();
+        await finishChoiceCoach(page);
       }
       await page.locator('.choice-rag').waitFor();
     };

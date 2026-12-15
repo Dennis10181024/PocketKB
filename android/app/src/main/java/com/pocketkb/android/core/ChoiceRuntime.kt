@@ -382,7 +382,7 @@ internal class ChoiceRuntime(
             "decision" to decision?.let { q ->
                 mapOf("id" to q["id"], "prompt" to q["prompt"], "options" to data.getValue("order").list().map { id ->
                     mapOf("id" to id, "text" to q.rows("options").first { it["id"] == id }["text"])
-                })
+                }) + if ("coach" in pack.data) mapOf("occurrence" to (1 + data.rows("history").count { it["decisionId"] == q["id"] })) else emptyMap()
             }).deepCopy().obj()
     }
 
@@ -518,7 +518,8 @@ internal class ChoiceRuntime(
         review.getValue("mistakes").obj().getValue(row.text("optionId")).obj() +
             mapOf("topic" to review["topic"], "optionText" to row["text"], "actual" to actual,
                 "betterText" to correct["text"], "why" to review["why"],
-                "sources" to correct.getValue("sourceIds").list().map { sources.getValue(it as String) })
+                "sources" to correct.getValue("sourceIds").list().map { sources.getValue(it as String) }) +
+            if ("coach" in pack.data) row.filterKeys { it in setOf("decisionId", "optionId", "attempt", "occurrence") } else emptyMap()
     }
 
     fun debrief(session: Session): PackObject {

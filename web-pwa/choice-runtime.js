@@ -267,11 +267,12 @@
       return data;
     }
     function snapshot(session){
-      const {state,lines,order,revision,attempt,retryFrom}=current(session);
+      const {state,lines,order,revision,attempt,retryFrom,history}=current(session);
       const decision=state.ending?null:decisions.get(state.decisionId);
       return copy({sessionId:session.id,attempt,revision,retryFrom,state,lines,
         status:pack.presentation.status.filter(row=>matches(row.when,context(state))).map(row=>row.text),
-        decision:decision&&{id:decision.id,prompt:decision.prompt,options:order.map(id=>{
+        decision:decision&&{id:decision.id,prompt:decision.prompt,
+          ...(pack.coach?{occurrence:1+history.filter(row=>row.decisionId===decision.id).length}:{}),options:order.map(id=>{
           const {text}=decision.options.find(option=>option.id===id);return {id,text};
         })}});
     }
@@ -400,6 +401,7 @@
         const direct=row.impacts.filter(impact=>impact.direct);
         const actual=direct.length?directReview(row,direct[0]).outcome:null;
         return {topic:decision.review.topic,optionText:row.text,...decision.review.mistakes[row.optionId],
+          ...(pack.coach?{decisionId:row.decisionId,optionId:row.optionId,attempt:row.attempt,occurrence:row.occurrence}:{}),
           actual,betterText:correct.text,why:decision.review.why,sources:correct.sourceIds.map(id=>sources.get(id))};
       });
     }

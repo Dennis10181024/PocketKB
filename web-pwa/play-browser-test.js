@@ -16,7 +16,7 @@ async function test() {
   try {
     browser = await chromium.launch({
       executablePath: process.env.POCKETKB_CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-      args: ['--no-proxy-server'], headless: true
+      args: ['--no-proxy-server', '--disable-gpu'], headless: true
     });
     if (process.argv.includes('--icons')) {
       const page = await browser.newPage();

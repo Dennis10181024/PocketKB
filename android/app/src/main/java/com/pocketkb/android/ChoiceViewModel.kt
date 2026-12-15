@@ -13,6 +13,12 @@ import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
 import com.pocketkb.android.ai.DebriefRag
 import com.pocketkb.android.ai.RagReply
+import com.pocketkb.android.ai.AiType
+import com.pocketkb.android.ai.CoachContext
+import com.pocketkb.android.ai.CoachResult
+import com.pocketkb.android.ai.coachContext
+import com.pocketkb.android.ai.coachFeedback
+import com.pocketkb.android.ai.reasonLength
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
 import com.pocketkb.android.data.PocketKbDatabase
@@ -40,18 +46,26 @@ internal data class ChoiceScreenState(
     val immersive: ChoiceImmersiveSettings = ChoiceImmersiveSettings(),
     val optionsVisible: Boolean = false, val reducedCue: Boolean = false,
     val transferQuiz: PackObject? = null,
+    val coach: CoachTurn? = null, val coachRecords: List<PackObject> = emptyList(),
+)
+
+internal data class CoachTurn(
+    val input: ChoiceInput, val optionText: String, val keyDecision: Boolean, val request: ChoiceRequestKey,
+    val context: CoachContext, val started: Long, val reason: String = "", val invalid: Boolean = false,
+    val generating: Boolean = false, val result: CoachResult? = null,
 )
 
 internal data class ChoiceImmersiveSettings(
     val audio: Boolean = true, val haptic: Boolean = true, val buffer: Int = 3,
     val formal: Boolean = false, val retries: Int = 1, val knowledge: Boolean = false,
-    val showScore: Boolean = true,
+    val showScore: Boolean = true, val optionalReasons: Boolean = true,
 )
 
 internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private val assets = app.assets
     private val dao = PocketKbDatabase.get(app).drillHistoryDao()
     private val models = ChoiceModelServices.get(app)
+    private val ai by lazy { models.localAiService(viewModelScope) }
     private val readingPreferences = app.getSharedPreferences("choice-reading", 0)
     private val mutableState = MutableStateFlow(ChoiceScreenState())
     val state = mutableState.asStateFlow()
@@ -63,6 +77,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var pausedTotal = 0L
     private val replies = ChoiceReplyGate()
     private var answerJob: Job? = null
+    private var ragRequest: String? = null
+    private var coachJob: Job? = null
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
     private var transfers: PackObject? = null
@@ -84,6 +100,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 readingPreferences.getInt("buffer", 3).coerceIn(0, 8), readingPreferences.getBoolean("formal", false),
                 readingPreferences.getInt("retries", 1).coerceIn(1, 3), readingPreferences.getBoolean("knowledge", false),
                 showScore = readingPreferences.getBoolean("showScore", true),
+                optionalReasons = readingPreferences.getBoolean("optionalReasons", true),
             )
             mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast, immersive = immersive)
             val saved = dao.choiceResume() ?: return@execute
@@ -92,6 +109,10 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 val loaded = load(entry)
                 val restored = runCatching { loaded.restore(saved.payload) }.getOrNull()
                 if (restored != null) {
+                    val records = dao.researchTurns(restored.id).filter { it.contains("coach_feedback") }.mapNotNull {
+                        runCatching { parsePackJson(it) }.getOrNull()?.takeIf { row -> row["eventType"] == "coach_feedback" }
+                    }
+                    mutableState.update { it.copy(coachRecords = records) }
                     display(loaded, restored)
                     return@execute
                 }
@@ -130,7 +151,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         if (value.formal) invalidateModelReplies()
         readingPreferences.edit().putBoolean("audio", value.audio).putBoolean("haptic", value.haptic)
             .putInt("buffer", value.buffer).putBoolean("formal", value.formal).putInt("retries", value.retries)
-            .putBoolean("knowledge", value.knowledge).putBoolean("showScore", value.showScore).apply()
+            .putBoolean("knowledge", value.knowledge).putBoolean("showScore", value.showScore)
+            .putBoolean("optionalReasons", value.optionalReasons).apply()
         mutableState.update { it.copy(immersive = value) }
     }
     fun start() = execute {
@@ -156,7 +178,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         session = target
         bufferEndedAtMs = null
         mutableState.value = state.value.copy(title = engine.pack.title, view = view + ("hazard" to hazard), review = review, preview = null,
-            observation = null, optionsVisible = false, transferQuiz = quiz, ragSuggestions = suggestions,
+            observation = null, optionsVisible = false, transferQuiz = quiz, ragSuggestions = suggestions, coach = null,
             reducedCue = previous?.get("hazards")?.list().orEmpty().isNotEmpty() || decision?.get("id") in setOf("main", "aftershock"))
         inspectionStarted = null
         invalidateModelReplies()
@@ -164,6 +186,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun invalidateModelReplies() {
         replies.clear()
+        ragRequest?.let(ai::cancel)
+        ragRequest = null
         answerJob?.cancel()
         mutableState.value = state.value.copy(answer = null, answerBusy = false, ragReply = null)
     }
@@ -218,11 +242,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             state.value.answerBusy || state.value.busy || question.isBlank()) return
         val view = engine.snapshot(target)
         val request = key(engine, target, view)
+        ragRequest = request.requestId
         replies.expect(ChoiceReplyGate.Slot.KNOWLEDGE, request)
         mutableState.update { it.copy(ragReply = null, answerBusy = true) }
         answerJob = viewModelScope.launch {
-            val result = rag.answer(question, suggested, models.debriefModelVersion,
-                now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 }, generate = models::answerDebrief)
+            val result = rag.answer(question, suggested, request.requestId,
+                now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 }, service = ai)
             if (!replies.accept(ChoiceReplyGate.Slot.KNOWLEDGE, request)) return@launch
             val row = result.record + mapOf("sessionId" to target.id, "attempt" to view["attempt"],
                 "revision" to view["revision"], "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"],
@@ -241,7 +266,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.value = state.value.copy(model = kind, modelStatus = when {
             kind == ChoiceModelKind.OFF -> "使用固定旁白與知識庫原文。"
             kind == ChoiceModelKind.LLAMA && !models.gguf.isFile -> "選擇本機 GGUF 檔案後才可使用。"
-            else -> "將在下一次旁白或回顧問答檢查模型。"
+            else -> "將在下一次教練回饋或回顧問答檢查模型。"
         })
     }
 
@@ -319,15 +344,95 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     fun choose(optionId: String, revision: Int) = execute {
         val engine = runtime ?: return@execute
-        val current = session ?: return@execute
-        val target = engine.restore(engine.save(current))
+        val target = session ?: return@execute
         val view = engine.snapshot(target)
-        if (view.number("revision") != revision || !state.value.optionsVisible) return@execute
+        if (view.number("revision") != revision || !state.value.optionsVisible || state.value.coach != null) return@execute
         val decision = view.getValue("decision").obj()
         val now = SystemClock.elapsedRealtime()
         fun millis(value: Long) = value.coerceIn(0, Int.MAX_VALUE.toLong()).toInt()
-        engine.submitChoice(target, ChoiceInput(decision.text("id"), optionId, "choice-$revision", revision,
-            millis(now-decisionStarted-pausedTotal), inspectionStarted?.let { millis(now-pausedTotal-it) } ?: 0, millis(pausedTotal), bufferEndedAtMs))
+        val input = ChoiceInput(decision.text("id"), optionId, "choice-$revision", revision,
+            millis(now-decisionStarted-pausedTotal), inspectionStarted?.let { millis(now-pausedTotal-it) } ?: 0, millis(pausedTotal), bufferEndedAtMs)
+        val config = engine.pack.data["coach"]?.obj()
+        if (config == null) {
+            settle(engine, target, input)
+        } else {
+            val keyDecision = input.decisionId in config.getValue("keyDecisions").list()
+            val option = decision.rows("options").first { it["id"] == optionId }
+            val context = coachContext(engine.pack.data, input.decisionId, optionId, view.getValue("state").obj())
+            mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, now)) }
+            if (!keyDecision && !state.value.immersive.optionalReasons) sendCoachReason("not_asked")
+        }
+    }
+
+    fun editCoachReason(text: String) {
+        val turn = state.value.coach ?: return
+        if (!turn.generating && turn.result == null)
+            mutableState.update { it.copy(coach = turn.copy(reason = text.take(320), invalid = false)) }
+    }
+
+    fun sendCoachReason(skipped: String? = null) {
+        val previous = state.value.coach ?: return
+        if (previous.generating || previous.result != null || skipped != null && previous.keyDecision) return
+        val count = reasonLength(previous.reason)
+        if (previous.keyDecision && count < 4) {
+            mutableState.update { it.copy(coach = previous.copy(invalid = true)) }
+            return
+        }
+        val rag = debriefRag ?: return
+        val timing = SystemClock.elapsedRealtime() - previous.started
+        val turn = previous.copy(generating = true, invalid = false, reason = if (skipped == null) previous.reason else "")
+        mutableState.update { it.copy(coach = turn) }
+        val engine = runtime ?: return
+        val target = session ?: return
+        coachJob = viewModelScope.launch {
+            val request = turn.request
+            val result = try { coachFeedback(rag, turn.context, turn.reason, skipped, request.requestId, ai) }
+                catch (cancelled: CancellationException) { throw cancelled }
+                catch (_: Exception) { CoachResult(turn.context.fixed, "model_error", true) }
+            if (state.value.coach?.request != request) return@launch
+            val generation = result.generation
+            val row = mapOf("eventType" to "coach_feedback", "requestId" to request.requestId,
+                "sessionId" to target.id, "attempt" to request.attempt, "revision" to turn.input.revision,
+                "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"], "packDigest" to engine.pack.digest,
+                "evaluatorVersion" to 1, "inputSource" to "choice", "decisionId" to request.decisionId,
+                "occurrence" to request.occurrence, "optionId" to turn.input.optionId, "optionText" to turn.optionText,
+                "keyDecision" to turn.keyDecision, "reason" to turn.reason, "skipped" to (skipped != null),
+                "reasonLength" to if (skipped == null) count else 0, "reasonTimeMs" to timing, "response" to result.text,
+                "saferOptionText" to result.saferOptionText,
+                "modelAnswer" to generation?.text, "validation" to result.validation, "fallback" to result.fallback,
+                "ttftMs" to generation?.ttftMs, "totalMs" to (generation?.latencyMs ?: 0),
+                "tokensPerSecond" to generation?.tokensPerSec, "modelVersion" to generation?.model,
+                "passageIds" to result.passages.map { it.id })
+            mutableState.update { it.copy(coach = turn.copy(generating = false, result = result), coachRecords = it.coachRecords + row) }
+            saveCoachRecord(target.id, row)
+            val late = generation?.late?.await() ?: return@launch
+            val lateText = late.text ?: return@launch
+            saveCoachRecord(target.id, row + mapOf("eventType" to "coach_feedback_late", "modelAnswer" to lateText,
+                "validation" to rag.validate(lateText.trim(), result.passages, AiType.COACH,
+                    turn.context.spoilers, turn.context.choiceClass),
+                "ttftMs" to late.ttftMs, "totalMs" to late.latencyMs,
+                "tokensPerSecond" to late.tokensPerSec, "modelVersion" to late.model))
+        }
+    }
+
+    private suspend fun saveCoachRecord(sessionId: String, row: PackObject) {
+        try { dao.appendChoiceTurn(sessionId, row.json().toString()) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) {
+            if (session?.id == sessionId) mutableState.update { it.copy(error = "這次教練回饋可查看，但紀錄儲存失敗。") }
+        }
+    }
+
+    fun continueCoach() = execute {
+        val turn = state.value.coach?.takeIf { it.result != null } ?: return@execute
+        val engine = runtime ?: return@execute
+        val target = session ?: return@execute
+        if (engine.snapshot(target).number("revision") == turn.input.revision) settle(engine, target, turn.input)
+    }
+
+    private suspend fun settle(engine: ChoiceRuntime, current: ChoiceRuntime.Session, input: ChoiceInput) {
+        val target = engine.restore(engine.save(current))
+        engine.submitChoice(target, input)
         persist(engine, target, record = true)
         display(engine, target)
     }
@@ -355,8 +460,9 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         }
         runtime = null
         session = null
+        state.value.coach?.takeIf { it.generating }?.let { ai.cancel(it.request.requestId); coachJob?.cancel() }
         invalidateModelReplies()
-        mutableState.value = state.value.copy(view = null, review = null, observation = null)
+        mutableState.value = state.value.copy(view = null, review = null, observation = null, coach = null, coachRecords = emptyList())
     }
 
     suspend fun export(sessionId: String): String = dao.researchTurns(sessionId).joinToString("\n", postfix = "\n")

@@ -130,6 +130,22 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
             val endingIds = index(endings)
             val beats = pack.rows("beats")
             val beatIds = index(beats)
+            pack["coach"]?.obj()?.let { coach ->
+                val options = decisions.flatMap { it.rows("options") }.map { it.text("id") }
+                val feedback = coach.getValue("feedback").obj()
+                require(options.toSet().size == options.size && feedback.keys == options.toSet() &&
+                    feedback.values.all { (it as String).isNotBlank() })
+                require(coach.getValue("keyDecisions").list().all { it in decisionIds })
+                val consequenceIds = index(pack.rows("consequences"))
+                require(coach.rows("spoilers").all {
+                    it.keys.count { key -> key != "terms" } == 1 && when {
+                        "beat" in it -> it["beat"] in beatIds
+                        "event" in it -> it["event"] in consequenceIds
+                        "hazard" in it -> it["hazard"] in steps.getValue("hazard")
+                        else -> it.flag("ending")
+                    }
+                })
+            }
             val variants = index(beats.mapNotNull { it["prevented"]?.obj() })
             require((beatIds intersect variants).isEmpty())
             val cues = decisions.flatMap { it.rows("options") }.flatMap { it.getValue("cues").list() }.toSet()

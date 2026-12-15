@@ -16,7 +16,6 @@ import com.pocketkb.android.core.KnowledgeSource
 import com.pocketkb.android.core.RagEngine
 import com.pocketkb.android.core.RetrievalResult
 import com.pocketkb.android.core.json
-import com.pocketkb.android.core.list
 import com.pocketkb.android.core.parsePackJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +27,7 @@ import java.io.File
 
 internal interface ChoiceModel : AutoCloseable {
     suspend fun complete(prompt: String): String
-    suspend fun evaluate(prompt: String): Rq1Generation = error("此模型不支援 RQ1 遙測")
+    suspend fun evaluate(prompt: String, maxTokens: Int = 256): Rq1Generation = error("此模型不支援 RQ1 遙測")
 }
 
 @OptIn(ExperimentalApi::class)
@@ -59,9 +58,9 @@ private class GemmaChoiceModel(path: File) : ChoiceModel {
 
     override fun close() { engine.close() }
 
-    override suspend fun evaluate(prompt: String): Rq1Generation {
+    override suspend fun evaluate(prompt: String, maxTokens: Int): Rq1Generation {
         val config = ConversationConfig(samplerConfig = SamplerConfig(topK = 1, topP = 1.0, temperature = 0.0, seed = 0),
-            maxOutputToken = 256, thinkingConfig = ThinkingConfig(enableThinking = false))
+            maxOutputToken = maxTokens, thinkingConfig = ThinkingConfig(enableThinking = false))
         return engine.createConversation(config).use { conversation ->
             val started = SystemClock.elapsedRealtimeNanos()
             var firstFragmentMs: Double? = null
@@ -98,7 +97,8 @@ internal class ChoiceModelCoordinator(
     private val lock = Mutex()
     @Volatile private var selected = initial
     private var active: ChoiceModel? = null
-    private var loaded: ChoiceModelKind? = null
+    @Volatile private var loaded: ChoiceModelKind? = null
+    fun isDebriefReady() = selected == ChoiceModelKind.E2B && loaded == ChoiceModelKind.E2B
 
     suspend fun select(kind: ChoiceModelKind) = withContext(Dispatchers.IO) {
         lock.withLock {
@@ -116,7 +116,7 @@ internal class ChoiceModelCoordinator(
         runCatching { old?.close() }
     }
 
-    suspend fun answerDebrief(prompt: String): Rq1Generation? = withContext(Dispatchers.IO) {
+    suspend fun answerDebrief(prompt: String, maxTokens: Int): Rq1Generation? = withContext(Dispatchers.IO) {
         lock.withLock {
             if (selected != ChoiceModelKind.E2B) return@withLock null
             try {
@@ -125,7 +125,7 @@ internal class ChoiceModelCoordinator(
                     active = open(selected)
                     if (active != null) loaded = selected
                 }
-                active?.evaluate(prompt)
+                active?.evaluate(prompt, maxTokens)
             } catch (cancelled: CancellationException) {
                 release()
                 throw cancelled
@@ -190,30 +190,14 @@ internal data class ChoiceRequestKey(
 )
 
 internal class ChoiceReplyGate {
-    enum class Slot { NARRATION, KNOWLEDGE }
+    enum class Slot { KNOWLEDGE }
     private val pending = mutableMapOf<Slot, ChoiceRequestKey>()
     fun expect(slot: Slot, key: ChoiceRequestKey) { pending[slot] = key }
     fun accept(slot: Slot, key: ChoiceRequestKey): Boolean = pending.remove(slot, key)
     fun clear() = pending.clear()
 }
 
-internal data class NarrationDraft(val events: List<String>, val groups: List<List<String>>, val fixed: List<String>)
 internal data class ChoiceKnowledgeAnswer(val text: String, val sources: List<KnowledgeSource>)
-
-internal object ChoiceNarrationGuard {
-    // Use characters which do not also have a common Traditional Chinese role.
-    private val strictSimplified = Regex("[门风电伤烟见听声两楼吗这还说时进开关选应过发车线员间内点压险紧头护处为会画动请稳复体并让来与静从轻张烧离约据实变]")
-    fun accept(text: String, draft: NarrationDraft): List<String>? {
-        if (text.length > 450) return null
-        val items = runCatching { parsePackJson(text).getValue("sentences").list().map { it as String } }.getOrNull() ?: return null
-        if (items.size !in 1..3 || items.size != draft.groups.size || items.sumOf { it.length } > 120) return null
-        for ((index, item) in items.withIndex()) {
-            if (item.length !in 1..65 || strictSimplified.containsMatchIn(item) || item !in draft.groups[index]) return null
-            if (item.count { it in "。！？" } > 1) return null
-        }
-        return items
-    }
-}
 
 internal class ChoiceLocalAssistant(
     private val generate: suspend (String) -> String?,
@@ -228,12 +212,6 @@ internal class ChoiceLocalAssistant(
         null
     }
 
-    suspend fun narrate(draft: NarrationDraft): List<String> {
-        if (draft.groups.size !in 1..3 || draft.groups.none { it.size > 1 }) return draft.fixed
-        val input = mapOf("eventIds" to draft.events, "fixed" to draft.fixed, "allowedVariants" to draft.groups).json()
-        val prompt = "只能從每組選一個完整繁體句，順序固定，不新增行動、事件或傷勢。只回 JSON 物件，欄位 sentences 為字串陣列。\n$input"
-        return request(prompt)?.let { ChoiceNarrationGuard.accept(it, draft) } ?: draft.fixed
-    }
 
     suspend fun answer(question: String): ChoiceKnowledgeAnswer {
         val matches = withContext(Dispatchers.Default) {
@@ -257,7 +235,17 @@ internal class ChoiceModelServices private constructor(private val context: Cont
     val gguf = File(context.noBackupFilesDir, "choice-local.gguf")
     val selected get() = ChoiceModelKind.entries.find { it.name == preferences.getString("selected", null) } ?: ChoiceModelKind.E2B
     val debriefModelVersion = gemmaDownloads.getValue(ChoiceModelKind.E2B).let { "${it.file}@${it.sha256} (LiteRT-LM Android 0.16.1)" }
-    suspend fun answerDebrief(prompt: String): Rq1Generation? = withTimeoutOrNull(40_000) { coordinator.answerDebrief(prompt) }
+    fun localAiService(scope: kotlinx.coroutines.CoroutineScope): LocalAiService = CoordinatorAiService(scope,
+        now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 },
+        modelStatus = {
+            when {
+                selected != ChoiceModelKind.E2B -> "unavailable"
+                coordinator.isDebriefReady() -> "ready"
+                models.hasModelFile(gemmaDownloads.getValue(ChoiceModelKind.E2B)) -> "cached"
+                else -> "not_downloaded"
+            }
+        },
+        modelVersion = debriefModelVersion, evaluate = coordinator::answerDebrief)
     private val coordinator = ChoiceModelCoordinator(selected) { kind ->
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)

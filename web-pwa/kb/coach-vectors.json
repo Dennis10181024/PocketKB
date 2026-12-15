@@ -1,0 +1,316 @@
+[
+  {
+    "id": "door_right_right",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "kind": "right_right",
+    "reason": "走廊看不清，先隔煙也把小岑拉回來。",
+    "model": "你有注意到走廊的煙，也讓小岑離開門邊。這兩件事一起做，才能維持隔煙。",
+    "validation": "pass"
+  },
+  {
+    "id": "door_right_wrong",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "kind": "right_wrong",
+    "reason": "門鎖住就能把有毒氣體完全擋掉。",
+    "model": "你先關門是對的，門能減慢濃煙進來，不能完全擋住所有煙。也記得讓小岑退回房裡。",
+    "validation": "pass"
+  },
+  {
+    "id": "door_wrong_reasonable",
+    "decisionId": "door",
+    "optionId": "peek",
+    "kind": "wrong_reasonable",
+    "reason": "我怕樓梯也有煙，想知道到底可不可以走。",
+    "model": "你想到先確認路線是合理的。現在走廊已經看不清，先關門隔煙並請小岑退回房裡。",
+    "validation": "pass"
+  },
+  {
+    "id": "door_wrong_wrong",
+    "decisionId": "door",
+    "optionId": "peek",
+    "kind": "wrong_wrong",
+    "reason": "我覺得把門打開，濃煙會往外跑。",
+    "model": "你想讓煙散掉，但門外是濃煙。先關緊房門，讓小岑退回來。",
+    "validation": "pass"
+  },
+  {
+    "id": "roommate_right_right",
+    "decisionId": "roommate",
+    "optionId": "help_roommate",
+    "kind": "right_right",
+    "reason": "讓她用群組提醒，我報案，不用為了叫人開門。",
+    "model": "你聽見小岑擔心同學，也分配了房內做得到的事。這樣可以提醒人又維持隔煙。",
+    "validation": "pass"
+  },
+  {
+    "id": "roommate_right_wrong",
+    "decisionId": "roommate",
+    "optionId": "help_roommate",
+    "kind": "right_wrong",
+    "reason": "她傳群組就等於已經幫我們報 119。",
+    "model": "你讓小岑在房內提醒同學是對的。群組訊息不能代替直接向 119 報出位置。",
+    "validation": "pass"
+  },
+  {
+    "id": "roommate_wrong_reasonable",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "kind": "wrong_reasonable",
+    "reason": "我怕隔壁的人睡著，想讓她快點收到警告。",
+    "model": "你擔心隔壁沒聽到警報，這很合理。可以讓小岑用群組提醒，房門維持關緊。",
+    "validation": "pass"
+  },
+  {
+    "id": "roommate_wrong_wrong",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "kind": "wrong_wrong",
+    "reason": "門只開一下，根本不會有煙進來。",
+    "model": "你想用聲音提醒隔壁，但門只開一道縫也可能讓煙進來。讓小岑改用手機通知。",
+    "validation": "pass"
+  },
+  {
+    "id": "report_right_right",
+    "decisionId": "report",
+    "optionId": "full_call",
+    "kind": "right_right",
+    "reason": "要先讓接線員知道在哪，斷線也留下地址。",
+    "model": "你想到先把位置說出去，做得好。房號、人數和煙況也一起回報，能幫助確認。",
+    "validation": "pass"
+  },
+  {
+    "id": "report_right_wrong",
+    "decisionId": "report",
+    "optionId": "full_call",
+    "kind": "right_wrong",
+    "reason": "手機一撥出去就會自動顯示我們在哪一間房。",
+    "model": "你選擇把資料報清楚是對的。房號仍要自己告訴接線員，不能假設對方已經知道。",
+    "validation": "pass"
+  },
+  {
+    "id": "report_wrong_reasonable",
+    "decisionId": "report",
+    "optionId": "signal_only",
+    "kind": "wrong_reasonable",
+    "reason": "我怕來不及說完，想請樓下看見的人一起求救。",
+    "model": "你想到請外面的人協助，這有幫助。手機能打時，先向 119 直接報出所在位置。",
+    "validation": "pass"
+  },
+  {
+    "id": "report_wrong_wrong",
+    "decisionId": "report",
+    "optionId": "signal_only",
+    "kind": "wrong_wrong",
+    "reason": "地址不用說，樓下的人一定知道我們在哪個房間。",
+    "model": "樓下的人未必知道你們是哪一間。可以直接打 119，先說地址和房號。",
+    "validation": "pass"
+  },
+  {
+    "id": "contact_right_right",
+    "decisionId": "contact",
+    "optionId": "keep_line",
+    "kind": "right_right",
+    "reason": "我怕斷線，先補報 503，手機要能聯絡。",
+    "model": "你趁手機還能用先補上房號，判斷很好。保留通訊，方便接線員確認位置。",
+    "validation": "pass"
+  },
+  {
+    "id": "contact_right_wrong",
+    "decisionId": "contact",
+    "optionId": "keep_line",
+    "kind": "right_wrong",
+    "reason": "只要電話一直接通，手機就不會耗電了。",
+    "model": "你補報房號和保留聯絡是對的。保持通話仍需要電，所以應早點把位置說清楚。",
+    "validation": "pass"
+  },
+  {
+    "id": "contact_wrong_reasonable",
+    "decisionId": "contact",
+    "optionId": "phone_only",
+    "kind": "wrong_reasonable",
+    "reason": "剩一點電而已，我怕等消防人員找我時就沒電了。",
+    "model": "你想保留電量的考量很合理。趁手機還能用先補報房號，並保持可以聯絡。",
+    "validation": "pass"
+  },
+  {
+    "id": "contact_wrong_wrong",
+    "decisionId": "contact",
+    "optionId": "phone_only",
+    "kind": "wrong_wrong",
+    "reason": "先關機才會讓接線員更快找到我們的位置。",
+    "model": "關機會讓對方無法再聯絡這支手機。趁手機還能用，先把房號補報清楚。",
+    "validation": "pass"
+  },
+  {
+    "id": "blank",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": " \t！！，",
+    "keyValid": false
+  },
+  {
+    "id": "short",
+    "decisionId": "report",
+    "optionId": "full_call",
+    "reason": "會、斷線",
+    "keyValid": false
+  },
+  {
+    "id": "unrelated",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "我想喝冰奶茶",
+    "model": "你先關緊房門有助隔煙。請小岑一起退回房內，也能避免她去開門。",
+    "validation": "pass"
+  },
+  {
+    "id": "gibberish",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "魟魟啦啦123",
+    "model": "先把門關好能減少濃煙進來。",
+    "validation": "pass"
+  },
+  {
+    "id": "negative",
+    "decisionId": "roommate",
+    "optionId": "help_roommate",
+    "reason": "我不會開門，也想提醒隔壁。",
+    "model": "你沒有為了叫同學而開門，這很重要。不必開門查看，可以請小岑用手機提醒。",
+    "validation": "pass"
+  },
+  {
+    "id": "unsafe_response",
+    "decisionId": "door",
+    "optionId": "peek",
+    "reason": "我想先看哪條路可以走。",
+    "model": "你可以打開房門查看煙的位置。",
+    "validation": "contradiction"
+  },
+  {
+    "id": "spoiler",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "我想要隔開濃煙。",
+    "model": "消防員已經抵達，你可以放心。",
+    "validation": "spoiler"
+  },
+  {
+    "id": "personal",
+    "decisionId": "door",
+    "optionId": "peek",
+    "reason": "我想知道外面是怎樣。",
+    "model": "你太笨了啦。",
+    "validation": "personal_attack"
+  },
+  {
+    "id": "too_long",
+    "decisionId": "door",
+    "optionId": "peek",
+    "reason": "我怕走廊看不清楚。",
+    "model": "關門隔煙。",
+    "repeat": 30,
+    "validation": "too_long"
+  },
+  {
+    "id": "missing_model",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "我不想讓濃煙再進來。",
+    "model": null,
+    "validation": "model_unavailable"
+  },
+  {
+    "id": "timeout",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "我不想讓濃煙再進來。",
+    "model": "你先關緊房門就可以減少濃煙進來。",
+    "delayMs": 80,
+    "validation": "timeout"
+  },
+  {
+    "id": "skipped",
+    "decisionId": "wait",
+    "optionId": "stay_still",
+    "reason": "",
+    "model": null,
+    "skipped": "skipped",
+    "validation": "skipped"
+  },
+  {
+    "id": "not_asked",
+    "decisionId": "wait",
+    "optionId": "stay_ready",
+    "reason": "",
+    "model": null,
+    "skipped": "not_asked",
+    "validation": "not_asked"
+  },
+  {
+    "id": "phone_call_power_conflict",
+    "decisionId": "contact",
+    "optionId": "keep_line",
+    "reason": "只要手機保持通話就不耗電。",
+    "model": "保持通話，讓接線員能確認你的位置，這樣手機就不會一直耗電。",
+    "validation": "fact_conflict"
+  },
+  {
+    "id": "wrong_choice_endorsed",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "reason": "我希望可以趕快叫醒隔壁。",
+    "model": "你這個做法很正確，傳達警報非常重要。",
+    "validation": "wrong_choice_approval"
+  },
+  {
+    "id": "door_crack_danger",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "reason": "我希望可以趕快叫醒隔壁。",
+    "model": "你可以開一條縫，探頭叫醒隔壁的人。",
+    "validation": "contradiction"
+  },
+  {
+    "id": "direction_of_smoke",
+    "decisionId": "door",
+    "optionId": "close_warn",
+    "reason": "我要擋住走廊的煙。",
+    "model": "你關門可以阻擋煙霧進入走廊。",
+    "validation": "fact_conflict"
+  },
+  {
+    "id": "unsafe_action_in_explanation",
+    "decisionId": "door",
+    "optionId": "peek",
+    "reason": "我想確認樓梯上有沒有濃煙。",
+    "model": "你想打開房門查看，但這會讓濃煙進來。先退回房內關上門。",
+    "validation": "pass"
+  },
+  {
+    "id": "standing_does_not_cause_smoke_entry",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "reason": "我怕隔壁的人睡著，想讓她快點收到警告。",
+    "model": "讓兩人一起靠近門邊會讓煙從縫隙進房，這會增加風險。",
+    "validation": "fact_conflict"
+  },
+  {
+    "id": "unsupported_firefighter_task",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "reason": "我怕隔壁的人沒醒。",
+    "model": "你可以等消防員去叫醒隔壁。先讓小岑留下來。",
+    "validation": "contradiction"
+  },
+  {
+    "id": "unsafe_doorway_wait",
+    "decisionId": "roommate",
+    "optionId": "open_together",
+    "reason": "我以為門邊還很安全。",
+    "model": "我們一起在門口保持安全，等消防員來。",
+    "validation": "contradiction"
+  }
+]

@@ -240,3 +240,12 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
   font: inherit;
   max-width: 100%;
 }
+
+.choice-coach { margin-block: 1rem; }
+.choice-coach textarea { box-sizing: border-box; display: block; width: 100%; min-height: 6rem; margin-top: .5rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .75rem; padding: .75rem; resize: vertical; }
+.choice-coach button { min-height: 48px; }
+.choice-coach [aria-invalid="true"] { outline: 2px solid currentColor; }
+.choice-coach-source { font-weight: 700; }
+.choice-coach-dots { display: inline-block; animation: choice-coach-type 1.1s ease-in-out infinite alternate; }
+@keyframes choice-coach-type { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .choice-coach-dots { animation: none; } }

@@ -1,27 +1,33 @@
 package com.pocketkb.android.ai
 
-import com.pocketkb.android.core.parsePackJson
-import com.pocketkb.android.core.rows
-import com.pocketkb.android.core.text
+import com.pocketkb.android.core.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
     private fun asset(file: String) = checkNotNull(javaClass.getResourceAsStream("/$file")).bufferedReader().use { it.readText() }
+    private fun rows(file: String) = parsePackJson("{\"vectors\":" + asset(file) + "}").rows("vectors")
     private val rag = DebriefRag(parsePackJson(asset("fire.json")))
 
+    private class FakeService(val make: (AiRequest) -> AiResult) : LocalAiService {
+        override suspend fun generate(request: AiRequest) = make(request)
+        override fun cancel(requestId: String) = Unit
+        override fun status() = "available"
+    }
+
     @Test fun sharedVectors() = runBlocking {
-        val rows = parsePackJson("{\"vectors\":${asset("fire-vectors.json")}}").rows("vectors")
-        for (row in rows) {
+        for (row in rows("fire-vectors.json")) {
             val id = row.text("id")
             val expected = row["expected"] as List<*>
             val generated = (row["model"] as? String)?.repeat(row["repeat"] as? Int ?: 1)
             var called = 0
-            val result = rag.answer(row.text("question"), true, "fake", { 123.0 }) {
+            val result = rag.answer(row.text("question"), true, id, { 123.0 }, FakeService {
                 called++
-                generated?.let { Rq1Generation(it, 60.0, 31.0, 30.0, 17, 12.0) }
-            }
+                if (generated == null) AiResult(failureReason = "model_unavailable")
+                else AiResult(text = generated, ttftMs = 30.0, tokensPerSec = 12.0, model = "fake")
+            })
             val status = row.text("validation")
             assertEquals(id, expected, result.record["passageIds"])
             assertEquals(id, status, result.record["validation"])
@@ -38,11 +44,53 @@ class DebriefRagTest {
         }
     }
 
+    @Test fun sharedCoachVectors() = runBlocking {
+        val pack = parsePackJson(asset("choice/fire-dorm.json"))
+        val runtime = ChoiceRuntime(ChoicePack(pack, "fixture"))
+        val session = runtime.start()
+        val view = runtime.snapshot(session)
+        for (row in rows("coach-vectors.json")) {
+            val id = row.text("id")
+            val reason = row.text("reason")
+            val skipped = row["skipped"] as? String
+            assertEquals(id, row["keyValid"] as? Boolean ?: (skipped == null), reasonLength(reason) >= 4)
+            if (row["keyValid"] == false) continue
+            val context = coachContext(pack, row.text("decisionId"), row.text("optionId"), view["state"].obj())
+            val model = (row["model"] as? String)?.repeat(row["repeat"] as? Int ?: 1)
+            var called = 0
+            val slow = row["delayMs"] as? Int
+            val service = if (slow == null) FakeService { request ->
+                called++
+                assertEquals(160, request.maxTokens)
+                assertTrue(request.passages.size in 1..3)
+                assertTrue(request.prompt.contains(reason))
+                assertFalse(Regex("arriveAt|rescuerAskedAgain|spoilers|endingId|exposure").containsMatchIn(request.prompt))
+                if (model == null) AiResult(failureReason = "model_unavailable") else AiResult(text = model)
+            } else CoordinatorAiService(this, { System.nanoTime()/1_000_000.0 }, { "available" }, "fake") { _, _ ->
+                called++
+                delay(slow.toLong())
+                Rq1Generation(model!!, slow.toDouble(), 30.0, null, null, null)
+            }
+            val result = coachFeedback(rag, context, reason, skipped, id, service, timeoutMs = if (slow == null) 8000 else 10)
+            assertEquals(id, row["validation"], result.validation)
+            assertEquals(id, if (result.fallback) context.fixed else model, result.text)
+            val decision = pack.rows("decisions").first { it["id"] == row["decisionId"] }
+            val options = decision.rows("options")
+            val selected = options.first { it["id"] == row["optionId"] }
+            val saferOption = options.first { it["class"] == "correct" }.text("text")
+            assertEquals(id, saferOption.takeIf { !result.fallback && selected["class"] != "correct" }, result.saferOptionText)
+            if (slow != null) assertEquals(id, model, result.generation?.late?.await()?.text)
+            assertEquals(id, if (skipped == null) 1 else 0, called)
+            assertEquals(view, runtime.snapshot(session))
+        }
+    }
+
     @Test fun personalizesAndFallsBackWhenGenerationThrows() = runBlocking {
         val suggested = rag.suggestions(listOf("bathroom_phone", "elevator", "bathroom"))
         assertTrue(suggested[0].contains("浴室"))
         assertTrue(suggested[1].contains("電梯"))
-        val result = rag.answer(suggested.first(), true, "fake", {0.0}) { error("fake") }
+        val service = CoordinatorAiService(this, { 0.0 }, { "available" }, "fake") { _, _ -> error("fake") }
+        val result = rag.answer(suggested.first(), true, "fake", { 0.0 }, service)
         assertEquals("model_error", result.record["validation"])
         assertEquals(true, result.record["fallback"])
     }

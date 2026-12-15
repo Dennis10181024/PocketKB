@@ -50,6 +50,9 @@ internal class ChoiceModelStore(
     private val downloads = Mutex()
     private val confirmed = mutableMapOf<GemmaDownload, Pair<Long, Long>>()
 
+    fun hasModelFile(artifact: GemmaDownload): Boolean =
+        File(directory, artifact.file).let { it.isFile && it.length() == artifact.bytes }
+
     fun localPath(artifact: GemmaDownload): File? {
         val file = File(directory, artifact.file)
         if (!file.isFile || file.length() != artifact.bytes) return null

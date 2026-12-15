@@ -37,7 +37,31 @@ class ChoiceScreenTest {
         list.performScrollToNode(option)
         rule.onNode(option).performClick()
         rule.waitUntil(10_000) { rule.onAllNodes(option).fetchSemanticsNodes().isEmpty() }
+        if (id in dormOptions) {
+            val skip = hasTestTag("choice_coach_skip")
+            val reason = hasTestTag("choice_coach_reason")
+            list.performScrollToNode(skip.or(reason))
+            if (rule.onAllNodes(skip).fetchSemanticsNodes().isNotEmpty()) rule.onNode(skip).performClick()
+            else {
+                if (id == "elevator") {
+                    list.performScrollToNode(hasTestTag("choice_coach_send"))
+                    rule.onNodeWithTag("choice_coach_send").performClick()
+                    rule.onNodeWithText("請用一句話說說你的想法").assertExists()
+                    rule.onNodeWithTag("choice_coach_continue").assertDoesNotExist()
+                }
+                rule.onNode(reason).performTextInput("我看到走廊有煙。")
+                list.performScrollToNode(hasTestTag("choice_coach_send"))
+                rule.onNodeWithTag("choice_coach_send").performClick()
+            }
+            val next = hasTestTag("choice_coach_continue")
+            rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
+            rule.onNode(next).performClick()
+            rule.waitUntil(10_000) { rule.onAllNodes(next).fetchSemanticsNodes().isEmpty() }
+        }
     }
+
+    private val dormOptions = setOf("elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
+        "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
 
     private fun capture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()

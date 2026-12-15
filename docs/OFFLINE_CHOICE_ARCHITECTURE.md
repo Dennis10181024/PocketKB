@@ -171,10 +171,10 @@ Android 是正式執行端。斷網、無模型時可開始、完成、回顧和
 | Android Kotlin pack runtime | `loadVerifiedPack → start → observe/ask 或 submitChoice → debrief → retry`。Kotlin 是手機上的結果權威。驗證、保存、狀態機與 Compose 呈現可各自測試，飛航模式不需要後端。 |
 | Web JS runtime | 保留原 `director-engine.js` 作歷史對照。增加讀同一份 pack 的 JS 參考 runtime，給作者預覽和 CI。Web 不依賴 Android runtime 或 LiteRT-LM。 |
 | 共用向量 | 同一 `schemaVersion`、pack digest、選擇序列與預期狀態，逐回合比對 canonical JSON 與事件順序。時鐘、facts、exposure、NPC、完成原則、事件、後果、結局、傷勢皆比較。顯示亂數、原文、實測秒數及生成文字排除於狀態等價斷言。 |
-| LiteRT-LM Android Kotlin | E2B 優先，E4B 由可用裝置與明示設定啟用。模型在決策結算後才能讀取經核准的事實和敘事片段，輸出僅供潤飾。回顧問答使用口袋知識庫同版核准來源卡，逐條核對引用與適用條件。取不到、逾時、取消、品質不合格或缺模型時，即時用固定旁白／原文卡。 |
+| LiteRT-LM Android Kotlin | E2B 優先，E4B 由可用裝置與明示設定啟用。宿舍火災的選後教練與回顧問答共用離線知識庫和 Gemma 4 E2B。模型依本題資料和官方摘錄回饋理由或回答查詢。取不到、逾時、取消、品質不合格或缺模型時，教練顯示本題的固定回饋、回顧問答顯示檢索原文。 |
 | 現有 llama.cpp 元件 | 過渡期並存，保留目前的 `LocalLlmEngine`／`NativeLlamaBridge` 舊流程方便回歸。選擇題主路徑用獨立 LiteRT-LM adapter，復用狀態、取消與錯誤對接概念，模型檔和 native runtime 各自管理。同裝置同一時間只載一套生成模型。等裝置驗收後再決定是否移除舊 runtime。 |
 
-模型潤飾僅能重述已結算事實，要求第一人稱、繁中、可證據核對，禁止新增行為、傷勢、醫療判定或後果。潤飾與自由文字提議互相隔離，照片辨識是準備階段的第三條獨立路徑。所有非同步回傳綁定 pack digest、session、attempt、decision occurrence 及 requestId，晚到或跨模式結果丟棄。Gemma 4 E2B/E4B 與 Kotlin 支援以官方文件為據，手機實際可用性留待 5.3。 [Gemma 4 官方指南](https://developers.google.com/edge/litert-lm/models/gemma-4) · [LiteRT-LM Kotlin 指南](https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md)
+選擇題旁白由劇本提供固定手寫文字。宿舍火災的可選 schema v1 欄位 `coach` 定義 `keyDecisions`、各選項的 `feedback` 與依未發生事件判定的 `spoilers`。流程為選項、理由、教練回饋、按繼續、確定性結算。關鍵題至少四字，非關鍵題可略過或關閉詢問。選項在玩家作答時鎖定，模型不能改寫選擇或知道後續事件。請求綁定 pack digest、session、attempt、decision occurrence 及 requestId。模型超過 8 秒先顯示固定回饋，晚到結果只寫入同場次的研究紀錄。跨情境界面契約見 [AI_SERVICE_INTERFACE.md](AI_SERVICE_INTERFACE.md)。Gemma 4 E2B/E4B 與 Kotlin 支援以官方文件為據，手機實際可用性留待 5.3。 [Gemma 4 官方指南](https://developers.google.com/edge/litert-lm/models/gemma-4) · [LiteRT-LM Kotlin 指南](https://github.com/google-ai-edge/LiteRT-LM/blob/main/docs/api/kotlin/getting_started.md)
 
 共用向量格式示意，使用 §1 的測試包，正式向量再補整個 state 投影和審定結局：
 

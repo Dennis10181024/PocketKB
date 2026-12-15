@@ -97,9 +97,9 @@
     return preparing;
   }
 
-  async function generate(prompt) {
+  async function generate(prompt, maxTokens = 256) {
     if (!engine) return null;
-    const chat = await engine.createConversation({ sessionConfig: { maxOutputTokens: 256 } });
+    const chat = await engine.createConversation({ sessionConfig: { maxOutputTokens: maxTokens } });
     conversation = chat;
     const started = performance.now();
     let text = '';

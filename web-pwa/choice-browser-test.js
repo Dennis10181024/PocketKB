@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
+const {finishChoiceCoach}=require('./test-choice-coach');
 const {chromium}=require(process.env.POCKETKB_PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('../online-coach/server');
 const {ConversationCoach}=require('../online-coach/coach');
@@ -11,7 +12,7 @@ async function main(){
   let browser;
   try{
     browser=await chromium.launch({executablePath:process.env.POCKETKB_CHROME||
-      'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--disable-gpu']});
     const context=await browser.newContext({viewport:{width:375,height:812}});
     const page=await context.newPage();
     const pageErrors=[], api=[];
@@ -31,6 +32,7 @@ async function main(){
         const ready=page.locator('#choice-reveal');
         if(await ready.count())await ready.click();
         await page.locator('[data-choice-option="'+option+'"]').click();
+        await finishChoiceCoach(page);
       }
     };
     await page.goto(base+'/');
@@ -71,11 +73,27 @@ async function main(){
       assert.ok((await page.locator('[data-choice-option]').first().boundingBox()).height>=48);
     }
     const beforeFatal=await page.locator('#choice-question + p').innerText();
-    await play('fire-dorm.json','descent-elevator-ok-risk');
+    await page.locator('[data-choice-option="elevator"]').click();
+    assert.equal(await page.locator('#choice-coach-skip').count(),0);
+    await page.locator('#choice-coach-reason').fill('煙，…。');
+    await page.getByRole('button',{name:'送出理由'}).click();
+    await page.getByText('請用一句話說說你的想法').waitFor();
+    assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
+    await page.locator('#choice-coach-reason').fill('電梯燈還亮著，我想快點離開。');
+    await page.getByRole('button',{name:'送出理由'}).click();
+    await page.getByText('固定回饋',{exact:true}).waitFor();
+    assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
+    await page.locator('#choice-coach-continue').click();
+    for (const id of ['elevator_d1_ok','elevator_d2_risk']) {
+      await page.locator('#choice-reveal').click();
+      await page.locator('[data-choice-option="'+id+'"]').click();
+      await finishChoiceCoach(page);
+    }
     assert.match(await page.locator('#choice-heading').innerText(),/受困電梯/);
     assert.match(await page.locator('.choice-grade').innerText(),/重傷/);
     assert.match(await page.locator('[aria-labelledby="choice-score-title"]').innerText(),/8 \/ 100/);
     assert.equal(await page.locator('.choice-review ol li').count(),2);
+    await page.getByText(/電梯燈還亮著，我想快點離開/).waitFor();
     await page.getByText('計分明細',{exact:true}).click();
     await page.getByText(/決策品質 0 \/ 60/).waitFor();
     await page.getByText(/受困應變 7\.5 \/ 15/).waitFor();
@@ -110,18 +128,22 @@ async function main(){
       const reveal=page.locator('#choice-reveal');
       if(await reveal.count())await reveal.click();
       await page.locator('[data-choice-option="'+optionId+'"]').click();
+      await finishChoiceCoach(page);
     }
     await page.locator('#choice-reveal').click();
     await page.locator('[data-choice-option="stay_still"]').click();
+    await finishChoiceCoach(page);
     await page.locator('#choice-reveal').click();
     await page.locator('[data-choice-option="pack_rescuer"]').click();
+    await finishChoiceCoach(page);
     await page.getByText(/消防員再次喊/).waitFor();
     assert.equal(await page.locator('[data-choice-option="pack_rescuer"]').count(),0);
     await page.locator('#choice-reveal').click();
     await page.locator('[data-choice-option="reply_on_second_call"]').click();
+    await finishChoiceCoach(page);
     await page.getByRole('heading',{name:'延誤後獲救'}).waitFor();
     const waitReview=page.locator('.choice-review li').filter({hasText:'留在房內辨認救援訊號'}).first();
-    assert.match(await waitReview.innerText(),/把注意門外喊聲延後/);
+    assert.match(await waitReview.innerText(),/可以同時留意門外的聲音/);
     assert.doesNotMatch(await waitReview.innerText(),/沒有維持關門/);
     await page.locator('#choice-reset').click();
     await open('earthquake_school');
@@ -151,6 +173,45 @@ async function main(){
     await page.locator('#choice-retry').click();
     await play('fire-dorm.json','fatal');
     assert.equal(await page.locator('#choice-retry').count(),0);
+    await page.locator('#choice-reset').click();
+    await page.getByText('演練設定',{exact:true}).click();
+    await page.getByLabel('非關鍵題詢問理由（可略過）').uncheck();
+    await page.evaluate(()=>{
+      PocketRagWebModel.prepare=async()=> 'ready';
+      PocketRagWebModel.generate=async()=>{
+        await new Promise(resolve=>setTimeout(resolve,8600));
+        return {text:'你看到走廊的煙，這是重要的判斷線索。',ttftMs:8100,tokensPerSecond:12};
+      };
+    });
+    await open('drill_fire_dorm');
+    await page.locator('[data-choice-option="elevator"]').click();
+    await page.locator('#choice-coach-reason').fill('我看到電梯還有燈。');
+    await page.getByRole('button',{name:'送出理由'}).click();
+    await page.getByText('固定回饋',{exact:true}).waitFor({timeout:11000});
+    const stableReply=await page.locator('#choice-coach-reply').innerText();
+    await new Promise(resolve=>setTimeout(resolve,850));
+    assert.equal(await page.locator('#choice-coach-reply').innerText(),stableReply);
+    await page.locator('#choice-coach-continue').click();
+    await page.locator('#choice-reveal').click();
+    await page.locator('[data-choice-option="elevator_d1_risk"]').click();
+    assert.equal(await page.locator('#choice-coach-reason').count(),0);
+    await finishChoiceCoach(page);
+    await page.locator('#choice-reveal').click();
+    await page.locator('[data-choice-option="elevator_d2_risk"]').click();
+    await finishChoiceCoach(page);
+    const lateDownload=page.waitForEvent('download');
+    await page.locator('#choice-export').click();
+    const lateLog=await (await lateDownload).createReadStream();
+    const lateChunks=[];
+    for await(const chunk of lateLog)lateChunks.push(chunk);
+    const lateRecords=Buffer.concat(lateChunks).toString('utf8').trim().split('\n').map(JSON.parse);
+    const timed=lateRecords.find(row=>row.eventType==='coach_feedback'&&row.validation==='timeout');
+    const late=lateRecords.find(row=>row.eventType==='coach_feedback_late');
+    assert.ok(timed?.fallback);
+    assert.equal(late?.requestId,timed.requestId);
+    assert.equal(late?.response,stableReply);
+    assert.equal(late?.modelAnswer,'你看到走廊的煙，這是重要的判斷線索。');
+    assert.ok(lateRecords.some(row=>row.eventType==='coach_feedback'&&row.validation==='not_asked'));
     assert.deepEqual(pageErrors,[]);
     assert.deepEqual(api,[]);
     console.log('PASS choice PWA: mobile widths, legacy toggle, offline cold reload, observe, ask, fatal, retry, rescue, injuries, no API');

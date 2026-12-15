@@ -27,7 +27,7 @@
     function rag(view, fields) {
       add({ ...fields, attempt:view.attempt, revision:view.revision });
     }
-    return { marker, choice, transfer, rag, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
+    return { marker, choice, transfer, rag, feedback: rag, jsonl: () => rows.map(row => JSON.stringify(row)).join('\n') + '\n' };
   }
 
   function save(sessionId, jsonl) {

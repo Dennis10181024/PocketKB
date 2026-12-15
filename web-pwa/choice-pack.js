@@ -392,6 +392,18 @@
         }
       }
     }
+    if(pack.coach){
+      const ids=pack.decisions.flatMap(decision=>decision.options.map(option=>option.id));
+      if(new Set(ids).size!==ids.length||Object.keys(pack.coach.feedback).length!==ids.length||
+        ids.some(id=>!pack.coach.feedback[id]?.trim())||pack.coach.keyDecisions.some(id=>!decisions.has(id)))
+        fail('Incomplete coach configuration');
+      for(const rule of pack.coach.spoilers){
+        if([rule.beat,rule.event,rule.hazard,rule.ending].filter(Boolean).length!==1||
+          rule.beat&&!pack.beats.some(beat=>beat.id===rule.beat)||
+          rule.event&&!pack.consequences.some(event=>event.id===rule.event)||
+          rule.hazard&&!lists.hazard.has(rule.hazard))fail('Invalid coach spoiler guard');
+      }
+    }
     if(pack.review.companion){
       lookup(lists.principle,pack.review.companion.principleId,'companion review principle');
       text(pack.review.companion.safe);

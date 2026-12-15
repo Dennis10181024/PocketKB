@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -202,10 +203,17 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 items(review.rows("mistakes")) { mistake ->
                     SectionTitle(mistake.text("topic"))
                     Text("我選了：「${mistake.text("optionText")}」")
-                    Text("哪裡有問題｜"+mistake.text("problem"))
+                    val coach = state.coachRecords.lastOrNull { row ->
+                        listOf("decisionId", "optionId", "attempt", "occurrence").all { row[it] == mistake[it] }
+                    }
+                    if (coach == null) Text("哪裡有問題｜"+mistake.text("problem")) else {
+                        Text("你當時的理由｜"+coach.text("reason").ifBlank { "未填寫" })
+                        Text("教練當時的回應｜"+coach.text("response"))
+                    }
                     Text("可能導致｜"+mistake.text("risk"))
                     (mistake["actual"] as? String)?.let { Text("本場記錄：$it") }
-                    Text("為什麼另一個做法較好｜「${mistake.text("betterText")}」 "+mistake.text("why"))
+                    if (coach == null) Text("為什麼另一個做法較好｜「${mistake.text("betterText")}」 "+mistake.text("why"))
+                    else Text("較安全的選項｜「${mistake.text("betterText")}」")
                     mistake.rows("sources").forEach {
                         TextButton(onClick = { uriHandler.openUri(it.text("url")) }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(it.text("title"))
@@ -237,10 +245,10 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             else -> "模型回答未通過檢查，以下為原始資料。"
                         })
                         reply.passages.forEachIndexed { index, source ->
-                            TextButton(onClick = { uriHandler.openUri(source.url) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            TextButton(onClick = { uriHandler.openUri(source.sourceUrl) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                 Text("[${index + 1}] ${source.title}")
                             }
-                            if (record["fallback"] == true) Text(source.excerpt)
+                            if (record["fallback"] == true) Text(source.text)
                         }
                     }
                 }
@@ -354,10 +362,47 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     Text(decision.text("prompt"),
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_prompt"))
                 }
-                if (!state.optionsVisible) item {
+                if (!state.optionsVisible && state.coach == null) item {
                     TextButton(onClick = { model.reveal(view.number("revision")) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("我想好了") }
                 }
-                items(if (state.optionsVisible) decision.rows("options") else emptyList(), key = { it.text("id") }) { option ->
+                val coach = state.coach
+                if (coach != null) item(key = "coach") {
+                    SectionTitle("教練回饋")
+                    Text(coach.optionText)
+                    val reply = coach.result
+                    when {
+                        reply != null -> {
+                            Text(if (reply.fallback) "固定回饋" else "本地模型")
+                            Text(reply.text, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                            reply.saferOptionText?.let {
+                                Text("較安全的選擇", fontWeight = FontWeight.SemiBold)
+                                Text(it)
+                            }
+                            Button(onClick = model::continueCoach, enabled = !state.busy,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_continue")) { Text("繼續") }
+                        }
+                        coach.generating -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator(Modifier.size(18.dp))
+                            Text("本地模型正在回應…", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        }
+                        else -> {
+                            OutlinedTextField(value = coach.reason, onValueChange = model::editCoachReason,
+                                label = { Text("你為什麼選這個，而不是其他選項？") }, minLines = 3, maxLines = 5,
+                                isError = coach.invalid, supportingText = {
+                                    if (coach.invalid) Text("請用一句話說說你的想法", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                    else if (coach.keyDecision) Text("至少 4 個字，空白及標點不計。")
+                                }, modifier = Modifier.fillMaxWidth().testTag("choice_coach_reason"))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Button(onClick = { model.sendCoachReason() }, modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_send")) {
+                                    Text("送出理由")
+                                }
+                                if (!coach.keyDecision) TextButton(onClick = { model.sendCoachReason("skipped") },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_skip")) { Text("略過") }
+                            }
+                        }
+                    }
+                }
+                items(if (state.optionsVisible && coach == null) decision.rows("options") else emptyList(), key = { it.text("id") }) { option ->
                     OutlinedButton(onClick = { model.choose(option.text("id"), view.number("revision")) }, enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice_"+option.text("id")),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
@@ -365,7 +410,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (coach == null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { model.inspect(false) }, enabled = !state.busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("先看看四周") }
                         TextButton(onClick = { model.inspect(true) }, enabled = !state.busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("問同伴") }
                     }
@@ -381,7 +426,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 Text("演練中可能出現受傷的結果，你可以隨時停止。")
                 Text("劇情與評分為草稿，待人工審查。")
                 (state.preview?.get("contentNotice") as? String)?.let { Text(it) }
-                Text("點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
+                Text(if (state.preview?.get("id") == "drill_fire_dorm") "選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。"
+                    else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
                 Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
                     Text(if (state.preview?.get("status") == "draft" || state.preview?.get("contentNotice") != null) "跳過此情境" else "回到情境清單")
@@ -462,6 +508,7 @@ private fun ImmersiveSettings(value: ChoiceImmersiveSettings, onChange: (ChoiceI
         "正式實驗模式" to (value.formal to value.copy(formal = !value.formal)),
         "正式實驗可開啟知識庫" to (value.knowledge to value.copy(knowledge = !value.knowledge)),
         "顯示逃生評分" to (value.showScore to value.copy(showScore = !value.showScore)),
+        "非關鍵題詢問理由（可略過）" to (value.optionalReasons to value.copy(optionalReasons = !value.optionalReasons)),
     )
     for ((label, setting) in toggles) FilterChip(selected = setting.first, onClick = { onChange(setting.second) },
         label = { Text(label) }, modifier = Modifier.heightIn(min = 48.dp))

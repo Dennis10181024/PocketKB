@@ -44,15 +44,20 @@
       ' 分。此項最低為 0 分。</li></ul>'+
       (cap?'<p>總分四捨五入至整數。致命路線總分上限 '+cap+' 分。</p>':'')+'</details></section>';
   }
-  function renderReview(review, followUp){
+  function renderReview(review, followUp, coachRecords){
     const modern=Array.isArray(review.mistakes);
     const mistakes=modern&&review.mistakes.length?'<h4>錯誤逐條解析</h4><ol class="choice-timeline">'+
-      review.mistakes.map(row=>'<li><h5>'+esc(row.topic)+'</h5>'+
+      review.mistakes.map(row=>{
+        const record=coachRecords.find(item=>item.attempt===row.attempt&&item.decisionId===row.decisionId&&item.occurrence===row.occurrence&&item.optionId===row.optionId);
+        return '<li><h5>'+esc(row.topic)+'</h5>'+
         '<p><strong>我選了</strong> 「'+esc(row.optionText)+'」</p>'+
-        '<p><strong>哪裡有問題</strong> '+esc(row.problem)+'</p>'+
+        (record?'<p><strong>你當時的理由</strong> '+esc(record.reason||'未填寫')+'</p><p><strong>教練當時的回應</strong> '+esc(record.response)+'</p>':
+          '<p><strong>哪裡有問題</strong> '+esc(row.problem)+'</p>')+
         '<p><strong>可能導致</strong> '+esc(row.risk)+(row.actual?'<br>本場記錄：'+esc(row.actual):'')+'</p>'+
-        '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>'+
-        row.sources.map(sourceLink).join('、')+'</p></li>').join('')+'</ol>':'';
+        (record?'<p><strong>較安全的選項</strong> 「'+esc(row.betterText)+'」<br>':
+          '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>')+
+        row.sources.map(sourceLink).join('、')+'</p></li>';
+      }).join('')+'</ol>':'';
     return '<div class="choice-review">'+
       mistakes+followUp+
       (modern?review.goodDecisions.length?'<h4>做對的決定</h4>'+
@@ -76,10 +81,12 @@
     let displayOpen=false, textSize='standard', highContrast=false;
     let showLegacy=false;
     let showDrafts=false;
-    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true};
+    let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true,optionalReasons:true};
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
     let fireKb=null, ragQuestion='', ragReply=null, ragStatus='', ragBusy=false, ragRequest=0, modelBusy=false;
     let modelStatus='', modelAvailability=null, reviewVisible=false;
+    const ai=root.PocketRagQa?.localAiService(root.PocketRagWebModel);
+    let pendingCoach=null, coachRecords=[];
     let mutedTrack=null, trackId='', revealTimer=null, revealed=false, bufferEndedAtMs=null;
     const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     try{
@@ -190,6 +197,9 @@
     }
     function reset(){
       cancelRag();
+      if(pendingCoach?.busy)ai?.cancel(pendingCoach.coachRequestId);
+      pendingCoach=null;
+      coachRecords=[];
       if(!modelBusy&&modelAvailability!=='ready'){
         modelAvailability=null;
         modelStatus='';
@@ -204,13 +214,16 @@
     }
     function cancelRag(){
       ragRequest++;
-      if(ragBusy)root.PocketRagWebModel?.cancel();
+      if(ragBusy)ai?.cancel('qa-'+(ragRequest-1));
       ragQuestion=ragStatus='';
       ragReply=null;
       ragBusy=false;
     }
     function canAskRag(){
       return reviewVisible&&currentPack?.meta.id==='drill_fire_dorm'&&view?.state.ending&&!config.formal&&knowledge===null&&fireKb;
+    }
+    function canPrepareModel(){
+      return canAskRag()||(!view&&selected?.id==='drill_fire_dorm');
     }
     const modelMessage=state=>({
       ready:'Gemma 4 E2B 已載入，可離線問答。',
@@ -250,14 +263,12 @@
       ragBusy=true;
       ragStatus='查找離線資料…';
       refresh();
-      const hasPassages=root.PocketRagQa.retrieve(fireKb,input).length>0;
-      const modelState=hasPassages&&!modelBusy?(modelAvailability==='ready'?'ready':await prepareModel(false)):null;
+      if(root.PocketRagQa.retrieve(fireKb,input).length){ragStatus='本地模型生成中…';refresh();}
+      const reply=await root.PocketRagQa.answerQuestion(fireKb,input,suggested,ai,undefined,'qa-'+id);
       if(!stillCurrent())return;
-      if(modelState==='ready'||modelState==='not_downloaded'||modelState==='unsupported')modelAvailability=modelState;
-      if(modelState){modelStatus=modelMessage(modelState);}
-      if(modelState==='ready'){ragStatus='本地模型生成中…';refresh();}
-      const reply=await root.PocketRagQa.answerQuestion(fireKb,input,suggested,modelState==='ready'?root.PocketRagWebModel:null);
+      modelAvailability=await checkModelAvailability();
       if(!stillCurrent())return;
+      modelStatus=modelMessage(modelAvailability);
       reply.record.totalMs=Math.round(performance.now()-started);
       studyLog?.rag(view,reply.record);
       ragReply=reply;
@@ -276,17 +287,94 @@
         (index+1)+'] '+esc(source.title)+'</a>'+(ragReply.record.fallback?'<p>'+esc(source.excerpt)+'</p>':'')+'</li>').join('')??'';
       const fallback=ragReply?.record.fallback?'<p>'+esc(ragReply.record.validation==='model_unavailable'?
         '本地模型尚未就緒，以下為原始資料。':'模型回答未能採用，以下為原始資料。')+'</p>':'';
-      const modelAction={cached:'載入已下載的 Gemma 4 E2B',not_downloaded:'下載 Gemma 4 E2B（約 2.01 GB）'}[modelAvailability];
       return '<section class="choice-review choice-rag" aria-labelledby="choice-rag-title"><h4 id="choice-rag-title">問口袋知識庫</h4>'+
         '<p>離線查詢。問題與回答會保存在試玩紀錄，請勿輸入個人資料。</p><div class="choice-options">'+
         suggestions.map((text,index)=>'<button type="button" class="ghost" data-rag-suggest="'+index+'" '+busy+'>'+esc(text)+'</button>').join('')+'</div>'+
         '<form id="choice-rag-form"><label for="choice-rag-question">輸入你的問題</label><input id="choice-rag-question" maxlength="160" value="'+esc(ragQuestion)+'" required '+busy+'>'+
         '<div class="choice-tools"><button class="primary" type="submit" '+busy+'>查詢</button>'+
         (ragBusy?'<button id="choice-rag-cancel" type="button" class="ghost">取消查詢</button>':'')+'</div></form>'+
-        '<p id="choice-rag-model-status" role="status">'+esc(modelStatus||modelMessage(modelAvailability)||'正在檢查 Chrome 裡的模型…')+'</p>'+
-        (modelAction?'<button type="button" id="choice-rag-download" class="ghost" '+(modelBusy||ragBusy?'disabled':'')+'>'+esc(modelAction)+'</button>':'')+
+        modelControls()+
         '<p role="status">'+esc(ragStatus)+'</p><div id="choice-rag-results" tabindex="-1">'+
         (ragReply?.answer?'<p>'+esc(ragReply.answer)+'</p>':'')+fallback+(sources?'<ol>'+sources+'</ol>':'')+'</div></section>';
+    }
+    function modelControls(){
+      const action={cached:'載入已下載的 Gemma 4 E2B',not_downloaded:'下載 Gemma 4 E2B（約 2.01 GB）'}[modelAvailability];
+      return '<p id="choice-rag-model-status" role="status">'+esc(modelStatus||modelMessage(modelAvailability)||'正在檢查 Chrome 裡的模型…')+'</p>'+
+        (action?'<button type="button" id="choice-rag-download" class="ghost" '+(modelBusy||ragBusy?'disabled':'')+'>'+esc(action)+'</button>':'');
+    }
+    function coachPanel(){
+      const current=pendingCoach;
+      const label='你為什麼選這個，而不是其他選項？';
+      return '<section class="choice-review choice-coach" aria-labelledby="choice-coach-title">'+
+        '<h3 id="choice-coach-title" tabindex="-1">教練回饋</h3>'+
+        '<p class="choice-coach-selection">'+esc(current.optionText)+'</p>'+
+        (current.result?'<p class="choice-coach-source">'+(current.result.fallback?'固定回饋':'本地模型')+'</p>'+
+          '<p id="choice-coach-reply" tabindex="-1" role="status">'+esc(current.result.text)+'</p>'+
+          (current.result.saferOptionText?'<p id="choice-coach-safer-option"><strong>較安全的選擇</strong> '+esc(current.result.saferOptionText)+'</p>':'')+
+          '<button type="button" class="primary" id="choice-coach-continue">繼續</button>':
+        current.busy?'<p role="status">本地模型正在回應<span class="choice-coach-dots" aria-hidden="true">…</span></p>':
+        '<form id="choice-coach-form"><label for="choice-coach-reason">'+label+'</label>'+
+          '<textarea id="choice-coach-reason" rows="3" maxlength="320" aria-describedby="choice-coach-help" aria-invalid="'+Boolean(current.error)+'">'+esc(current.reason)+'</textarea>'+
+          '<p id="choice-coach-help" '+(current.error?'role="alert"':'')+'>'+esc(current.error||
+            (current.keyDecision?'至少 4 個字，空白及標點不計。':''))+'</p>'+
+          '<div class="choice-tools"><button type="submit" class="primary">送出理由</button>'+
+          (current.keyDecision?'':'<button type="button" id="choice-coach-skip" class="ghost">略過</button>')+'</div></form>')+'</section>';
+    }
+    async function sendReason(skipped=null){
+      const current=pendingCoach;
+      if(!current||current.busy||current.result||skipped==='skipped'&&current.keyDecision)return;
+      const count=root.PocketRagQa.reasonLength(current.reason);
+      if(!skipped&&current.keyDecision&&count<4){
+        current.error='請用一句話說說你的想法';
+        refresh();
+        document.querySelector('#choice-coach-reason')?.focus();
+        return;
+      }
+      if(skipped)current.reason='';
+      const reasonTimeMs=Math.round(performance.now()-current.reasonStarted);
+      current.busy=true;
+      refresh();
+      const recordView=view, logger=studyLog;
+      const input={context:current.context,reason:current.reason,skipped,requestId:current.coachRequestId};
+      const result=await root.PocketRagQa.coach(fireKb,input,ai).catch(()=>({
+        text:current.context.fixed,validation:'model_error',fallback:true,generation:null,passages:[]
+      }));
+      if(pendingCoach!==current)return;
+      current.result=result;
+      current.busy=false;
+      const fields={eventType:'coach_feedback',requestId:input.requestId,decisionId:current.decisionId,
+        occurrence:current.occurrence,optionId:current.optionId,optionText:current.optionText,keyDecision:current.keyDecision,
+        reason:current.reason,skipped:skipped!==null,reasonLength:skipped?0:count,reasonTimeMs,response:result.text,
+        saferOptionText:result.saferOptionText??null,
+        modelAnswer:result.generation?.text??null,validation:result.validation,fallback:result.fallback,
+        ttftMs:result.generation?.ttftMs??null,totalMs:result.generation?.latencyMs??0,
+        tokensPerSecond:result.generation?.tokensPerSec??null,modelVersion:result.generation?.model??null,
+        passageIds:result.passages.map(p=>p.id)};
+      coachRecords.push({...fields,attempt:recordView.attempt});
+      logger?.feedback(recordView,fields);
+      void result.generation?.late?.then(late=>{
+        if(late.text==null)return;
+        logger?.feedback(recordView,{...fields,eventType:'coach_feedback_late',modelAnswer:late.text,
+          validation:root.PocketRagQa.validate(fireKb,late.text.trim(),result.passages,{type:'coach',
+            spoilers:current.context.spoilers,choiceClass:current.context.choiceClass}),
+          ttftMs:late.ttftMs,totalMs:late.latencyMs,tokensPerSecond:late.tokensPerSec,modelVersion:late.model});
+      });
+      refresh();
+      document.querySelector('#choice-coach-reply')?.focus();
+    }
+    function settle(input,timing){
+      if(view.revision!==input.revision)return;
+      pendingCoach=null;
+      view=runtime.submitChoice(session,input);
+      const record=runtime.records(session).at(-1);
+      studyLog?.choice(record,timing);
+      if(config.haptic&&!reduced()&&(record.hazards.length||/aftershock|^main$/.test(view.decision?.id??'')))
+        root.navigator?.vibrate?.(record.hazards.length?[80,55,100]:110);
+      info='';
+      if(view.state.ending)review=runtime.debrief(session);
+      queueOptions();
+      audio();
+      refresh(true);
     }
     function render(active){
       reviewVisible=active;
@@ -315,7 +403,7 @@
           '<p>'+esc(review.summary)+'</p>'+
           (config.showScore&&review.score?renderScore(review):'')+
           duties(view.lines,esc)+'<h3>傷勢清單</h3>'+injuries(review.injuries)+
-          '<h3>演練回顧</h3>'+renderReview(review,ragSection())+
+          '<h3>演練回顧</h3>'+renderReview(review,ragSection(),coachRecords)+
           (!config.formal||config.kb?button('choice-kb','在口袋知識庫查看／提問'):'')+
           (transfer?'<h4>換個場所再想一次</h4><label for="choice-transfer">場所</label><select id="choice-transfer"><option value="">先選一個場所</option>'+
             transferData.locations.map(place=>'<option value="'+place.id+'" '+(place.id===locationId?'selected':'')+'>'+esc(place.label)+'</option>').join('')+'</select>'+
@@ -332,10 +420,10 @@
           '<h3>現在發生什麼</h3><div class="choice-scene">'+view.lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>'+
           (view.status.length?'<p class="choice-status">現場狀態｜'+view.status.slice(0,2).map(esc).join('、')+'</p>':'')+
           '<h3 id="choice-question">我面臨什麼決定</h3><p id="choice-question-text">'+esc(view.decision.prompt)+'</p>'+
-          (revealed?'<div class="choice-options" role="group" aria-labelledby="choice-question" aria-describedby="choice-question-text">'+view.decision.options.map(option=>
+          (pendingCoach?coachPanel():revealed?'<div class="choice-options" role="group" aria-labelledby="choice-question" aria-describedby="choice-question-text">'+view.decision.options.map(option=>
             '<button type="button" class="choice-option" data-choice-option="'+esc(option.id)+'">'+esc(option.text)+'</button>').join('')+'</div>':
             button('choice-reveal','我想好了'))+
-          '<div class="choice-tools">'+button('choice-observe','先看看四周')+button('choice-ask','問同伴')+'</div>'+
+          (pendingCoach?'':'<div class="choice-tools">'+button('choice-observe','先看看四周')+button('choice-ask','問同伴')+'</div>')+
           button('choice-mute',config.audio?'靜音':'開啟環境音')+
           '<p class="choice-inspection" role="status">'+esc(info)+'</p>'+
           '<details class="choice-stop"><summary>停止演練</summary><div class="choice-tools">'+
@@ -346,7 +434,10 @@
           '<p>演練中可能出現受傷的結果，你可以隨時停止。</p>'+
           '<p>劇情與評分為草稿，待人工審查。</p>'+
           (selected.contentNotice?'<p>'+esc(selected.contentNotice)+'</p>':'')+
-          '<p>點選一個做法就會送出。「先看看四周」和「問同伴」可先取得線索。</p>'+
+          (selected.id==='drill_fire_dorm'?'<p>選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。</p>':
+            '<p>點選一個做法就會送出。「先看看四周」和「問同伴」可先取得線索。</p>')+
+          (selected.id==='drill_fire_dorm'?'<details class="choice-stop" '+(modelBusy?'open':'')+'><summary>準備本地模型</summary>'+
+            '<p>有模型時，教練可回應你的理由。也可以直接用固定回饋開始。</p>'+modelControls()+'</details>':'')+
           '<div class="choice-tools"><button type="button" class="primary" id="choice-start" '+(loading?'disabled':'')+'>'+(loading?'正在載入':'開始演練')+'</button>'+
           button('choice-reset',selected.status==='draft'||selected.contentNotice?'跳過此情境':'回到情境清單')+'</div>';
       }else{
@@ -361,6 +452,7 @@
           (catalog?.some(row=>row.status==='draft')?'<label class="choice-setting"><input id="choice-drafts" type="checkbox" '+(showDrafts?'checked':'')+'>顯示草稿情境</label>':'')+
           switchSetting('audio','播放環境音')+switchSetting('haptic','觸覺提示')+switchSetting('formal','正式實驗模式')+
           switchSetting('kb','正式實驗可開啟知識庫')+switchSetting('showScore','顯示逃生評分')+
+          switchSetting('optionalReasons','非關鍵題詢問理由（可略過）')+
           '<label for="choice-pref-buffer">作答前緩衝（秒）</label><select id="choice-pref-buffer">'+[0,3,5,8].map(n=>'<option '+(config.buffer===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           '<label for="choice-pref-retries">正式實驗重來上限</label><select id="choice-pref-retries">'+[1,2,3].map(n=>'<option '+(config.retries===n?'selected':'')+'>'+n+'</option>').join('')+'</select>'+
           (showLegacy?duties(legacyScenarios,([id,title])=>'<a href="./online.html?scenario='+esc(id)+'">'+esc(title)+'</a>')+
@@ -383,12 +475,12 @@
     }
     function bind(){
       const el=id=>document.querySelector('#choice-'+id);
-      if(canAskRag()&&modelAvailability===null){
+      if(canPrepareModel()&&modelAvailability===null){
         modelAvailability='checking';
         void checkModelAvailability().then(status=>{
           if(modelAvailability==='checking'){
             modelAvailability=status;
-            if(canAskRag())refresh();
+            if(canPrepareModel())refresh();
           }
         });
       }
@@ -407,6 +499,12 @@
       el('refresh')?.addEventListener('click',()=>{void loadCatalog();refresh();});
       el('start')?.addEventListener('click',start);
       el('reveal')?.addEventListener('click',reveal);
+      el('coach-reason')?.addEventListener('input',event=>{pendingCoach.reason=event.target.value;});
+      el('coach-form')?.addEventListener('submit',event=>{event.preventDefault();void sendReason();});
+      el('coach-skip')?.addEventListener('click',()=>{void sendReason('skipped');});
+      el('coach-continue')?.addEventListener('click',()=>{
+        if(pendingCoach?.result)settle(pendingCoach.input,pendingCoach.timing);
+      });
       el('mute')?.addEventListener('click',()=>{config.audio=!config.audio;saveConfig();audio();refresh();});
       el('kb')?.addEventListener('click',()=>{
         cancelRag();
@@ -424,12 +522,12 @@
       el('rag-cancel')?.addEventListener('click',()=>{const text=ragQuestion;cancelRag();ragQuestion=text;refresh();});
       for(const button of document.querySelectorAll('[data-rag-suggest]'))button.addEventListener('click',()=>void askRag(button.textContent,true));
       el('rag-download')?.addEventListener('click',async()=>{
-        if(modelBusy||!canAskRag())return;
+        if(modelBusy||!canPrepareModel())return;
         modelBusy=true;
         modelStatus=modelAvailability==='cached'?'正在載入已下載的模型…':'正在檢查 Chrome 裡的模型…';
         refresh();
         let status=await prepareModel(false);
-        if(status==='not_downloaded'&&canAskRag()&&root.confirm('下載約 2.01 GB 的 Gemma 4 E2B 模型到這個瀏覽器？'))status=await prepareModel(true);
+        if(status==='not_downloaded'&&canPrepareModel()&&root.confirm('下載約 2.01 GB 的 Gemma 4 E2B 模型到這個瀏覽器？'))status=await prepareModel(true);
         modelBusy=false;
         modelAvailability=status==='ready'?status:await checkModelAvailability();
         modelStatus=modelMessage(status);
@@ -488,22 +586,21 @@
       for(const button of document.querySelectorAll('[data-choice-option]')){
         const {decision,revision}=view;
         button.addEventListener('click',()=>{
-          if(view.revision!==revision||!revealed)return;
+          if(view.revision!==revision||!revealed||pendingCoach)return;
           const elapsed=performance.now()-openedAt;
           const responseTimeMs=Math.round(Math.max(0,elapsed-backgroundTime));
           const requestId='choice-'+revision;
-          view=runtime.submitChoice(session,{decisionId:decision.id,optionId:button.dataset.choiceOption,
-            inputId:requestId,revision,responseTimeMs});
-          const record=runtime.records(session).at(-1);
-          if(studyLog)studyLog.choice(record,
-            {revision,backgroundTimeMs:Math.round(backgroundTime),requestId,bufferEndedAtMs});
-          if(config.haptic&&!reduced()&&(record.hazards.length||/aftershock|^main$/.test(view.decision?.id??'')))
-            root.navigator?.vibrate?.(record.hazards.length?[80,55,100]:110);
-          info='';
-          if(view.state.ending)review=runtime.debrief(session);
-          queueOptions();
-          audio();
-          refresh(true);
+          const optionId=button.dataset.choiceOption;
+          const input={decisionId:decision.id,optionId,inputId:requestId,revision,responseTimeMs};
+          const timing={revision,backgroundTimeMs:Math.round(backgroundTime),requestId,bufferEndedAtMs};
+          if(!currentPack.coach)return settle(input,timing);
+          const keyDecision=currentPack.coach.keyDecisions.includes(decision.id);
+          const occurrence=decision.occurrence;
+          pendingCoach={input,timing,decisionId:decision.id,optionId,occurrence,keyDecision,
+            optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:performance.now(),
+            coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state)};
+          if(!keyDecision&&!config.optionalReasons)void sendReason('not_asked');
+          else{refresh();document.querySelector('#choice-coach-reason')?.focus();}
         });
       }
     }
