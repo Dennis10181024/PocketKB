@@ -27,8 +27,8 @@ android {
         applicationId = "com.pocketkb.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         val coachUrl = providers.gradleProperty("pocketkbCoachUrl").getOrElse("http://127.0.0.1:5175")
         require(Regex("https://[^\\s\"\\\\]+|http://127\\.0\\.0\\.1:5175").matches(coachUrl)) { "Coach URL must be HTTPS or the local demo endpoint" }
         buildConfigField("String", "COACH_URL", "\"$coachUrl\"")

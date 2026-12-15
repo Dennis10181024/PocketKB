@@ -55,6 +55,49 @@ class ChoiceLocalAssistantTest {
         assertEquals(2, releases)
     }
 
+    @Test fun preparingDebriefRecordsTheLoadOnceAndReusesItForBothRequests() = runBlocking {
+        var opened = 0
+        val model = ChoiceModelCoordinator(ChoiceModelKind.E2B) {
+            opened++
+            object : ChoiceModel {
+                override suspend fun complete(prompt: String) = prompt
+                override suspend fun evaluate(prompt: String, maxTokens: Int) = Rq1Generation(prompt, 15.0, 5.0, 4.0, 3, 8.0)
+                override fun close() {}
+            }
+        }
+        assertTrue(model.prepareDebrief())
+        val initialLoad = requireNotNull(model.lastDebriefLoadMs)
+        assertTrue(initialLoad >= 0)
+        assertEquals(initialLoad, model.answerDebrief("教練", 80)?.modelLoadMs)
+        assertEquals(initialLoad, model.answerDebrief("問答", 80)?.modelLoadMs)
+        assertEquals(1, opened)
+        model.select(ChoiceModelKind.OFF)
+        assertFalse(model.prepareDebrief())
+    }
+
+    @Test fun performanceExportKeepsOnlyAllowedFieldsAndNullableTiming() {
+        val secret = "do-not-copy@example.test"
+        val data = choicePerformanceReport("Test", "Phone", "15", 35, 8_000, 4_000,
+            "0.1.1", 2, "pinned-model", 61.2, listOf(
+                "not JSON",
+                """{"eventType":"choice","reason":"$secret"}""",
+                """{"eventType":"coach_feedback","sessionId":"$secret","requestId":"$secret","reason":"$secret","modelAnswer":"$secret","ttftMs":15,"tokensPerSecond":9.5,"totalMs":420,"modelLoadMs":61.2,"validation":"pass","fallback":false}""",
+                """{"eventType":"rag_qa","question":"$secret","validation":"$secret","fallback":true,"ttftMs":-1,"totalMs":30}""",
+                """{"eventType":"coach_feedback","totalMs":0,"validation":"skipped"}""",
+                """{"eventType":"coach_feedback_late","totalMs":9200,"response":"$secret"}""",
+            ))
+        val responses = data.rows("responses")
+        assertEquals(listOf("coach_feedback", "rag_qa", "coach_feedback", "coach_feedback_late"), responses.map { it["kind"] })
+        assertEquals(15.0, responses[0]["ttftMs"])
+        assertEquals(61.2, responses[0]["modelLoadMs"])
+        assertNull(responses[1]["ttftMs"])
+        assertNull(responses[1]["tokensPerSecond"])
+        assertNull(responses[1]["validation"])
+        assertNull(responses[2]["totalMs"])
+        assertEquals(9200.0, responses.last()["totalMs"])
+        assertFalse(data.json().toString().contains(secret))
+    }
+
     @Test fun lateRepliesMustMatchAllRequestFieldsAndAreConsumedOnce() {
         val gate = ChoiceReplyGate()
         val slot = ChoiceReplyGate.Slot.KNOWLEDGE

@@ -83,6 +83,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var evaluation by rememberSaveable { mutableStateOf(false) }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }
+    var performanceSession by rememberSaveable { mutableStateOf<String?>(null) }
+    var performanceStatus by remember { mutableStateOf("") }
     var question by rememberSaveable { mutableStateOf("") }
     val view = state.view
     val progress = view?.get("state")?.obj()
@@ -161,12 +163,28 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(data) } }
         }
     }
+    val exportPerformance = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val sessionId = performanceSession
+        if (uri != null) scope.launch {
+            try {
+                val data = model.exportPerformance(sessionId)
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(data) }
+                }
+                performanceStatus = "裝置資訊與效能紀錄已匯出。"
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                performanceStatus = "無法寫入效能紀錄，請另選儲存位置。"
+            }
+        }
+    }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.importModel(uri) }
     confirmModel?.let { kind ->
         val artifact = gemmaDownloads.getValue(kind)
         val gb = String.format(java.util.Locale.ROOT, "%.2f", artifact.bytes / 1_000_000_000.0)
         AlertDialog(onDismissRequest = { confirmModel = null }, title = { Text("下載 ${kind.label}？") },
-            text = { Text("需要 $gb GB 與 Wi-Fi。你仍可繼續用固定旁白練習。") },
+            text = { Text("模型約 $gb GB。請連上 Wi-Fi、預留空間並讓 App 保持開啟。中斷後可續傳，驗證完成後才能載入。") },
             confirmButton = { TextButton(onClick = { confirmModel = null; model.downloadModel(kind, true) }) { Text("確認下載") } },
             dismissButton = { TextButton(onClick = { confirmModel = null }) { Text("取消") } })
     }
@@ -183,6 +201,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("choice_heading"))
             TextButton(onClick = { readingSettings = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("閱讀設定") }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
+            if (performanceStatus.isNotBlank()) Text(performanceStatus, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
         when {
             review != null -> {
@@ -341,6 +360,13 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         Text("從這個決定重來")
                     }
                     TextButton(onClick = { export.launch("pocketkb-choice.jsonl") }) { Text("匯出本場研究紀錄") }
+                    TextButton(onClick = {
+                        performanceSession = view?.text("sessionId")
+                        performanceStatus = ""
+                        exportPerformance.launch("pocketkb-device-performance.json")
+                    }, modifier = Modifier.heightIn(min = 48.dp).testTag("choice_perf_export")) {
+                        Text("匯出裝置資訊與效能紀錄")
+                    }
                     TextButton(onClick = model::exit, enabled = !state.busy) { Text("回到情境清單") }
                 }
             }
@@ -428,6 +454,11 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 (state.preview?.get("contentNotice") as? String)?.let { Text(it) }
                 Text(if (state.preview?.get("id") == "drill_fire_dorm") "選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。"
                     else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
+                if (state.preview?.get("id") == "drill_fire_dorm") {
+                    if (state.model != ChoiceModelKind.E2B) TextButton(onClick = { model.selectModel(ChoiceModelKind.E2B) },
+                        enabled = !state.modelBusy, modifier = Modifier.heightIn(min = 48.dp)) { Text("切換至 Gemma 4 E2B") }
+                    else E2BControls(state, model, onDownload = { confirmModel = ChoiceModelKind.E2B })
+                }
                 Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
                     Text(if (state.preview?.get("status") == "draft" || state.preview?.get("contentNotice") != null) "跳過此情境" else "回到情境清單")
@@ -462,12 +493,20 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             FilterChip(selected = state.model == kind, onClick = { model.selectModel(kind) }, enabled = !state.modelBusy,
                                 label = { Text(kind.label) }, modifier = Modifier.heightIn(min = 48.dp))
                         }
-                        if (state.model in gemmaDownloads) TextButton(onClick = { confirmModel = state.model }, enabled = !state.modelBusy) {
+                        if (state.model == ChoiceModelKind.E2B) E2BControls(state, model, onDownload = { confirmModel = ChoiceModelKind.E2B })
+                        else if (state.model in gemmaDownloads) TextButton(onClick = { confirmModel = state.model }, enabled = !state.modelBusy) {
                             Text("下載或續傳 ${state.model.label}")
                         }
                         if (state.model == ChoiceModelKind.LLAMA) TextButton(onClick = { import.launch(arrayOf("application/octet-stream", "*/*")) },
                             enabled = !state.modelBusy) { Text("匯入 GGUF") }
-                        if (state.modelStatus.isNotBlank()) Text(state.modelStatus)
+                        if (state.model != ChoiceModelKind.E2B && state.modelStatus.isNotBlank()) Text(state.modelStatus)
+                        if (state.model != ChoiceModelKind.E2B && state.downloadingModel)
+                            TextButton(onClick = model::pauseModelDownload) { Text("暫停下載") }
+                        TextButton(onClick = {
+                            performanceSession = null
+                            performanceStatus = ""
+                            exportPerformance.launch("pocketkb-device-performance.json")
+                        }, modifier = Modifier.heightIn(min = 48.dp)) { Text("匯出裝置資訊與效能紀錄") }
                         var developer by rememberSaveable { mutableStateOf(false) }
                         TextButton(onClick = { developer = !developer }) { Text("開發者設定") }
                         if (developer) TextButton(onClick = { evaluation = true }) { Text("RQ1 評估模式") }
@@ -477,6 +516,18 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             }
         }
     }
+}
+
+@Composable
+private fun E2BControls(state: ChoiceScreenState, model: ChoiceViewModel, onDownload: () -> Unit) {
+    if (state.e2bDownloaded) TextButton(onClick = model::loadDebriefModel, enabled = !state.modelBusy,
+        modifier = Modifier.heightIn(min = 48.dp)) { Text("載入已下載的 Gemma 4 E2B") }
+    else TextButton(onClick = onDownload, enabled = !state.modelBusy,
+        modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_download")) { Text("下載或續傳 Gemma 4 E2B") }
+    if (state.downloadingModel) TextButton(onClick = model::pauseModelDownload,
+        modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_pause")) { Text("暫停下載") }
+    if (state.modelStatus.isNotBlank()) Text(state.modelStatus,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_model_status"))
 }
 
 @Composable

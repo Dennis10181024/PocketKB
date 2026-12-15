@@ -13,6 +13,7 @@
   let preparing = null;
   let conversation = null;
   let sdkReady = null;
+  let deviceSupport = null;
 
   async function storage() {
     return root.navigator.storage.getDirectory();
@@ -30,15 +31,25 @@
 
   async function availability() {
     if (engine) return 'ready';
-    if (!root.navigator.gpu || !root.navigator.storage?.getDirectory) return 'unsupported';
+    if (!await support()) return 'unsupported';
     return await cachedFile(await storage()) ? 'cached' : 'not_downloaded';
   }
 
   async function support() {
-    try {
-      const adapter = await root.navigator.gpu?.requestAdapter();
-      return !!(adapter && adapter.features.has('shader-f16') && root.navigator.storage?.getDirectory);
-    } catch { return false; }
+    deviceSupport ??= (async () => {
+      try {
+        if (!root.navigator.storage?.getDirectory) return false;
+        const adapter = await root.navigator.gpu?.requestAdapter();
+        return !!adapter?.features.has('shader-f16');
+      } catch { return false; }
+    })();
+    return deviceSupport;
+  }
+
+  function failureReason(error) {
+    return error?.name === 'GPUOutOfMemoryError' ||
+      /out of memory|failed to allocate|insufficient (?:device |gpu )?memory|memory allocation failed/i.test(error?.message ?? '')
+      ? 'model_memory' : 'model_error';
   }
 
   async function cacheSdk() {
@@ -122,5 +133,5 @@
     }
   }
 
-  root.PocketRagWebModel = { support, availability, prepare, version, generate, cancel: () => conversation?.cancel() };
+  root.PocketRagWebModel = { support, availability, prepare, version, generate, failureReason, cancel: () => conversation?.cancel() };
 })(globalThis);

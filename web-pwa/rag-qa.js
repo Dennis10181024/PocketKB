@@ -126,7 +126,10 @@
           const result=failureReason=>({failureReason,latencyMs:Math.round(now()-start)});
           try {
             if(entry.cancelled)return result('cancelled');
-            if(backend.prepare && await backend.prepare({download:false})!=='ready') return result('model_unavailable');
+            if(backend.prepare){
+              const available=await backend.prepare({download:false});
+              if(available!=='ready')return result(available==='unsupported'?'model_unsupported':'model_unavailable');
+            }
             if(entry.cancelled)return result('cancelled');
             entry.streaming=true;
             const context=passages.map((p,i)=>'['+(i+1)+'] '+p.title+'\n'+p.text).join('\n\n');
@@ -137,7 +140,7 @@
             if(!generated)return result('model_unavailable');
             return {text:generated.text,citations:citationIds(generated.text),ttftMs:generated.ttftMs??null,
               latencyMs:Math.round(now()-start),tokensPerSec:generated.tokensPerSecond??null,model:backend.version,failureReason:null};
-          }catch{return result(entry.cancelled?'cancelled':'model_error');}
+          }catch(error){return result(entry.cancelled?'cancelled':backend.failureReason?.(error)??'model_error');}
           finally{requests.delete(requestId);}
         });
         queue=work;

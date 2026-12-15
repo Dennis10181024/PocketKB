@@ -1,6 +1,11 @@
 package com.pocketkb.android.ui
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -16,6 +21,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.io.File
+import org.json.JSONObject
 
 class ChoiceScreenTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
@@ -63,6 +69,52 @@ class ChoiceScreenTest {
     private val dormOptions = setOf("elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
         "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
 
+    @Test fun downloadRequiresInAppConfirmation() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+        val download = hasTestTag("choice_model_download")
+        val list = rule.onNode(hasScrollAction())
+        list.performScrollToNode(download.or(hasText("載入已下載的 Gemma 4 E2B")))
+        if (rule.onAllNodes(download).fetchSemanticsNodes().isEmpty()) return
+        rule.onNode(download).performClick()
+        rule.onNodeWithText("模型約 2.59 GB", substring = true).assertIsDisplayed()
+        rule.onNodeWithText("確認下載").assertIsDisplayed()
+        rule.onNodeWithText("取消", substring = false).performClick()
+        rule.onNodeWithTag("choice_model_pause").assertDoesNotExist()
+        rule.onNode(download).assertIsEnabled()
+    }
+
+    @Test fun performanceDocumentContainsMetricsWithoutPlayerText() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val fixture = File.createTempFile("pocketkb-perf-test-", ".json", instrumentation.targetContext.cacheDir)
+        val filter = IntentFilter(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addDataType("application/json")
+        }
+        val choice = Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(fixture)))
+        val monitor = instrumentation.addMonitor(filter, choice, true)
+        try {
+            rule.onNodeWithText("開始情境演練").performClick()
+            rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+            rule.onNodeWithTag("choice_start").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+            for (id in listOf("elevator", "elevator_d1_ok", "elevator_d2_risk")) choose(id)
+            val button = hasTestTag("choice_perf_export")
+            rule.onNode(hasScrollAction()).performScrollToNode(button)
+            rule.onNode(button).performClick()
+            rule.waitUntil(10_000) { runCatching { JSONObject(fixture.readText()).has("responses") }.getOrDefault(false) }
+            val raw = fixture.readText()
+            val data = JSONObject(raw)
+            check(data.getJSONObject("device").getLong("totalRamBytes") > 0L)
+            check(data.getJSONArray("responses").length() == 3)
+            for (text in listOf("我看到走廊有煙", "reason", "sessionId", "modelAnswer", "requestId"))
+                check(!raw.contains(text))
+        } finally {
+            instrumentation.removeMonitor(monitor)
+            fixture.delete()
+        }
+    }
+
     private fun capture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         if (InstrumentationRegistry.getArguments().getString("pocketkbScreens") != "true") return
@@ -90,6 +142,8 @@ class ChoiceScreenTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithText("受困電梯，等待救援").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_grade").assertTextContains("重傷", substring = true)
         rule.onNodeWithTag("choice_score").assertTextContains("8 / 100", substring = true)
+        list.performScrollToNode(hasTestTag("choice_perf_export"))
+        rule.onNodeWithTag("choice_perf_export").assertIsDisplayed()
         val scoreDetail = hasText("計分明細")
         list.performScrollToNode(scoreDetail)
         rule.onNode(scoreDetail).performClick()

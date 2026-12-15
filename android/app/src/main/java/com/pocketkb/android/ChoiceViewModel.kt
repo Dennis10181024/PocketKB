@@ -1,7 +1,9 @@
 package com.pocketkb.android
 
 import android.app.Application
+import android.app.ActivityManager
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +19,7 @@ import com.pocketkb.android.ai.CoachContext
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.coachContext
 import com.pocketkb.android.ai.coachFeedback
+import com.pocketkb.android.ai.choicePerformanceReport
 import com.pocketkb.android.ai.reasonLength
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
@@ -46,6 +49,7 @@ internal data class ChoiceScreenState(
     val optionsVisible: Boolean = false, val reducedCue: Boolean = false,
     val transferQuiz: PackObject? = null,
     val coach: CoachTurn? = null, val coachRecords: List<PackObject> = emptyList(),
+    val e2bDownloaded: Boolean = false, val downloadingModel: Boolean = false,
 )
 
 internal data class CoachTurn(
@@ -83,6 +87,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var answerJob: Job? = null
     private var ragRequest: String? = null
     private var coachJob: Job? = null
+    private var downloadJob: Job? = null
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
     private var transfers: PackObject? = null
@@ -107,7 +112,9 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 optionalReasons = readingPreferences.getBoolean("optionalReasons", true),
                 formalOptionalReasons = readingPreferences.getBoolean("formalOptionalReasons", false),
             )
-            mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast, immersive = immersive)
+            val e2bDownloaded = withContext(Dispatchers.IO) { models.models.hasModelFile(gemmaDownloads.getValue(ChoiceModelKind.E2B)) }
+            mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast,
+                immersive = immersive, e2bDownloaded = e2bDownloaded)
             val saved = dao.choiceResume() ?: return@execute
             val entry = packs.firstOrNull { it["id"] == saved.scenarioId }
             if (entry != null) {
@@ -276,17 +283,34 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
-    fun downloadModel(kind: ChoiceModelKind, agree: Boolean) = modelWork("準備下載") {
+    fun downloadModel(kind: ChoiceModelKind, confirmed: Boolean) = modelWork("準備下載", download = true) {
         val artifact = gemmaDownloads.getValue(kind)
         var lastPercent = -1L
-        models.models.download(artifact, agree) { downloaded ->
+        models.models.download(artifact, allow = confirmed) { downloaded ->
             val percent = downloaded * 100 / artifact.bytes
             if (lastPercent != percent) {
                 lastPercent = percent
-                mutableState.update { it.copy(modelStatus = "已下載 $percent%") }
+                mutableState.update { it.copy(modelStatus = if (percent == 100L) "下載完成，正在驗證 SHA-256…" else "已下載 $percent%") }
             }
         }
-        mutableState.value = state.value.copy(modelStatus = "模型已通過 SHA-256 驗證。")
+        mutableState.update { it.copy(e2bDownloaded = it.e2bDownloaded || kind == ChoiceModelKind.E2B, downloadingModel = false,
+            modelStatus = "模型已通過 SHA-256 驗證。") }
+        if (kind == ChoiceModelKind.E2B && state.value.model == kind) prepareDebrief()
+    }
+
+    fun pauseModelDownload() { if (state.value.downloadingModel) downloadJob?.cancel() }
+
+    fun loadDebriefModel() = modelWork("正在載入 Gemma 4 E2B…") { prepareDebrief() }
+
+    private suspend fun prepareDebrief() {
+        mutableState.update { it.copy(modelStatus = "正在載入 Gemma 4 E2B…") }
+        val loaded = models.prepareDebrief()
+        val status = when {
+            loaded -> "Gemma 4 E2B 已載入，可離線使用。"
+            !models.debriefAbiSupported -> "此裝置的原生架構不支援載入 Gemma。教練會提供固定回饋，問答仍可查閱原文。"
+            else -> "模型檔已下載，但這台裝置目前無法載入。教練會提供固定回饋，問答仍可查閱原文。"
+        }
+        mutableState.update { it.copy(modelStatus = status) }
     }
 
     fun importModel(uri: Uri) = modelWork("匯入本地 GGUF") {
@@ -311,18 +335,24 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.value = state.value.copy(model = ChoiceModelKind.LLAMA, modelStatus = "GGUF 已匯入。")
     }
 
-    private fun modelWork(message: String, work: suspend () -> Unit) {
+    private fun modelWork(message: String, download: Boolean = false, work: suspend () -> Unit) {
         if (state.value.modelBusy) return
-        mutableState.value = state.value.copy(modelBusy = true, modelStatus = message)
-        viewModelScope.launch {
+        mutableState.value = state.value.copy(modelBusy = true, downloadingModel = download, modelStatus = message)
+        val job = viewModelScope.launch {
             try { work() }
-            catch (cancelled: CancellationException) { throw cancelled }
+            catch (cancelled: CancellationException) {
+                if (download) mutableState.update { it.copy(modelStatus = "已暫停。再次選擇下載或續傳即可繼續。") }
+                throw cancelled
+            }
             catch (error: Exception) {
                 val detail = error.message?.takeIf { it.length < 90 && it.any { ch -> ch in '\u4e00'..'\u9fff' } }
-                mutableState.value = state.value.copy(modelStatus = detail ?: "無法完成模型準備，可繼續使用固定旁白。")
+                mutableState.value = state.value.copy(modelStatus = detail ?: if (download)
+                    "下載中斷。請確認 Wi-Fi，然後選擇續傳。"
+                else "無法完成模型準備，可繼續使用固定回饋與原文。")
             }
-            finally { mutableState.value = state.value.copy(modelBusy = false) }
+            finally { mutableState.update { it.copy(modelBusy = false, downloadingModel = false) } }
         }
+        if (download) downloadJob = job
     }
 
     private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false) {
@@ -407,6 +437,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 "saferOptionText" to result.saferOptionText, "misconceptionIds" to result.misconceptionIds,
                 "modelAnswer" to generation?.text, "validation" to result.validation, "fallback" to result.fallback,
                 "ttftMs" to generation?.ttftMs, "totalMs" to (generation?.latencyMs ?: 0),
+                "modelLoadMs" to generation?.modelLoadMs,
                 "tokensPerSecond" to generation?.tokensPerSec, "modelVersion" to generation?.model,
                 "passageIds" to result.passages.map { it.id })
             mutableState.update { it.copy(coach = turn.copy(generating = false, result = result), coachRecords = it.coachRecords + row) }
@@ -415,7 +446,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val lateText = late.text ?: return@launch
             saveCoachRecord(target.id, row + mapOf("eventType" to "coach_feedback_late", "modelAnswer" to lateText,
                 "validation" to rag.validateCoach(lateText.trim(), result.passages, turn.context, turn.reason),
-                "ttftMs" to late.ttftMs, "totalMs" to late.latencyMs,
+                "ttftMs" to late.ttftMs, "totalMs" to late.latencyMs, "modelLoadMs" to late.modelLoadMs,
                 "tokensPerSecond" to late.tokensPerSec, "modelVersion" to late.model))
         }
     }
@@ -471,4 +502,13 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     suspend fun export(sessionId: String): String = dao.researchTurns(sessionId).joinToString("\n", postfix = "\n")
+
+    suspend fun exportPerformance(sessionId: String?): String = withContext(Dispatchers.IO) {
+        val manager = getApplication<Application>().getSystemService(ActivityManager::class.java)
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        choicePerformanceReport(Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
+            memory.totalMem, memory.availMem, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
+            models.debriefModelVersion, models.lastDebriefLoadMs, sessionId?.let { dao.researchTurns(it) }.orEmpty())
+            .json().toString()
+    }
 }

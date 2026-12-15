@@ -233,6 +233,7 @@
       unsupported:'此瀏覽器沒有相容的 WebGPU 或本機儲存，仍可查閱原文。',
       sdk_missing:'尚未準備 LiteRT-LM Web SDK，請參考試玩說明。仍可查閱原文。',
       storage_full:'Chrome 網站儲存空間不足，仍可查閱原文。',
+      memory:'此裝置沒有足夠的記憶體載入本地模型，仍可查閱原文。',
       download_failed:'模型下載未完成，請確認連線與儲存空間後再試。仍可查閱原文。',
       error:'本地模型未能載入，仍可查閱原文。'
     })[state];
@@ -248,6 +249,7 @@
         const element=document.querySelector('#choice-rag-model-status');
         if(element)element.textContent=text;
       }});}catch(error){
+        if(model.failureReason?.(error)==='model_memory')return 'memory';
         if(error.name==='QuotaExceededError'||error.message==='storage_full')return 'storage_full';
         if(download&&['download_failed','wrong_size'].includes(error.message))return 'download_failed';
         return error.message==='sdk_missing'?'sdk_missing':'error';
@@ -264,12 +266,12 @@
       ragBusy=true;
       ragStatus='查找離線資料…';
       refresh();
-      if(root.PocketRagQa.retrieve(fireKb,input).length){ragStatus='本地模型生成中…';refresh();}
+      if(modelAvailability==='ready'){ragStatus='本地模型生成中…';refresh();}
       const reply=await root.PocketRagQa.answerQuestion(fireKb,input,suggested,ai,undefined,'qa-'+id);
       if(!stillCurrent())return;
       modelAvailability=await checkModelAvailability();
       if(!stillCurrent())return;
-      modelStatus=modelMessage(modelAvailability);
+      modelStatus=modelMessage(reply.record.validation==='model_memory'?'memory':modelAvailability);
       reply.record.totalMs=Math.round(performance.now()-started);
       studyLog?.rag(view,reply.record);
       ragReply=reply;
@@ -286,8 +288,10 @@
       const busy=ragBusy?'disabled':'';
       const sources=ragReply?.passages.map((source,index)=>'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">['+
         (index+1)+'] '+esc(source.title)+'</a>'+(ragReply.record.fallback?'<p>'+esc(source.excerpt)+'</p>':'')+'</li>').join('')??'';
-      const fallback=ragReply?.record.fallback?'<p>'+esc(ragReply.record.validation==='model_unavailable'?
-        '本地模型尚未就緒，以下為原始資料。':'模型回答未能採用，以下為原始資料。')+'</p>':'';
+      const fallbackReason=ragReply?.record.validation;
+      const fallback=ragReply?.record.fallback?'<p>'+esc(
+        ['model_unsupported','model_memory'].includes(fallbackReason)?'此裝置無法執行本地模型，以下為原始資料。':
+        fallbackReason==='model_unavailable'?'本地模型尚未就緒，以下為原始資料。':'模型回答未能採用，以下為原始資料。')+'</p>':'';
       return '<section class="choice-review choice-rag" aria-labelledby="choice-rag-title"><h4 id="choice-rag-title">問口袋知識庫</h4>'+
         '<p>離線查詢。問題與回答會保存在試玩紀錄，請勿輸入個人資料。</p><div class="choice-options">'+
         suggestions.map((text,index)=>'<button type="button" class="ghost" data-rag-suggest="'+index+'" '+busy+'>'+esc(text)+'</button>').join('')+'</div>'+
@@ -306,14 +310,19 @@
     function coachPanel(){
       const current=pendingCoach;
       const label='你為什麼選這個，而不是其他選項？';
+      const deviceUnavailable=['model_unsupported','model_memory'].includes(current.result?.validation)||
+        modelAvailability==='unsupported';
       return '<section class="choice-review choice-coach" aria-labelledby="choice-coach-title">'+
         '<h3 id="choice-coach-title" tabindex="-1">教練回饋</h3>'+
         '<p class="choice-coach-selection">'+esc(current.optionText)+'</p>'+
         (current.result?'<p class="choice-coach-source">'+(current.result.fallback?'固定回饋':'本地模型')+'</p>'+
+          (current.result.fallback&&deviceUnavailable?
+            '<p class="choice-model-unavailable">此裝置無法執行本地模型，以下為預設回饋</p>':'')+
           '<p id="choice-coach-reply" tabindex="-1" role="status">'+esc(current.result.text)+'</p>'+
           (current.result.saferOptionText?'<p id="choice-coach-safer-option"><strong>較安全的選擇</strong> '+esc(current.result.saferOptionText)+'</p>':'')+
           '<button type="button" class="primary" id="choice-coach-continue">繼續</button>':
-        current.busy?'<p role="status">本地模型正在回應<span class="choice-coach-dots" aria-hidden="true">…</span></p>':
+        current.busy?'<p role="status">'+(deviceUnavailable?'正在準備預設回饋':'本地模型正在回應')+
+          '<span class="choice-coach-dots" aria-hidden="true">…</span></p>':
         '<form id="choice-coach-form"><label for="choice-coach-reason">'+label+'</label>'+
           '<textarea id="choice-coach-reason" rows="3" maxlength="320" aria-describedby="choice-coach-help" aria-invalid="'+Boolean(current.error)+'">'+esc(current.reason)+'</textarea>'+
           '<p id="choice-coach-help" '+(current.error?'role="alert"':'')+'>'+esc(current.error||

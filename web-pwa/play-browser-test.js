@@ -6,6 +6,7 @@ const { chromium } = require(process.env.POCKETKB_PLAYWRIGHT_MODULE || 'playwrig
 const { serve, lanAddresses } = require('../scripts/play-server');
 const { scenarios } = require('./scenarios/choice/test-vectors.json');
 const { packs } = require('./scenarios/choice/manifest.json');
+const { finishChoiceCoach } = require('./test-choice-coach');
 
 async function test() {
   const { server } = serve({ lan: lanAddresses().length > 0 });
@@ -118,14 +119,40 @@ async function test() {
     assert.deepEqual(api, []);
     const privateHost = lanAddresses()[0];
     if (privateHost) {
-      const lanPage = await (await browser.newContext()).newPage();
+      const lanPage = await (await browser.newContext({
+        viewport:{width:402,height:874},deviceScaleFactor:2,isMobile:true,hasTouch:true
+      })).newPage();
+      await lanPage.addInitScript(() => Object.defineProperty(navigator, 'gpu', {value:undefined}));
       await lanPage.goto('http://' + privateHost + ':' + server.address().port + '/play.html');
       assert.equal(await lanPage.evaluate(() => window.isSecureContext), false);
+      assert.equal(await lanPage.evaluate(() => Boolean(navigator.gpu)), false);
       assert.match(await lanPage.locator('#play-connectivity').innerText(), /保持 Wi-Fi 連線/);
       await lanPage.locator('[data-choice-pack="drill_fire_dorm"]').click();
       await lanPage.locator('#choice-start').click();
-      await lanPage.locator('[data-choice-option]').first().waitFor();
-      console.log('PASS plain LAN HTTP: digest verification without Web Crypto and a playable opening');
+      const fallbackScreens=path.resolve(__dirname,'../docs/phone-playtest-screens');
+      if(process.argv.includes('--phone-fallback-screens')) await mkdir(fallbackScreens,{recursive:true});
+      const {choices}=scenarios.find(row=>row.file==='fire-dorm.json').cases.find(row=>row.id==='all-correct');
+      for(const [index,id] of choices.entries()){
+        const reveal=lanPage.locator('#choice-reveal');
+        if(await reveal.count()) await reveal.tap();
+        await lanPage.locator('[data-choice-option="'+id+'"]').tap();
+        await finishChoiceCoach(lanPage,undefined,index===0?async()=>{
+          const message=lanPage.getByText('此裝置無法執行本地模型，以下為預設回饋',{exact:true});
+          await message.waitFor();
+          assert.equal(await lanPage.evaluate(()=>document.documentElement.scrollWidth),402);
+          if(process.argv.includes('--phone-fallback-screens'))
+            await lanPage.locator('.choice-coach').screenshot({path:path.join(fallbackScreens,'lan-coach.png'),animations:'disabled'});
+        }:undefined);
+      }
+      await lanPage.locator('#choice-rag-question').fill('受困時打 119 要說哪些資訊？');
+      await lanPage.locator('#choice-rag-form button[type=submit]').tap();
+      await lanPage.getByText('此裝置無法執行本地模型，以下為原始資料。',{exact:true}).waitFor();
+      const search=lanPage.locator('#choice-rag-results');
+      assert.match(await search.innerText(), /現場地址/);
+      assert.ok(await search.getByRole('link').count());
+      if(process.argv.includes('--phone-fallback-screens'))
+        await lanPage.locator('.choice-rag').screenshot({path:path.join(fallbackScreens,'lan-knowledge.png'),animations:'disabled'});
+      console.log('PASS plain LAN HTTP, mobile viewport, disabled WebGPU: coach fallback and source excerpts');
     }
     console.log('PASS phone Web 402×874: 16px/48px, content notice, offline reload, ending and review, zero API');
   } finally {

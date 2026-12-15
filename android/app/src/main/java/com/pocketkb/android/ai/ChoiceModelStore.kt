@@ -106,6 +106,7 @@ internal class ChoiceModelStore(
                     part.delete()
                     error("模型 SHA-256 不符")
                 }
+                coroutineContext.ensureActive()
                 val target = File(directory, artifact.file)
                 Files.move(part.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
                 synchronized(confirmed) { confirmed[artifact] = target.lastModified() to target.length() }

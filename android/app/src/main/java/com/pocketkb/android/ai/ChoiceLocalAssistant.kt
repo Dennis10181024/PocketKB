@@ -2,6 +2,7 @@ package com.pocketkb.android.ai
 
 import android.app.ActivityManager
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.ConversationConfig
@@ -98,6 +99,8 @@ internal class ChoiceModelCoordinator(
     @Volatile private var selected = initial
     private var active: ChoiceModel? = null
     @Volatile private var loaded: ChoiceModelKind? = null
+    @Volatile var lastDebriefLoadMs: Double? = null
+        private set
     fun isDebriefReady() = selected == ChoiceModelKind.E2B && loaded == ChoiceModelKind.E2B
 
     suspend fun select(kind: ChoiceModelKind) = withContext(Dispatchers.IO) {
@@ -116,16 +119,46 @@ internal class ChoiceModelCoordinator(
         runCatching { old?.close() }
     }
 
+    private suspend fun ensureModel(): ChoiceModel? {
+        if (loaded != selected) {
+            release()
+            val started = System.nanoTime()
+            active = open(selected)
+            if (active != null) {
+                if (selected == ChoiceModelKind.E2B)
+                    lastDebriefLoadMs = (System.nanoTime() - started) / 1_000_000.0
+                loaded = selected
+            }
+        }
+        return active
+    }
+
+    suspend fun prepareDebrief(): Boolean = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (selected != ChoiceModelKind.E2B) return@withLock false
+            try {
+                ensureModel() != null
+            } catch (cancelled: CancellationException) {
+                release()
+                throw cancelled
+            } catch (_: Exception) {
+                release()
+                false
+            } catch (_: OutOfMemoryError) {
+                release()
+                false
+            } catch (_: LinkageError) {
+                release()
+                false
+            }
+        }
+    }
+
     suspend fun answerDebrief(prompt: String, maxTokens: Int): Rq1Generation? = withContext(Dispatchers.IO) {
         lock.withLock {
             if (selected != ChoiceModelKind.E2B) return@withLock null
             try {
-                if (loaded != selected) {
-                    release()
-                    active = open(selected)
-                    if (active != null) loaded = selected
-                }
-                active?.evaluate(prompt, maxTokens)
+                ensureModel()?.evaluate(prompt, maxTokens)?.copy(modelLoadMs = lastDebriefLoadMs)
             } catch (cancelled: CancellationException) {
                 release()
                 throw cancelled
@@ -143,12 +176,7 @@ internal class ChoiceModelCoordinator(
         lock.withLock {
             if (selected == ChoiceModelKind.OFF) return@withLock null
             try {
-                if (loaded != selected) {
-                    release()
-                    active = open(selected)
-                    if (active != null) loaded = selected
-                }
-                active?.complete(prompt)
+                ensureModel()?.complete(prompt)
             } catch (error: CancellationException) {
                 release()
                 throw error
@@ -235,11 +263,15 @@ internal class ChoiceModelServices private constructor(private val context: Cont
     val gguf = File(context.noBackupFilesDir, "choice-local.gguf")
     val selected get() = ChoiceModelKind.entries.find { it.name == preferences.getString("selected", null) } ?: ChoiceModelKind.E2B
     val debriefModelVersion = gemmaDownloads.getValue(ChoiceModelKind.E2B).let { "${it.file}@${it.sha256} (LiteRT-LM Android 0.16.1)" }
+    val debriefAbiSupported = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
+    val lastDebriefLoadMs get() = coordinator.lastDebriefLoadMs
+    suspend fun prepareDebrief() = coordinator.prepareDebrief()
     fun localAiService(scope: kotlinx.coroutines.CoroutineScope): LocalAiService = CoordinatorAiService(scope,
         now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 },
         modelStatus = {
             when {
                 selected != ChoiceModelKind.E2B -> "unavailable"
+                !debriefAbiSupported -> "unsupported"
                 coordinator.isDebriefReady() -> "ready"
                 models.hasModelFile(gemmaDownloads.getValue(ChoiceModelKind.E2B)) -> "cached"
                 else -> "not_downloaded"
@@ -258,6 +290,7 @@ internal class ChoiceModelServices private constructor(private val context: Cont
                 null
             } else LlamaChoiceModel(llama)
         } else {
+            if (!debriefAbiSupported) return@ChoiceModelCoordinator null
             val artifact = gemmaDownloads[kind] ?: return@ChoiceModelCoordinator null
             if (info.availMem < artifact.bytes + 512L * 1024 * 1024) return@ChoiceModelCoordinator null
             val local = models.localPath(artifact) ?: return@ChoiceModelCoordinator null

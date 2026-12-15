@@ -152,6 +152,7 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
             "fallback" to (found.isNotEmpty() && validation != "pass"), "ttftMs" to generation?.ttftMs,
             "tokensPerSecond" to generation?.tokensPerSec, "totalMs" to (now() - started).roundToLong(),
             "modelVersion" to generation?.model,
+            "modelLoadMs" to generation?.modelLoadMs,
         ))
     }
 }

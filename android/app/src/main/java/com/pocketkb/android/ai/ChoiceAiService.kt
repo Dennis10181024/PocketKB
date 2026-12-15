@@ -23,6 +23,7 @@ internal data class AiResult(
     val text: String? = null, val citations: List<Int> = emptyList(), val latencyMs: Long? = null,
     val ttftMs: Double? = null, val tokensPerSec: Double? = null, val model: String? = null,
     val failureReason: String? = null, val late: Deferred<AiResult>? = null,
+    val modelLoadMs: Double? = null,
 )
 internal interface LocalAiService {
     suspend fun generate(request: AiRequest): AiResult
@@ -57,7 +58,8 @@ internal class CoordinatorAiService(
                 val generation = withTimeoutOrNull(40_000) { evaluate(prompt, request.maxTokens) }
                     ?: return@async AiResult(failureReason = "model_unavailable", latencyMs = elapsed())
                 AiResult(generation.answer, citationNumbers(generation.answer), elapsed(),
-                    generation.nativeTtftMs ?: generation.firstFragmentMs, generation.decodeTokensPerSecond, modelVersion)
+                    generation.nativeTtftMs ?: generation.firstFragmentMs, generation.decodeTokensPerSecond, modelVersion,
+                    modelLoadMs = generation.modelLoadMs)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { AiResult(failureReason = "model_error", latencyMs = elapsed()) }
         }

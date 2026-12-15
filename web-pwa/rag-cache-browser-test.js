@@ -71,6 +71,13 @@ async function test() {
     await button.click();
     await page.getByText(/尚未下載完整模型/).waitFor();
     assert.equal(dialogs.length, 1);
+    const memory=await page.evaluate(async()=>{
+      const backend=PocketRagWebModel;
+      backend.prepare=async()=>{throw new DOMException('Insufficient GPU memory','GPUOutOfMemoryError');};
+      const service=PocketRagQa.localAiService(backend);
+      return (await service.generate({type:'coach',prompt:'測試',passages:[],maxTokens:10,timeoutMs:100,requestId:'memory-fixture'})).failureReason;
+    });
+    assert.equal(memory,'model_memory');
     assert.equal(remoteRequests, 0);
     console.log('PASS Gemma cache: cached model across reload and sessions, failed load, incomplete file, download confirmation');
   } finally {

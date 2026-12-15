@@ -39,6 +39,7 @@ internal data class Rq1Generation(
     val nativeTtftMs: Double?,
     val outputTokens: Int?,
     val decodeTokensPerSecond: Double?,
+    val modelLoadMs: Double? = null,
 )
 
 internal data class Rq1ScreenState(
