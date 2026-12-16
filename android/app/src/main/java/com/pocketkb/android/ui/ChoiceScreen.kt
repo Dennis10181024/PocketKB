@@ -46,6 +46,7 @@ import com.pocketkb.android.ChoiceViewModel
 import com.pocketkb.android.ChoiceScreenState
 import com.pocketkb.android.ChoiceImmersiveSettings
 import com.pocketkb.android.ai.ChoiceModelKind
+import com.pocketkb.android.ai.ModelNetwork
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.core.*
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +84,11 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var evaluation by rememberSaveable { mutableStateOf(false) }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }
+    var confirmNetwork by remember { mutableStateOf(ModelNetwork.NONE) }
+    fun requestDownload(kind: ChoiceModelKind) {
+        confirmNetwork = model.modelNetwork()
+        confirmModel = kind
+    }
     var performanceSession by rememberSaveable { mutableStateOf<String?>(null) }
     var performanceStatus by remember { mutableStateOf("") }
     var question by rememberSaveable { mutableStateOf("") }
@@ -183,10 +189,10 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     confirmModel?.let { kind ->
         val artifact = gemmaDownloads.getValue(kind)
         val gb = String.format(java.util.Locale.ROOT, "%.2f", artifact.bytes / 1_000_000_000.0)
-        AlertDialog(onDismissRequest = { confirmModel = null }, title = { Text("下載 ${kind.label}？") },
-            text = { Text("模型約 $gb GB。請連上 Wi-Fi、預留空間並讓 App 保持開啟。中斷後可續傳，驗證完成後才能載入。") },
-            confirmButton = { TextButton(onClick = { confirmModel = null; model.downloadModel(kind, true) }) { Text("確認下載") } },
-            dismissButton = { TextButton(onClick = { confirmModel = null }) { Text("取消") } })
+        ModelDownloadDialog(kind.label, gb, confirmNetwork, onDismiss = { confirmModel = null }) { allowMetered ->
+            confirmModel = null
+            model.downloadModel(kind, confirmed = true, allowMetered = allowMetered)
+        }
     }
     if (exit) AlertDialog(onDismissRequest = { exit = false }, title = { Text("停止這次演練？") },
         confirmButton = { TextButton(onClick = { exit = false; model.exit() }) { Text("停止並回到清單") } },
@@ -457,7 +463,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 if (state.preview?.get("id") == "drill_fire_dorm") {
                     if (state.model != ChoiceModelKind.E2B) TextButton(onClick = { model.selectModel(ChoiceModelKind.E2B) },
                         enabled = !state.modelBusy, modifier = Modifier.heightIn(min = 48.dp)) { Text("切換至 Gemma 4 E2B") }
-                    else E2BControls(state, model, onDownload = { confirmModel = ChoiceModelKind.E2B })
+                    else E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
                 }
                 Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
@@ -493,13 +499,13 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             FilterChip(selected = state.model == kind, onClick = { model.selectModel(kind) }, enabled = !state.modelBusy,
                                 label = { Text(kind.label) }, modifier = Modifier.heightIn(min = 48.dp))
                         }
-                        if (state.model == ChoiceModelKind.E2B) E2BControls(state, model, onDownload = { confirmModel = ChoiceModelKind.E2B })
-                        else if (state.model in gemmaDownloads) TextButton(onClick = { confirmModel = state.model }, enabled = !state.modelBusy) {
+                        if (state.model == ChoiceModelKind.E2B) E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
+                        else if (state.model in gemmaDownloads) TextButton(onClick = { requestDownload(state.model) }, enabled = !state.modelBusy) {
                             Text("下載或續傳 ${state.model.label}")
                         }
                         if (state.model == ChoiceModelKind.LLAMA) TextButton(onClick = { import.launch(arrayOf("application/octet-stream", "*/*")) },
                             enabled = !state.modelBusy) { Text("匯入 GGUF") }
-                        if (state.model != ChoiceModelKind.E2B && state.modelStatus.isNotBlank()) Text(state.modelStatus)
+                        if (state.model != ChoiceModelKind.E2B) DownloadStatus(state)
                         if (state.model != ChoiceModelKind.E2B && state.downloadingModel)
                             TextButton(onClick = model::pauseModelDownload) { Text("暫停下載") }
                         TextButton(onClick = {
@@ -519,6 +525,41 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
 }
 
 @Composable
+internal fun ModelDownloadDialog(label: String, gb: String, network: ModelNetwork, onDismiss: () -> Unit,
+    onConfirm: (Boolean) -> Unit) {
+    var consent by rememberSaveable(network) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("下載 $label？") },
+        text = {
+            when (network) {
+                ModelNetwork.WIFI -> Text("模型約 $gb GB。目前使用 Wi-Fi，請預留至少 6 GB 空間並讓 App 保持開啟。中斷後可續傳，驗證完成後才能載入。")
+                ModelNetwork.CELLULAR -> Column {
+                    Text("⚠️ 目前使用行動網路。模型約 $gb GB，使用行動網路下載可能產生高額流量費。建議改連 Wi-Fi。若確定繼續，請勾選下方同意後下載，中斷後可續傳。",
+                        color = MaterialTheme.colorScheme.error)
+                    Row(Modifier.toggleable(consent, role = Role.Checkbox) { consent = it },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(consent, onCheckedChange = null)
+                        Text("我了解將消耗約 $gb GB 行動網路流量", modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+                ModelNetwork.ETHERNET -> Text("模型約 $gb GB。目前使用有線網路。請預留至少 6 GB 空間並讓 App 保持開啟，中斷後可續傳。")
+                ModelNetwork.NONE -> Text("目前沒有可用的網際網路連線，請連上 Wi-Fi 或行動網路後再試。",
+                    color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            if (network == ModelNetwork.NONE) TextButton(onClick = onDismiss) { Text("關閉") }
+            else TextButton(onClick = { onConfirm(network != ModelNetwork.WIFI) },
+                enabled = network != ModelNetwork.CELLULAR || consent) {
+                Text(if (network == ModelNetwork.CELLULAR) "仍用行動網路下載" else "確認下載")
+            }
+        },
+        dismissButton = { if (network != ModelNetwork.NONE) TextButton(onClick = onDismiss) { Text("取消") } },
+    )
+}
+
+@Composable
 private fun E2BControls(state: ChoiceScreenState, model: ChoiceViewModel, onDownload: () -> Unit) {
     if (state.e2bDownloaded) TextButton(onClick = model::loadDebriefModel, enabled = !state.modelBusy,
         modifier = Modifier.heightIn(min = 48.dp)) { Text("載入已下載的 Gemma 4 E2B") }
@@ -526,8 +567,25 @@ private fun E2BControls(state: ChoiceScreenState, model: ChoiceViewModel, onDown
         modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_download")) { Text("下載或續傳 Gemma 4 E2B") }
     if (state.downloadingModel) TextButton(onClick = model::pauseModelDownload,
         modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_pause")) { Text("暫停下載") }
-    if (state.modelStatus.isNotBlank()) Text(state.modelStatus,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_model_status"))
+    DownloadStatus(state)
+}
+
+@Composable
+private fun DownloadStatus(state: ChoiceScreenState) {
+    state.downloadProgress?.let { value ->
+        LinearProgressIndicator(progress = { value }, modifier = Modifier.fillMaxWidth())
+        Text(state.downloadBytesText)
+    }
+    if (state.modelStatus.isNotBlank()) {
+        val status = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_model_status")
+        if (state.modelStatusIsError) Surface(
+            color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(state.modelStatus, color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = status.padding(12.dp))
+        } else Text(state.modelStatus, modifier = status)
+    }
 }
 
 @Composable

@@ -11,6 +11,7 @@ import com.pocketkb.android.core.*
 import com.pocketkb.android.ai.ChoiceKnowledgeAnswer
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ChoiceModelServices
+import com.pocketkb.android.ai.ModelNetwork
 import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
 import com.pocketkb.android.ai.DebriefRag
@@ -36,6 +37,7 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.UUID
+import java.util.Locale
 
 internal data class ChoiceScreenState(
     val packs: List<PackObject> = emptyList(), val busy: Boolean = true, val preview: PackObject? = null,
@@ -50,6 +52,7 @@ internal data class ChoiceScreenState(
     val transferQuiz: PackObject? = null,
     val coach: CoachTurn? = null, val coachRecords: List<PackObject> = emptyList(),
     val e2bDownloaded: Boolean = false, val downloadingModel: Boolean = false,
+    val downloadProgress: Float? = null, val downloadBytesText: String = "", val modelStatusIsError: Boolean = false,
 )
 
 internal data class CoachTurn(
@@ -283,19 +286,33 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         })
     }
 
-    fun downloadModel(kind: ChoiceModelKind, confirmed: Boolean) = modelWork("準備下載", download = true) {
-        val artifact = gemmaDownloads.getValue(kind)
-        var lastPercent = -1L
-        models.models.download(artifact, allow = confirmed) { downloaded ->
-            val percent = downloaded * 100 / artifact.bytes
-            if (lastPercent != percent) {
-                lastPercent = percent
-                mutableState.update { it.copy(modelStatus = if (percent == 100L) "下載完成，正在驗證 SHA-256…" else "已下載 $percent%") }
-            }
+    fun modelNetwork() = models.models.networkType()
+
+    fun downloadModel(kind: ChoiceModelKind, confirmed: Boolean, allowMetered: Boolean = false) {
+        if (!confirmed || state.value.modelBusy) return
+        if (modelNetwork() == ModelNetwork.NONE) {
+            mutableState.update { it.copy(modelStatus = "目前沒有可用的網際網路連線，請連上 Wi-Fi 或行動網路後再試。",
+                modelStatusIsError = true, downloadProgress = null, downloadBytesText = "") }
+            return
         }
-        mutableState.update { it.copy(e2bDownloaded = it.e2bDownloaded || kind == ChoiceModelKind.E2B, downloadingModel = false,
-            modelStatus = "模型已通過 SHA-256 驗證。") }
-        if (kind == ChoiceModelKind.E2B && state.value.model == kind) prepareDebrief()
+        modelWork("準備下載", download = true) {
+            val artifact = gemmaDownloads.getValue(kind)
+            var lastPercent = -1L
+            models.models.download(artifact, allow = true, allowMetered = allowMetered) { downloaded ->
+                val percent = downloaded * 100 / artifact.bytes
+                if (lastPercent != percent) {
+                    lastPercent = percent
+                    val bytes = String.format(Locale.TAIWAN, "%,d / %,d MB", downloaded / 1_000_000, artifact.bytes / 1_000_000)
+                    mutableState.update { it.copy(
+                        modelStatus = if (percent == 100L) "下載完成，正在驗證 SHA-256…" else "正在下載模型",
+                        downloadProgress = percent / 100f, downloadBytesText = "已下載 $percent%（$bytes）",
+                    ) }
+                }
+            }
+            mutableState.update { it.copy(e2bDownloaded = it.e2bDownloaded || kind == ChoiceModelKind.E2B, downloadingModel = false,
+                modelStatus = "模型已通過 SHA-256 驗證。", downloadProgress = null, downloadBytesText = "") }
+            if (kind == ChoiceModelKind.E2B && state.value.model == kind) prepareDebrief()
+        }
     }
 
     fun pauseModelDownload() { if (state.value.downloadingModel) downloadJob?.cancel() }
@@ -310,7 +327,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             !models.debriefAbiSupported -> "此裝置的原生架構不支援載入 Gemma。教練會提供固定回饋，問答仍可查閱原文。"
             else -> "模型檔已下載，但這台裝置目前無法載入。教練會提供固定回饋，問答仍可查閱原文。"
         }
-        mutableState.update { it.copy(modelStatus = status) }
+        mutableState.update { it.copy(modelStatus = status, modelStatusIsError = !loaded) }
     }
 
     fun importModel(uri: Uri) = modelWork("匯入本地 GGUF") {
@@ -337,7 +354,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun modelWork(message: String, download: Boolean = false, work: suspend () -> Unit) {
         if (state.value.modelBusy) return
-        mutableState.value = state.value.copy(modelBusy = true, downloadingModel = download, modelStatus = message)
+        mutableState.update { it.copy(modelBusy = true, downloadingModel = download, modelStatus = message, modelStatusIsError = false) }
         val job = viewModelScope.launch {
             try { work() }
             catch (cancelled: CancellationException) {
@@ -346,11 +363,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             }
             catch (error: Exception) {
                 val detail = error.message?.takeIf { it.length < 90 && it.any { ch -> ch in '\u4e00'..'\u9fff' } }
-                mutableState.value = state.value.copy(modelStatus = detail ?: if (download)
-                    "下載中斷。請確認 Wi-Fi，然後選擇續傳。"
-                else "無法完成模型準備，可繼續使用固定回饋與原文。")
+                mutableState.update { it.copy(modelStatus = detail ?: if (download)
+                    "下載中斷。請確認網路，然後選擇續傳。"
+                else "無法完成模型準備，可繼續使用固定回饋與原文。", modelStatusIsError = true) }
             }
-            finally { mutableState.update { it.copy(modelBusy = false, downloadingModel = false) } }
+            finally { mutableState.update { it.copy(modelBusy = false, downloadingModel = false,
+                downloadProgress = null, downloadBytesText = "") } }
         }
         if (download) downloadJob = job
     }

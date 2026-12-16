@@ -120,7 +120,7 @@ class ChoiceLocalAssistantTest {
         val dir = tmp.root
         var connected = false
         var requested: Long? = null
-        val store = ChoiceModelStore(dir, { connected }) { _, offset ->
+        val store = ChoiceModelStore(dir, { if (connected) ModelNetwork.WIFI else ModelNetwork.NONE }) { _, offset, _ ->
             requested = offset
             ModelTransfer(206, "bytes $offset-${bytes.lastIndex}/${bytes.size}", ByteArrayInputStream(bytes.drop(offset.toInt()).toByteArray()))
         }
@@ -135,5 +135,43 @@ class ChoiceLocalAssistantTest {
         val bad = artifact.copy(file = "invalid.litertlm", sha256 = "0".repeat(64))
         assertTrue(runCatching { store.download(bad, true) {} }.isFailure)
         assertNull(store.localPath(bad))
+    }
+
+    @Test fun requiresSeparateConsentForCellularAndRejectsNoInternet() = runBlocking {
+        val bytes = byteArrayOf(1, 2, 3)
+        val artifact = GemmaDownload("metered.litertlm", "https://example.test/fixture", bytes.size.toLong(),
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
+        var network = ModelNetwork.CELLULAR
+        val policies = mutableListOf<Boolean>()
+        val store = ChoiceModelStore(tmp.root, { network }) { _, _, allowMetered ->
+            policies += allowMetered
+            ModelTransfer(200, null, ByteArrayInputStream(bytes))
+        }
+        assertTrue(runCatching { store.download(artifact, true) {} }.isFailure)
+        network = ModelNetwork.NONE
+        assertEquals("目前沒有可用的網際網路連線",
+            runCatching { store.download(artifact, true, allowMetered = true) {} }.exceptionOrNull()?.message)
+        assertTrue(policies.isEmpty())
+        network = ModelNetwork.CELLULAR
+        assertArrayEquals(bytes, store.download(artifact, true, allowMetered = true) {}.readBytes())
+        assertEquals(listOf(true), policies)
+        assertTrue(ModelNetwork.ETHERNET.allowsDownload(true))
+        assertFalse(ModelNetwork.ETHERNET.allowsDownload(false))
+    }
+
+    @Test fun switchingOffWifiStopsUnapprovedTransferAndKeepsPartialBytes() = runBlocking {
+        val bytes = byteArrayOf(1, 2, 3)
+        val artifact = GemmaDownload("interrupted.litertlm", "https://example.test/fixture", bytes.size.toLong(),
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
+        var network = ModelNetwork.WIFI
+        val stream = object : ByteArrayInputStream(bytes) {
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+                super.read(buffer, offset, minOf(length, 1)).also { network = ModelNetwork.CELLULAR }
+        }
+        val store = ChoiceModelStore(tmp.root, { network }) { _, _, _ -> ModelTransfer(200, null, stream) }
+        val error = runCatching { store.download(artifact, true) {} }.exceptionOrNull()
+        assertEquals("Wi-Fi 中斷，已保留續傳進度", error?.message)
+        assertArrayEquals(byteArrayOf(1), File(tmp.root, artifact.file + ".part").readBytes())
+        assertFalse(store.hasModelFile(artifact))
     }
 }

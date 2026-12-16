@@ -13,6 +13,7 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.file.Files
@@ -43,9 +44,15 @@ internal class ModelTransfer(val code: Int, val range: String?, val stream: Inpu
     override fun close() { try { stream.close() } finally { release() } }
 }
 
+internal enum class ModelNetwork {
+    WIFI, CELLULAR, ETHERNET, NONE;
+
+    fun allowsDownload(allowMetered: Boolean) = this == WIFI || (allowMetered && this != NONE)
+}
+
 internal class ChoiceModelStore(
-    private val directory: File, private val wifi: () -> Boolean,
-    private val connect: (GemmaDownload, Long) -> ModelTransfer,
+    private val directory: File, private val activeTransport: () -> ModelNetwork,
+    private val connect: (GemmaDownload, Long, Boolean) -> ModelTransfer,
 ) {
     private val downloads = Mutex()
     private val confirmed = mutableMapOf<GemmaDownload, Pair<Long, Long>>()
@@ -64,11 +71,16 @@ internal class ChoiceModelStore(
         return file
     }
 
-    suspend fun download(artifact: GemmaDownload, allow: Boolean, progress: (Long) -> Unit): File =
+    fun networkType() = activeTransport()
+
+    suspend fun download(artifact: GemmaDownload, allow: Boolean, allowMetered: Boolean = false, progress: (Long) -> Unit): File =
         withContext(Dispatchers.IO) {
             require(allow) { "未確認下載" }
-            require(wifi()) { "需先連上 Wi-Fi" }
             downloads.withLock {
+                val network = networkType()
+                require(network != ModelNetwork.NONE) { "目前沒有可用的網際網路連線" }
+                require(network.allowsDownload(allowMetered)) { "請連上 Wi-Fi，或重新確認使用目前的網路下載" }
+                val interrupted = if (allowMetered) "網路中斷，已保留續傳進度" else "Wi-Fi 中斷，已保留續傳進度"
                 localPath(artifact)?.let { return@withLock it }
                 check(directory.mkdirs() || directory.isDirectory)
                 val part = File(directory, artifact.file+".part")
@@ -76,7 +88,7 @@ internal class ChoiceModelStore(
                 require(offset <= artifact.bytes) { "續傳檔案大小錯誤" }
                 require(directory.usableSpace >= artifact.bytes-offset) { "可用空間不足" }
                 progress(offset)
-                if (offset < artifact.bytes) connect(artifact, offset).use { transfer ->
+                if (offset < artifact.bytes) connect(artifact, offset, allowMetered).use { transfer ->
                     val resumed = transfer.code == 206
                     if (resumed) {
                         val expected = "bytes $offset-${artifact.bytes-1}/${artifact.bytes}"
@@ -90,8 +102,12 @@ internal class ChoiceModelStore(
                         val buffer = ByteArray(128 * 1024)
                         while (true) {
                             coroutineContext.ensureActive()
-                            check(wifi()) { "Wi-Fi 中斷，已保留續傳進度" }
-                            val n = transfer.stream.read(buffer)
+                            check(networkType().allowsDownload(allowMetered)) { interrupted }
+                            val n = try { transfer.stream.read(buffer) }
+                            catch (error: IOException) {
+                                coroutineContext.ensureActive()
+                                throw IOException(interrupted, error)
+                            }
                             if (n < 0) break
                             require(offset+n <= artifact.bytes) { "模型下載位元數過多" }
                             out.write(buffer, 0, n)
@@ -130,14 +146,21 @@ internal class ChoiceModelStore(
     companion object {
         fun onDevice(context: Context): ChoiceModelStore {
             val cm = context.getSystemService(ConnectivityManager::class.java)
-            fun activeWifi() = cm.activeNetwork?.takeIf {
-                cm.getNetworkCapabilities(it)?.let { capabilities ->
-                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) &&
-                        capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-                } == true
+            fun transport(capabilities: NetworkCapabilities?): ModelNetwork {
+                if (capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) != true) return ModelNetwork.NONE
+                return when {
+                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> ModelNetwork.WIFI
+                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> ModelNetwork.CELLULAR
+                    capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> ModelNetwork.ETHERNET
+                    else -> ModelNetwork.NONE
+                }
             }
-            return ChoiceModelStore(File(context.noBackupFilesDir, "choice-models"), { activeWifi() != null }) { model, offset ->
-                val network = requireNotNull(activeWifi()) { "需先連上 Wi-Fi" }
+            return ChoiceModelStore(File(context.noBackupFilesDir, "choice-models"),
+                { transport(cm.activeNetwork?.let(cm::getNetworkCapabilities)) }) { model, offset, allowMetered ->
+                val network = requireNotNull(cm.activeNetwork) { "目前沒有可用的網際網路連線" }
+                val type = transport(cm.getNetworkCapabilities(network))
+                require(type != ModelNetwork.NONE) { "目前沒有可用的網際網路連線" }
+                require(type.allowsDownload(allowMetered)) { "請連上 Wi-Fi，或重新確認使用目前的網路下載" }
                 val connection = network.openConnection(URL(model.url)) as HttpURLConnection
                 try {
                     connection.connectTimeout = 12_000
