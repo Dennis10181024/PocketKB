@@ -47,7 +47,7 @@ internal class ModelTransfer(val code: Int, val range: String?, val stream: Inpu
 internal enum class ModelNetwork {
     WIFI, CELLULAR, ETHERNET, NONE;
 
-    fun allowsDownload(allowMetered: Boolean) = this == WIFI || (allowMetered && this != NONE)
+    fun allowsDownload(allowMetered: Boolean) = this == WIFI || this == ETHERNET || (allowMetered && this == CELLULAR)
 }
 
 internal class ChoiceModelStore(
@@ -79,8 +79,9 @@ internal class ChoiceModelStore(
             downloads.withLock {
                 val network = networkType()
                 require(network != ModelNetwork.NONE) { "目前沒有可用的網際網路連線" }
-                require(network.allowsDownload(allowMetered)) { "請連上 Wi-Fi，或重新確認使用目前的網路下載" }
-                val interrupted = if (allowMetered) "網路中斷，已保留續傳進度" else "Wi-Fi 中斷，已保留續傳進度"
+                require(network.allowsDownload(allowMetered)) { "請連上 Wi-Fi 或有線網路，或重新確認使用行動網路下載" }
+                val interrupted = if (network == ModelNetwork.WIFI && !allowMetered) "Wi-Fi 中斷，已保留續傳進度"
+                    else "網路中斷，已保留續傳進度"
                 localPath(artifact)?.let { return@withLock it }
                 check(directory.mkdirs() || directory.isDirectory)
                 val part = File(directory, artifact.file+".part")
@@ -160,7 +161,7 @@ internal class ChoiceModelStore(
                 val network = requireNotNull(cm.activeNetwork) { "目前沒有可用的網際網路連線" }
                 val type = transport(cm.getNetworkCapabilities(network))
                 require(type != ModelNetwork.NONE) { "目前沒有可用的網際網路連線" }
-                require(type.allowsDownload(allowMetered)) { "請連上 Wi-Fi，或重新確認使用目前的網路下載" }
+                require(type.allowsDownload(allowMetered)) { "請連上 Wi-Fi 或有線網路，或重新確認使用行動網路下載" }
                 val connection = network.openConnection(URL(model.url)) as HttpURLConnection
                 try {
                     connection.connectTimeout = 12_000

@@ -156,7 +156,7 @@ class ChoiceLocalAssistantTest {
         assertArrayEquals(bytes, store.download(artifact, true, allowMetered = true) {}.readBytes())
         assertEquals(listOf(true), policies)
         assertTrue(ModelNetwork.ETHERNET.allowsDownload(true))
-        assertFalse(ModelNetwork.ETHERNET.allowsDownload(false))
+        assertTrue(ModelNetwork.ETHERNET.allowsDownload(false))
     }
 
     @Test fun switchingOffWifiStopsUnapprovedTransferAndKeepsPartialBytes() = runBlocking {
@@ -173,5 +173,33 @@ class ChoiceLocalAssistantTest {
         assertEquals("Wi-Fi 中斷，已保留續傳進度", error?.message)
         assertArrayEquals(byteArrayOf(1), File(tmp.root, artifact.file + ".part").readBytes())
         assertFalse(store.hasModelFile(artifact))
+    }
+
+    @Test fun switchingFromEthernetToCellularRequiresNewConsentBeforeResume() = runBlocking {
+        val bytes = byteArrayOf(1, 2, 3)
+        val artifact = GemmaDownload("ethernet.litertlm", "https://example.test/fixture", bytes.size.toLong(),
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) })
+        var network = ModelNetwork.ETHERNET
+        val transfers = mutableListOf<Pair<Long, Boolean>>()
+        val store = ChoiceModelStore(tmp.root, { network }) { _, offset, allowMetered ->
+            transfers += offset to allowMetered
+            if (offset == 0L) {
+                ModelTransfer(200, null, object : ByteArrayInputStream(bytes) {
+                    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+                        super.read(buffer, offset, minOf(length, 1)).also { network = ModelNetwork.CELLULAR }
+                })
+            } else {
+                ModelTransfer(206, "bytes $offset-${bytes.lastIndex}/${bytes.size}",
+                    ByteArrayInputStream(bytes, offset.toInt(), bytes.size - offset.toInt()))
+            }
+        }
+        val stopped = runCatching { store.download(artifact, allow = true, allowMetered = false) {} }
+        assertEquals("網路中斷，已保留續傳進度", stopped.exceptionOrNull()?.message)
+        assertArrayEquals(byteArrayOf(1), File(tmp.root, artifact.file + ".part").readBytes())
+        assertFalse(store.hasModelFile(artifact))
+        assertTrue(runCatching { store.download(artifact, allow = true, allowMetered = false) {} }.isFailure)
+        assertEquals(listOf(0L to false), transfers)
+        assertArrayEquals(bytes, store.download(artifact, allow = true, allowMetered = true) {}.readBytes())
+        assertEquals(listOf(0L to false, 1L to true), transfers)
     }
 }

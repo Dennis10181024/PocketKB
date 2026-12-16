@@ -617,7 +617,7 @@ internal fun ModelDownloadDialog(label: String, gb: String, network: ModelNetwor
         },
         confirmButton = {
             if (network == ModelNetwork.NONE) TextButton(onClick = onDismiss) { Text("關閉") }
-            else TextButton(onClick = { onConfirm(network != ModelNetwork.WIFI) },
+            else TextButton(onClick = { onConfirm(network == ModelNetwork.CELLULAR) },
                 enabled = network != ModelNetwork.CELLULAR || consent) {
                 Text(if (network == ModelNetwork.CELLULAR) "仍用行動網路下載" else "確認下載")
             }

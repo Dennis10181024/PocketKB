@@ -23,7 +23,6 @@ import com.pocketkb.android.core.DrillAnalytics
 import com.pocketkb.android.core.DrillOutcome
 import com.pocketkb.android.core.SafetyLevel
 import com.pocketkb.android.core.PackObject
-import com.pocketkb.android.core.json
 import com.pocketkb.android.core.parsePackJson
 import kotlinx.coroutines.flow.Flow
 
@@ -222,16 +221,7 @@ class DrillHistoryRepository(
         ((parseTurn(it)?.get("score") as? Map<*, *>)?.get("total") as? Number)?.toInt()
     }
 
-    suspend fun exportResearch(id: String): String {
-        val raw = dao.researchTurns(id)
-        val parsed = raw.mapNotNull(::parseTurn)
-        val choice = dao.sessionById(id)?.category == CHOICE_HISTORY || parsed.any { it["inputSource"] == "choice" }
-        // Keep the stored rows intact. Generated text can repeat the player's input.
-        val rows = if (choice) parsed.map {
-            (it - setOf("sessionId", "requestId", "reason", "question", "response", "modelAnswer")).json().toString()
-        } else raw
-        return rows.joinToString("\n", postfix = if (rows.isEmpty() && choice) "" else "\n")
-    }
+    suspend fun exportResearch(id: String): String = dao.researchTurns(id).joinToString("\n", postfix = "\n")
 
     suspend fun startSession(
         id: String,

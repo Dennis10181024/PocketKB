@@ -3,6 +3,7 @@ package com.pocketkb.android.data
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pocketkb.android.ai.choicePerformanceReport
+import com.pocketkb.android.core.json
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -10,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DrillResearchRoomTest {
-    @Test fun legacyChoiceRowsRecoverOnceAndBothExportsProtectPlayerText() = runBlocking<Unit> {
+    @Test fun legacyChoiceRowsRecoverOnceAndOnlyPerformanceOmitsPlayerText() = runBlocking<Unit> {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, PocketKbDatabase::class.java).build()
         try {
@@ -19,9 +20,10 @@ class DrillResearchRoomTest {
             val id = "legacy-choice"
             val rows = listOf(
                 """{"sessionId":"legacy-choice","inputSource":"choice","scenarioId":"drill_fire_dorm","decisionId":"door","optionId":"close","bufferEndedAtMs":100}""",
-                """{"sessionId":"legacy-choice","inputSource":"choice","eventType":"coach_feedback","decisionId":"door","optionId":"close","reason":"私人理由","response":"私人理由","requestId":"opaque","ttftMs":140}""",
+                """{"sessionId":"legacy-choice","inputSource":"choice","eventType":"coach_feedback","decisionId":"door","optionId":"close","reason":"測試理由","response":"測試回饋","requestId":"opaque-coach","ttftMs":140}""",
                 """{"sessionId":"legacy-choice","inputSource":"choice","scenarioId":"drill_fire_dorm","decisionId":"rescue","optionId":"answer","bufferEndedAtMs":300,"ending":{"type":"SAFE_RESCUE"},"score":{"total":100}}""",
-                """{"sessionId":"legacy-choice","eventType":"rag_qa","question":"私人問題","modelAnswer":"私人理由","totalMs":400}""",
+                """{"sessionId":"legacy-choice","inputSource":"choice","eventType":"coach_feedback_late","requestId":"opaque-coach","modelAnswer":"測試遲到回覆","totalMs":350}""",
+                """{"sessionId":"legacy-choice","eventType":"rag_qa","requestId":"opaque-rag","question":"測試問題","modelAnswer":"測試問答回覆","totalMs":400}""",
             )
             rows.forEach { dao.appendChoiceTurn(id, it) }
             dao.appendChoiceTurn("legacy-chat", """{"turn":1}""")
@@ -40,16 +42,18 @@ class DrillResearchRoomTest {
             history.backfillChoiceSessions(titles)
             assertEquals("CONTINUE", dao.sessionById(id)?.outcome)
 
-            val research = history.exportResearch(id)
+            assertEquals(rows.joinToString("\n", postfix = "\n"), history.exportResearch(id))
             val performance = choicePerformanceReport("Fixture", "Test", "15", 35,
-                8_000L, 4_000L, "0.1.2", 3, "Gemma", null, dao.researchTurns(id)).toString()
-            for (output in listOf(research, performance)) {
-                for (privateText in listOf(id, "sessionId", "requestId", "私人理由", "私人問題")) {
-                    check(privateText !in output)
-                }
+                8_000L, 4_000L, "0.1.3", 4, "Gemma", null, dao.researchTurns(id)).json().toString()
+            val responses = JSONObject(performance).getJSONArray("responses")
+            assertEquals(3, responses.length())
+            assertEquals(140.0, responses.getJSONObject(0).getDouble("ttftMs"), 0.0)
+            for (key in listOf("sessionId", "requestId", "reason", "question", "response", "modelAnswer")) {
+                check("\"$key\"" !in performance)
             }
-            assertEquals(4, research.lineSequence().count { it.isNotBlank() })
-            check(research.contains("\"total\":100") && performance.contains("ttftMs=140.0"))
+            for (value in listOf(id, "opaque-coach", "opaque-rag", "測試理由", "測試回饋", "測試問題", "測試遲到回覆", "測試問答回覆")) {
+                check(value !in performance)
+            }
             assertEquals(rows, dao.researchTurns(id))
         } finally {
             database.close()
