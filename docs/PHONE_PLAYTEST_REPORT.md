@@ -1,6 +1,34 @@
 ﻿# 組員手機試玩驗證
 
-## Android 0.1.3 修正版
+## Android 0.1.4 回呼閃退修正
+
+| 項目 | 結果 |
+| --- | --- |
+| 安裝包 | `dist/PocketKB-0.1.4-debug-arm64.apk` |
+| 大小 | 58,721,734 位元組（約 58.72 MB） |
+| 版本與相容性 | `0.1.4`，versionCode `5`，`com.pocketkb.android`，ARM64，Android API 26 以上 |
+| 簽章 | `apksigner verify --verbose --print-certs` 通過 APK v2 驗證，與 0.1.3 使用相同憑證 |
+| APK SHA-256 | `84a5fccf7e5da8f1d6b7113bf96e9e0e8fa40f089570b4d9f7ea3dd960a07fcc` |
+
+0.1.3 的 ARM64 真機回報顯示，Gemma 推論已完成，但 LiteRT-LM 0.16.1 的 Flow 包裝層在 JNI 執行緒上的 `onDone()` 嘗試呼叫 `SendChannel.close$default`。本機 `javap` 確認，coroutines 1.10.2 將這個方法放在 `SendChannel$DefaultImpls`，因此發生 `NoSuchMethodError`。舊版的 `GemmaChoiceModel` 有兩處會進入該 Flow 方法。
+
+0.1.4 的兩條生成路徑共用 `MessageCallback` 橋接。橋接會同步保護輸出與首字時間，只允許完成一次，並把輸出超限或呼叫失敗交還給協程。取消期間會通知原生端停止，若取消撞上請求註冊，則在註冊返回後處理。撰寫報告時已逐一檢查新編譯的 5 個 `GemmaChoiceModel` 類別檔。原始碼只有一處雙參數 `sendMessageAsync` 呼叫，位元碼只有 `MessageCallback` 的多載，Flow 呼叫與 `SendChannel.close$default` 呼叫均為 0。
+
+| 驗證 | 結果 |
+| --- | --- |
+| Kotlin 單元測試 | 68／68 通過，含 8 個橋接測試。完成、錯誤與取消的並發測試各從獨立執行緒觸發並重複 32 次 |
+| Android API 35 模擬器 | `ChoiceScreenTest` 7 項通過，重啟恢復另分兩階段通過；`DrillResearchRoomTest` 4 項與 `ChoiceModelTranslatedDeviceTest` 1 項通過 |
+| 覆蓋安裝 | 模擬器分別從 0.1.1、0.1.2、0.1.3 覆蓋安裝到 0.1.4。三條路徑均保留 Room v3 原始列與模型目錄中的測試檔 |
+
+在 `android` 設定既有 Android SDK 與 Gradle 快取路徑後，可用下列指令重跑 Kotlin 測試與建置。
+
+```powershell
+.\.tooling\gradle\gradle-8.13\bin\gradle.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --offline --daemon '-Pksp.incremental=false'
+```
+
+透過模擬器確認的是覆蓋安裝與模型目錄保存。實際 2.59 GB 模型的載入與推論收尾仍待 ARM64 真機複測。請在覆蓋安裝後，載入已下載的模型並試一次宿舍火災教練與回顧問答，讓至少一次逾時回覆在背景跑到推論結束。
+
+## Android 0.1.3 修正版（歷史驗證）
 
 | 項目 | 結果 |
 | --- | --- |

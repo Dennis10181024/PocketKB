@@ -5,11 +5,14 @@ import android.content.Context
 import android.os.Build
 import android.os.SystemClock
 import com.google.ai.edge.litertlm.Backend
+import com.google.ai.edge.litertlm.Conversation
 import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
+import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.MessageCallback
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
 import com.pocketkb.android.BuildConfig
@@ -21,15 +24,104 @@ import com.pocketkb.android.core.json
 import com.pocketkb.android.core.parsePackJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import kotlin.coroutines.resumeWithException
 
 internal interface ChoiceModel : AutoCloseable {
     suspend fun complete(prompt: String): String
     suspend fun evaluate(prompt: String, maxTokens: Int = 256): Rq1Generation = error("此模型不支援 RQ1 遙測")
+}
+
+internal suspend fun collectAsyncMessage(
+    maxChars: Int,
+    elapsedMs: () -> Double,
+    start: (onFragment: (String) -> Unit, onDone: () -> Unit, onError: (Throwable) -> Unit) -> Unit,
+    cancel: () -> Unit,
+): Pair<String, Double?> = suspendCancellableCoroutine { continuation ->
+    val lock = Any()
+    val output = StringBuilder()
+    var firstFragmentMs: Double? = null
+    var finished = false
+    var starting = false
+    var cancelAfterStart = false
+
+    fun claimCompletion(): Boolean = synchronized(lock) {
+        if (finished) false else {
+            finished = true
+            true
+        }
+    }
+
+    fun stop() {
+        // Cancellation can arrive before the native call registers its request.
+        val cancelNow = synchronized(lock) {
+            if (starting) cancelAfterStart = true
+            !starting
+        }
+        if (cancelNow) runCatching(cancel)
+    }
+
+    fun fail(error: Throwable) {
+        if (claimCompletion()) runCatching { continuation.resumeWithException(error) }
+    }
+
+    fun onFragment(fragment: String) {
+        try {
+            val failure = synchronized(lock) {
+                if (finished || fragment.isEmpty()) return
+                try {
+                    check(fragment.length <= maxChars - output.length) { "模型輸出超出上限（$maxChars 字元）" }
+                    if (firstFragmentMs == null) firstFragmentMs = elapsedMs()
+                    output.append(fragment)
+                    null
+                } catch (error: Throwable) {
+                    finished = true
+                    error
+                }
+            }
+            if (failure != null) {
+                stop()
+                continuation.resumeWithException(failure)
+            }
+        } catch (error: Throwable) {
+            fail(error)
+        }
+    }
+
+    fun onDone() {
+        try {
+            val result = synchronized(lock) {
+                if (finished) return
+                finished = true
+                runCatching { output.toString() to firstFragmentMs }
+            }
+            continuation.resumeWith(result)
+        } catch (error: Throwable) {
+            fail(error)
+        }
+    }
+
+    continuation.invokeOnCancellation { if (claimCompletion()) stop() }
+    synchronized(lock) {
+        if (finished) return@suspendCancellableCoroutine
+        starting = true
+    }
+    try {
+        start(::onFragment, ::onDone, ::fail)
+    } catch (error: Throwable) {
+        fail(error)
+    } finally {
+        val cancelPending = synchronized(lock) {
+            starting = false
+            cancelAfterStart
+        }
+        if (cancelPending) runCatching(cancel)
+    }
 }
 
 @OptIn(ExperimentalApi::class)
@@ -49,14 +141,24 @@ private class GemmaChoiceModel(path: File) : ChoiceModel {
     }
 
     override suspend fun complete(prompt: String): String = engine.createConversation().use { conversation ->
-        val output = StringBuilder()
-        conversation.sendMessageAsync(prompt).collect { message ->
-            val text = message.toString()
-            require(output.length+text.length <= 2048)
-            output.append(text)
-        }
-        output.toString()
+        val started = SystemClock.elapsedRealtimeNanos()
+        collectMessage(conversation, prompt, 2048, started).first
     }
+
+    private suspend fun collectMessage(conversation: Conversation, prompt: String, maxChars: Int, started: Long) =
+        collectAsyncMessage(maxChars, elapsedMs = { (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0 },
+            start = { appendFragment, finish, reportError ->
+                // LiteRT-LM 0.16.1's Flow wrapper calls an incompatible SendChannel.close default method.
+                conversation.sendMessageAsync(prompt, object : MessageCallback {
+                    override fun onMessage(message: Message) {
+                        try { appendFragment(message.toString()) }
+                        catch (error: Throwable) { reportError(error) }
+                    }
+
+                    override fun onDone() = finish()
+                    override fun onError(throwable: Throwable) = reportError(throwable)
+                })
+            }, cancel = conversation::cancelProcess)
 
     override fun close() { engine.close() }
 
@@ -65,18 +167,10 @@ private class GemmaChoiceModel(path: File) : ChoiceModel {
             maxOutputToken = maxTokens, thinkingConfig = ThinkingConfig(enableThinking = false))
         return engine.createConversation(config).use { conversation ->
             val started = SystemClock.elapsedRealtimeNanos()
-            var firstFragmentMs: Double? = null
-            val answer = StringBuilder()
-            conversation.sendMessageAsync(prompt).collect { message ->
-                val fragment = message.toString()
-                if (fragment.isNotEmpty() && firstFragmentMs == null)
-                    firstFragmentMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
-                check(answer.length + fragment.length <= 16_384) { "模型輸出超出評估上限" }
-                answer.append(fragment)
-            }
+            val (answer, firstFragmentMs) = collectMessage(conversation, prompt, 16_384, started)
             val durationMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
             val metrics = runCatching { conversation.getBenchmarkInfo() }.getOrNull()
-            Rq1Generation(answer.toString(), durationMs, firstFragmentMs,
+            Rq1Generation(answer, durationMs, firstFragmentMs,
                 metrics?.timeToFirstTokenInSecond?.takeIf { it.isFinite() && it > 0 }?.times(1000),
                 metrics?.lastDecodeTokenCount?.takeIf { it > 0 },
                 metrics?.lastDecodeTokensPerSecond?.takeIf { it.isFinite() && it > 0 })

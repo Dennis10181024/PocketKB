@@ -1,8 +1,15 @@
 package com.pocketkb.android.ai
 
 import com.pocketkb.android.core.*
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -10,9 +17,157 @@ import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.CyclicBarrier
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 class ChoiceLocalAssistantTest {
     @get:Rule val tmp = TemporaryFolder()
+
+    @Test fun collectsFragmentsAndMeasuresOnlyTheFirstNonEmptyFragment() = runBlocking {
+        var now = 2.0
+        var measurements = 0
+        var cancellations = 0
+        val answer = collectAsyncMessage(4, elapsedMs = { measurements++; now },
+            start = { fragment, done, _ ->
+                fragment("")
+                now = 12.5
+                fragment("關門")
+                now = 18.0
+                fragment("求援")
+                done()
+            }, cancel = { cancellations++ })
+        assertEquals("關門求援" to 12.5, answer)
+        assertEquals(1, measurements)
+        assertEquals(0, cancellations)
+    }
+
+    @Test fun callbackErrorIsDeliveredToTheCoroutine() = runBlocking {
+        val error = IllegalArgumentException("native error")
+        val result = runCatching {
+            collectAsyncMessage(10, { 0.0 }, start = { _, _, report -> report(error) }, cancel = {})
+        }
+        val failure = result.exceptionOrNull()
+        assertTrue(failure is IllegalArgumentException)
+        assertEquals(error.message, failure?.message)
+        assertTrue(failure === error || failure?.cause === error)
+    }
+
+    @Test fun oversizeFragmentCancelsOnceAndDoesNotThrowFromCallback() = runBlocking {
+        var cancellations = 0
+        var callbackReturned = false
+        val result = runCatching {
+            collectAsyncMessage(3, { 0.0 }, start = { fragment, done, _ ->
+                fragment("abc")
+                fragment("d")
+                callbackReturned = true
+                done()
+            }, cancel = {
+                cancellations++
+                throw LinkageError("native cancel failed")
+            })
+        }
+        assertTrue(callbackReturned)
+        assertEquals(1, cancellations)
+        assertTrue(result.exceptionOrNull() is IllegalStateException)
+    }
+
+    @Test fun duplicateTerminalCallbacksAndLateFragmentsAreIgnored() = runBlocking {
+        var cancellations = 0
+        val answer = collectAsyncMessage(2, { 7.0 }, start = { fragment, done, report ->
+            fragment("安全")
+            done()
+            done()
+            report(IllegalStateException("late error"))
+            report(IllegalStateException("duplicate late error"))
+            fragment("超過上限但不應結算")
+        }, cancel = { cancellations++ })
+        assertEquals("安全" to 7.0, answer)
+        assertEquals(0, cancellations)
+    }
+
+    @Test fun coroutineCancellationStopsNativeGeneration() = runBlocking {
+        var cancellations = 0
+        val job = launch(start = CoroutineStart.UNDISPATCHED) {
+            collectAsyncMessage(10, { 0.0 }, start = { _, _, _ -> }, cancel = { cancellations++ })
+        }
+        job.cancelAndJoin()
+        assertTrue(job.isCancelled)
+        assertEquals(1, cancellations)
+    }
+
+    @Test fun synchronousStartFailureIsDeliveredToTheCoroutine() = runBlocking {
+        val error = IllegalStateException("could not start")
+        val result = runCatching {
+            collectAsyncMessage(10, { 0.0 }, start = { _, _, _ -> throw error }, cancel = {})
+        }
+        val failure = result.exceptionOrNull()
+        assertTrue(failure is IllegalStateException)
+        assertEquals(error.message, failure?.message)
+        assertTrue(failure === error || failure?.cause === error)
+    }
+
+    @Test(timeout = 10_000) fun concurrentCompletionErrorAndCancellationDoNotEscapeCallbacks() = runBlocking {
+        val workers = Executors.newFixedThreadPool(3)
+        try {
+            repeat(32) {
+                lateinit var finish: () -> Unit
+                lateinit var report: (Throwable) -> Unit
+                val cancellations = AtomicInteger()
+                val error = IllegalStateException("native error")
+                val task = async(start = CoroutineStart.UNDISPATCHED) {
+                    runCatching {
+                        collectAsyncMessage(10, { 3.0 }, start = { fragment, done, fail ->
+                            fragment("完成")
+                            finish = done
+                            report = fail
+                        }, cancel = { cancellations.incrementAndGet() })
+                    }
+                }
+                val barrier = CyclicBarrier(3)
+                val calls = listOf(finish, { report(error) }, { task.cancel() }).map { action ->
+                    workers.submit {
+                        barrier.await(2, TimeUnit.SECONDS)
+                        action()
+                    }
+                }
+                calls.forEach { it.get(2, TimeUnit.SECONDS) }
+                val outcome = runCatching { task.await().getOrThrow() }
+                val failure = outcome.exceptionOrNull()
+                if (failure == null) assertEquals("完成" to 3.0, outcome.getOrThrow())
+                else assertTrue(failure === error || failure.cause === error || failure is CancellationException)
+                assertTrue(cancellations.get() <= 1)
+            }
+        } finally {
+            workers.shutdownNow()
+        }
+    }
+
+    @Test(timeout = 5_000) fun cancellationDuringStartStopsAfterTheRequestIsRegistered() = runBlocking {
+        val entered = CompletableDeferred<Unit>()
+        val releaseStart = CountDownLatch(1)
+        val cancellations = AtomicInteger()
+        var registered = false
+        val job = launch(Dispatchers.Default) {
+            collectAsyncMessage(10, { 0.0 }, start = { _, _, _ ->
+                entered.complete(Unit)
+                check(releaseStart.await(2, TimeUnit.SECONDS))
+                registered = true
+            }, cancel = { if (registered) cancellations.incrementAndGet() })
+        }
+        try {
+            entered.await()
+            job.cancel()
+            assertEquals(0, cancellations.get())
+        } finally {
+            releaseStart.countDown()
+            job.join()
+        }
+        assertEquals(1, cancellations.get())
+    }
+
     @Test fun usesGroundedExtractsOnMissingOrFailingModel() = runBlocking {
         val official = KnowledgeSource("消防署", "防災", "https://www.nfa.gov.tw/")
         val result = RetrievalResult(KnowledgeChunk("test", "火災", "走廊有濃煙時關門隔煙。", DisasterCategory.FIRE, emptyList(), official),
