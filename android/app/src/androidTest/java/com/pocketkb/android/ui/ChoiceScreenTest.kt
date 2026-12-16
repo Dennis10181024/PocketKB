@@ -127,13 +127,16 @@ class ChoiceScreenTest {
         rule.onNodeWithText("回到情境清單").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithText("紀錄", substring = false).performClick()
-        rule.waitUntil(10_000) { rule.onAllNodesWithText("宿舍火災", substring = false).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithText("宿舍火災", substring = false).onFirst().performClick()
+        val completed = hasText("宿舍火災", substring = false)
+            .and(hasText("危急後獲救", substring = true).or(hasText("危急失敗", substring = true)))
+        rule.waitUntil(10_000) { rule.onAllNodes(completed).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodes(completed).onFirst().performClick()
+        list.performScrollToNode(hasText("已作答 3 回合", substring = true))
+        rule.onNodeWithText("已作答 3 回合", substring = true).assertIsDisplayed()
         for (label in listOf("匯出研究紀錄（JSONL）", "匯出裝置資訊與效能紀錄（JSON）")) {
             list.performScrollToNode(hasText(label))
             rule.onNodeWithText(label).assertIsDisplayed()
         }
-        rule.onNodeWithText("已作答 3 回合", substring = true).assertExists()
         rule.onNodeWithText("查看完整對話").assertDoesNotExist()
     }
 

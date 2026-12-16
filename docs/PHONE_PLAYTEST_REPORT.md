@@ -1,6 +1,64 @@
 ﻿# 組員手機試玩驗證
 
-## Android 安裝包
+## Android 0.1.2 修正版
+
+| 項目 | 結果 |
+| --- | --- |
+| 安裝包 | `dist/PocketKB-0.1.2-debug-arm64.apk` |
+| 大小 | 58,721,734 位元組（約 58.72 MB） |
+| 版本 | `0.1.2`，versionCode `3` |
+| App ID 與相容性 | `com.pocketkb.android`，ARM64，Android API 26 以上 |
+| 簽章 | `apksigner verify --verbose --print-certs` 通過 APK v2 簽章驗證，與 0.1.1 的憑證 SHA-256 相同 |
+| APK SHA-256 | `74a0165c9412738cd66737b5678568c762a9b02cc78540669a42a6e96acffc15` |
+
+下載預設限已通過網路驗證的 Wi-Fi。行動網路需勾選流量同意才能下載，有線網路需確認。進度顯示百分比與已下載 MB，斷線時保留暫存檔供續傳，完整檔案仍須通過 SHA-256。單元測試覆蓋未同意拒絕行動網路、同意後允許、無網路拒絕，以及 Wi-Fi 中斷後保留暫存檔。Compose 測試驗證行動網路確認按鈕的啟用條件與無網路訊息。
+
+Android API 35 模擬器先安裝 0.1.1，在 Room v3 寫入一筆只有 `drill_turns` 的測試場次。用 `adb install -r` 覆蓋安裝 0.1.2 後，逐字比對確認原紀錄保存，兩次補建只產生一筆摘要，並能讀取結局與分數。沒有時間欄位的舊場次會標示「時間未記錄（舊版補回）」。新場次從開始起就會更新摘要。兩種檔案可在回顧或「紀錄」匯出。Android 選擇題 JSONL 以一場一檔保留作答、計時、結局、分數等研究欄位，移除自由輸入、模型文本與場次及請求識別碼。原始 Room 資料供 App 回顧使用，舊版聊天的匯出格式沿用。
+
+教練卡保留玩家選擇與理由，標示使用本地模型或系統預設回饋。Compose 測試在無模型時送出理由，確認畫面顯示理由、模型未載入的說明、預設回饋及「繼續看結果」。
+
+### 0.1.2 測試結果與重現方式
+
+| 測試 | 結果 |
+| --- | --- |
+| Node（`online-coach/test/*.test.js`） | 457／457 通過 |
+| Web 邏輯測試 | 38／38 通過 |
+| Kotlin 單元測試 | 59／59 通過，包含 JS／Kotlin 共用向量比對 |
+| 嚴格劇本檢查 | `node scripts/pack-lint --strict-narration` 通過 |
+| 模擬器一般回歸 | 24 項通過，包括 Compose 18 項、Room 4 項、轉譯裝置降級 1 項、本機連線 1 項。重啟案例另分兩階段執行 |
+| 模擬器兩階段測試 | 0.1.1 寫入、0.1.2 覆蓋後讀取各 1 項；強制停止前準備、重新進入後恢復各 1 項，皆通過 |
+
+在 `online-coach` 執行 Node 測試。
+
+```powershell
+$f = (Get-ChildItem test\*.test.js).FullName
+node --test $f
+```
+
+在 `android` 設定現有 Android SDK 與 Gradle 快取路徑後執行單元測試，並建置兩份 APK。
+
+```powershell
+.\.tooling\gradle\gradle-8.13\bin\gradle.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest --offline --daemon '-Pksp.incremental=false'
+```
+
+安裝 App 與測試 APK 後，在隔離的 API 35 模擬器用以下指令執行裝置測試。連線回歸使用無金鑰的本機教練，並用 `adb reverse` 對應手機端的 5175 連接埠。
+
+```powershell
+$ui = 'com.pocketkb.android.ui'
+$data = 'com.pocketkb.android.data'
+$runner = 'com.pocketkb.android.test/androidx.test.runner.AndroidJUnitRunner'
+$classes = "$ui.ChoiceScreenTest,$ui.ModelDownloadDialogTest,$data.DrillResearchRoomTest,$ui.ScenarioV3ContentTest,$ui.OnlineCoachEntryTest,$ui.OnlineCoachConnectionTest,$ui.ChoiceModelTranslatedDeviceTest"
+adb shell am instrument -w -r -e class $classes -e pocketkbCheckTranslated true $runner
+adb shell am instrument -w -r -e class "$ui.ChoiceScreenTest#resumesAfterForceStop" -e choiceRestart prepare $runner
+adb shell am force-stop com.pocketkb.android
+adb shell am instrument -w -r -e class "$ui.ChoiceScreenTest#resumesAfterForceStop" -e choiceRestart verify $runner
+```
+
+覆蓋安裝驗證先在 0.1.1 執行 `ChoiceHistoryUpgradeTest` 並傳入 `-e historyUpgrade seed`，保留 App 資料、覆蓋安裝 0.1.2 後以 `-e historyUpgrade verify` 重跑。
+
+0.1.2 模擬器驗證使用測試傳輸與無模型流程。組員仍需在 ARM64 實機測試行動網路完整下載、斷線後續傳與完整檔案驗證，再切飛航模式驗證 Gemma 生成。以下 0.1.1 的實際下載紀錄保留供比較。
+
+## Android 0.1.1 安裝包（歷史驗證）
 
 | 項目 | 結果 |
 | --- | --- |
