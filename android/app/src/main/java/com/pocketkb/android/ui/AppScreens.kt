@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.pocketkb.android.PocketKbUiState
 import com.pocketkb.android.PocketKbViewModel
 import com.pocketkb.android.core.*
+import com.pocketkb.android.data.CHOICE_HISTORY
 import com.pocketkb.android.data.DrillSessionEntity
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -510,6 +511,7 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
 @Composable
 private fun HistoryScreen(sessions: List<DrillSessionEntity>, actions: PocketKbViewModel) {
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportingPerformance by rememberSaveable { mutableStateOf<String?>(null) }
     var exportNotice by rememberSaveable { mutableStateOf("") }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-ndjson")) { uri ->
         val id = exporting
@@ -517,6 +519,13 @@ private fun HistoryScreen(sessions: List<DrillSessionEntity>, actions: PocketKbV
             exportNotice = if (success) "已匯出研究紀錄。" else "無法寫入選取的檔案。"
         }
         exporting = null
+    }
+    val performance = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val id = exportingPerformance
+        if (uri != null && id != null) actions.exportChoicePerformance(id, uri) { success ->
+            exportNotice = if (success) "已匯出裝置資訊與效能紀錄。" else "無法寫入選取的檔案。"
+        }
+        exportingPerformance = null
     }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { PageHeading("每次練習，都算數", "回顧最近 20 次演練，了解自己的決策過程。") }
@@ -531,18 +540,30 @@ private fun HistoryScreen(sessions: List<DrillSessionEntity>, actions: PocketKbV
             }
         }
         items(sessions, key = { it.id }) { session ->
-            ExpandablePanel(session.scenarioTitle, "${outcomeLabel(session.outcome)} · ${formatTime(session.startedAtMs)}") {
-                Text("${if (session.scenarioTitle == actions.fireDrill.spec.getString("title")) "已完成階段" else "最後進行任務"} ${session.finalStep}/${session.totalSteps}", fontWeight = FontWeight.Bold)
-                Text("回應 ${session.userTurns} 次 · ${session.userWordCount} 字")
-                Text("逾時 ${session.timeoutCount} 次 · 高風險失敗 ${session.fatalErrorCount} 次")
-                Text("安全評估：${safetyLabel(session.finalSafety)}", color = PocketColors.Info)
-                var saved by remember(session.id, session.endedAtMs) { mutableStateOf<List<com.pocketkb.android.data.DrillMessageEntity>>(emptyList()) }
-                var showChat by remember { mutableStateOf(false) }
-                LaunchedEffect(session.id, session.endedAtMs) { saved = actions.savedMessages(session.id) }
-                saved.lastOrNull { it.role == ChatRole.SYSTEM.name && !it.content.startsWith("{") }?.let { Text(it.content, lineHeight = 26.sp) }
-                TextButton(onClick = { exporting = session.id; export.launch("PocketKB-${session.id}.jsonl") }) { Text("匯出研究紀錄（JSONL）") }
-                TextButton(onClick = { showChat = !showChat }) { Text(if (showChat) "收起對話" else "查看完整對話") }
-                if (showChat) saved.filter { it.role != ChatRole.SYSTEM.name }.forEach { Text(it.content, lineHeight = 26.sp) }
+            val choice = session.category == CHOICE_HISTORY
+            val time = if (choice && session.startedAtMs == 0L) "時間未記錄（舊版補回）" else formatTime(session.startedAtMs)
+            ExpandablePanel(session.scenarioTitle, "${outcomeLabel(session.outcome)} · $time") {
+                if (choice) {
+                    var score by remember(session.id) { mutableStateOf<Int?>(null) }
+                    LaunchedEffect(session.id, session.userTurns, session.endedAtMs) { score = actions.choiceScore(session.id) }
+                    Text("已作答 ${session.userTurns} 回合" + (score?.let { " · 最近結局 $it 分" } ?: ""))
+                    TextButton(onClick = { exporting = session.id; export.launch("pocketkb-choice.jsonl") },
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text("匯出研究紀錄（JSONL）") }
+                    TextButton(onClick = { exportingPerformance = session.id; performance.launch("pocketkb-device-performance.json") },
+                        modifier = Modifier.heightIn(min = 48.dp)) { Text("匯出裝置資訊與效能紀錄（JSON）") }
+                } else {
+                    Text("${if (session.scenarioTitle == actions.fireDrill.spec.getString("title")) "已完成階段" else "最後進行任務"} ${session.finalStep}/${session.totalSteps}", fontWeight = FontWeight.Bold)
+                    Text("回應 ${session.userTurns} 次 · ${session.userWordCount} 字")
+                    Text("逾時 ${session.timeoutCount} 次 · 高風險失敗 ${session.fatalErrorCount} 次")
+                    Text("安全評估：${safetyLabel(session.finalSafety)}", color = PocketColors.Info)
+                    var saved by remember(session.id, session.endedAtMs) { mutableStateOf<List<com.pocketkb.android.data.DrillMessageEntity>>(emptyList()) }
+                    var showChat by remember { mutableStateOf(false) }
+                    LaunchedEffect(session.id, session.endedAtMs) { saved = actions.savedMessages(session.id) }
+                    saved.lastOrNull { it.role == ChatRole.SYSTEM.name && !it.content.startsWith("{") }?.let { Text(it.content, lineHeight = 26.sp) }
+                    TextButton(onClick = { exporting = session.id; export.launch("PocketKB-${session.id}.jsonl") }) { Text("匯出研究紀錄（JSONL）") }
+                    TextButton(onClick = { showChat = !showChat }) { Text(if (showChat) "收起對話" else "查看完整對話") }
+                    if (showChat) saved.filter { it.role != ChatRole.SYSTEM.name }.forEach { Text(it.content, lineHeight = 26.sp) }
+                }
             }
         }
     }
@@ -561,6 +582,12 @@ private fun outcomeLabel(value: String): String = when (value) {
     "WAITING_RESCUE" -> "穩定待救・尚未獲救"
     "SHELTERED" -> "已完成就地掩蔽"
     "RESCUED" -> "已由救援人員接觸"
+    "SAFE_RESCUE" -> "安全待救獲救"
+    "DELAYED_RESCUE" -> "延誤後獲救"
+    "SELF_EVACUATION" -> "安全自行撤離"
+    "DELAYED_EVACUATION" -> "延誤後撤離"
+    "CRITICAL_RESCUE" -> "危急後獲救"
+    "CRITICAL_FAILURE" -> "危急失敗"
     "FAILED" -> "需要再練習"
     "TIMEOUT" -> "決策逾時"
     "EXITED" -> "已退出"

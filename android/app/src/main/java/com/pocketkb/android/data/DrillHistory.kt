@@ -13,6 +13,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.Upsert
 import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -21,6 +22,9 @@ import com.pocketkb.android.core.ChatRole
 import com.pocketkb.android.core.DrillAnalytics
 import com.pocketkb.android.core.DrillOutcome
 import com.pocketkb.android.core.SafetyLevel
+import com.pocketkb.android.core.PackObject
+import com.pocketkb.android.core.json
+import com.pocketkb.android.core.parsePackJson
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "drill_sessions")
@@ -83,14 +87,18 @@ interface DrillHistoryDao {
     suspend fun clearChoice()
 
     @Transaction
-    suspend fun persistChoice(resume: ChoiceResumeEntity, sessionId: String, turnJson: String?) {
+    suspend fun persistChoice(
+        resume: ChoiceResumeEntity, sessionId: String, turnJson: String?, summary: DrillSessionEntity? = null,
+    ) {
         if (turnJson != null) appendChoiceTurn(sessionId, turnJson)
+        if (summary != null) upsertChoiceSession(summary)
         saveChoice(resume)
     }
 
     @Transaction
-    suspend fun exitChoice(sessionId: String, turnJson: String) {
-        appendChoiceTurn(sessionId, turnJson)
+    suspend fun exitChoice(sessionId: String, turnJson: String?, summary: DrillSessionEntity? = null) {
+        if (turnJson != null) appendChoiceTurn(sessionId, turnJson)
+        if (summary != null) upsertChoiceSession(summary)
         clearChoice()
     }
 
@@ -107,6 +115,16 @@ interface DrillHistoryDao {
 
     @Query("SELECT json FROM drill_turns WHERE sessionId = :id ORDER BY ordinal")
     suspend fun researchTurns(id: String): List<String>
+
+    @Query("SELECT DISTINCT t.sessionId FROM drill_turns t WHERE NOT EXISTS (SELECT 1 FROM drill_sessions s WHERE s.id = t.sessionId)")
+    suspend fun sessionsMissingSummary(): List<String>
+
+    @Upsert
+    suspend fun upsertChoiceSession(session: DrillSessionEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRecoveredChoiceSession(session: DrillSessionEntity)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSession(session: DrillSessionEntity)
 
@@ -157,13 +175,63 @@ abstract class PocketKbDatabase : RoomDatabase() {
     }
 }
 
+internal const val CHOICE_HISTORY = "CHOICE"
+
+private fun parseTurn(json: String): PackObject? = runCatching { parsePackJson(json) }.getOrNull()
+
+internal fun choiceSessionSummary(
+    id: String, scenarioId: String, title: String, rows: List<PackObject>,
+    startedAtMs: Long? = null, endedAtMs: Long? = null, outcome: String? = null, totalSteps: Int? = null,
+): DrillSessionEntity {
+    fun isAnswer(row: PackObject) = row["inputSource"] == "choice" &&
+        row["decisionId"] is String && row["optionId"] is String && row["eventType"] == null
+    val choices = rows.filter(::isAnswer)
+    val timestamps = choices.mapNotNull { (it["bufferEndedAtMs"] as? Number)?.toLong()?.takeIf { time -> time > 0L } }
+    val last = rows.lastOrNull {
+        isAnswer(it) || it["ending"] == "EXITED" ||
+            (it["inputSource"] == null && it["retryFrom"] is Map<*, *>)
+    }
+    val result = outcome ?: if (last?.get("ending") == "EXITED") "EXITED"
+        else (last?.get("ending") as? Map<*, *>)?.get("type") as? String ?: "CONTINUE"
+    return DrillSessionEntity(
+        id = id, scenarioId = scenarioId, scenarioTitle = title, category = CHOICE_HISTORY,
+        startedAtMs = startedAtMs ?: timestamps.firstOrNull() ?: 0L,
+        endedAtMs = if (result == "CONTINUE") null else endedAtMs ?: timestamps.lastOrNull() ?: 0L,
+        outcome = result, finalStep = choices.size, totalSteps = totalSteps ?: choices.size,
+        userTurns = choices.size, fatalErrorCount = choices.count { it["fatal"] == true },
+    )
+}
+
 class DrillHistoryRepository(
     private val dao: DrillHistoryDao,
 ) {
     fun recentSessions(): Flow<List<DrillSessionEntity>> = dao.recentSessions()
     suspend fun messagesForSession(id: String): List<DrillMessageEntity> = dao.messagesForSession(id)
     suspend fun appendResearchTurn(id: String, ordinal: Int, json: String) = dao.insertTurn(DrillTurnEntity(id, ordinal, json))
-    suspend fun exportResearch(id: String): String = dao.researchTurns(id).joinToString("\n", postfix = "\n")
+    suspend fun backfillChoiceSessions(titles: Map<String, String>) {
+        for (id in dao.sessionsMissingSummary()) {
+            val rows = dao.researchTurns(id).mapNotNull(::parseTurn)
+            val scenario = rows.firstNotNullOfOrNull {
+                if (it["inputSource"] == "choice") it["scenarioId"] as? String else null
+            } ?: continue
+            dao.insertRecoveredChoiceSession(choiceSessionSummary(id, scenario, titles[scenario] ?: scenario, rows))
+        }
+    }
+
+    suspend fun choiceScore(id: String): Int? = dao.researchTurns(id).asReversed().firstNotNullOfOrNull {
+        ((parseTurn(it)?.get("score") as? Map<*, *>)?.get("total") as? Number)?.toInt()
+    }
+
+    suspend fun exportResearch(id: String): String {
+        val raw = dao.researchTurns(id)
+        val parsed = raw.mapNotNull(::parseTurn)
+        val choice = dao.sessionById(id)?.category == CHOICE_HISTORY || parsed.any { it["inputSource"] == "choice" }
+        // Keep the stored rows intact. Generated text can repeat the player's input.
+        val rows = if (choice) parsed.map {
+            (it - setOf("sessionId", "requestId", "reason", "question", "response", "modelAnswer")).json().toString()
+        } else raw
+        return rows.joinToString("\n", postfix = if (rows.isEmpty() && choice) "" else "\n")
+    }
 
     suspend fun startSession(
         id: String,

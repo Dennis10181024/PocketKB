@@ -93,6 +93,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var performanceStatus by remember { mutableStateOf("") }
     var question by rememberSaveable { mutableStateOf("") }
     val view = state.view
+    var researchStatus by rememberSaveable(view?.get("sessionId")) { mutableStateOf("") }
     val progress = view?.get("state")?.obj()
     val decision = view?.get("decision")?.obj()
     val review = state.review
@@ -165,8 +166,17 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/x-ndjson")) { uri ->
         val sessionId = view?.text("sessionId")
         if (uri != null && sessionId != null) scope.launch {
-            val data = model.export(sessionId)
-            withContext(Dispatchers.IO) { context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { it.write(data) } }
+            try {
+                val data = model.export(sessionId)
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(data) }
+                }
+                researchStatus = "本場研究紀錄已匯出。"
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                researchStatus = "無法寫入研究紀錄，請另選儲存位置。"
+            }
         }
     }
     val exportPerformance = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -365,7 +375,9 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         enabled = !state.busy, modifier = Modifier.testTag("choice_retry").heightIn(min = 48.dp)) {
                         Text("從這個決定重來")
                     }
-                    TextButton(onClick = { export.launch("pocketkb-choice.jsonl") }) { Text("匯出本場研究紀錄") }
+                    TextButton(onClick = { researchStatus = ""; export.launch("pocketkb-choice.jsonl") }) { Text("匯出本場研究紀錄") }
+                    if (researchStatus.isNotBlank()) Text(researchStatus,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     TextButton(onClick = {
                         performanceSession = view?.text("sessionId")
                         performanceStatus = ""

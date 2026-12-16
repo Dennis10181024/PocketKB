@@ -1,9 +1,7 @@
 package com.pocketkb.android
 
 import android.app.Application
-import android.app.ActivityManager
 import android.net.Uri
-import android.os.Build
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,11 +18,13 @@ import com.pocketkb.android.ai.CoachContext
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.coachContext
 import com.pocketkb.android.ai.coachFeedback
-import com.pocketkb.android.ai.choicePerformanceReport
 import com.pocketkb.android.ai.reasonLength
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
+import com.pocketkb.android.data.DrillHistoryRepository
+import com.pocketkb.android.data.DrillSessionEntity
 import com.pocketkb.android.data.PocketKbDatabase
+import com.pocketkb.android.data.choiceSessionSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -75,6 +75,7 @@ internal data class ChoiceImmersiveSettings(
 internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private val assets = app.assets
     private val dao = PocketKbDatabase.get(app).drillHistoryDao()
+    private val history = DrillHistoryRepository(dao)
     private val models = ChoiceModelServices.get(app)
     private val ai by lazy { models.localAiService(viewModelScope) }
     private val readingPreferences = app.getSharedPreferences("choice-reading", 0)
@@ -374,11 +375,23 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false) {
-        val (payload, turn) = withContext(Dispatchers.Default) {
-            val turnJson = if (record) engine.records(target).lastOrNull()?.json()?.toString() else null
-            engine.save(target) to turnJson
-        }
-        dao.persistChoice(ChoiceResumeEntity(scenarioId = engine.pack.id, payload = payload), target.id, turn)
+        val (payload, rows) = withContext(Dispatchers.Default) { engine.save(target) to engine.records(target) }
+        val turn = if (record) rows.lastOrNull()?.json()?.toString() else null
+        dao.persistChoice(ChoiceResumeEntity(scenarioId = engine.pack.id, payload = payload),
+            target.id, turn, historySummary(engine, target, rows))
+    }
+
+    private suspend fun historySummary(
+        engine: ChoiceRuntime, target: ChoiceRuntime.Session, rows: List<PackObject>, exited: Boolean = false,
+    ): DrillSessionEntity {
+        val old = dao.sessionById(target.id)
+        val ending = engine.snapshot(target)["state"]?.obj()?.get("ending")?.obj()
+        val outcome = ending?.get("type") as? String ?: if (exited) "EXITED" else "CONTINUE"
+        val now = System.currentTimeMillis()
+        return choiceSessionSummary(target.id, engine.pack.id, engine.pack.meta.text("title"), rows,
+            startedAtMs = old?.startedAtMs ?: now.takeIf { rows.isEmpty() },
+            endedAtMs = old?.endedAtMs?.takeIf { old.outcome == outcome } ?: now,
+            outcome = outcome, totalSteps = engine.pack.data.rows("decisions").size)
     }
 
     fun inspect(ask: Boolean) {
@@ -506,12 +519,13 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         val engine = runtime ?: return@execute
         val target = session ?: return@execute
         val view = engine.snapshot(target)
-        if (view["decision"] == null) dao.clearChoice() else {
+        val turn = if (view["decision"] == null) null else {
             val record = mapOf("sessionId" to target.id, "attempt" to view["attempt"], "revision" to view["revision"],
                 "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"], "packDigest" to engine.pack.digest,
                 "evaluatorVersion" to 1, "inputSource" to "choice", "ending" to "EXITED")
-            dao.exitChoice(target.id, record.json().toString())
+            record.json().toString()
         }
+        dao.exitChoice(target.id, turn, historySummary(engine, target, engine.records(target), exited = true))
         runtime = null
         session = null
         state.value.coach?.takeIf { it.generating }?.let { ai.cancel(it.request.requestId); coachJob?.cancel() }
@@ -519,14 +533,9 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.value = state.value.copy(view = null, review = null, observation = null, coach = null, coachRecords = emptyList())
     }
 
-    suspend fun export(sessionId: String): String = dao.researchTurns(sessionId).joinToString("\n", postfix = "\n")
+    suspend fun export(sessionId: String): String = history.exportResearch(sessionId)
 
     suspend fun exportPerformance(sessionId: String?): String = withContext(Dispatchers.IO) {
-        val manager = getApplication<Application>().getSystemService(ActivityManager::class.java)
-        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
-        choicePerformanceReport(Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
-            memory.totalMem, memory.availMem, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
-            models.debriefModelVersion, models.lastDebriefLoadMs, sessionId?.let { dao.researchTurns(it) }.orEmpty())
-            .json().toString()
+        models.performanceDocument(sessionId?.let { dao.researchTurns(it) }.orEmpty())
     }
 }

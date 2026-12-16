@@ -12,6 +12,7 @@ import com.google.ai.edge.litertlm.ExperimentalApi
 import com.google.ai.edge.litertlm.ExperimentalFlags
 import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.ThinkingConfig
+import com.pocketkb.android.BuildConfig
 import com.pocketkb.android.core.KnowledgeBase
 import com.pocketkb.android.core.KnowledgeSource
 import com.pocketkb.android.core.RagEngine
@@ -265,6 +266,14 @@ internal class ChoiceModelServices private constructor(private val context: Cont
     val debriefModelVersion = gemmaDownloads.getValue(ChoiceModelKind.E2B).let { "${it.file}@${it.sha256} (LiteRT-LM Android 0.16.1)" }
     val debriefAbiSupported = Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a"
     val lastDebriefLoadMs get() = coordinator.lastDebriefLoadMs
+    fun performanceDocument(rows: List<String>): String {
+        val manager = context.getSystemService(ActivityManager::class.java)
+        val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
+        return choicePerformanceReport(Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
+            memory.totalMem, memory.availMem, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE,
+            debriefModelVersion, lastDebriefLoadMs, rows).json().toString()
+    }
+
     suspend fun prepareDebrief() = coordinator.prepareDebrief()
     fun localAiService(scope: kotlinx.coroutines.CoroutineScope): LocalAiService = CoordinatorAiService(scope,
         now = { SystemClock.elapsedRealtimeNanos() / 1_000_000.0 },

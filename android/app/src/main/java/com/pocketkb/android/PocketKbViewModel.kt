@@ -3,6 +3,7 @@ package com.pocketkb.android
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.pocketkb.android.ai.ChoiceModelServices
 import com.pocketkb.android.ai.DevelopmentLlmEngine
 import com.pocketkb.android.ai.LlamaCppEngine
 import com.pocketkb.android.ai.LocalLlmEngine
@@ -15,6 +16,9 @@ import com.pocketkb.android.core.FireResult
 import com.pocketkb.android.core.ScenarioResultV3
 import com.pocketkb.android.core.strings
 import com.pocketkb.android.core.objects
+import com.pocketkb.android.core.parsePackJson
+import com.pocketkb.android.core.rows
+import com.pocketkb.android.core.text
 import kotlinx.coroutines.CancellationException
 import com.pocketkb.android.core.AppTab
 import com.pocketkb.android.core.ChatMessage
@@ -44,6 +48,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import com.pocketkb.android.core.FireDrill
@@ -111,9 +116,13 @@ class PocketKbViewModel(
     }
     val scenarios = scenarioRuntimesV3.values.map { it.scenario() } +
         KnowledgeBase.scenarios.filterNot { it.id in scenarioRuntimesV3 }
-    private val historyRepository = DrillHistoryRepository(
-        PocketKbDatabase.get(application).drillHistoryDao(),
-    )
+    private val historyDao = PocketKbDatabase.get(application).drillHistoryDao()
+    private val historyRepository = DrillHistoryRepository(historyDao)
+    private val choiceTitles by lazy {
+        application.assets.open("packs/manifest.json").bufferedReader().use {
+            parsePackJson(it.readText()).rows("packs").associate { row -> row.text("id") to row.text("title") }
+        }
+    }
 
     val recentSessions: StateFlow<List<DrillSessionEntity>> =
         historyRepository.recentSessions()
@@ -280,6 +289,9 @@ class PocketKbViewModel(
 
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+        if (tab == AppTab.HISTORY) viewModelScope.launch(Dispatchers.IO) {
+            historyRepository.backfillChoiceSessions(choiceTitles)
+        }
     }
 
     fun selectCategory(category: DisasterCategory?) {
@@ -287,11 +299,28 @@ class PocketKbViewModel(
     }
 
     suspend fun savedMessages(id: String) = historyRepository.messagesForSession(id)
-    fun exportResearch(id: String, to: android.net.Uri, onComplete: (Boolean) -> Unit) {
+    suspend fun choiceScore(id: String) = historyRepository.choiceScore(id)
+
+    fun exportResearch(id: String, to: android.net.Uri, onComplete: (Boolean) -> Unit) =
+        exportHistory(to, onComplete) { historyRepository.exportResearch(id) }
+
+    fun exportChoicePerformance(id: String, to: android.net.Uri, onComplete: (Boolean) -> Unit) =
+        exportHistory(to, onComplete) {
+            ChoiceModelServices.get(getApplication()).performanceDocument(historyDao.researchTurns(id))
+        }
+
+    private fun exportHistory(to: android.net.Uri, onComplete: (Boolean) -> Unit, document: suspend () -> String) {
         viewModelScope.launch {
-            val data = historyRepository.exportResearch(id)
-            val success = kotlinx.coroutines.withContext(Dispatchers.IO) {
-                runCatching { checkNotNull(getApplication<Application>().contentResolver.openOutputStream(to)).bufferedWriter().use { it.write(data) } }.isSuccess
+            val success = withContext(Dispatchers.IO) {
+                try {
+                    val data = document()
+                    checkNotNull(getApplication<Application>().contentResolver.openOutputStream(to)).bufferedWriter().use { it.write(data) }
+                    true
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
             }
             onComplete(success)
         }

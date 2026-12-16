@@ -115,6 +115,27 @@ class ChoiceScreenTest {
         }
     }
 
+    @Test fun completedChoiceRemainsInHistoryWithBothExports() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+        rule.onNodeWithTag("choice_start").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+        for (id in listOf("elevator", "elevator_d1_ok", "elevator_d2_risk")) choose(id)
+        val list = rule.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("回到情境清單"))
+        rule.onNodeWithText("回到情境清單").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("紀錄", substring = false).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithText("宿舍火災", substring = false).fetchSemanticsNodes().isNotEmpty() }
+        rule.onAllNodesWithText("宿舍火災", substring = false).onFirst().performClick()
+        for (label in listOf("匯出研究紀錄（JSONL）", "匯出裝置資訊與效能紀錄（JSON）")) {
+            list.performScrollToNode(hasText(label))
+            rule.onNodeWithText(label).assertIsDisplayed()
+        }
+        rule.onNodeWithText("已作答 3 回合", substring = true).assertExists()
+        rule.onNodeWithText("查看完整對話").assertDoesNotExist()
+    }
+
     private fun capture(name: String) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         if (InstrumentationRegistry.getArguments().getString("pocketkbScreens") != "true") return
