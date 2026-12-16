@@ -61,6 +61,7 @@ class ChoiceScreenTest {
             }
             val next = hasTestTag("choice_coach_continue")
             rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
+            list.performScrollToNode(next)
             rule.onNode(next).performClick()
             rule.waitUntil(10_000) { rule.onAllNodes(next).fetchSemanticsNodes().isEmpty() }
         }
@@ -134,6 +135,37 @@ class ChoiceScreenTest {
         }
         rule.onNodeWithText("已作答 3 回合", substring = true).assertExists()
         rule.onNodeWithText("查看完整對話").assertDoesNotExist()
+    }
+
+    @Test fun coachShowsReasonAndExplainsFallbackWithoutModel() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+        rule.onNodeWithTag("choice_start").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+        val list = rule.onNode(hasScrollAction())
+        val close = hasTestTag("choice_close_warn")
+        val reveal = hasText("我想好了", substring = false)
+        list.performScrollToNode(reveal.or(close))
+        if (rule.onAllNodes(reveal).fetchSemanticsNodes().isNotEmpty()) rule.onNode(reveal).performClick()
+        list.performScrollToNode(close)
+        rule.onNode(close).performClick()
+        val reason = hasTestTag("choice_coach_reason")
+        list.performScrollToNode(reason)
+        rule.onNode(reason).performTextInput("我想把走廊的煙隔開")
+        list.performScrollToNode(hasTestTag("choice_coach_send"))
+        rule.onNodeWithTag("choice_coach_send").performClick()
+        val next = hasTestTag("choice_coach_continue")
+        rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
+        list.performScrollToNode(hasText("你的理由"))
+        rule.onNodeWithText("你的理由").assertExists()
+        rule.onNodeWithText("我想把走廊的煙隔開").assertExists()
+        rule.onNodeWithText("尚未載入本地模型", substring = true).assertExists()
+        rule.onNodeWithText("系統預設回饋").assertExists()
+        rule.onNodeWithTag("choice_coach_reply").assertExists()
+        list.performScrollToNode(next)
+        rule.onNode(next).assertTextContains("繼續看結果")
+        rule.onNode(next).performClick()
+        rule.waitUntil(10_000) { rule.onAllNodes(next).fetchSemanticsNodes().isEmpty() }
     }
 
     private fun capture(name: String) {
