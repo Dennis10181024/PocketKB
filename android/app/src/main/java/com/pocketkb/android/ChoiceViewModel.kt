@@ -91,6 +91,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var answerJob: Job? = null
     private var ragRequest: String? = null
     private var coachJob: Job? = null
+    private var skipSignal: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
+    fun skipCoachGeneration() {
+        if (state.value.coach?.generating == true) skipSignal?.complete(Unit)
+    }
+
     private var downloadJob: Job? = null
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
@@ -451,12 +457,15 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.update { it.copy(coach = turn) }
         val engine = runtime ?: return
         val target = session ?: return
+        val skip = kotlinx.coroutines.CompletableDeferred<Unit>()
+        skipSignal = skip
         coachJob = viewModelScope.launch {
             val request = turn.request
-            val result = try { coachFeedback(rag, turn.context, turn.reason, skipped, request.requestId, ai) }
+            val result = try { coachFeedback(rag, turn.context, turn.reason, skipped, request.requestId, ai, skip = skip) }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { CoachResult(rag.coachFallback(turn.context, turn.reason), "model_error", true) }
             if (state.value.coach?.request != request) return@launch
+            skipSignal = null
             val generation = result.generation
             val row = mapOf("eventType" to "coach_feedback", "requestId" to request.requestId,
                 "sessionId" to target.id, "attempt" to request.attempt, "revision" to turn.input.revision,
@@ -464,6 +473,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 "evaluatorVersion" to 1, "inputSource" to "choice", "decisionId" to request.decisionId,
                 "occurrence" to request.occurrence, "optionId" to turn.input.optionId, "optionText" to turn.optionText,
                 "keyDecision" to turn.keyDecision, "reason" to turn.reason, "skipped" to (skipped != null),
+                "generationSkipped" to (result.validation == "user_skipped"),
                 "reasonLength" to if (skipped == null) count else 0, "reasonTimeMs" to timing, "response" to result.text,
                 "saferOptionText" to result.saferOptionText, "misconceptionIds" to result.misconceptionIds,
                 "modelAnswer" to generation?.text, "validation" to result.validation, "fallback" to result.fallback,

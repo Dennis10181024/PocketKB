@@ -138,7 +138,7 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         val found = provider.retrieve(question, "fire", 3)
         val generation = if (found.isEmpty()) null else {
             val prompt = spec.text("prompt") + "\n\n問題（JSON 字串）：" + JSONObject.quote(question)
-            service.generate(AiRequest(AiType.QA, prompt, found, 256, 40_000, requestId))
+            service.generate(AiRequest(AiType.QA, prompt, found, 256, null, requestId))
         }
         val validation = if (generation == null) "no_match" else generation.failureReason ?: validate(generation.text?.trim().orEmpty(), found)
         val response = when (validation) {

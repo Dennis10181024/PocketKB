@@ -2,8 +2,7 @@ package com.pocketkb.android.ai
 
 import com.pocketkb.android.core.*
 import com.pocketkb.android.ChoiceImmersiveSettings
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -35,6 +34,7 @@ class DebriefRagTest {
             val generated = (row["model"] as? String)?.repeat(row["repeat"] as? Int ?: 1)
             var called = 0
             val result = rag.answer(row.text("question"), true, id, { 123.0 }, FakeService {
+                assertNull(it.timeoutMs)
                 called++
                 if (generated == null) AiResult(failureReason = "model_unavailable")
                 else AiResult(text = generated, ttftMs = 30.0, tokensPerSec = 12.0, model = "fake")
@@ -82,7 +82,7 @@ class DebriefRagTest {
                 delay(slow.toLong())
                 Rq1Generation(model!!, slow.toDouble(), 30.0, null, null, null)
             }
-            val result = coachFeedback(rag, context, reason, skipped, id, service, timeoutMs = if (slow == null) 8000 else 10)
+            val result = coachFeedback(rag, context, reason, skipped, id, service, timeoutMs = if (slow == null) null else 10)
             assertEquals(id, row["validation"], result.validation)
             assertEquals(id, if (result.fallback) rag.coachFallback(context, reason) else model, result.text)
             if ("misconceptions" in row) assertEquals(id, row["misconceptions"], result.misconceptionIds)
@@ -96,6 +96,35 @@ class DebriefRagTest {
             assertEquals(id, if (skipped == null) 1 else 0, called)
             assertEquals(view, runtime.snapshot(session))
         }
+    }
+
+    @Test fun interactiveGenerationCanFinishAfterFortySeconds() = runBlocking {
+        val service = CoordinatorAiService(this, { System.nanoTime()/1e6 }, { "available" }, "fake") { _, _ ->
+            delay(41_000)
+            Rq1Generation("finished", 41000.0, 30.0, null, null, null)
+        }
+        val result = service.generate(AiRequest(AiType.COACH, "", emptyList(), 160, null, "slow", CompletableDeferred()))
+        assertEquals("finished", result.text)
+        assertTrue(result.latencyMs!! >= 40_000)
+        assertNull(result.failureReason)
+    }
+
+    @Test fun skippingCancelsOnlyCurrentGeneration() = runBlocking {
+        val skip = CompletableDeferred<Unit>()
+        val cancelled = CompletableDeferred<Unit>()
+        val service = CoordinatorAiService(this, { 0.0 }, { "available" }, "fake") { prompt, _ ->
+            if (prompt == "first") {
+                skip.complete(Unit)
+                try { awaitCancellation() } finally { cancelled.complete(Unit) }
+            }
+            Rq1Generation("next", 10.0, 30.0, null, null, null)
+        }
+        val result = service.generate(AiRequest(AiType.COACH, "first", emptyList(), 160, null, "one", skip))
+        assertEquals("user_skipped", result.failureReason)
+        assertNull(result.late)
+        withTimeout(2000) { cancelled.await() }
+        val next = service.generate(AiRequest(AiType.COACH, "second", emptyList(), 160, null, "two"))
+        assertEquals("next", next.text)
     }
 
     @Test fun personalizesAndFallsBackWhenGenerationThrows() = runBlocking {

@@ -2,6 +2,7 @@ package com.pocketkb.android.ai
 
 import com.pocketkb.android.core.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -17,7 +18,8 @@ internal fun interface KnowledgeProvider {
 internal enum class AiType { COACH, QA }
 internal data class AiRequest(
     val type: AiType, val prompt: String, val passages: List<KnowledgePassage>, val maxTokens: Int,
-    val timeoutMs: Long, val requestId: String,
+    val timeoutMs: Long?, val requestId: String,
+    val skip: Deferred<Unit>? = null,
 )
 internal data class AiResult(
     val text: String? = null, val citations: List<Int> = emptyList(), val latencyMs: Long? = null,
@@ -55,7 +57,7 @@ internal class CoordinatorAiService(
                     request.type == AiType.COACH -> "官方資料：\n" + context + "\n\n" + request.prompt
                     else -> request.prompt + "\n\n官方資料：\n" + context
                 }
-                val generation = withTimeoutOrNull(40_000) { evaluate(prompt, request.maxTokens) }
+                val generation = evaluate(prompt, request.maxTokens)
                     ?: return@async AiResult(failureReason = "model_unavailable", latencyMs = elapsed())
                 AiResult(generation.answer, citationNumbers(generation.answer), elapsed(),
                     generation.nativeTtftMs ?: generation.firstFragmentMs, generation.decodeTokensPerSecond, modelVersion,
@@ -68,6 +70,17 @@ internal class CoordinatorAiService(
             return AiResult(failureReason = "duplicate_request")
         }
         task.invokeOnCompletion { requests.remove(request.requestId, task) }
+        // Interactive requests wait until completion or a deliberate skip.
+        if (request.timeoutMs == null) {
+            val skip = request.skip ?: return task.await()
+            return select {
+                task.onAwait { it }
+                skip.onAwait {
+                    task.cancel()
+                    AiResult(failureReason = "user_skipped", latencyMs = elapsed())
+                }
+            }
+        }
         return withTimeoutOrNull(request.timeoutMs) { task.await() }
             ?: AiResult(failureReason = "timeout", latencyMs = elapsed(), late = task)
     }
@@ -113,7 +126,8 @@ internal fun coachContext(pack: PackObject, decisionId: String, optionId: String
 
 internal suspend fun coachFeedback(
     rag: DebriefRag, context: CoachContext, reason: String, skipped: String?, requestId: String,
-    service: LocalAiService, provider: KnowledgeProvider = rag, timeoutMs: Long = 8000,
+    service: LocalAiService, provider: KnowledgeProvider = rag, timeoutMs: Long? = null,
+    skip: Deferred<Unit>? = null,
 ): CoachResult {
     val fallback = rag.coachFallback(context, reason)
     if (skipped != null) return CoachResult(fallback, skipped, true)
@@ -125,7 +139,7 @@ internal suspend fun coachFeedback(
     val coachInput = input + ("tip" to (input.getValue("tip").list() + rag.coachTips(context.decisionId) + rules.map { it.text }))
     val instruction = "\n\n" + rag.coachInstruction(context.choiceClass == "correct", rules)
     val generated = service.generate(AiRequest(AiType.COACH, rag.coachPrompt + "\n\n" + coachInput.json() + instruction,
-        passages, 160, timeoutMs, requestId))
+        passages, 160, timeoutMs, requestId, skip))
     val validation = generated.failureReason ?: rag.validateCoach(generated.text?.trim().orEmpty(), passages, context, reason)
     return CoachResult(if (validation == "pass") generated.text.orEmpty().trim() else fallback,
         validation, validation != "pass", generated, passages,

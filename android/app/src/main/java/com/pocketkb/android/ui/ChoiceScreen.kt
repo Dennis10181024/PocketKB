@@ -278,7 +278,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     Button(onClick = { model.askRag(ragQuestion, false) }, enabled = ragQuestion.isNotBlank() && !state.answerBusy,
                         modifier = Modifier.heightIn(min = 48.dp)) { Text("查詢") }
                     if (state.answerBusy) {
-                        Text("本地模型生成中…", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        GenerationWait("本地模型生成中…")
                         TextButton(onClick = model::cancelReviewQuestion) { Text("取消查詢") }
                     }
                     state.ragReply?.let { reply ->
@@ -434,10 +434,12 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                                         Text("繼續看結果")
                                     }
                                 }
-                                coach.generating -> Row(verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    CircularProgressIndicator(Modifier.size(18.dp))
-                                    Text("本地模型正在回應…", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                                coach.generating -> {
+                                    GenerationWait("本地模型正在回應…")
+                                    OutlinedButton(onClick = model::skipCoachGeneration,
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("choice_skip_ai")) {
+                                        Text("跳過 AI 回應，查看預設回饋")
+                                    }
                                 }
                                 else -> {
                                     Text(coach.optionText)
@@ -557,6 +559,22 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
 }
 
 @Composable
+private fun GenerationWait(label: String) {
+    val start = remember { android.os.SystemClock.elapsedRealtime() }
+    var seconds by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(start) {
+        while (true) {
+            delay(1000)
+            seconds = (android.os.SystemClock.elapsedRealtime() - start) / 1000
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        CircularProgressIndicator(Modifier.size(18.dp))
+        Text("$label 已等待 $seconds 秒")
+    }
+}
+
+@Composable
 private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
     val colors = MaterialTheme.colorScheme
     val bubble = MaterialTheme.shapes.medium
@@ -578,10 +596,12 @@ private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
             if (reply.fallback) Text(when (reply.validation) {
                 "model_unavailable", "model_unsupported", "model_memory" ->
                     "尚未載入本地模型，暫時無法針對你的理由個別回應，以下為本題預設回饋。於開場下載並載入模型後即可獲得即時個別回饋。"
-                "timeout" -> "本地模型回應超過 8 秒，先顯示本題預設回饋。"
+                "user_skipped" -> "你已跳過本次 AI 回應，以下為預設回饋。"
+                "model_error" -> "本地模型生成失敗，以下為預設回饋。"
                 "skipped", "not_asked" -> "已略過理由輸入，以下為本題預設回饋。"
-                else -> "模型回覆未通過安全檢查，改顯示本題預設回饋。"
+                else -> "本地模型已完成生成，回覆未通過安全檢查，改顯示本題預設回饋。"
             })
+            reply.generation?.latencyMs?.let { Text("本次耗時 $it 毫秒") }
             Text(reply.text, modifier = Modifier.testTag("choice_coach_reply"))
             reply.saferOptionText?.takeIf(String::isNotBlank)?.let {
                 Text("較安全的選擇", fontWeight = FontWeight.SemiBold)
