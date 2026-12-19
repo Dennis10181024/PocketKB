@@ -1,7 +1,6 @@
 package com.pocketkb.android
 
 import android.app.Application
-import android.net.Uri
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,7 +12,6 @@ import com.pocketkb.android.ai.runBenchRound
 import com.pocketkb.android.ai.ChoiceKnowledgeAnswer
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ChoiceModelServices
-import com.pocketkb.android.ai.ModelNetwork
 import com.pocketkb.android.ai.ChoiceRequestKey
 import com.pocketkb.android.ai.ChoiceReplyGate
 import com.pocketkb.android.ai.DebriefRag
@@ -24,7 +22,6 @@ import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.coachContext
 import com.pocketkb.android.ai.coachFeedback
 import com.pocketkb.android.ai.reasonLength
-import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.data.ChoiceResumeEntity
 import com.pocketkb.android.data.DrillHistoryRepository
 import com.pocketkb.android.data.DrillSessionEntity
@@ -39,27 +36,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.UUID
-import java.util.Locale
 
 internal data class ChoiceScreenState(
     val packs: List<PackObject> = emptyList(), val busy: Boolean = true, val preview: PackObject? = null,
     val title: String = "", val view: PackObject? = null, val review: PackObject? = null,
     val observation: String? = null, val error: String? = null,
-    val model: ChoiceModelKind = ChoiceModelKind.E2B, val modelStatus: String = "",
-    val mode: ComputeMode = ComputeMode.CPU, val comparing: Boolean = false,
+    val comparing: Boolean = false,
     val benchResult: String? = null, val benchStatus: String = "",
-    val modelBusy: Boolean = false, val answer: ChoiceKnowledgeAnswer? = null, val answerBusy: Boolean = false,
+    val answer: ChoiceKnowledgeAnswer? = null, val answerBusy: Boolean = false,
     val ragSuggestions: List<String> = emptyList(), val ragReply: RagReply? = null,
     val readingSize: Int = 0, val highContrast: Boolean = false,
     val immersive: ChoiceImmersiveSettings = ChoiceImmersiveSettings(),
     val optionsVisible: Boolean = false, val reducedCue: Boolean = false,
     val transferQuiz: PackObject? = null,
     val coach: CoachTurn? = null, val coachRecords: List<PackObject> = emptyList(),
-    val e2bDownloaded: Boolean = false, val downloadingModel: Boolean = false,
-    val downloadProgress: Float? = null, val downloadBytesText: String = "", val modelStatusIsError: Boolean = false,
 )
 
 internal data class CoachTurn(
@@ -104,7 +95,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         if (state.value.coach?.generating == true) skipSignal?.complete(Unit)
     }
 
-    private var downloadJob: Job? = null
+    val controls = models.controls
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
     private var transfers: PackObject? = null
@@ -114,7 +105,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         execute(force = true) {
-            mutableState.value = mutableState.value.copy(model = models.selected, mode = models.mode, benchResult = withContext(Dispatchers.IO) { runCatching { benchFile.takeIf { it.isFile }?.readText() }.getOrNull() })
+            mutableState.value = mutableState.value.copy(benchResult = withContext(Dispatchers.IO) { runCatching { benchFile.takeIf { it.isFile }?.readText() }.getOrNull() })
             val packs = withContext(Dispatchers.IO) {
                 transfers = runCatching { assets.open("packs/transfer-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }.getOrNull()
                 fun kb(name: String) = assets.open("kb/$name.json").bufferedReader().use { parsePackJson(it.readText()) }
@@ -132,9 +123,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 optionalReasons = readingPreferences.getBoolean("optionalReasons", true),
                 formalOptionalReasons = readingPreferences.getBoolean("formalOptionalReasons", false),
             )
-            val e2bDownloaded = withContext(Dispatchers.IO) { models.models.hasModelFile(gemmaDownloads.getValue(ChoiceModelKind.E2B)) }
             mutableState.value = mutableState.value.copy(packs = packs, readingSize = readingSize, highContrast = highContrast,
-                immersive = immersive, e2bDownloaded = e2bDownloaded)
+                immersive = immersive)
             val saved = dao.choiceResume() ?: return@execute
             val entry = packs.firstOrNull { it["id"] == saved.scenarioId }
             if (entry != null) {
@@ -293,60 +283,13 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun selectModel(kind: ChoiceModelKind) = modelWork("正在切換模型") {
-        invalidateModelReplies()
-        models.select(kind)
-        mutableState.value = state.value.copy(model = kind, modelStatus = when {
-            kind == ChoiceModelKind.OFF -> "使用固定旁白與知識庫原文。"
-            kind == ChoiceModelKind.LLAMA && !models.gguf.isFile -> "選擇本機 GGUF 檔案後才可使用。"
-            else -> "將在下一次教練回饋或回顧問答檢查模型。"
-        })
-    }
-
-    fun modelNetwork() = models.models.networkType()
-
-    fun downloadModel(kind: ChoiceModelKind, confirmed: Boolean, allowMetered: Boolean = false) {
-        if (!confirmed || state.value.modelBusy) return
-        if (modelNetwork() == ModelNetwork.NONE) {
-            mutableState.update { it.copy(modelStatus = "目前沒有可用的網際網路連線，請連上 Wi-Fi 或行動網路後再試。",
-                modelStatusIsError = true, downloadProgress = null, downloadBytesText = "") }
-            return
-        }
-        modelWork("準備下載", download = true) {
-            val artifact = gemmaDownloads.getValue(kind)
-            var lastPercent = -1L
-            models.models.download(artifact, allow = true, allowMetered = allowMetered) { downloaded ->
-                val percent = downloaded * 100 / artifact.bytes
-                if (lastPercent != percent) {
-                    lastPercent = percent
-                    val bytes = String.format(Locale.TAIWAN, "%,d / %,d MB", downloaded / 1_000_000, artifact.bytes / 1_000_000)
-                    mutableState.update { it.copy(
-                        modelStatus = if (percent == 100L) "下載完成，正在驗證 SHA-256…" else "正在下載模型",
-                        downloadProgress = percent / 100f, downloadBytesText = "已下載 $percent%（$bytes）",
-                    ) }
-                }
-            }
-            mutableState.update { it.copy(e2bDownloaded = it.e2bDownloaded || kind == ChoiceModelKind.E2B, downloadingModel = false,
-                modelStatus = "模型已通過 SHA-256 驗證。", downloadProgress = null, downloadBytesText = "") }
-            if (kind == ChoiceModelKind.E2B && state.value.model == kind) prepareDebrief()
-        }
-    }
-
-    fun pauseModelDownload() { if (state.value.downloadingModel) downloadJob?.cancel() }
-
     private val benchFile get() = File(getApplication<Application>().noBackupFilesDir, "backend-comparison.json")
     private var comparison: Job? = null
     fun stopComparison() { comparison?.cancel() }
 
-    fun setBackend(mode: ComputeMode) = modelWork("正在切換運算模式") {
-        models.setMode(mode)
-        mutableState.update { it.copy(mode = mode, modelStatus = "已選擇 ${mode.label}，下次載入時套用。") }
-    }
-
     fun compare() {
-        if (state.value.modelBusy || state.value.busy || !state.value.e2bDownloaded ||
-            state.value.model != ChoiceModelKind.E2B || state.value.view != null) return
-        mutableState.update { it.copy(modelBusy = true, comparing = true, benchStatus = "正在準備同一組題目…", modelStatus = "") }
+        if (state.value.busy || state.value.view != null || !controls.beginComparison()) return
+        mutableState.update { it.copy(comparing = true, benchStatus = "正在準備同一組題目…") }
         comparison = viewModelScope.launch(Dispatchers.IO) {
             val rows = mutableListOf<PackObject>()
             var outcome = "completed"
@@ -378,66 +321,10 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                     "suite" to "offline-6-v1", "status" to outcome, "startedOrder" to listOf("CPU", "GPU"),
                     "responses" to rows)).json().toString()
                 val saved = runCatching { benchFile.writeText(report) }.isSuccess
-                mutableState.update { it.copy(modelBusy = false, comparing = false, benchResult = report,
-                    benchStatus = status + benchSummary(rows) + if (saved) "" else "未能保存紀錄，請先匯出。", modelStatus = "演練將使用${models.mode.label}模式。") }
+                mutableState.update { it.copy(comparing = false, benchResult = report,
+                    benchStatus = status + benchSummary(rows) + if (saved) "" else "未能保存紀錄，請先匯出。") }
             }
-        }
-    }
-
-    fun loadDebriefModel() = modelWork("正在載入 Gemma 4 E2B…") { prepareDebrief() }
-
-    private suspend fun prepareDebrief() {
-        mutableState.update { it.copy(modelStatus = "正在載入 Gemma 4 E2B…") }
-        val loaded = models.prepareDebrief()
-        val status = when {
-            loaded -> "Gemma 4 E2B 已載入，可離線使用。" + models.lastExecution?.label.orEmpty()
-            !models.debriefAbiSupported -> "此裝置的原生架構不支援載入 Gemma。教練會提供固定回饋，問答仍可查閱原文。"
-            else -> "模型檔已下載，但這台裝置目前無法載入。教練會提供固定回饋，問答仍可查閱原文。"
-        }
-        mutableState.update { it.copy(modelStatus = status, modelStatusIsError = !loaded) }
-    }
-
-    fun importModel(uri: Uri) = modelWork("匯入本地 GGUF") {
-        invalidateModelReplies()
-        models.select(ChoiceModelKind.OFF)
-        mutableState.value = state.value.copy(model = ChoiceModelKind.OFF)
-        withContext(Dispatchers.IO) {
-            val resolver = getApplication<Application>().contentResolver
-            val part = File(models.gguf.parentFile, models.gguf.name+".part")
-            try {
-                requireNotNull(resolver.openInputStream(uri)).use { input ->
-                    val header = ByteArray(4)
-                    require(input.read(header) == 4 && header.decodeToString() == "GGUF") { "請選擇有效的 GGUF 檔案" }
-                    part.outputStream().use { output -> output.write(header); input.copyTo(output) }
-                }
-                Files.move(part.toPath(), models.gguf.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } finally {
-                part.delete()
-            }
-        }
-        models.select(ChoiceModelKind.LLAMA)
-        mutableState.value = state.value.copy(model = ChoiceModelKind.LLAMA, modelStatus = "GGUF 已匯入。")
-    }
-
-    private fun modelWork(message: String, download: Boolean = false, work: suspend () -> Unit) {
-        if (state.value.modelBusy) return
-        mutableState.update { it.copy(modelBusy = true, downloadingModel = download, modelStatus = message, modelStatusIsError = false) }
-        val job = viewModelScope.launch {
-            try { work() }
-            catch (cancelled: CancellationException) {
-                if (download) mutableState.update { it.copy(modelStatus = "已暫停。再次選擇下載或續傳即可繼續。") }
-                throw cancelled
-            }
-            catch (error: Exception) {
-                val detail = error.message?.takeIf { it.length < 90 && it.any { ch -> ch in '\u4e00'..'\u9fff' } }
-                mutableState.update { it.copy(modelStatus = detail ?: if (download)
-                    "下載中斷。請確認網路，然後選擇續傳。"
-                else "無法完成模型準備，可繼續使用固定回饋與原文。", modelStatusIsError = true) }
-            }
-            finally { mutableState.update { it.copy(modelBusy = false, downloadingModel = false,
-                downloadProgress = null, downloadBytesText = "") } }
-        }
-        if (download) downloadJob = job
+        }.also { job -> job.invokeOnCompletion { controls.endComparison() } }
     }
 
     private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false) {

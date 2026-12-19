@@ -29,53 +29,83 @@ import com.pocketkb.android.ai.*
 internal val guideEnabled = true
 
 @Composable
-internal fun GuideEntry(open: () -> Unit) {
-    Surface(onClick = open, modifier = Modifier.fillMaxWidth().testTag("guide_open"),
-        color = PocketColors.Surface, shape = RoundedCornerShape(22.dp)) {
-        Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("離線 AI 災時引導", color = PocketColors.SafetyOrange, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                Text("描述情況、追問並閱讀本機來源。沒有模型也能直查。", lineHeight = 23.sp)
-                Text("教授展示版・模擬教材", color = PocketColors.Info, fontSize = 14.sp)
+internal fun GuideEntry(open: (Boolean) -> Unit) {
+    val controls = ChoiceModelServices.get(LocalContext.current).controls
+    val state by controls.state.collectAsState()
+    Surface(Modifier.fillMaxWidth(), color = PocketColors.Surface, shape = RoundedCornerShape(22.dp)) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("離線 AI 災時引導", color = PocketColors.SafetyOrange, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+            Text("教授展示版・工程合成教材，非正式指引", fontSize = 14.sp)
+            Text(state.summary, color = PocketColors.Info)
+            Button(onClick = { open(true) }, modifier = Modifier.fillMaxWidth().testTag("guide_open")) {
+                Text("描述目前情況")
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
             }
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, "開始對話", tint = PocketColors.SafetyOrange)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                OutlinedButton(onClick = { open(false) }, modifier = Modifier.testTag("guide_direct")) { Text("直接查閱") }
+                GuideSettings(controls)
+            }
         }
     }
 }
 
-private fun modelText(model: String) = when (model) {
-    "ready" -> "E2B 已載入"
-    "cached" -> "E2B 已下載，使用時驗證"
-    "not_downloaded" -> "E2B 未下載"
-    "unsupported" -> "此裝置不支援 E2B"
-    else -> "未選用 E2B"
+@Composable
+private fun GuideSettings(controls: ModelControls) {
+    var open by remember { mutableStateOf(false) }
+    TextButton(onClick = { controls.refreshFile(); open = true }, modifier = Modifier.testTag("guide_settings")) {
+        Text("模型設定")
+    }
+    if (!open) return
+    val state by controls.state.collectAsState()
+    val requestDownload = rememberDownloadRequest(controls)
+    AlertDialog(onDismissRequest = { open = false }, title = { Text("離線模型設定") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(state.summary, color = PocketColors.Info)
+                Text("與演練共用設定。未載入時仍可查閱，資料只在手機上處理。")
+                if (state.model == ChoiceModelKind.E2B) {
+                    E2BControls(state, controls) { requestDownload(ChoiceModelKind.E2B) }
+                    TextButton(onClick = { controls.selectModel(ChoiceModelKind.OFF) }, enabled = !state.modelBusy) {
+                        Text("停用 AI，保留模型檔")
+                    }
+                } else {
+                    Button(onClick = { controls.selectModel(ChoiceModelKind.E2B) }, enabled = !state.modelBusy) {
+                        Text("選用 Gemma 4 E2B")
+                    }
+                    DownloadStatus(state)
+                    if (state.downloadingModel) TextButton(onClick = controls::pauseModelDownload) { Text("暫停下載") }
+                }
+            }
+        }, confirmButton = { TextButton(onClick = { open = false }) { Text("返回應急") } })
 }
 
 @Composable
-internal fun DisasterGuide(back: () -> Unit) {
+internal fun DisasterGuide(initialAi: Boolean, back: () -> Unit) {
     val app = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
+    val engine = ChoiceModelServices.get(app)
     val session = remember {
-        val engine = ChoiceModelServices.get(app)
         val book = runCatching { app.assets.open(GUIDE_PATH).use { GuideCatalog.load(it.readBytes()) } }.getOrNull()
-        GuideSession(scope, book, engine.localAiService(scope)) { engine.selected.name }
+        GuideSession(scope, book, engine.localAiService(scope)) { engine.selected.name + engine.mode.name }
     }
     DisposableEffect(session) { onDispose { session.close() } }
-    GuideChat(session, back)
+    GuideChat(session, engine.controls, initialAi, back)
 }
 
 @Composable
-internal fun GuideChat(session: GuideSession, back: () -> Unit) {
+private fun GuideChat(session: GuideSession, controls: ModelControls, initialAi: Boolean, back: () -> Unit) {
+    val settings by controls.state.collectAsState()
     val state by session.state.collectAsState()
+    LaunchedEffect(settings.model, settings.mode) { session.syncModel() }
     var draft by remember { mutableStateOf("") }
     var source by remember { mutableStateOf<GuideSource?>(null) }
-    var useAi by remember { mutableStateOf(true) }
+    var useAi by remember { mutableStateOf(initialAi) }
     val focus = LocalFocusManager.current
     val list = rememberLazyListState()
     val active = state.turns.isNotEmpty()
     fun reset() { focus.clearFocus(); draft = ""; source = null; session.reset() }
     fun submit() {
-        if (draft.isBlank() || state.busy) return
+        if (draft.isBlank()) return
         session.submit(draft, useAi)
         draft = ""
         focus.clearFocus()
@@ -113,8 +143,9 @@ internal fun GuideChat(session: GuideSession, back: () -> Unit) {
         }
         Text("模擬教材，非正式指引。緊急危難請撥 119。", color = PocketColors.SafetyOrange, fontSize = 14.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text((if (state.available) "資料就緒" else "資料故障") + "  /  " + modelText(state.model),
+            Text((if (state.available) "資料就緒" else "資料故障") + "  /  " + settings.summary,
                 color = PocketColors.Info, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            GuideSettings(controls)
             FilterChip(selected = !useAi, onClick = {
                 session.cancel()
                 useAi = !useAi
@@ -129,8 +160,6 @@ internal fun GuideChat(session: GuideSession, back: () -> Unit) {
                     for (sample in listOf("宿舍走廊有濃煙，怎麼辦？", "教室正在地震，怎麼保護自己？", "地下室淹水了，可以牽車嗎？")) {
                         OutlinedButton(onClick = { draft = sample }, modifier = Modifier.fillMaxWidth()) { Text(sample) }
                     }
-                    if (state.model !in setOf("ready", "cached"))
-                        Text("要使用模型，請先至「演練」的「演練設定」選擇 Gemma 4 E2B，下載並載入。現在可直接查閱。", color = PocketColors.Info)
                 }
             }
             items(state.turns) { turn ->
@@ -172,7 +201,7 @@ internal fun GuideChat(session: GuideSession, back: () -> Unit) {
                 label = { Text(if (active) "追問或更新情況" else "描述情況") })
             Spacer(Modifier.width(8.dp))
             if (state.busy) TextButton(onClick = session::cancel, modifier = Modifier.testTag("guide_cancel")) { Text("取消") }
-            else FilledIconButton(onClick = { submit() }, enabled = draft.isNotBlank(),
+            if (!state.busy || draft.isNotBlank()) FilledIconButton(onClick = { submit() }, enabled = draft.isNotBlank(),
                 modifier = Modifier.size(48.dp).testTag("guide_send")) { Icon(Icons.AutoMirrored.Filled.Send, "送出") }
         }
     }

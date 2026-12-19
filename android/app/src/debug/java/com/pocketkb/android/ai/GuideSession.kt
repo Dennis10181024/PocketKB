@@ -31,6 +31,13 @@ internal class GuideSession(
     }
     fun close() { watcher.cancel(); reset() }
 
+    fun syncModel() {
+        if (model == selected()) return
+        cancel()
+        model = selected()
+        data.value = data.value.copy(model = ai.status())
+    }
+
     fun cancel() {
         val key = request ?: return
         request = null
@@ -83,9 +90,10 @@ internal class GuideSession(
                 yield()
                 val result = ai.generate(guidedRequest(plan, refs, key))
                 if (!current()) return@launch
-                val metrics = listOfNotNull(result.latencyMs?.let { "模型耗時 " + it + " ms" },
+                val metrics = listOfNotNull(result.execution?.label, result.latencyMs?.let { "模型耗時 " + it + " ms" },
                     result.ttftMs?.let { "首字 " + it.toLong() + " ms" },
                     result.tokensPerSec?.let { "%.1f token/s".format(it) }).joinToString("，")
+                if (result.failureReason == "timeout") return@launch direct("推論逾時", metrics)
                 if (result.failureReason != null) return@launch direct("模型不可用", metrics)
                 val safe = validatedAnswer(result.text.orEmpty(), refs)
                     ?: return@launch direct("回答或引用未通過核對", metrics)

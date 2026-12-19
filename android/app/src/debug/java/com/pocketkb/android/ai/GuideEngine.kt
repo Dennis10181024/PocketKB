@@ -139,7 +139,7 @@ internal fun guidedRequest(plan: Plan, sources: List<GuideSource>, requestId: St
     return AiRequest(AiType.GUIDE, prompt, sources.map {
         KnowledgePassage(it.reading.card.citation.chunkId, it.reading.card.title, "",
             "原段：" + it.reading.body + "\n短句：" + it.brief)
-    }, 256, null, requestId)
+    }, 256, 60_000L, requestId)
 }
 
 // Accept only full paragraphs, their pinned short forms and a closed list of equivalent phrasings.

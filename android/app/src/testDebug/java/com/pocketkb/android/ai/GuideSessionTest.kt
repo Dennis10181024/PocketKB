@@ -25,6 +25,113 @@ class GuideSessionTest {
     }
     private fun GuideTurn.id() = sources.first().reading.card.citation.chunkId
 
+    @Test fun sharedColdStartSerializesGuideAndCoachAndReusesFallback() = runBlocking {
+        var opened = 0
+        var active = 0
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val coordinator = ChoiceModelCoordinator(ChoiceModelKind.E2B) {
+            opened++
+            BackendModel(ComputeMode.GPU, { backend ->
+                if (backend == ComputeMode.GPU) error("fake GPU failure")
+                object : ChoiceModel {
+                    override suspend fun complete(prompt: String) = prompt
+                    override suspend fun evaluate(prompt: String, maxTokens: Int): Rq1Generation {
+                        check(++active == 1)
+                        entered.complete(Unit)
+                        resume.await()
+                        active--
+                        return Rq1Generation(prompt, 15.0, 5.0, 4.0, 3, 8.0)
+                    }
+                    override fun close() { check(active == 0) }
+                }
+            })
+        }
+        fun client() = CoordinatorAiService(this, { 0.0 },
+            { if (coordinator.isDebriefReady()) "ready" else "cached" }, "fixture", coordinator::answerDebrief)
+        val guide = client()
+        val drill = client()
+        val source = KnowledgePassage("synthetic", "示例", "", "示例內文")
+        assertEquals(0, opened)
+        val a = async { guide.generate(AiRequest(AiType.GUIDE, "guide", listOf(source), 8, null, "a")) }
+        withTimeout(5000) { entered.await() }
+        val b = async { drill.generate(AiRequest(AiType.COACH, "drill-secret", emptyList(), 8, null, "b")) }
+        yield()
+        assertFalse(b.isCompleted)
+        resume.complete(Unit)
+        val result = a.await()
+        assertEquals(Execution(ComputeMode.GPU, ComputeMode.CPU, "gpu_init"), result.execution)
+        assertTrue(result.text!!.contains("本輪模擬教材"))
+        assertFalse(result.text.contains("官方資料") || result.text.contains("drill-secret"))
+        assertEquals("drill-secret", b.await().text)
+        assertTrue(coordinator.prepareDebrief())
+        assertEquals(1, opened)
+        coordinator.select(ChoiceModelKind.OFF)
+        assertNull(coordinator.answerDebrief("guide", 8))
+        assertEquals(1, opened)
+    }
+
+    @Test fun guideTimeoutCancelsWorkAndKeepsVerifiedReading() = runBlocking {
+        val stopped = CompletableDeferred<Unit>()
+        val ai = CoordinatorAiService(this, { 0.0 }, { "cached" }, "fixture") { _, _ ->
+            try { awaitCancellation() } finally { stopped.complete(Unit) }
+        }
+        val short = object : LocalAiService by ai {
+            override suspend fun generate(request: AiRequest): AiResult {
+                assertEquals(60_000L, request.timeoutMs)
+                return ai.generate(request.copy(timeoutMs = 100)).also { assertNull(it.late) }
+            }
+        }
+        val session = GuideSession(this, book(), short) { "E2B" }
+        try {
+            session.submit("走廊有濃煙")
+            val pending = withTimeout(5000) { session.state.first { it.busy && it.turns.last().sources.isNotEmpty() } }
+            val turn = withTimeout(5000) { session.state.first { !it.busy }.turns.last() }
+            withTimeout(5000) { stopped.await() }
+            assertEquals("直查 · 推論逾時", turn.label)
+            assertEquals(pending.turns.last().sources, turn.sources)
+            assertTrue(turn.answer.contains(turn.sources.first().reading.body))
+        } finally { session.close() }
+    }
+
+    @Test fun replacementAndDisabledModeKeepLocalSourcesWithoutStaleAnswers() = runBlocking {
+        val ai = Model("cached")
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        ai.reply = {
+            started.complete(Unit)
+            withContext(NonCancellable) { release.await() }
+            AiResult("late")
+        }
+        var mode = "E2B"
+        val session = GuideSession(this, book(), ai) { mode }
+        try {
+            session.submit("宿舍走廊有濃煙")
+            withTimeout(5000) { started.await() }
+            assertEquals("W1", session.ask("地下室淹水可以牽車嗎？", false).id())
+            release.complete(Unit)
+            yield()
+            assertEquals("W1", session.state.value.turns.last().id())
+            assertEquals(1, ai.cancelled.size)
+            ai.statusText = "unavailable"
+            mode = "OFF"
+            session.syncModel()
+            assertEquals("W3", session.ask("電箱呢？").id())
+            assertEquals(1, ai.calls.size)
+        } finally { release.complete(Unit); session.close() }
+    }
+
+    @Test fun statusDistinguishesExplicitOffAndRecoverableFailures() {
+        val cached = ModelState(ChoiceModelKind.E2B, ComputeMode.GPU, e2bDownloaded = true)
+        assertTrue(cached.summary.contains("提問時載入"))
+        assertTrue(cached.copy(model = ChoiceModelKind.OFF).summary.contains("停用"))
+        assertTrue(cached.copy(loading = true).summary.contains("載入中"))
+        assertTrue(cached.copy(corrupt = true).summary.contains("重新下載"))
+        assertTrue(cached.copy(problem = "記憶體不足").summary.contains("記憶體不足"))
+        assertTrue(cached.copy(e2bDownloaded = false, partialBytes = 42).summary.contains("續傳"))
+        assertTrue(cached.copy(execution = Execution(ComputeMode.GPU, ComputeMode.CPU, "gpu_init")).summary.contains("切換為 CPU"))
+    }
+
     @Test fun threeTurnsRequeryWithoutUserDataOrModelHistory() = runBlocking {
         val ai = Model()
         val session = GuideSession(this, book(), ai) { "E2B" }

@@ -86,8 +86,13 @@ internal class CoordinatorAiService(
                 }
             }
         }
-        return withTimeoutOrNull(request.timeoutMs) { task.await() }
-            ?: AiResult(failureReason = "timeout", latencyMs = elapsed(), late = task)
+        val result = withTimeoutOrNull(request.timeoutMs) { task.await() }
+        if (result != null) return result
+        if (request.type == AiType.GUIDE) {
+            task.cancel()
+            return AiResult(failureReason = "timeout", latencyMs = elapsed())
+        }
+        return AiResult(failureReason = "timeout", latencyMs = elapsed(), late = task)
     }
 }
 

@@ -60,6 +60,8 @@ internal class ChoiceModelStore(
     fun hasModelFile(artifact: GemmaDownload): Boolean =
         File(directory, artifact.file).let { it.isFile && it.length() == artifact.bytes }
 
+    fun partialBytes(artifact: GemmaDownload): Long = File(directory, artifact.file + ".part").length()
+
     fun localPath(artifact: GemmaDownload): File? {
         val file = File(directory, artifact.file)
         if (!file.isFile || file.length() != artifact.bytes) return null
@@ -77,12 +79,12 @@ internal class ChoiceModelStore(
         withContext(Dispatchers.IO) {
             require(allow) { "未確認下載" }
             downloads.withLock {
+                localPath(artifact)?.let { return@withLock it }
                 val network = networkType()
                 require(network != ModelNetwork.NONE) { "目前沒有可用的網際網路連線" }
                 require(network.allowsDownload(allowMetered)) { "請連上 Wi-Fi 或有線網路，或重新確認使用行動網路下載" }
                 val interrupted = if (network == ModelNetwork.WIFI && !allowMetered) "Wi-Fi 中斷，已保留續傳進度"
                     else "網路中斷，已保留續傳進度"
-                localPath(artifact)?.let { return@withLock it }
                 check(directory.mkdirs() || directory.isDirectory)
                 val part = File(directory, artifact.file+".part")
                 var offset = part.length()

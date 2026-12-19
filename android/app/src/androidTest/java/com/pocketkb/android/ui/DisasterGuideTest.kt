@@ -9,6 +9,17 @@ import org.junit.Test
 class DisasterGuideTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
+    @Test fun emergencySettingsAndDirectModeWithoutDrill() {
+        rule.onNodeWithText("應急").performClick()
+        rule.onNodeWithTag("guide_settings").performClick()
+        rule.onNodeWithText("離線模型設定").assertExists()
+        rule.onNodeWithText("返回應急").performClick()
+        rule.onNodeWithTag("guide_direct").performClick()
+        rule.onNodeWithText("只看原文").assertIsSelected()
+        rule.onNodeWithTag("guide_settings").performClick()
+        rule.onNodeWithText("離線模型設定").assertExists()
+    }
+
     @Test fun directReadingFollowUpResetAndLeave() {
         rule.onNodeWithText("應急").performClick()
         rule.onNodeWithTag("guide_open").performClick()
