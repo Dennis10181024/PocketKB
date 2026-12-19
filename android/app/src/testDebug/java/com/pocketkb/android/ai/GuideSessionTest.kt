@@ -139,6 +139,7 @@ class GuideSessionTest {
             val first = session.ask("私人房號9876，宿舍走廊有濃煙怎麼辦？")
             assertEquals("F1", first.id())
             assertEquals("Gemma 受限生成", first.label)
+            assertEquals(GuideAnswerMode.MODEL_CONSTRAINED, first.diagnostics.answerMode)
             assertEquals("F3", session.ask("電梯呢？").id())
             assertEquals("R1", session.ask("手機打119要說什麼？").id())
             assertEquals(3, ai.calls.map { it.requestId }.distinct().size)

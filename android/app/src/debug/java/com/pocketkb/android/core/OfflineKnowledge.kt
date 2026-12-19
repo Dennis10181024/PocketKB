@@ -6,7 +6,7 @@ import java.util.UUID
 import org.json.JSONException
 import org.json.JSONObject
 
-internal enum class OfflinePurpose { LOOKUP, DRILL, DISASTER }
+internal enum class OfflinePurpose { LOOKUP, DRILL, DISASTER, CANDIDATE_REVIEW }
 
 internal enum class OfflinePhase(val label: String) { DURING("災害中"), AFTER("災後") }
 internal enum class OfflineEnvironment(val label: String) { INDOOR("室內"), OUTDOOR("戶外"), TRANSIT("交通工具或場站") }
@@ -57,15 +57,26 @@ internal data class OfflineCard(
     val regions: List<String>,
 )
 
+internal data class OfflineSourceDetails(
+    val officialUrl: String,
+    val publicationDate: String,
+    val lastModifiedAt: String,
+    val verifiedAt: String,
+    val license: String,
+    val rightsUrl: String,
+    val restrictions: List<String>,
+)
+
 internal data class OfflineReading(
     val card: OfflineCard,
     val body: String,
     val conditions: List<String>,
     val figure: ByteArray?,
     val figureDescription: String?,
+    val sourceDetails: OfflineSourceDetails? = null,
 )
 
-/** Immutable, digest-pinned synthetic pack. Request and UI state live outside the catalog. */
+/** Immutable, digest-pinned offline pack. Request and UI state live outside the catalog. */
 internal class OfflineKnowledge private constructor(
     private val datasetId: String,
     private val datasetVersion: String,
@@ -86,6 +97,7 @@ internal class OfflineKnowledge private constructor(
         val environments: Set<OfflineEnvironment>,
         val conditions: List<String>,
         val figure: Figure?,
+        val sourceDetails: OfflineSourceDetails?,
     )
 
     fun search(request: OfflineSearchRequest, revoked: Set<OfflineSourceVersion>): OfflineSearchResult {
@@ -121,17 +133,22 @@ internal class OfflineKnowledge private constructor(
 
     private fun rankedRecords(query: String, candidates: List<Record>): List<Record> {
         val text = normalize(query).trim().lowercase()
-        if (text.isEmpty()) return candidates
+        if (text.isEmpty()) return candidates.filter { it.sourceDetails == null }
 
         // Keep exact registered terms ahead of partial CJK token overlap.
-        val ranked = RagEngine(candidates.map { it.chunk }).retrieve(text, candidates.size)
+        val eligible = candidates.filter { row ->
+            row.sourceDetails == null || row.chunk.tags.any { it in text }
+        }
+        val ranked = RagEngine(eligible.map { it.chunk }).retrieve(text, eligible.size)
         val (exact, partial) = ranked.partition { result ->
             text == normalize(result.chunk.title).lowercase() || text in result.chunk.tags
         }
         val needsPhraseMatch = text.count { it.code in 0x4E00..0x9FFF } > 1
         val relevant = partial.filter { result ->
             val record = records.getValue(result.chunk.id)
-            if (record.regional) {
+            if (record.sourceDetails != null) {
+                true // Candidates already require a cataloged phrase, in addition to the BM25 match.
+            } else if (record.regional) {
                 matchesRegionalQuery(text, record)
             } else {
                 val chunk = result.chunk
@@ -167,7 +184,8 @@ internal class OfflineKnowledge private constructor(
         val figure = record.figure?.let {
             readAsset(it.file)?.takeIf { bytes -> sha256(bytes) == it.sha256 } ?: return null
         }
-        return OfflineReading(card, record.chunk.content, record.conditions, figure, record.figure?.description)
+        return OfflineReading(card, record.chunk.content, record.conditions, figure, record.figure?.description,
+            record.sourceDetails)
     }
 
     private fun matchesRegionalQuery(query: String, record: Record): Boolean {
@@ -184,11 +202,20 @@ internal class OfflineKnowledge private constructor(
     }
 
     companion object {
-        fun load(bytes: ByteArray, expectedSha256: String): OfflineKnowledge? {
+        private const val SYNTHETIC = "SYNTHETIC_ENGINEERING"
+        private const val CANDIDATE = "REAL_SOURCE_CANDIDATE"
+
+        fun load(bytes: ByteArray, expectedSha256: String): OfflineKnowledge? =
+            load(bytes, expectedSha256, SYNTHETIC)
+
+        fun loadCandidate(bytes: ByteArray, expectedSha256: String): OfflineKnowledge? =
+            load(bytes, expectedSha256, CANDIDATE)
+
+        private fun load(bytes: ByteArray, expectedSha256: String, kind: String): OfflineKnowledge? {
             if (sha256(bytes) != expectedSha256) return null
             return try {
                 val pack = JSONObject(bytes.toString(Charsets.UTF_8))
-                if (pack.get("schema") != 1 || pack.required("contentKind") != "SYNTHETIC_ENGINEERING") return null
+                if (pack.get("schema") != 1 || pack.required("contentKind") != kind) return null
                 val rows = pack.getJSONArray("records")
                 val records = linkedMapOf<String, Record>()
                 val ids = mutableSetOf<String>()
@@ -196,11 +223,15 @@ internal class OfflineKnowledge private constructor(
                     val row = rows.getJSONObject(index)
                     val id = row.required("id")
                     require(ids.add(id))
-                    when (row.required("admission")) {
-                        "NOT_REVIEWED", "REVOKED" -> continue
-                        "SYNTHETIC_ENGINEERING" -> records[id] = parseRecord(id, row)
-                        else -> return null
-                    }
+                    val admission = row.required("admission")
+                    val inactive = if (kind == CANDIDATE) setOf("SUSPENDED", "WITHDRAWN")
+                        else setOf("NOT_REVIEWED", "REVOKED")
+                    if (admission in inactive) continue
+                    if (admission != kind) return null
+                    val record = parseRecord(id, row, kind == CANDIDATE)
+                    if (kind == CANDIDATE && record.purposes != setOf(OfflinePurpose.CANDIDATE_REVIEW)) return null
+                    if (kind == SYNTHETIC && OfflinePurpose.CANDIDATE_REVIEW in record.purposes) return null
+                    records[id] = record
                 }
                 OfflineKnowledge(
                     pack.required("dataset"), pack.required("version"), expectedSha256,
@@ -213,10 +244,21 @@ internal class OfflineKnowledge private constructor(
             }
         }
 
-        private fun parseRecord(id: String, row: JSONObject): Record {
+        private fun parseRecord(id: String, row: JSONObject, candidate: Boolean): Record {
             val source = row.getJSONObject("source")
             val title = row.required("title")
             val body = row.required("body")
+            val digest = sha256(body.toByteArray(Charsets.UTF_8))
+            val sourceDetails = if (candidate) {
+                require(row.required("contentDigest") == digest && !row.has("figure"))
+                require(source.strings("usage_rights").toSet() ==
+                    setOf("LOCAL_STORAGE", "REVIEW_DISPLAY", "LOCAL_INFERENCE_REVIEW"))
+                OfflineSourceDetails(
+                    source.https("url"), source.required("publication_date"), source.required("last_modified_at"),
+                    source.required("verified_at"), source.required("license"), source.https("rights_url"),
+                    row.strings("restrictions"),
+                )
+            } else null
             val figure = if (row.has("figure")) row.getJSONObject("figure").let {
                 val file = it.required("file")
                 val digest = it.required("sha256")
@@ -232,7 +274,7 @@ internal class OfflineKnowledge private constructor(
                 sourceId = source.required("id"),
                 sourceVersion = source.required("version"),
                 locator = row.required("locator"),
-                digest = sha256(body.toByteArray(Charsets.UTF_8)),
+                digest = digest,
                 purposes = row.strings("purposes").map(OfflinePurpose::valueOf).toSet(),
                 regions = row.strings("regions"),
                 phases = if (row.has("phases")) row.strings("phases").map(OfflinePhase::valueOf).toSet() else emptySet(),
@@ -241,7 +283,13 @@ internal class OfflineKnowledge private constructor(
                 } else emptySet(),
                 conditions = row.strings("conditions"),
                 figure = figure,
+                sourceDetails = sourceDetails,
             )
+        }
+
+        private fun JSONObject.https(key: String): String = required(key).also {
+            val url = java.net.URI.create(it)
+            require(url.scheme == "https" && url.host != null && url.userInfo == null)
         }
 
         private fun JSONObject.required(key: String): String =
