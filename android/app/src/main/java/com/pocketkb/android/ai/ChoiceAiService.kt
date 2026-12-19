@@ -15,7 +15,7 @@ internal data class KnowledgePassage(val id: String, val title: String, val sour
 internal fun interface KnowledgeProvider {
     suspend fun retrieve(query: String, hazard: String, k: Int): List<KnowledgePassage>
 }
-internal enum class AiType { COACH, QA }
+internal enum class AiType { COACH, QA, GUIDE }
 internal data class AiRequest(
     val type: AiType, val prompt: String, val passages: List<KnowledgePassage>, val maxTokens: Int,
     val timeoutMs: Long?, val requestId: String,
@@ -39,6 +39,7 @@ internal fun AiRequest.renderPrompt(): String {
     }.joinToString("\n\n")
     return when {
         evidence.isBlank() -> prompt
+        type == AiType.GUIDE -> "$prompt\n\n本輪模擬教材：\n$evidence"
         type == AiType.COACH -> "官方資料：\n$evidence\n\n$prompt"
         else -> "$prompt\n\n官方資料：\n$evidence"
     }

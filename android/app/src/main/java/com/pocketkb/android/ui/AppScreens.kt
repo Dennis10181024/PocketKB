@@ -417,7 +417,13 @@ private fun DrillChatScreen(state: PocketKbUiState, actions: PocketKbViewModel, 
 
 @Composable
 private fun EmergencyScreen() {
+    var chat by remember { mutableStateOf(false) }
+    if (chat) {
+        DisasterGuide { chat = false }
+        return
+    }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (guideEnabled) item { GuideEntry { chat = true } }
         item { PageHeading("先找到下一步", "選擇目前情況，查看已儲存在手機的應變指引。") }
         items(KnowledgeBase.emergencyGuides, key = { it.category.name }) { guide ->
             ExpandablePanel(guide.headline, guide.callout) {
