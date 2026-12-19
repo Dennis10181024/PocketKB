@@ -2,6 +2,7 @@ package com.pocketkb.android.ai
 
 import com.pocketkb.android.core.PackObject
 import com.pocketkb.android.core.number
+import com.pocketkb.android.core.list
 import com.pocketkb.android.core.obj
 import com.pocketkb.android.core.rows
 import com.pocketkb.android.core.text
@@ -82,6 +83,11 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         val rules = misconceptions(reason, context.decisionId)
         val clauses = answer.split('。', '！', '？', '；', '\n').map(::normalize)
         if (rules.any { rule -> clauses.none(rule.correction::containsMatchIn) }) return "missing_correction"
+        for (note in context.notes) {
+            val focus = note["focus"]?.list().orEmpty()
+            if (note["reject"]?.list().orEmpty().any { answer.contains(it as String) } ||
+                (focus.isNotEmpty() && focus.none { answer.contains(it as String) })) return "scene_mismatch"
+        }
         if (hazard == "fire" && context.decisionId in setOf("door", "roommate")) {
             if (Regex("安全門|有窗.{0,5}(居室|房間)|換房|前往其他|火勢.{0,3}(擴散|蔓延)").containsMatchIn(answer))
                 return "scene_mismatch"

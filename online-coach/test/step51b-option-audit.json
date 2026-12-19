@@ -1358,5 +1358,140 @@
     "text": "我轉往窗邊朝樓下喊房號，請人幫忙轉達。",
     "visibleActions": 3,
     "tone": "果斷"
+  },
+  "pull_back_ok": {
+    "text": "我喊小岑退回來，隨手把身後的房門關緊。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "pull_back_myth": {
+    "text": "我朝走廊喊學姊的名字，邊聽邊等她答話。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "pull_back_risk": {
+    "text": "我扶住門框、拉高衣領，探頭再看樓梯方向。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "regroup_ok": {
+    "text": "我喊她回到房間窗旁，一起確認房門關好。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "regroup_myth": {
+    "text": "我對她喊：「妳留在原地，我過去找妳。」",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "regroup_risk": {
+    "text": "我招手叫她跟來，拉上浴室門、打開水龍頭。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "operator_ok": {
+    "text": "我報五樓五〇三室，再說走廊已經全是煙。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "operator_myth": {
+    "text": "我描述球場邊那一排亮著燈的宿舍窗戶。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "operator_risk": {
+    "text": "我重報宿舍地址、確認兩人，再掛斷轉傳群組。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "direct_call_ok": {
+    "text": "我撥119，報宿舍地址、五樓503、兩人和煙況。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "direct_call_myth": {
+    "text": "我把房號和兩人受困的情形傳到整棟宿舍的群組。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "direct_call_risk": {
+    "text": "我拍下窗景、標記宿舍，再把照片傳給樓下朋友。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "burn_help_ok": {
+    "text": "我請她確認門已關緊，用手邊的衣物塞縫。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "burn_help_myth": {
+    "text": "我請她去浴室找一條厚浴巾回來替我墊手。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "burn_help_risk": {
+    "text": "我用布包住另一隻手，再握緊門把試試溫度。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "smoke_gap_ok": {
+    "text": "我把房門拉到密合，再沿著門底塞入外套。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "smoke_gap_myth": {
+    "text": "我把外套攤開，圍在兩人的口鼻前面擋煙。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "smoke_gap_risk": {
+    "text": "我接過外套、攤開衣袖，朝門邊用力搧回去。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "restore_line_ok": {
+    "text": "我開機回撥119，核對地址、房號、人數和煙況。",
+    "visibleActions": 3,
+    "tone": "中立"
+  },
+  "restore_line_myth": {
+    "text": "我請小岑留意宿舍群組裡其他人轉傳的救援進度。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "restore_line_risk": {
+    "text": "我收好手機、移到窗邊，請樓下的人代接聯絡。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "location_check_ok": {
+    "text": "我用手機撥119報地址、503、兩人和煙況。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "location_check_myth": {
+    "text": "我朝樓下來回揮動印著宿舍校名的白色衣服。",
+    "visibleActions": 1,
+    "tone": "果斷"
+  },
+  "location_check_risk": {
+    "text": "我打開地圖、找出宿舍定位，截圖轉給同學代傳。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "search_sound_ok": {
+    "text": "我確認房門關好，朝外喊五樓503有兩人。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "search_sound_myth": {
+    "text": "我把手機鈴聲調到最大，播放一段熟悉的旋律。",
+    "visibleActions": 2,
+    "tone": "果斷"
+  },
+  "search_sound_risk": {
+    "text": "我取下房卡、寫好兩人姓名，等腳步聲靠近。",
+    "visibleActions": 3,
+    "tone": "果斷"
   }
 }

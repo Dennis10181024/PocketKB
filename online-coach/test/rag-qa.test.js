@@ -100,7 +100,9 @@ test('each live reason group can encounter all four key decisions and reach a co
     const session=core.start();
     const pending=new Map(coachVectors.filter(row=>row.kind===kind).map(row=>[row.decisionId,row.optionId]));
     let view=core.snapshot(session);
-    for(let turn=0;view.decision&&turn<pack.limits.maxTurns;turn++){
+    // A decision can open one same-clock exchange, never a nested chain.
+    const exchanges=new Set(pack.decisions.flatMap(d=>d.options.map(o=>o.followUp).filter(Boolean)));
+    for(let turn=0;view.decision&&turn<pack.limits.maxTurns+exchanges.size;turn++){
       const {id}=view.decision;
       const decision=pack.decisions.find(row=>row.id===id);
       const optionId=pending.get(id)??decision.options.find(row=>row.class==='correct').id;

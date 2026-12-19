@@ -7,6 +7,25 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
+    @Test fun fireContextBeforeChoiceRejectsReversedFacts() = runBlocking {
+        val pack = parsePackJson(asset("choice/fire-dorm.json"))
+        for (reported in listOf(false,true)) {
+            val state = mapOf("facts" to mapOf("room" to reported, "called" to true))
+            val context = coachContext(pack, "contact", "keep_room", state)
+            val reply = coachFeedback(rag, context, "我想留住電力", null, "case", FakeService { req ->
+                assertTrue(req.prompt.contains(if (reported) "已向119報過房號" else "尚未向119報出"))
+                assertFalse(req.prompt.contains("消防員再次喊"))
+                AiResult(text = "你的想法可以理解。你忘了報房號。")
+            })
+            if (reported) {
+                assertEquals("scene_mismatch",reply.validation)
+                assertTrue(reply.text.contains("已報過房號"))
+            }
+        }
+        val burn = coachContext(pack, "burn_help", "burn_help_ok", emptyMap())
+        assertEquals("scene_mismatch", rag.validateCoach("選得好！你沒有受傷。",emptyList(),burn,"測試"))
+    }
+
     private class Probe(val fail: Boolean = false) : ChoiceModel {
         var closed = false
         override suspend fun complete(prompt: String) = if (fail) error("unsupported") else "測試"

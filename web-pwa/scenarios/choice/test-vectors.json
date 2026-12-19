@@ -3,7 +3,7 @@
   "scenarios": [
     {
       "file": "fire-dorm.json",
-      "packSha256": "e2d8de334e859f2f4a10a1bc948ec17f04ba36f787f7767d099ff41bf6362c76",
+      "packSha256": "1a8ce132a03ae4ea85f12564c5a4f447575bc2945dd4d4026752255604045bd6",
       "cases": [
         {
           "id": "all-correct",
@@ -59,29 +59,35 @@
           "choices": [
             "close_only",
             "bathroom",
+            "regroup_myth",
             "pack_first",
+            "direct_call_myth",
             "grab_handle",
+            "burn_help_myth",
             "look_window",
             "phone_only",
+            "restore_line_myth",
             "bathroom_wait",
-            "bathroom_wait",
-            "bathroom_wait",
-            "bathroom_wait",
-            "bathroom_wait",
+            "location_check_myth",
+            "search_sound_myth",
             "wait_rescuer",
             "listen_on_second_call"
           ],
           "expected": {
-            "clock": 13,
+            "clock": 11,
             "ending": "DELAYED_RESCUE",
             "injury": "SEVERE",
             "exposure": {
-              "smoke": 21,
+              "smoke": 15,
               "heat": 2
             },
             "facts": {
-              "called": false,
-              "handedOff": false
+              "room": false,
+              "sealed": false,
+              "npcStopped": false,
+              "phoneOff": true,
+              "handedOff": false,
+              "keepContact": false
             },
             "injuries": [
               "npc_smoke",
@@ -91,15 +97,15 @@
               "smoke_severe"
             ],
             "score": {
-              "total": 7,
+              "total": 4,
               "rating": "需要再練習",
               "decision": {
-                "points": 7,
+                "points": 4,
                 "max": 60,
-                "questions": 9,
+                "questions": 15,
                 "correct": 0,
                 "partial": 2,
-                "wrong": 7,
+                "wrong": 13,
                 "unanswered": 0
               },
               "result": {
@@ -110,7 +116,8 @@
                 "companionDeduction": 5,
                 "injuredCompanions": 1
               }
-            }
+            },
+            "endingId": "rescue_limit"
           }
         },
         {
@@ -700,7 +707,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_ok",
             "jump_d2_ok"
@@ -715,7 +724,7 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 30,
+              "total": 27,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -726,12 +735,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -751,7 +760,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_ok",
             "jump_d2_myth"
@@ -766,7 +777,7 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 26,
+              "total": 23,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -777,12 +788,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -802,7 +813,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_ok",
             "jump_d2_risk"
@@ -817,7 +830,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 23,
+              "total": 20,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -828,12 +841,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -853,7 +866,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_myth",
             "jump_d2_ok"
@@ -868,7 +883,7 @@
             },
             "endingId": "jump_assisted",
             "score": {
-              "total": 26,
+              "total": 23,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -879,12 +894,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -904,7 +919,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_myth",
             "jump_d2_myth"
@@ -919,7 +936,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 21,
+              "total": 18,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -930,12 +947,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -955,7 +972,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_myth",
             "jump_d2_risk"
@@ -970,7 +989,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 18,
+              "total": 15,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -981,12 +1000,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1006,7 +1025,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_risk",
             "jump_d2_ok"
@@ -1021,7 +1042,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 23,
+              "total": 20,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1032,12 +1053,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1057,7 +1078,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_risk",
             "jump_d2_myth"
@@ -1072,7 +1095,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 18,
+              "total": 15,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1083,12 +1106,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1108,7 +1131,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "jump_out",
             "jump_d1_risk",
             "jump_d2_risk"
@@ -1123,7 +1148,7 @@
             },
             "endingId": "jump_fatal",
             "score": {
-              "total": 15,
+              "total": 12,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1134,12 +1159,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1159,7 +1184,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_ok",
             "climb_window_d2_ok"
@@ -1174,7 +1201,7 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 30,
+              "total": 27,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1185,12 +1212,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1210,7 +1237,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_ok",
             "climb_window_d2_myth"
@@ -1225,7 +1254,7 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 26,
+              "total": 23,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1236,12 +1265,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1261,7 +1290,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_ok",
             "climb_window_d2_risk"
@@ -1276,7 +1307,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 23,
+              "total": 20,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1287,12 +1318,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1312,7 +1343,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_myth",
             "climb_window_d2_ok"
@@ -1327,7 +1360,7 @@
             },
             "endingId": "climb_window_assisted",
             "score": {
-              "total": 26,
+              "total": 23,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1338,12 +1371,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1363,7 +1396,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_myth",
             "climb_window_d2_myth"
@@ -1378,7 +1413,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 21,
+              "total": 18,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1389,12 +1424,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1414,7 +1449,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_myth",
             "climb_window_d2_risk"
@@ -1429,7 +1466,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 18,
+              "total": 15,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1440,12 +1477,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1465,7 +1502,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_risk",
             "climb_window_d2_ok"
@@ -1480,7 +1519,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 23,
+              "total": 20,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1491,12 +1530,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1516,7 +1555,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_risk",
             "climb_window_d2_myth"
@@ -1531,7 +1572,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 18,
+              "total": 15,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1542,12 +1583,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1567,7 +1608,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "climb_out",
             "climb_window_d1_risk",
             "climb_window_d2_risk"
@@ -1582,7 +1625,7 @@
             },
             "endingId": "climb_window_fatal",
             "score": {
-              "total": 15,
+              "total": 12,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1593,12 +1636,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 15,
+                "points": 12,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 4,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 3
               },
               "result": {
@@ -1618,7 +1661,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1635,7 +1680,7 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 38,
+              "total": 33,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1646,12 +1691,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1671,7 +1716,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1688,7 +1735,7 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 34,
+              "total": 29,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1699,12 +1746,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1724,7 +1771,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1741,7 +1790,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 31,
+              "total": 26,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1752,12 +1801,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1777,7 +1826,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1794,7 +1845,7 @@
             },
             "endingId": "smoke_assisted",
             "score": {
-              "total": 34,
+              "total": 29,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1805,12 +1856,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1830,7 +1881,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1847,7 +1900,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 29,
+              "total": 24,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1858,12 +1911,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1883,7 +1936,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1900,7 +1955,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 26,
+              "total": 21,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1911,12 +1966,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1936,7 +1991,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -1953,7 +2010,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 31,
+              "total": 26,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -1964,12 +2021,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -1989,7 +2046,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -2006,7 +2065,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 26,
+              "total": 21,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -2017,12 +2076,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -2042,7 +2101,9 @@
             "close_only",
             "warn_only",
             "partial_call",
+            "operator_myth",
             "close_again",
+            "smoke_gap_myth",
             "look_window",
             "keep_room",
             "walk_smoke",
@@ -2059,7 +2120,7 @@
             },
             "endingId": "smoke_fatal",
             "score": {
-              "total": 23,
+              "total": 18,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -2070,12 +2131,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 23,
+                "points": 18,
                 "max": 60,
-                "questions": 8,
+                "questions": 10,
                 "correct": 0,
                 "partial": 6,
-                "wrong": 1,
+                "wrong": 3,
                 "unanswered": 1
               },
               "result": {
@@ -2233,6 +2294,682 @@
                 "companionDeduction": 0,
                 "injuredCompanions": 0
               }
+            }
+          }
+        },
+        {
+          "id": "branch-peek-recover",
+          "choices": [
+            "peek",
+            "pull_back_ok",
+            "help_roommate",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "smoke": 4,
+              "heat": 0
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "smoke_mild",
+              "smoke_moderate"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-peer-recover",
+          "choices": [
+            "close_only",
+            "open_together",
+            "regroup_ok",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "smoke": 4,
+              "heat": 0
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 50,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 1,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "smoke_mild",
+              "smoke_moderate"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-peer-delay",
+          "choices": [
+            "close_only",
+            "bathroom",
+            "regroup_myth",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "smoke": 5,
+              "heat": 0
+            },
+            "score": {
+              "total": 53,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 43,
+                "max": 60,
+                "questions": 9,
+                "correct": 6,
+                "partial": 1,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 10,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "npc_smoke",
+              "smoke_mild",
+              "smoke_moderate"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": false,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-operator",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "partial_call",
+            "operator_ok",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "SAFE_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "score": {
+              "total": 97,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 57,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 1,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_safe",
+            "injuries": [],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-missed-call",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "partial_call",
+            "operator_risk",
+            "seal_gap",
+            "look_window",
+            "phone_only",
+            "restore_line_myth",
+            "stay_ready",
+            "location_check_risk",
+            "search_sound_myth",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 10,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "score": {
+              "total": 55,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 30,
+                "max": 60,
+                "questions": 12,
+                "correct": 5,
+                "partial": 2,
+                "wrong": 5,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [],
+            "facts": {
+              "room": false,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": true,
+              "handedOff": true,
+              "keepContact": false
+            }
+          }
+        },
+        {
+          "id": "branch-direct",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "signal_only",
+            "direct_call_ok",
+            "seal_gap",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-late",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "pack_first",
+            "direct_call_myth",
+            "seal_gap",
+            "look_window",
+            "keep_room",
+            "stay_ready",
+            "location_check_ok",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 9,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "smoke": 2,
+              "heat": 0
+            },
+            "score": {
+              "total": 62,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 42,
+                "max": 60,
+                "questions": 10,
+                "correct": 6,
+                "partial": 2,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "smoke_mild"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-burn",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "grab_handle",
+            "burn_help_ok",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "smoke": 3,
+              "heat": 2
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "hand_burn",
+              "smoke_mild"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-seep",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "close_again",
+            "smoke_gap_ok",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "smoke": 3,
+              "heat": 0
+            },
+            "score": {
+              "total": 77,
+              "rating": "大致安全",
+              "decision": {
+                "points": 57,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 1,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "smoke_mild"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-severe",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "reopen",
+            "smoke_gap_risk",
+            "window_signal",
+            "keep_line",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "smoke": 8,
+              "heat": 0
+            },
+            "score": {
+              "total": 52,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 5,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [
+              "smoke_mild",
+              "smoke_moderate",
+              "smoke_severe"
+            ],
+            "facts": {
+              "room": true,
+              "sealed": false,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-restore",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "full_call",
+            "seal_gap",
+            "window_signal",
+            "phone_only",
+            "restore_line_ok",
+            "stay_ready",
+            "answer_rescuer"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [],
+            "facts": {
+              "room": true,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": true
+            }
+          }
+        },
+        {
+          "id": "branch-late-response",
+          "choices": [
+            "close_warn",
+            "help_roommate",
+            "partial_call",
+            "operator_myth",
+            "seal_gap",
+            "look_window",
+            "keep_room",
+            "stay_ready",
+            "location_check_myth",
+            "search_sound_ok",
+            "wait_rescuer",
+            "reply_on_second_call"
+          ],
+          "expected": {
+            "clock": 11,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "smoke": 1,
+              "heat": 0
+            },
+            "score": {
+              "total": 63,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 38,
+                "max": 60,
+                "questions": 12,
+                "correct": 6,
+                "partial": 3,
+                "wrong": 3,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            },
+            "endingId": "handoff_delayed",
+            "injuries": [],
+            "facts": {
+              "room": false,
+              "sealed": true,
+              "npcStopped": true,
+              "phoneOff": false,
+              "handedOff": true,
+              "keepContact": false
             }
           }
         }

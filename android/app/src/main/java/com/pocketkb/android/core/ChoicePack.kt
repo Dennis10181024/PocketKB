@@ -250,6 +250,16 @@ internal data class ChoicePack(val data: PackObject, val digest: String) {
             require(endings.filter { it["phase"] == "fatal" }.all { it["type"] == "CRITICAL_FAILURE" &&
                 it["injury"] == if (it["id"] in gradedEndings) "fromInjuries" else "NOT_ASSESSED" })
             require(endings.none { it["type"] == "CRITICAL_RESCUE" && it["phase"] != "downhill" })
+            for (note in pack["coach"]?.obj()?.rows("branchNotes").orEmpty()) {
+                require(note.getValue("at").list().all { it in decisionIds })
+                note["fact"]?.let { require(initial.getValue("facts").obj()[it as String] is Boolean) }
+            }
+            val followUps = decisions.flatMap { it.rows("options").mapNotNull { o -> o["followUp"] } }.toSet()
+            for (id in followUps) {
+                val target = decisions.single { it["id"] == id }
+                require(target.flag("scoreWhenEncountered") && id != initial["decisionId"] && id !in descentDecisions &&
+                    beats.none { it["decisionId"] == id } && target.rows("options").none { "followUp" in it })
+            }
             val roles = presentation["narrationRoles"]?.obj()
             pack.getValue("review").obj()["scoring"]?.obj()?.let { scoring ->
                 val ratings = scoring.rows("ratings").map { it.number("min") }

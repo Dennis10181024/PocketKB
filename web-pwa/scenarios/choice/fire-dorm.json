@@ -3,7 +3,7 @@
   "meta": {
     "id": "drill_fire_dorm",
     "title": "宿舍火災",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "hazard": "fire",
     "skeletonVersion": "director-4.2b",
     "sources": [
@@ -73,7 +73,8 @@
       "smokeMild": false,
       "smokeModerate": false,
       "smokeSevere": false,
-      "rescuerAskedAgain": false
+      "rescuerAskedAgain": false,
+      "phoneOff": false
     },
     "exposure": {
       "smoke": 0,
@@ -90,7 +91,7 @@
     "openingNarration": "opening"
   },
   "limits": {
-    "maxTurns": 13
+    "maxTurns": 11
   },
   "catalog": {
     "principles": [
@@ -675,6 +676,294 @@
         "normal": {
           "effect": {},
           "narration": "smoke_d2_ok"
+        }
+      },
+      {
+        "id": "pull_back_ok",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 1
+          }
+        },
+        "review": {
+          "why": "先隔開煙和人，兩人才能留在同一個可辨認的位置。",
+          "tip": "你看見濃煙就和小岑退回關門，能減少煙繼續灌進來。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 1
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "pull_back_ok",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true,
+              "facts.npcStopped": true,
+              "npc.roommate.state": "stays_inside"
+            }
+          }
+        }
+      },
+      {
+        "id": "regroup_ok",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 2
+          }
+        },
+        "review": {
+          "why": "在房內會合並確認房門，能兼顧隔煙和清點人數。",
+          "tip": "你讓兩人回到同一間房並確認門關好，通報時就能說清位置。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 2
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "regroup_ok",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true,
+              "facts.npcStopped": true,
+              "npc.roommate.state": "stays_inside"
+            }
+          }
+        }
+      },
+      {
+        "id": "operator_ok",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "精確樓層、房號和煙況能讓接線員辨認受困位置及環境。",
+          "tip": "你補上五樓、503 和煙況，接線員就能把兩人定位到房間。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "operator_ok",
+          "effect": {
+            "set": {
+              "facts.called": true,
+              "facts.address": true,
+              "facts.room": true,
+              "facts.headcount": true,
+              "facts.condition": true
+            }
+          }
+        }
+      },
+      {
+        "id": "direct_call_ok",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "直接向119說明受困位置能減少轉述遺漏。",
+          "tip": "你直接向119交代人、地點和煙況，能減少代為轉告的落差。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "direct_call_ok",
+          "effect": {
+            "set": {
+              "facts.called": true,
+              "facts.address": true,
+              "facts.room": true,
+              "facts.headcount": true,
+              "facts.condition": true
+            }
+          }
+        }
+      },
+      {
+        "id": "burn_help_ok",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "手部受傷時請同伴接手隔煙，可以減少再次接觸熱源的機會。",
+          "tip": "你讓小岑接手隔煙，掌心不必再碰熱門把。原本的燙傷仍需處理。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "burn_help_ok",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true,
+              "facts.sealed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "smoke_gap_ok",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "確認房門關緊後處理漏煙的縫隙，能減慢煙繼續進入。",
+          "tip": "你用手邊的外套處理漏煙處，能減少新煙進來，已吸入的煙仍要留意。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "smoke_gap_ok",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true,
+              "facts.sealed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "restore_line_ok",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 6
+          }
+        },
+        "review": {
+          "why": "讓手機能接聽，必要時補報房號，能讓救援端再確認位置。",
+          "tip": "你恢復通話並核對受困位置，消防隊能再聯絡你。關機期間的延誤仍存在。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 6
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "restore_line_ok",
+          "effect": {
+            "set": {
+              "facts.called": true,
+              "facts.address": true,
+              "facts.room": true,
+              "facts.headcount": true,
+              "facts.condition": true,
+              "facts.keepContact": true,
+              "facts.phoneOff": false
+            }
+          }
+        }
+      },
+      {
+        "id": "location_check_ok",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 7
+          }
+        },
+        "review": {
+          "why": "直接報出地址、樓層、房號和人數，能縮小搜尋範圍。",
+          "tip": "你報清樓層、房號與受困情況，讓對方能核對位置。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 7
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "location_check_ok",
+          "effect": {
+            "set": {
+              "facts.called": true,
+              "facts.address": true,
+              "facts.room": true,
+              "facts.headcount": true,
+              "facts.condition": true,
+              "facts.keepContact": true,
+              "facts.arriveAt": 8,
+              "facts.phoneOff": false
+            }
+          }
+        }
+      },
+      {
+        "id": "search_sound_ok",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 8
+          }
+        },
+        "review": {
+          "why": "留在房內隔門喊出房號與人數，使走廊上的人能辨認聲音來源。",
+          "tip": "你留在房內隔門報位置，能維持隔煙，也讓走廊上的人聽見。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 8
+            }
+          },
+          "priority": 6
+        },
+        "normal": {
+          "narration": "search_sound_ok",
+          "effect": {
+            "set": {
+              "facts.doorClosed": true
+            }
+          }
         }
       }
     ],
@@ -1427,6 +1716,564 @@
           },
           "narration": "smoke_d2_risk"
         }
+      },
+      {
+        "id": "pull_back_myth",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 1
+          }
+        },
+        "review": {
+          "why": "留在門口呼喊，敞開的門仍讓煙灌進來。",
+          "tip": "站在門口喊人會讓煙持續進房。先一起退回，把門闔上。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 1
+            }
+          },
+          "priority": 6,
+          "principleId": "pull_back_ok"
+        },
+        "normal": {
+          "narration": "pull_back_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "留在門口呼喊"
+          }
+        }
+      },
+      {
+        "id": "pull_back_risk",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 1
+          }
+        },
+        "review": {
+          "why": "隔著衣領仍在濃煙流經的門口。",
+          "tip": "衣領擋不住有毒氣體。走廊已經有煙，先退回房內關門。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 1
+            }
+          },
+          "priority": 6,
+          "principleId": "pull_back_ok"
+        },
+        "normal": {
+          "narration": "pull_back_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "再次探看濃煙"
+          }
+        }
+      },
+      {
+        "id": "regroup_myth",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 2
+          }
+        },
+        "review": {
+          "why": "原地等候並未確認彼此的位置及門況。",
+          "tip": "叫她等著還沒確認位置。先約好在房內會合，確認門已關緊。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 2
+            }
+          },
+          "priority": 6,
+          "principleId": "regroup_ok"
+        },
+        "normal": {
+          "narration": "regroup_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "會合位置未確認"
+          }
+        }
+      },
+      {
+        "id": "regroup_risk",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 2
+          }
+        },
+        "review": {
+          "why": "浴室的水無法隔開門外的煙。",
+          "tip": "浴室門無法可靠隔煙。回到可對外求救的房內，關好房門。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 2
+            }
+          },
+          "priority": 6,
+          "principleId": "regroup_ok"
+        },
+        "normal": {
+          "narration": "regroup_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "改在浴室集合"
+          }
+        }
+      },
+      {
+        "id": "operator_myth",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "用窗景代替樓層和房號，同側還有好幾間房。",
+          "tip": "球場只能當地標。補上五樓503和走廊煙況，才能縮小搜尋範圍。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6,
+          "principleId": "operator_ok"
+        },
+        "normal": {
+          "narration": "operator_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "用窗景代替房號"
+          }
+        }
+      },
+      {
+        "id": "operator_risk",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "重複已知資訊後掛斷，漏掉房號與煙況。",
+          "tip": "地址和人數已經報過。先把樓層、房號和煙況說清楚再依指示通話。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6,
+          "principleId": "operator_ok"
+        },
+        "normal": {
+          "narration": "operator_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "補報前結束通話"
+          }
+        }
+      },
+      {
+        "id": "direct_call_myth",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "群組看過訊息，不代表已向消防隊通報。",
+          "tip": "群組已讀無法確認消防隊收到。直接撥119報清位置和煙況。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6,
+          "principleId": "direct_call_ok"
+        },
+        "normal": {
+          "narration": "direct_call_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "等待群組轉報"
+          }
+        }
+      },
+      {
+        "id": "direct_call_risk",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 3
+          }
+        },
+        "review": {
+          "why": "傳照片給朋友增加轉報環節。",
+          "tip": "照片轉傳需要時間。先用119告知地址、房號、人數和煙況。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 3
+            }
+          },
+          "priority": 6,
+          "principleId": "direct_call_ok"
+        },
+        "normal": {
+          "narration": "direct_call_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "等待照片轉傳"
+          }
+        }
+      },
+      {
+        "id": "burn_help_myth",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "等待厚浴巾讓門縫繼續漏煙。",
+          "tip": "找浴巾會拖延隔煙。請她用手邊的衣物處理門縫，避開熱門把。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6,
+          "principleId": "burn_help_ok"
+        },
+        "normal": {
+          "narration": "burn_help_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "翻找厚浴巾耽誤隔煙"
+          }
+        }
+      },
+      {
+        "id": "burn_help_risk",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "再次接觸已知高溫的門把。",
+          "tip": "再握門把可能再次燙傷。讓小岑協助確認門況和堵縫。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6,
+          "principleId": "burn_help_ok"
+        },
+        "normal": {
+          "narration": "burn_help_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "重試熱門把"
+          }
+        }
+      },
+      {
+        "id": "smoke_gap_myth",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "用衣物遮臉沒有阻斷煙進房的路徑。",
+          "tip": "衣物罩住口鼻擋不住毒氣。先關緊房門，用衣物堵住門縫。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6,
+          "principleId": "smoke_gap_ok"
+        },
+        "normal": {
+          "narration": "smoke_gap_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "用衣物遮臉而未堵縫"
+          }
+        }
+      },
+      {
+        "id": "smoke_gap_risk",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 4
+          }
+        },
+        "review": {
+          "why": "搧動外套只能改變眼前煙的方向。",
+          "tip": "搧開眼前的煙還是會再漏。確認門已關緊，把外套塞在縫隙。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 4
+            }
+          },
+          "priority": 6,
+          "principleId": "smoke_gap_ok"
+        },
+        "normal": {
+          "narration": "smoke_gap_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "搧煙未堵住縫隙"
+          }
+        }
+      },
+      {
+        "id": "restore_line_myth",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 6
+          }
+        },
+        "review": {
+          "why": "接收別人轉傳的消息，原手機仍無法接聽。",
+          "tip": "群組消息無法取代接聽。重新開機，向119確認受困位置。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 6
+            }
+          },
+          "priority": 6,
+          "principleId": "restore_line_ok"
+        },
+        "normal": {
+          "narration": "restore_line_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "依賴群組，電話仍關機"
+          }
+        }
+      },
+      {
+        "id": "restore_line_risk",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 6
+          }
+        },
+        "review": {
+          "why": "把聯絡交給聽不清楚喊聲的路人。",
+          "tip": "樓下的人未必聽得清楚。恢復手機聯絡，直接和119確認位置。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 6
+            }
+          },
+          "priority": 6,
+          "principleId": "restore_line_ok"
+        },
+        "normal": {
+          "narration": "restore_line_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "隔窗轉述耽誤聯絡"
+          }
+        }
+      },
+      {
+        "id": "location_check_myth",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 7
+          }
+        },
+        "review": {
+          "why": "揮衣有助辨識，卻無法確認樓下收到位置。",
+          "tip": "窗內示意可以輔助求救，還需要直接通報確切位置。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 7
+            }
+          },
+          "priority": 6,
+          "principleId": "location_check_ok"
+        },
+        "normal": {
+          "narration": "location_check_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "窗邊示意尚未確認位置"
+          }
+        }
+      },
+      {
+        "id": "location_check_risk",
+        "sourceIds": [
+          "report"
+        ],
+        "when": {
+          "clock": {
+            "eq": 7
+          }
+        },
+        "review": {
+          "why": "地圖截圖未能辨別室內樓層。",
+          "tip": "地圖很難指出房間。直接向119說樓層、房號和受困情況。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 7
+            }
+          },
+          "priority": 6,
+          "principleId": "location_check_ok"
+        },
+        "normal": {
+          "narration": "location_check_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "轉傳地圖未標樓層"
+          }
+        }
+      },
+      {
+        "id": "search_sound_myth",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 8
+          }
+        },
+        "review": {
+          "why": "鈴聲在警報中難以辨識。",
+          "tip": "鈴聲很難傳達房號。隔門喊出位置與人數，對方才好辨認。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 8
+            }
+          },
+          "priority": 6,
+          "principleId": "search_sound_ok"
+        },
+        "normal": {
+          "narration": "search_sound_myth",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "鈴聲無法辨明房號"
+          }
+        }
+      },
+      {
+        "id": "search_sound_risk",
+        "sourceIds": [
+          "nfa"
+        ],
+        "when": {
+          "clock": {
+            "eq": 8
+          }
+        },
+        "review": {
+          "why": "寫好姓名仍未讓對方聽到求救。",
+          "tip": "等腳步靠近可能錯過聯繫。先隔門喊出房號和人數。",
+          "eligibleWhen": {
+            "clock": {
+              "eq": 8
+            }
+          },
+          "priority": 6,
+          "principleId": "search_sound_ok"
+        },
+        "normal": {
+          "narration": "search_sound_risk",
+          "effect": {
+            "set": {
+              "facts.delayed": true
+            },
+            "delay": "等候時未傳出求救聲"
+          }
+        }
       }
     ],
     "channels": [
@@ -1752,7 +2599,7 @@
           },
           {
             "clock": {
-              "gte": 11
+              "gte": 9
             }
           }
         ]
@@ -2032,7 +2879,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_peek"
+          "narration": "option_peek",
+          "followUp": "pull_back"
         },
         {
           "id": "elevator",
@@ -2141,7 +2989,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_open_together"
+          "narration": "option_open_together",
+          "followUp": "regroup"
         },
         {
           "id": "bathroom",
@@ -2159,7 +3008,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_bathroom"
+          "narration": "option_bathroom",
+          "followUp": "regroup"
         },
         {
           "id": "warn_only",
@@ -2275,7 +3125,8 @@
             "add": {},
             "delay": "只示意，未直接通報完整位置"
           },
-          "narration": "option_signal_only"
+          "narration": "option_signal_only",
+          "followUp": "direct_call"
         },
         {
           "id": "pack_first",
@@ -2293,7 +3144,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_pack_first"
+          "narration": "option_pack_first",
+          "followUp": "direct_call"
         },
         {
           "id": "partial_call",
@@ -2325,7 +3177,8 @@
           "cues": [],
           "effect": {},
           "narration": "option_partial_call",
-          "missingStep": "報出地址和人數後，再補上樓層房號和走廊的煙況。"
+          "missingStep": "報出地址和人數後，再補上樓層房號和走廊的煙況。",
+          "followUp": "operator"
         }
       ],
       "review": {
@@ -2395,7 +3248,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_grab_handle"
+          "narration": "option_grab_handle",
+          "followUp": "burn_help"
         },
         {
           "id": "reopen",
@@ -2414,7 +3268,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_reopen"
+          "narration": "option_reopen",
+          "followUp": "smoke_gap"
         },
         {
           "id": "close_again",
@@ -2437,7 +3292,8 @@
           "cues": [],
           "effect": {},
           "narration": "option_close_again",
-          "missingStep": "房門關緊後，可用手邊的布塞住門縫，減少煙滲入。"
+          "missingStep": "房門關緊後，可用手邊的布塞住門縫，減少煙滲入。",
+          "followUp": "smoke_gap"
         }
       ],
       "review": {
@@ -2625,12 +3481,14 @@
           "cues": [],
           "effect": {
             "set": {
-              "facts.delayed": true
+              "facts.delayed": true,
+              "facts.phoneOff": true
             },
             "add": {},
             "delay": "未及時保持聯絡"
           },
-          "narration": "option_phone_only"
+          "narration": "option_phone_only",
+          "followUp": "restore_line"
         },
         {
           "id": "bathroom_phone",
@@ -2677,7 +3535,7 @@
       ],
       "review": {
         "topic": "維持消防聯絡",
-        "why": "補上 503 房號並保持通話，接線員或消防人員才能聯繫並確認位置。",
+        "why": "核對受困位置並依接線員指示保持聯繫，方便消防隊確認現況。",
         "mistakes": {
           "phone_only": {
             "problem": "關機後，接線員和消防員無法再聯絡這支手機。",
@@ -2688,8 +3546,168 @@
             "risk": "通話可能中斷，救援者也難從外面確認位置。"
           },
           "keep_room": {
-            "problem": "省電保留了回撥機會，卻少了主動補報房號和維持通話。",
-            "risk": "派遣端可能一直等不到漏掉的定位資訊。"
+            "problem": "省電能保留回撥機會，卻把當下的通訊確認留到下一通電話。",
+            "risk": "若還有資訊需要核對，對方可能得重新聯絡。"
+          }
+        }
+      }
+    },
+    {
+      "id": "location_check",
+      "when": {
+        "clock": {
+          "eq": 7
+        }
+      },
+      "prompt": "門外還沒有敲門聲。小岑問：「消防隊知道我們在哪嗎？」我怎麼讓位置更清楚？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "location_check_ok",
+          "text": "我用手機撥119報地址、503、兩人和煙況。",
+          "safety": "safe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "location_check_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "location_check_ok",
+          "class": "correct"
+        },
+        {
+          "id": "location_check_myth",
+          "text": "我朝樓下來回揮動印著宿舍校名的白色衣服。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "location_check_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "location_check_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "location_check_risk",
+          "text": "我打開地圖、找出宿舍定位，截圖轉給同學代傳。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "location_check_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "location_check_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "補上可辨認位置",
+        "why": "直接報出地址、樓層、房號和人數，能縮小搜尋範圍。",
+        "mistakes": {
+          "location_check_myth": {
+            "problem": "揮衣有助辨識，卻無法確認樓下收到位置。",
+            "risk": "救援端可能仍需核對樓層與房號。"
+          },
+          "location_check_risk": {
+            "problem": "地圖截圖未能辨別室內樓層。",
+            "risk": "同學可能需要再問一次確切房號。"
+          }
+        }
+      }
+    },
+    {
+      "id": "search_sound",
+      "when": {
+        "clock": {
+          "eq": 8
+        }
+      },
+      "prompt": "走廊傳來腳步聲，還聽不清楚是誰。小岑靠過來，問我打算怎麼讓對方聽見？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "search_sound_ok",
+          "text": "我確認房門關好，朝外喊五樓503有兩人。",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "search_sound_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "search_sound_ok",
+          "class": "correct"
+        },
+        {
+          "id": "search_sound_myth",
+          "text": "我把手機鈴聲調到最大，播放一段熟悉的旋律。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "search_sound_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "search_sound_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "search_sound_risk",
+          "text": "我取下房卡、寫好兩人姓名，等腳步聲靠近。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "search_sound_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "search_sound_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "讓搜尋人員聽見",
+        "why": "留在房內隔門喊出房號與人數，使走廊上的人能辨認聲音來源。",
+        "mistakes": {
+          "search_sound_myth": {
+            "problem": "鈴聲在警報中難以辨識。",
+            "risk": "搜救人員可能無法確認哪間有人。"
+          },
+          "search_sound_risk": {
+            "problem": "寫好姓名仍未讓對方聽到求救。",
+            "risk": "腳步聲若走遠，可能錯過接應。"
           }
         }
       }
@@ -3420,6 +4438,566 @@
           }
         }
       }
+    },
+    {
+      "id": "pull_back",
+      "when": {
+        "clock": {
+          "eq": 1
+        }
+      },
+      "prompt": "煙跟著我湧進來，小岑一腳已跨到門邊。我怎麼回應她？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "pull_back_ok",
+          "text": "我喊小岑退回來，隨手把身後的房門關緊。",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "pull_back_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "pull_back_ok",
+          "class": "correct"
+        },
+        {
+          "id": "pull_back_myth",
+          "text": "我朝走廊喊學姊的名字，邊聽邊等她答話。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "pull_back_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "pull_back_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "pull_back_risk",
+          "text": "我扶住門框、拉高衣領，探頭再看樓梯方向。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "pull_back_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "pull_back_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "門外濃煙倒灌",
+        "why": "先隔開煙和人，兩人才能留在同一個可辨認的位置。",
+        "mistakes": {
+          "pull_back_myth": {
+            "problem": "留在門口呼喊，敞開的門仍讓煙灌進來。",
+            "risk": "兩人會繼續接觸走廊的煙。"
+          },
+          "pull_back_risk": {
+            "problem": "隔著衣領仍在濃煙流經的門口。",
+            "risk": "繼續探看會拉長吸入濃煙的時間。"
+          }
+        }
+      }
+    },
+    {
+      "id": "regroup",
+      "when": {
+        "clock": {
+          "eq": 2
+        }
+      },
+      "prompt": "我和小岑隔了幾步，她喊：「你在哪裡？我現在要往哪走？」我怎麼跟她會合？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "regroup_ok",
+          "text": "我喊她回到房間窗旁，一起確認房門關好。",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "regroup_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "regroup_ok",
+          "class": "correct"
+        },
+        {
+          "id": "regroup_myth",
+          "text": "我對她喊：「妳留在原地，我過去找妳。」",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "regroup_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "regroup_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "regroup_risk",
+          "text": "我招手叫她跟來，拉上浴室門、打開水龍頭。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "regroup_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "regroup_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "重新會合",
+        "why": "在房內會合並確認房門，能兼顧隔煙和清點人數。",
+        "mistakes": {
+          "regroup_myth": {
+            "problem": "原地等候並未確認彼此的位置及門況。",
+            "risk": "兩人仍分開，通報時難以確認她是否也在身旁。"
+          },
+          "regroup_risk": {
+            "problem": "浴室的水無法隔開門外的煙。",
+            "risk": "煙可能竄入，還會妨礙對外求救。"
+          }
+        }
+      }
+    },
+    {
+      "id": "operator",
+      "when": {
+        "clock": {
+          "eq": 3
+        }
+      },
+      "prompt": "接線員追問：「A 棟兩個人，在哪一層、哪一間？那邊現在怎樣？」我怎麼接話？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "operator_ok",
+          "text": "我報五樓五〇三室，再說走廊已經全是煙。",
+          "safety": "safe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "operator_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "operator_ok",
+          "class": "correct"
+        },
+        {
+          "id": "operator_myth",
+          "text": "我描述球場邊那一排亮著燈的宿舍窗戶。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "operator_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "operator_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "operator_risk",
+          "text": "我重報宿舍地址、確認兩人，再掛斷轉傳群組。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "operator_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "operator_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "補齊通報",
+        "why": "精確樓層、房號和煙況能讓接線員辨認受困位置及環境。",
+        "mistakes": {
+          "operator_myth": {
+            "problem": "用窗景代替樓層和房號，同側還有好幾間房。",
+            "risk": "救援人員可能需要逐間核對。"
+          },
+          "operator_risk": {
+            "problem": "重複已知資訊後掛斷，漏掉房號與煙況。",
+            "risk": "接線員失去立即核對位置的機會。"
+          }
+        }
+      }
+    },
+    {
+      "id": "direct_call",
+      "when": {
+        "clock": {
+          "eq": 3
+        }
+      },
+      "prompt": "手機還在手上，小岑問：「有人跟消防隊說我們在哪間了嗎？」我怎麼回她？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "direct_call_ok",
+          "text": "我撥119，報宿舍地址、五樓503、兩人和煙況。",
+          "safety": "safe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "direct_call_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "direct_call_ok",
+          "class": "correct"
+        },
+        {
+          "id": "direct_call_myth",
+          "text": "我把房號和兩人受困的情形傳到整棟宿舍的群組。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "direct_call_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "direct_call_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "direct_call_risk",
+          "text": "我拍下窗景、標記宿舍，再把照片傳給樓下朋友。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "direct_call_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "direct_call_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "確認報案對象",
+        "why": "直接向119說明受困位置能減少轉述遺漏。",
+        "mistakes": {
+          "direct_call_myth": {
+            "problem": "群組看過訊息，不代表已向消防隊通報。",
+            "risk": "外界可能仍不知道兩人的確切位置。"
+          },
+          "direct_call_risk": {
+            "problem": "傳照片給朋友增加轉報環節。",
+            "risk": "等待對方確認可能拖晚求援。"
+          }
+        }
+      }
+    },
+    {
+      "id": "burn_help",
+      "when": {
+        "clock": {
+          "eq": 4
+        }
+      },
+      "prompt": "掌心一碰東西就痛，門底還冒著煙。小岑問：「你要我幫什麼？」",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "burn_help_ok",
+          "text": "我請她確認門已關緊，用手邊的衣物塞縫。",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "burn_help_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "burn_help_ok",
+          "class": "correct"
+        },
+        {
+          "id": "burn_help_myth",
+          "text": "我請她去浴室找一條厚浴巾回來替我墊手。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "burn_help_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "burn_help_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "burn_help_risk",
+          "text": "我用布包住另一隻手，再握緊門把試試溫度。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "burn_help_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "burn_help_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "手部受傷後的分工",
+        "why": "手部受傷時請同伴接手隔煙，可以減少再次接觸熱源的機會。",
+        "mistakes": {
+          "burn_help_myth": {
+            "problem": "等待厚浴巾讓門縫繼續漏煙。",
+            "risk": "掌心已經燙傷，室內還可能累積更多煙。"
+          },
+          "burn_help_risk": {
+            "problem": "再次接觸已知高溫的門把。",
+            "risk": "可能再燙到另一隻手，門縫也仍未處理。"
+          }
+        }
+      }
+    },
+    {
+      "id": "smoke_gap",
+      "when": {
+        "clock": {
+          "eq": 4
+        }
+      },
+      "prompt": "門底的灰煙沿著地板散開。小岑已把手邊的外套遞過來，我拿它做什麼？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "smoke_gap_ok",
+          "text": "我把房門拉到密合，再沿著門底塞入外套。",
+          "safety": "safe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "smoke_gap_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "smoke_gap_ok",
+          "class": "correct"
+        },
+        {
+          "id": "smoke_gap_myth",
+          "text": "我把外套攤開，圍在兩人的口鼻前面擋煙。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_gap_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "smoke_gap_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "smoke_gap_risk",
+          "text": "我接過外套、攤開衣袖，朝門邊用力搧回去。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "nfa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "smoke_gap_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "smoke_gap_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "煙繼續進房",
+        "why": "確認房門關緊後處理漏煙的縫隙，能減慢煙繼續進入。",
+        "mistakes": {
+          "smoke_gap_myth": {
+            "problem": "用衣物遮臉沒有阻斷煙進房的路徑。",
+            "risk": "門口持續進煙，兩人可能吸入更多濃煙。"
+          },
+          "smoke_gap_risk": {
+            "problem": "搧動外套只能改變眼前煙的方向。",
+            "risk": "新的煙仍能從空隙持續進房。"
+          }
+        }
+      }
+    },
+    {
+      "id": "restore_line",
+      "when": {
+        "clock": {
+          "eq": 6
+        }
+      },
+      "prompt": "手機關機後一片黑。小岑問：「如果消防隊打回來，怎麼找到我們？」",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "restore_line_ok",
+          "text": "我開機回撥119，核對地址、房號、人數和煙況。",
+          "safety": "safe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "restore_line_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "restore_line_ok",
+          "class": "correct"
+        },
+        {
+          "id": "restore_line_myth",
+          "text": "我請小岑留意宿舍群組裡其他人轉傳的救援進度。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "restore_line_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "restore_line_myth",
+          "class": "misconception"
+        },
+        {
+          "id": "restore_line_risk",
+          "text": "我收好手機、移到窗邊，請樓下的人代接聯絡。",
+          "safety": "unsafe",
+          "sourceIds": [
+            "report"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "restore_line_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "restore_line_risk",
+          "class": "risk_or_delay"
+        }
+      ],
+      "review": {
+        "topic": "恢復聯絡",
+        "why": "讓手機能接聽，必要時補報房號，能讓救援端再確認位置。",
+        "mistakes": {
+          "restore_line_myth": {
+            "problem": "接收別人轉傳的消息，原手機仍無法接聽。",
+            "risk": "救援人員若打回原號碼，可能聯絡不到你。"
+          },
+          "restore_line_risk": {
+            "problem": "把聯絡交給聽不清楚喊聲的路人。",
+            "risk": "房號與人數在轉述時可能遺漏。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -4056,7 +5634,7 @@
           },
           {
             "clock": {
-              "lt": 13
+              "lt": 11
             }
           }
         ]
@@ -4086,7 +5664,7 @@
       "phase": "afterBeats",
       "when": {
         "clock": {
-          "gte": 13
+          "gte": 11
         }
       },
       "injury": "fromInjuries",
@@ -4705,6 +6283,114 @@
       "option_window_on_second_call": [
         "我轉向窗邊，試著把房號傳給樓下的人。",
         "我往窗外大喊房號，盼樓下有人幫忙傳話。"
+      ],
+      "pull_back_ok": [
+        "小岑縮回腳，門板在我身後喀一聲闔上。",
+        "我推上房門，她退回到我肩膀旁邊。"
+      ],
+      "pull_back_myth": [
+        "我的喊聲被警鈴蓋過，煙還順著門框往裡捲。",
+        "我喊到喉頭發緊，門口仍然敞著。"
+      ],
+      "pull_back_risk": [
+        "我攀著門框往外望，灰煙擋住樓梯的方向。",
+        "我隔著衣領咳了兩聲，走廊還是看不清。"
+      ],
+      "regroup_ok": [
+        "我回到房間，門已闔緊，小岑拉住我的袖口。",
+        "門板擋在走廊和我們之間，她靠到窗旁。"
+      ],
+      "regroup_myth": [
+        "我循著回音找她，小岑還在另一頭等著我。",
+        "我喊完停了一下，兩人之間仍隔著一段距離。"
+      ],
+      "regroup_risk": [
+        "小岑站在浴室門邊，水聲壓過外面的喊聲。",
+        "我把水開大，浴室門下仍飄進一股焦味。"
+      ],
+      "operator_ok": [
+        "「五樓五〇三，走廊有煙。」對方唸給我核對。",
+        "聽筒裡傳回房號，鍵盤聲跟著我的煙況描述響起。"
+      ],
+      "operator_myth": [
+        "接線員說球場旁有好幾排窗，還沒對上房號。",
+        "我形容窗外的球場，對方仍在比對樓層。"
+      ],
+      "operator_risk": [
+        "通話畫面暗下來，群組裡跳出好幾個問號。",
+        "我點開訊息欄，耳邊的接線聲已經斷了。"
+      ],
+      "direct_call_ok": [
+        "我唸完房號和煙況，接線員覆誦：「兩人受困。」",
+        "我聽見鍵盤聲，對方確認了地址、樓層和房號。"
+      ],
+      "direct_call_myth": [
+        "群組顯示已讀，沒人回覆是否已經報案。",
+        "訊息旁多了幾個已讀記號，耳邊只有警報聲。"
+      ],
+      "direct_call_risk": [
+        "相片還在轉圈，小岑低頭看著我的螢幕。",
+        "我等著照片送出，螢幕上還留著傳送中的記號。"
+      ],
+      "burn_help_ok": [
+        "我縮回受傷的手，小岑把衣角壓進門底。",
+        "小岑接過衣服，沿著關緊的房門堵住縫隙。"
+      ],
+      "burn_help_myth": [
+        "浴室傳出翻找聲，門底的黑線還在往外爬。",
+        "我等她拿厚浴巾，貼著地面的煙還在移動。"
+      ],
+      "burn_help_risk": [
+        "我才伸出另一手就感到熱氣，布還裹在掌上。",
+        "我握著包手的布，腳邊又飄過一層灰煙。"
+      ],
+      "smoke_gap_ok": [
+        "我把外套壓進門縫，貼地的煙流細了下來。",
+        "門板貼緊門框，衣袖把漏煙的空隙填住了。"
+      ],
+      "smoke_gap_myth": [
+        "布面貼著臉，腳下的灰煙仍往房間裡飄。",
+        "小岑隔著外套咳了兩聲，煙味還在加重。"
+      ],
+      "smoke_gap_risk": [
+        "我揮了幾下，煙在膝蓋旁散開，又從門底滲入。",
+        "衣袖掃過地面，後面的灰煙跟著湧了過來。"
+      ],
+      "restore_line_ok": [
+        "我重新撥通電話，對方重複了五樓和房號。",
+        "螢幕亮了，我向接線員確認兩人都在五〇三。"
+      ],
+      "restore_line_myth": [
+        "小岑盯著一則則訊息，我的手機還是黑的。",
+        "她唸出宿舍的消息，我手裡的電話仍沒開機。"
+      ],
+      "restore_line_risk": [
+        "我隔窗喊了幾次，樓下的聲音聽不清楚。",
+        "街上的車聲蓋過我的呼喊，手機還放在口袋。"
+      ],
+      "location_check_ok": [
+        "我報完五樓五〇三，接線員重複了房裡的人數。",
+        "對方核對了宿舍地址，我補上樓層和煙況。"
+      ],
+      "location_check_myth": [
+        "我從玻璃後面揮著衣服，看不清樓下有誰看見。",
+        "白色衣角映在窗上，樓下還沒有人回應。"
+      ],
+      "location_check_risk": [
+        "地圖上的定位圈蓋住整棟樓，我把截圖傳了出去。",
+        "同學收到地圖後回問：「你們到底在幾樓？」"
+      ],
+      "search_sound_ok": [
+        "我隔著門喊出房號，小岑跟著喊了聲「兩個人！」",
+        "房門關緊了，我的喊聲在門板上震了一下。"
+      ],
+      "search_sound_myth": [
+        "鈴聲響了幾秒，和外面此起彼落的警鈴混在一起。",
+        "我把音量調到最大，走廊的警報聲還是更響。"
+      ],
+      "search_sound_risk": [
+        "我把兩個名字寫在紙上，門外的腳步聲漸遠。",
+        "我低頭寫完名字，才發現小岑正側耳聽著外面。"
       ]
     },
     "look": [
@@ -4874,7 +6560,34 @@
       "ask_roommate": "npc",
       "idle": "world",
       "option_listen_on_second_call": "action",
-      "option_window_on_second_call": "action"
+      "option_window_on_second_call": "action",
+      "pull_back_ok": "action",
+      "pull_back_myth": "action",
+      "pull_back_risk": "action",
+      "regroup_ok": "action",
+      "regroup_myth": "action",
+      "regroup_risk": "action",
+      "operator_ok": "action",
+      "operator_myth": "action",
+      "operator_risk": "action",
+      "direct_call_ok": "action",
+      "direct_call_myth": "action",
+      "direct_call_risk": "action",
+      "burn_help_ok": "action",
+      "burn_help_myth": "action",
+      "burn_help_risk": "action",
+      "smoke_gap_ok": "action",
+      "smoke_gap_myth": "action",
+      "smoke_gap_risk": "action",
+      "restore_line_ok": "action",
+      "restore_line_myth": "action",
+      "restore_line_risk": "action",
+      "location_check_ok": "action",
+      "location_check_myth": "action",
+      "location_check_risk": "action",
+      "search_sound_ok": "action",
+      "search_sound_myth": "action",
+      "search_sound_risk": "action"
     }
   },
   "assets": [],
@@ -4943,7 +6656,34 @@
       "smoke_d1_risk": "你想繼續找出口，但此刻連原來那扇門都看不到。先停止摸索並報出最後辨認的位置。",
       "smoke_d2_ok": "你留在原處，避免在看不清時走得更遠。回報辨認得到的線索，能讓接線員掌握你的方位。",
       "smoke_d2_myth": "你想省電能理解。趁手機還能用，先把辨認得到的位置說出去。",
-      "smoke_d2_risk": "你想循聲找路，但眼前沒有視線。先維持聯絡，在原地報出辨認得到的位置。"
+      "smoke_d2_risk": "你想循聲找路，但眼前沒有視線。先維持聯絡，在原地報出辨認得到的位置。",
+      "pull_back_ok": "你看見濃煙就和小岑退回關門，能減少煙繼續灌進來。",
+      "pull_back_myth": "站在門口喊人會讓煙持續進房。先一起退回，把門闔上。",
+      "pull_back_risk": "衣領擋不住有毒氣體。走廊已經有煙，先退回房內關門。",
+      "regroup_ok": "你讓兩人回到同一間房並確認門關好，通報時就能說清位置。",
+      "regroup_myth": "叫她等著還沒確認位置。先約好在房內會合，確認門已關緊。",
+      "regroup_risk": "浴室門無法可靠隔煙。回到可對外求救的房內，關好房門。",
+      "operator_ok": "你補上五樓、503 和煙況，接線員就能把兩人定位到房間。",
+      "operator_myth": "球場只能當地標。補上五樓503和走廊煙況，才能縮小搜尋範圍。",
+      "operator_risk": "地址和人數已經報過。先把樓層、房號和煙況說清楚再依指示通話。",
+      "direct_call_ok": "你直接向119交代人、地點和煙況，能減少代為轉告的落差。",
+      "direct_call_myth": "群組已讀無法確認消防隊收到。直接撥119報清位置和煙況。",
+      "direct_call_risk": "照片轉傳需要時間。先用119告知地址、房號、人數和煙況。",
+      "burn_help_ok": "你讓小岑接手隔煙，掌心不必再碰熱門把。原本的燙傷仍需處理。",
+      "burn_help_myth": "找浴巾會拖延隔煙。請她用手邊的衣物處理門縫，避開熱門把。",
+      "burn_help_risk": "再握門把可能再次燙傷。讓小岑協助確認門況和堵縫。",
+      "smoke_gap_ok": "你用手邊的外套處理漏煙處，能減少新煙進來，已吸入的煙仍要留意。",
+      "smoke_gap_myth": "衣物罩住口鼻擋不住毒氣。先關緊房門，用衣物堵住門縫。",
+      "smoke_gap_risk": "搧開眼前的煙還是會再漏。確認門已關緊，把外套塞在縫隙。",
+      "restore_line_ok": "你恢復通話並核對受困位置，消防隊能再聯絡你。關機期間的延誤仍存在。",
+      "restore_line_myth": "群組消息無法取代接聽。重新開機，向119確認受困位置。",
+      "restore_line_risk": "樓下的人未必聽得清楚。恢復手機聯絡，直接和119確認位置。",
+      "location_check_ok": "你報清樓層、房號與受困情況，讓對方能核對位置。",
+      "location_check_myth": "窗內示意可以輔助求救，還需要直接通報確切位置。",
+      "location_check_risk": "地圖很難指出房間。直接向119說樓層、房號和受困情況。",
+      "search_sound_ok": "你留在房內隔門報位置，能維持隔煙，也讓走廊上的人聽見。",
+      "search_sound_myth": "鈴聲很難傳達房號。隔門喊出位置與人數，對方才好辨認。",
+      "search_sound_risk": "等腳步靠近可能錯過聯繫。先隔門喊出房號和人數。"
     },
     "spoilers": [
       {
@@ -5018,6 +6758,313 @@
         "terms": [
           "你會找不到原本的房門",
           "你已經找不到原本的房門"
+        ]
+      }
+    ],
+    "branchNotes": [
+      {
+        "at": [
+          "pull_back"
+        ],
+        "scene": "剛開門遇煙，小岑仍在門邊。",
+        "focus": [
+          "退回",
+          "關門",
+          "闔上",
+          "關上",
+          "門口"
+        ],
+        "reject": [
+          "門已關",
+          "房門已經關",
+          "換房"
+        ]
+      },
+      {
+        "at": [
+          "regroup"
+        ],
+        "scene": "小岑正找我，兩人還沒會合。",
+        "focus": [
+          "小岑",
+          "室友",
+          "兩人",
+          "同伴",
+          "會合",
+          "一起"
+        ],
+        "reject": [
+          "已經會合",
+          "她已經安全"
+        ]
+      },
+      {
+        "at": [
+          "operator"
+        ],
+        "scene": "119已接通，地址和人數已報，缺樓層房號和煙況。",
+        "focus": [
+          "房號",
+          "503",
+          "五〇三",
+          "樓層"
+        ],
+        "reject": [
+          "還沒報案",
+          "尚未通報",
+          "先撥119",
+          "還沒打",
+          "已報房號",
+          "房號已報",
+          "未報人數"
+        ]
+      },
+      {
+        "at": [
+          "direct_call"
+        ],
+        "scene": "本人尚未直接撥119，無法確認他人有代報。",
+        "focus": [
+          "119",
+          "報案",
+          "通報"
+        ],
+        "reject": [
+          "已報案",
+          "接線員已經",
+          "已經撥通"
+        ]
+      },
+      {
+        "at": [
+          "burn_help"
+        ],
+        "scene": "掌心已燙傷、門縫漏煙，小岑可協助。",
+        "focus": [
+          "小岑",
+          "室友",
+          "同伴",
+          "請她",
+          "讓她",
+          "掌心",
+          "燙傷"
+        ],
+        "reject": [
+          "尚未受傷",
+          "沒有燙傷",
+          "沒有受傷",
+          "門縫已塞"
+        ]
+      },
+      {
+        "at": [
+          "smoke_gap"
+        ],
+        "scene": "門縫還漏煙，手邊有外套。",
+        "focus": [
+          "外套",
+          "衣物",
+          "塞",
+          "堵",
+          "隔煙"
+        ],
+        "reject": [
+          "門縫已塞",
+          "煙已散",
+          "沒有煙"
+        ]
+      },
+      {
+        "at": [
+          "restore_line"
+        ],
+        "scene": "手機剛關機，現在接不到回撥。",
+        "focus": [
+          "開機",
+          "重撥",
+          "撥通",
+          "恢復",
+          "聯絡",
+          "關機"
+        ],
+        "reject": [
+          "仍在通話",
+          "還在通話",
+          "正在通話"
+        ]
+      },
+      {
+        "at": [
+          "location_check"
+        ],
+        "scene": "房內仍聽不到敲門，尚未完成定位。",
+        "focus": [
+          "位置",
+          "樓層",
+          "房號",
+          "地址",
+          "503"
+        ],
+        "reject": [
+          "已經到門口",
+          "已找到"
+        ]
+      },
+      {
+        "at": [
+          "search_sound"
+        ],
+        "scene": "走廊腳步聲尚未辨認。",
+        "focus": [
+          "呼喊",
+          "喊",
+          "房號",
+          "應聲",
+          "聲音"
+        ],
+        "reject": [
+          "消防員已經到"
+        ]
+      },
+      {
+        "at": [
+          "handoff",
+          "handoff_followup"
+        ],
+        "scene": "消防員已在門外呼喊。",
+        "focus": [
+          "喊",
+          "應聲",
+          "回應",
+          "回答",
+          "房號",
+          "人數",
+          "503"
+        ],
+        "reject": [
+          "還沒到",
+          "等消防員到",
+          "還沒出現"
+        ]
+      },
+      {
+        "at": [
+          "contact",
+          "restore_line",
+          "wait"
+        ],
+        "scene": "已向119報過房號。",
+        "fact": "room",
+        "value": true,
+        "reject": [
+          "忘了報房號",
+          "沒報房號",
+          "尚未報房號",
+          "還沒報房號",
+          "漏報房號",
+          "補報房號"
+        ],
+        "feedback": {
+          "keep_line": "你已報過503。現在的重點是確認資訊、保持聯絡，讓對方能繼續詢問。",
+          "keep_room": "你已報過房號，保留電量有幫助。若接線員還在詢問，先配合核對，再依指示結束通話。",
+          "phone_only": "你已報過房號，但關機會讓回撥中斷。保留接聽能力，方便消防隊核對現況。"
+        }
+      },
+      {
+        "at": [
+          "contact",
+          "restore_line"
+        ],
+        "scene": "尚未向119報出確切房號。",
+        "fact": "room",
+        "value": false,
+        "reject": [
+          "已報過房號",
+          "房號已確認",
+          "已經報過"
+        ]
+      },
+      {
+        "at": [
+          "contact",
+          "restore_line"
+        ],
+        "scene": "還沒有接通過119。",
+        "fact": "called",
+        "value": false,
+        "reject": [
+          "已經通報",
+          "已經報案",
+          "仍在通話"
+        ],
+        "feedback": {
+          "keep_line": "先直接聯絡119，說清地址、樓層房號、受困人數和煙況，才方便對方定位。",
+          "keep_room": "節電無法取代報案。先打119說明受困地點和現況，才有後續聯絡的機會。"
+        }
+      },
+      {
+        "at": [
+          "roommate",
+          "report",
+          "seal",
+          "window",
+          "contact",
+          "wait"
+        ],
+        "scene": "房門目前關著。",
+        "fact": "doorClosed",
+        "value": true,
+        "reject": [
+          "房門還開著",
+          "房門仍開著",
+          "門還沒關"
+        ]
+      },
+      {
+        "at": [
+          "roommate",
+          "report",
+          "seal",
+          "window",
+          "contact",
+          "wait"
+        ],
+        "scene": "房門還沒關緊。",
+        "fact": "doorClosed",
+        "value": false,
+        "reject": [
+          "房門已經關好",
+          "門已關緊"
+        ]
+      },
+      {
+        "at": [
+          "window",
+          "contact",
+          "wait"
+        ],
+        "scene": "門縫已處理，仍需留意現況。",
+        "fact": "sealed",
+        "value": true,
+        "reject": [
+          "忘記塞",
+          "還沒塞",
+          "未塞門縫"
+        ]
+      },
+      {
+        "at": [
+          "window",
+          "contact",
+          "wait",
+          "handoff"
+        ],
+        "scene": "小岑先前接觸過煙。",
+        "fact": "npcSmoke",
+        "value": true,
+        "reject": [
+          "小岑毫髮無傷",
+          "小岑沒有受傷"
         ]
       }
     ]

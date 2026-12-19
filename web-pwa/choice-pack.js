@@ -298,6 +298,17 @@
       if(action.blocks && kind!=='hazard')fail('Only hazards can block other steps');
       for(const guard of action.blocks||[])step(guard);
     }
+    for(const note of pack.coach?.branchNotes||[]){
+      for(const id of note.at)lookup(decisions,id,'coach decision');
+      if(note.fact && typeof pack.initial.facts[note.fact]!=='boolean')fail('Unknown coach fact');
+    }
+    const followUps=new Set(pack.decisions.flatMap(d=>d.options.map(o=>o.followUp).filter(Boolean)));
+    for(const id of followUps){
+      const target=lookup(decisions,id,'follow-up');
+      if(!target.scoreWhenEncountered||id===pack.initial.decisionId||descentDecisions.has(id)||
+         pack.beats.some(b=>b.decisionId===id)||target.options.some(o=>o.followUp))
+        fail('Invalid follow-up '+id);
+    }
     for(const decision of decisions.values()){
       condition(decision.when,'active');
       text(decision.prompt);

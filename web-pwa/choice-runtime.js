@@ -17,6 +17,8 @@
     const endings=byId(pack.endings);
     const sources=byId(pack.meta.sources);
     const downhillNodes=new Set(pack.catalog.hazards.flatMap(rule=>rule.downhill?.decisions||[]));
+    const followUps=new Set(pack.decisions.flatMap(d=>d.options.map(o=>o.followUp).filter(Boolean)));
+    const ordinary=pack.decisions.filter(d=>!downhillNodes.has(d.id)&&!followUps.has(d.id));
     const hasDownhill=downhillNodes.size>0;
     const path=(step)=>step.kind+':'+step.id;
     const sessionLookup=new WeakMap();
@@ -57,7 +59,7 @@
     }
     function advance(packState,decision,option){
       const state=copy(packState);
-      const turn={hazards:[],principles:[],cues:option.cues,channelId:null,nextClock:state.clock+1};
+      const turn={hazards:[],principles:[],cues:option.cues,channelId:null,nextClock:state.clock+(followUps.has(decision.id)?0:1)};
       const ctx=context(state,turn);
       const lines=[];
       const actionLines=[];
@@ -218,6 +220,13 @@
         return skip;
       }
       phase('afterActions');
+      // A short exchange belongs to the same world tick. Never apply smoke or arrival twice.
+      if(followUps.has(decision.id)){
+        const resume=pick(ordinary,ctx);
+        if(!resume)throw new TypeError('No continuation after '+decision.id);
+        state.decisionId=resume.id;
+        return projected();
+      }
       state.clock=turn.nextClock;
       for(const rule of pack.consequences){
         if(rule.decisionId!==null&&rule.decisionId!==decision.id || !matches(rule.when,ctx))continue;
@@ -247,7 +256,7 @@
       const after=pack.endings.find(rule=>rule.phase==='afterBeats'&&matches(rule.when,ctx));
       if(after){ending(after);return projected();}
       if(state.clock>=pack.limits.maxTurns)throw new TypeError('Pack exceeded its turn limit');
-      const next=pending?decisions.get(pending):pick(pack.decisions.filter(row=>!downhillNodes.has(row.id)),ctx);
+      const next=(pending||option.followUp)?decisions.get(pending||option.followUp):pick(ordinary,ctx);
       if(!next||!matches(next.when,ctx))throw new TypeError('No reachable decision after '+decision.id);
       state.decisionId=next.id;
       return projected();
@@ -337,6 +346,7 @@
       return history.findLast(row=>row.fatal)||
         history.find(row=>row.safety==='unsafe'&&row.impacts.some(i=>i.direct&&(i.severity||i.delay)))||
         history.find(row=>row.safety==='unsafe'&&row.impacts.some(i=>i.direct))||
+        (followUps.size&&history.find(row=>row.optionClass!=='correct'))||
         history.find(row=>row.actionLines.length)||history[0];
     }
     function impactPriority(a,b){
@@ -526,6 +536,15 @@
     function verifyReachability({maxStates=50000,consistentInjury=false,onTurn}={}){
       const seen=new Set(), visitedDecisions=new Set(), visitedEndings=new Set();
       const sorted=values=>Object.entries(values).sort(([a],[b])=>a<b?-1:a>b?1:0);
+      // Only DSL membership tests can read met. Keep the full record in actual replay.
+      const spec=JSON.stringify(pack);
+      const readsMet=spec.includes('"set":"met"');
+      const factKeys=Object.keys(pack.initial.facts).filter(id=>spec.includes('"fact":"'+id+'"')||spec.includes('"ref":"facts.'+id+'"'));
+      const readsNpc=spec.includes('"ref":"npc.');
+      // Non-repeating beats always read their own seen flag. Preserve the whole log
+      // if the DSL also queries timing, order, or variants.
+      const readsBeats=spec.includes('"ref":"beat.')||spec.includes('"set":"seen')||pack.beats.some(b=>b.after);
+      const once=new Set(pack.beats.filter(b=>!b.repeat).map(b=>b.id));
       const stack=[initialState()];
       while(stack.length){
         const state=stack.pop();
@@ -542,7 +561,9 @@
         const {clock,decisionId,facts,npc,exposure,met,counters,beats,injuries}=state;
         // Ignore text and review history, which the DSL cannot read.
         const peak=consistentInjury?Math.max(0,...injuries.filter(item=>item.subject==='player').map(item=>severity[item.severity])):null;
-        const key=JSON.stringify([clock,decisionId,state.downhill,facts,npc,exposure,Object.keys(met).sort(),sorted(counters),beats,injuries.length>0,peak]);
+        const key=JSON.stringify([clock,decisionId,state.downhill,factKeys.map(k=>facts[k]),readsNpc?npc:null,
+          exposure,readsMet?Object.keys(met).sort():null,sorted(counters),
+          readsBeats?beats:beats.filter(b=>once.has(b.id)).map(b=>b.id).sort(),injuries.length>0,peak]);
         if(seen.has(key))continue;
         seen.add(key);
         if(seen.size>maxStates)throw new TypeError('Reachability capacity exceeded');

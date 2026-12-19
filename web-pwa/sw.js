@@ -1,4 +1,4 @@
-const CACHE_NAME = "pocketkb-pwa-v40-rag-017";
+const CACHE_NAME = "pocketkb-pwa-v40-branch-018";
 const CORE_ASSETS = [
   "./", "./index.html", "./styles.css", "./app.js", "./drill-language.js", "./drill-events.js", "./scenario-engine-v3.js",
   "./scenarios/v3/fire-dorm.json", "./manifest.webmanifest", "./icon.svg", "./choice-pack.js", "./choice-runtime.js", "./choice-view.js",

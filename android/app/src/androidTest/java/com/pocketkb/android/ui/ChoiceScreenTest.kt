@@ -67,7 +67,7 @@ class ChoiceScreenTest {
         }
     }
 
-    private val dormOptions = setOf("elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
+    private val dormOptions = setOf("partial_call", "operator_ok", "elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
         "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
 
     @Test fun backendSwitchAndOfflineComparisonGate() {
@@ -194,6 +194,17 @@ class ChoiceScreenTest {
         val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
         File(target, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
         image.recycle()
+    }
+
+    @Test fun operatorAsksForRoomAndReturnsToDoorGap() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+        rule.onNodeWithTag("choice_start").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+        for (id in listOf("close_warn", "help_roommate", "partial_call")) choose(id)
+        rule.onNodeWithTag("choice_prompt").assertTextContains("接線員追問", substring = true)
+        choose("operator_ok")
+        rule.onNodeWithTag("choice_prompt").assertTextContains("焦味", substring = true)
     }
 
     @Test fun choicePathObservationFatalRetryAndSafeRescue() {

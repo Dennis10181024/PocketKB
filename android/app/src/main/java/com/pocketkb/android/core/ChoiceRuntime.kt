@@ -27,6 +27,8 @@ internal class ChoiceRuntime(
     private val downhillNodes = catalog.rows("hazards").flatMap {
         it["downhill"]?.obj()?.get("decisions")?.list().orEmpty()
     }.toSet()
+    private val followUps = rules.rows("decisions").flatMap { it.rows("options").mapNotNull { o -> o["followUp"] } }.toSet()
+    private val ordinary = rules.rows("decisions").filter { it["id"] !in downhillNodes && it["id"] !in followUps }
     private val severity = mapOf("NONE" to 0, "MILD" to 1, "MODERATE" to 2, "SEVERE" to 3)
     private val grades = mapOf("NONE" to "無傷", "MILD" to "輕傷", "MODERATE" to "中度傷勢・需送醫", "SEVERE" to "重傷・需住院")
     private val labels = mapOf("SAFE_RESCUE" to "安全待救獲救", "DELAYED_RESCUE" to "延誤後獲救",
@@ -132,7 +134,7 @@ internal class ChoiceRuntime(
 
     private inner class Settlement(before: PackObject, val decision: PackObject, val option: PackObject) {
         val state = before.deepCopy().mutableObj()
-        val turn = Turn(cues = option.getValue("cues").list(), next = state.number("clock") + 1)
+        val turn = Turn(cues = option.getValue("cues").list(), next = state.number("clock") + if (decision["id"] in followUps) 0 else 1)
         val ctx = Context(state, turn)
         val lines = mutableListOf<String>()
         val actionLines = mutableListOf<String>()
@@ -303,6 +305,11 @@ internal class ChoiceRuntime(
                 return
             }
             phase("afterActions")
+            // Same-tick follow-ups do not repeat the previous tick's injuries or world events.
+            if (decision["id"] in followUps) {
+                state["decisionId"] = checkNotNull(ctx.pick(ordinary))["id"]
+                return
+            }
             state["clock"] = turn.next
             for (rule in rules.rows("consequences")) {
                 if (rule["decisionId"] != null && rule["decisionId"] != decision["id"] || !ctx.matches(rule.condition())) continue
@@ -336,7 +343,7 @@ internal class ChoiceRuntime(
             }
             endings.values.firstOrNull { it["phase"] == "afterBeats" && ctx.matches(it.condition()) }?.let { end(it); return }
             check(state.number("clock") < rules.getValue("limits").obj().number("maxTurns"))
-            val next = pending?.let(decisions::getValue) ?: ctx.pick(rules.rows("decisions").filter { it["id"] !in downhillNodes }) ?: error("No decision")
+            val next = (pending ?: option["followUp"] as? String)?.let(decisions::getValue) ?: ctx.pick(ordinary) ?: error("No decision")
             require(ctx.matches(next.condition()))
             state["decisionId"] = next["id"]
         }
@@ -447,6 +454,7 @@ internal class ChoiceRuntime(
     private fun point(history: List<PackObject>): PackObject? = history.lastOrNull { it.flag("fatal") } ?:
         history.firstOrNull { row -> row["safety"] == "unsafe" && row.rows("impacts").any { it.flag("direct") && (it.number("severity") > 0 || it["delay"] != null) } } ?:
         history.firstOrNull { row -> row["safety"] == "unsafe" && row.rows("impacts").any { it.flag("direct") } } ?:
+        history.firstOrNull { followUps.isNotEmpty() && it["optionClass"] != "correct" } ?:
         history.firstOrNull { it.getValue("actionLines").list().isNotEmpty() } ?: history.firstOrNull()
 
     private val impactOrder = compareByDescending<PackObject> { it.flag("fatal") }.thenByDescending { it.flag("companion") }
