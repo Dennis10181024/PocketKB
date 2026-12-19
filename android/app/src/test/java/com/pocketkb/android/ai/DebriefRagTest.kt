@@ -7,6 +7,52 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
+    private class Probe(val fail: Boolean = false) : ChoiceModel {
+        var closed = false
+        override suspend fun complete(prompt: String) = if (fail) error("unsupported") else "測試"
+        override suspend fun evaluate(prompt: String, maxTokens: Int) =
+            Rq1Generation(complete(prompt), 20.0, 11.0, 10.0, 2, 5.0)
+        override fun close() { closed = true }
+    }
+
+    @Test fun backendRecoveryAndCancellation() = runBlocking {
+        val gpu = Probe(true)
+        val routes = mutableListOf<ComputeMode>()
+        val engine = BackendModel(ComputeMode.GPU, {
+            routes.add(it)
+            if (it == ComputeMode.GPU) gpu else { assertTrue(gpu.closed); Probe() }
+        })
+        repeat(2) { assertEquals("gpu_generation",engine.evaluate("same").execution?.fallback) }
+        assertEquals(listOf(ComputeMode.GPU,ComputeMode.CPU),routes)
+        engine.close()
+        val init = BackendModel(ComputeMode.GPU, { if(it==ComputeMode.GPU) throw UnsatisfiedLinkError() else Probe() })
+        assertEquals("gpu_init", init.evaluate("same").execution?.fallback)
+        init.close()
+        org.junit.Assert.assertThrows(CancellationException::class.java) {
+            BackendModel(ComputeMode.GPU, { if(it==ComputeMode.GPU) throw CancellationException() else Probe() })
+        }
+        Unit
+    }
+
+    @Test fun sameBenchPromptsAndNoFallbackInGpuScore() = runBlocking {
+        val packs = listOf("fire-dorm","earthquake-school","flood-low-home-draft").associate { file ->
+            val pack = ChoicePack(parsePackJson(asset("choice/$file.json")), "fixture")
+            pack.id to ChoiceRuntime(pack)
+        }
+        val cases = benchCases(packs,scenarioRags(parsePackJson(asset("fire.json")),parsePackJson(asset("profiles.json"))))
+        assertEquals(6,cases.map { it.id }.distinct().size)
+        val rows = mutableListOf<PackObject>()
+        for(mode in listOf(ComputeMode.CPU,ComputeMode.GPU)) {
+            val engine = BackendModel(mode,{Probe()})
+            runBenchRound(mode,cases,engine,15.0,{}, {rows.add(it)})
+            engine.close()
+        }
+        assertEquals(14, rows.size)
+        assertEquals(rows.take(7).map { it["promptSha256"] },rows.drop(7).map { it["promptSha256"] })
+        assertTrue(benchSummary(rows).contains("GPU 首字中位數 10 ms，低於 3 秒 6/6"))
+        assertTrue(benchSummary(rows.map { it + ("actualBackend" to "CPU") }).contains("GPU 無有效"))
+    }
+
     private fun asset(file: String) = checkNotNull(javaClass.getResourceAsStream("/$file")).bufferedReader().use { it.readText() }
     private fun rows(file: String) = parsePackJson("{\"vectors\":" + asset(file) + "}").rows("vectors")
     private val rag = DebriefRag(parsePackJson(asset("fire.json")))
@@ -27,9 +73,9 @@ class DebriefRagTest {
         assertFalse(practice.toggleOptionalReasons().copy(formal = true).asksOptionalReasons)
     }
 
-    @Test fun threeScenariosUseTheirOwnEvidence() = runBlocking {
+    @Test fun nineScenariosUseTheirOwnEvidence() = runBlocking {
         val rags = scenarioRags(parsePackJson(asset("fire.json")), parsePackJson(asset("profiles.json")))
-        for (file in listOf("fire-dorm","earthquake-school","flood-low-home-draft")) {
+        for (file in listOf("fire-dorm","earthquake-school","flood-low-home-draft","metro-attack-draft","earthquake-fire-draft","earthquake-home-trapped-draft","landslide-mountain-road-draft","barrier-lake-downstream-draft","typhoon-outage-draft")) {
             val pack = parsePackJson(asset("choice/$file.json"))
             val kb = rags.getValue(pack.getValue("meta").obj().text("id"))
             val runtime = ChoiceRuntime(ChoicePack(pack, "fixture"))
@@ -52,7 +98,7 @@ class DebriefRagTest {
                     assertEquals("pass", kb.validateCoach("你的想法可以理解。還要請小岑退回房裡。", result.passages, context, "測試"))
                 }
             }
-            if (kb.hazard != "fire") {
+            if (file in listOf("earthquake-school","flood-low-home-draft")) {
                 val quake = kb.hazard == "earthquake"
                 val id = if (quake) "aftershock" else "flood_wet_panel"
                 val choice = if (quake) "cover_aftershock" else "flood_wet_panel_ok"

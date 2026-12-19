@@ -125,8 +125,8 @@ internal suspend fun collectAsyncMessage(
 }
 
 @OptIn(ExperimentalApi::class)
-private class GemmaChoiceModel(path: File) : ChoiceModel {
-    private val engine = Engine(EngineConfig(modelPath = path.absolutePath, backend = Backend.CPU()))
+private class GemmaChoiceModel(path: File, backend: ComputeMode) : ChoiceModel {
+    private val engine = Engine(EngineConfig(modelPath = path.absolutePath, backend = if (backend == ComputeMode.GPU) Backend.GPU() else Backend.CPU()))
 
     init {
         try {
@@ -214,6 +214,14 @@ internal class ChoiceModelCoordinator(
         runCatching { old?.close() }
     }
 
+    suspend fun changeBackend(change: () -> Unit) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            release()
+            lastDebriefLoadMs = null
+            change()
+        }
+    }
+
     private suspend fun ensureModel(): ChoiceModel? {
         if (loaded != selected) {
             release()
@@ -288,14 +296,14 @@ internal class ChoiceModelCoordinator(
         }
     }
 
-    suspend fun <T> evaluateBatch(work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T = withContext(Dispatchers.IO) {
+    suspend fun <T> evaluateBatch(factory: suspend (ChoiceModelKind) -> ChoiceModel? = open, work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T = withContext(Dispatchers.IO) {
         lock.withLock {
             require(selected == ChoiceModelKind.E2B) { "RQ1 主試驗請先選擇 Gemma 4 E2B" }
             // Start with a fresh engine so every batch has an explicit model-load measurement.
             release()
             val started = SystemClock.elapsedRealtimeNanos()
             try {
-                active = open(selected)
+                active = factory(selected)
                 val model = checkNotNull(active) { "模型尚未完整下載，或裝置記憶體不足" }
                 loaded = selected
                 val loadMs = (SystemClock.elapsedRealtimeNanos() - started) / 1_000_000.0
@@ -381,23 +389,31 @@ internal class ChoiceModelServices private constructor(private val context: Cont
             }
         },
         modelVersion = debriefModelVersion, evaluate = coordinator::answerDebrief)
-    private val coordinator = ChoiceModelCoordinator(selected) { kind ->
+    val mode get() = ComputeMode.entries.firstOrNull { it.name == preferences.getString("backend", null) } ?: ComputeMode.CPU
+    @Volatile var lastExecution: Execution? = null
+        private set
+    suspend fun setMode(value: ComputeMode) = coordinator.changeBackend {
+        lastExecution = null
+        preferences.edit().putString("backend", value.name).apply()
+    }
+    private val coordinator = ChoiceModelCoordinator(selected) { kind -> openModel(kind, mode) }
+    private suspend fun openModel(kind: ChoiceModelKind, requested: ComputeMode): ChoiceModel? {
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)
-        if (info.lowMemory) return@ChoiceModelCoordinator null
-        if (kind == ChoiceModelKind.LLAMA) {
-            if (!gguf.isFile) return@ChoiceModelCoordinator null
+        if (info.lowMemory) return null
+        return if (kind == ChoiceModelKind.LLAMA) {
+            if (!gguf.isFile) return null
             val llama = LlamaCppEngine(context)
             if (llama.loadModel(gguf.absolutePath).isFailure) {
                 llama.unload()
                 null
             } else LlamaChoiceModel(llama)
         } else {
-            if (!debriefAbiSupported) return@ChoiceModelCoordinator null
-            val artifact = gemmaDownloads[kind] ?: return@ChoiceModelCoordinator null
-            if (info.availMem < artifact.bytes + 512L * 1024 * 1024) return@ChoiceModelCoordinator null
-            val local = models.localPath(artifact) ?: return@ChoiceModelCoordinator null
-            GemmaChoiceModel(local)
+            if (!debriefAbiSupported) return null
+            val artifact = gemmaDownloads[kind] ?: return null
+            if (info.availMem < artifact.bytes + 512L * 1024 * 1024) return null
+            val local = models.localPath(artifact) ?: return null
+            BackendModel(requested, { backend -> GemmaChoiceModel(local, backend) }) { lastExecution = it }
         }
     }
     private val rag by lazy { RagEngine().apply { rebuild(KnowledgeBase.chunks) } }
@@ -409,7 +425,10 @@ internal class ChoiceModelServices private constructor(private val context: Cont
     }
 
     suspend fun <T> evaluateBatch(work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T =
-        coordinator.evaluateBatch(work)
+        coordinator.evaluateBatch({ openModel(it, ComputeMode.CPU) }, work)
+
+    suspend fun <T> compareBatch(mode: ComputeMode, work: suspend (ChoiceModelKind, ChoiceModel, Double) -> T): T =
+        coordinator.evaluateBatch({ openModel(it, mode) }, work)
 
     companion object {
         @Volatile private var instance: ChoiceModelServices? = null

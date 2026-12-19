@@ -190,13 +190,14 @@
       rule.beat ? !state.beats.some(beat=>beat.id===rule.beat) :
       rule.event ? !state.events.some(event=>event.id===rule.event) :
       rule.hazard ? state.downhill?.hazardId!==rule.hazard : !state.ending).flatMap(rule=>rule.terms);
-    const issue=decision.review.mistakes[optionId]?.problem;
-    const fixed=config.feedback?.[optionId] ?? (issue ? issue+'較安全的選擇是「'+correct.text+'」' : decision.review.why);
+    const why=decision.review?.why ?? principles.join(' ');
+    const issue=decision.review?.mistakes?.[optionId]?.problem ?? (selected.class==='correct' ? null : why);
+    const fixed=config.feedback?.[optionId] ?? (issue ? issue+'較安全的選擇是「'+correct.text+'」' : why);
     return {decisionId,optionId,fixed, spoilers, choiceClass:selected.class,
       saferOptionText:selected.class==='correct'?null:correct.text,
       input:{question:decision.prompt,options:decision.options.map(row=>({text:row.text,classification:row.class})),
-        choice:{text:selected.text,classification:selected.class},why:decision.review.why,tip:principles,
-        ...(decision.review.mistakes[optionId]??{})} };
+        choice:{text:selected.text,classification:selected.class},why:why,tip:principles,
+        ...(decision.review?.mistakes?.[optionId]??{})} };
   }
 
   async function coach(kb,{context,reason,skipped,requestId,timeoutMs=8000},service,provider=knowledgeProvider(kb)) {

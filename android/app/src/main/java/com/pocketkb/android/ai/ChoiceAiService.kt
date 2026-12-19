@@ -25,12 +25,23 @@ internal data class AiResult(
     val text: String? = null, val citations: List<Int> = emptyList(), val latencyMs: Long? = null,
     val ttftMs: Double? = null, val tokensPerSec: Double? = null, val model: String? = null,
     val failureReason: String? = null, val late: Deferred<AiResult>? = null,
-    val modelLoadMs: Double? = null, val promptChars: Int? = null,
+    val modelLoadMs: Double? = null, val promptChars: Int? = null, val execution: Execution? = null,
 )
 internal interface LocalAiService {
     suspend fun generate(request: AiRequest): AiResult
     fun cancel(requestId: String)
     fun status(): String
+}
+
+internal fun AiRequest.renderPrompt(): String {
+    val evidence = passages.mapIndexed { i, source ->
+        "[${i+1}] " + (if (type == AiType.COACH) "" else source.title + "\n") + source.text
+    }.joinToString("\n\n")
+    return when {
+        evidence.isBlank() -> prompt
+        type == AiType.COACH -> "官方資料：\n$evidence\n\n$prompt"
+        else -> "$prompt\n\n官方資料：\n$evidence"
+    }
 }
 
 internal class CoordinatorAiService(
@@ -49,19 +60,12 @@ internal class CoordinatorAiService(
             return AiResult(failureReason = "model_unavailable", latencyMs = elapsed())
         val task = scope.async(start = CoroutineStart.LAZY) {
             try {
-                val context = request.passages.mapIndexed { index, source ->
-                    "[" + (index + 1) + "] " + (if (request.type == AiType.COACH) "" else source.title + "\n") + source.text
-                }.joinToString("\n\n")
-                val prompt = when {
-                    context.isBlank() -> request.prompt
-                    request.type == AiType.COACH -> "官方資料：\n" + context + "\n\n" + request.prompt
-                    else -> request.prompt + "\n\n官方資料：\n" + context
-                }
+                val prompt = request.renderPrompt()
                 val generation = evaluate(prompt, request.maxTokens)
                     ?: return@async AiResult(failureReason = "model_unavailable", latencyMs = elapsed())
                 AiResult(generation.answer, citationNumbers(generation.answer), elapsed(),
                     generation.nativeTtftMs ?: generation.firstFragmentMs, generation.decodeTokensPerSecond, modelVersion,
-                    modelLoadMs = generation.modelLoadMs, promptChars = prompt.length)
+                    modelLoadMs = generation.modelLoadMs, promptChars = prompt.length, execution = generation.execution)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { AiResult(failureReason = "model_error", latencyMs = elapsed()) }
         }
@@ -102,7 +106,7 @@ internal fun coachContext(pack: PackObject, decisionId: String, optionId: String
     val options = decision.rows("options")
     val correct = options.first { it["class"] == "correct" }
     val chosen = options.first { it["id"] == optionId }
-    val review = decision.getValue("review").obj()
+    val review = decision["review"]?.obj().orEmpty()
     val tips = correct.rows("steps").filter { it["kind"] == "principle" }.map { step ->
         pack.getValue("catalog").obj().rows("principles").first { it["id"] == step["id"] }
             .getValue("review").obj().text("tip")
@@ -116,14 +120,16 @@ internal fun coachContext(pack: PackObject, decisionId: String, optionId: String
             else -> state["ending"] == null
         }
     }.flatMap { it.getValue("terms").list().map { term -> term as String } }
-    val issue = review.getValue("mistakes").obj()[optionId]?.obj()?.text("problem")
+    val why = review["why"] as? String ?: tips.joinToString(" ")
+    val issue = review["mistakes"]?.obj()?.get(optionId)?.obj()?.text("problem")
+        ?: why.takeUnless { chosen["class"] == "correct" }
     val fixed = coach["feedback"]?.obj()?.text(optionId)
-        ?: if (issue == null) review.text("why") else issue + "較安全的選擇是「" + correct.text("text") + "」"
+        ?: if (issue == null) why else issue + "較安全的選擇是「" + correct.text("text") + "」"
     return CoachContext(decisionId, fixed, spoilerTerms, chosen.text("class"),
         mapOf("question" to decision["prompt"], "options" to options.map { mapOf("text" to it["text"], "classification" to it["class"]) },
             "choice" to mapOf("text" to chosen["text"], "classification" to chosen["class"]),
-            "why" to review["why"], "tip" to tips) +
-            (review.getValue("mistakes").obj()[optionId]?.obj().orEmpty()),
+            "why" to why, "tip" to tips) +
+            (review["mistakes"]?.obj()?.get(optionId)?.obj().orEmpty()),
         correct.text("text").takeIf { chosen.text("class") != "correct" }, optionId)
 }
 

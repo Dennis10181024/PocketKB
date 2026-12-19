@@ -206,6 +206,18 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             }
         }
     }
+    val exportComparison = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        val report = state.benchResult
+        if (uri != null && report != null) scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    checkNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(report) }
+                }
+                performanceStatus = "CPU／GPU 比較紀錄已匯出。"
+            } catch (_: java.io.IOException) { performanceStatus = "無法匯出，請另選位置。" }
+            catch (_: SecurityException) { performanceStatus = "無法寫入該位置。" }
+        }
+    }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.importModel(uri) }
     confirmModel?.let { kind ->
         val artifact = gemmaDownloads.getValue(kind)
@@ -284,6 +296,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     state.ragReply?.let { reply ->
                         val record = reply.record
                         Text("查詢完成，耗時 ${record["totalMs"]} 毫秒", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                        if (record["backendFallback"] != null) Text("GPU 無法使用，已切換為 CPU")
+                        else record["actualBackend"]?.let { Text("使用 $it") }
                         reply.answer?.let { Text(it) }
                         val evidence = if (record["kbVersion"].toString().startsWith("fire-")) "原始資料" else "官方資料摘要"
                         if (record["fallback"] == true) Text(when (record["validation"]) {
@@ -512,7 +526,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 items(packs + extras + drafts, key = { it.text("id") }) { pack ->
                     if (pack == extras.firstOrNull()) SectionTitle("自主練習")
                     if (pack == drafts.firstOrNull()) SectionTitle("草稿情境")
-                    OutlinedButton(onClick = { model.preview(pack) }, enabled = !state.busy,
+                    OutlinedButton(onClick = { model.preview(pack) }, enabled = !state.busy && !state.comparing,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice_pack_"+pack.text("id"))) {
                         val prefix = when (pack["status"]) {
                             "draft" -> "草稿・"
@@ -534,7 +548,21 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             FilterChip(selected = state.model == kind, onClick = { model.selectModel(kind) }, enabled = !state.modelBusy,
                                 label = { Text(kind.label) }, modifier = Modifier.heightIn(min = 48.dp))
                         }
-                        if (state.model == ChoiceModelKind.E2B) E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
+                        if (state.model == ChoiceModelKind.E2B) {
+                            E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
+                            SectionTitle("CPU／GPU 效能比較")
+                            Text("各暖機一次，再用相同的 3 題教練與 3 題問答測速。請留在此頁，測試會取代上次比較紀錄。")
+                            if (state.comparing) {
+                                OutlinedButton(onClick = model::stopComparison) { Text("停止比較") }
+                            } else {
+                                Button(onClick = model::compare, enabled = !state.modelBusy && state.e2bDownloaded && !state.busy,
+                                    modifier = Modifier.testTag("compare_backends")) { Text("開始同題比較") }
+                                if (state.benchResult != null) TextButton(onClick = {
+                                    exportComparison.launch("pocketkb-cpu-gpu.json")
+                                }) { Text("匯出上次 CPU／GPU 比較紀錄") }
+                            }
+                            if (state.benchStatus.isNotBlank()) Text(state.benchStatus)
+                        }
                         else if (state.model in gemmaDownloads) TextButton(onClick = { requestDownload(state.model) }, enabled = !state.modelBusy) {
                             Text("下載或續傳 ${state.model.label}")
                         }
@@ -550,7 +578,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         }, modifier = Modifier.heightIn(min = 48.dp)) { Text("匯出裝置資訊與效能紀錄") }
                         var developer by rememberSaveable { mutableStateOf(false) }
                         TextButton(onClick = { developer = !developer }) { Text("開發者設定") }
-                        if (developer) TextButton(onClick = { evaluation = true }) { Text("RQ1 評估模式") }
+                        if (developer) TextButton(onClick = { evaluation = true }, enabled = !state.modelBusy) { Text("RQ1 評估模式") }
                         ImmersiveSettings(preferences, model::setImmersive)
                     }
                 }
@@ -602,6 +630,7 @@ private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
                 "skipped", "not_asked" -> "已略過理由輸入，以下為本題預設回饋。"
                 else -> "本地模型已完成生成，回覆未通過安全檢查，改顯示本題預設回饋。"
             })
+            reply.generation?.execution?.let { Text(it.label) }
             reply.generation?.latencyMs?.let { Text("本次耗時 $it 毫秒") }
             Text(reply.text, modifier = Modifier.testTag("choice_coach_reply"))
             reply.saferOptionText?.takeIf(String::isNotBlank)?.let {
@@ -649,6 +678,15 @@ internal fun ModelDownloadDialog(label: String, gb: String, network: ModelNetwor
 
 @Composable
 private fun E2BControls(state: ChoiceScreenState, model: ChoiceViewModel, onDownload: () -> Unit) {
+    if (state.view == null && state.preview == null) {
+        Text("運算模式（GPU 不支援時自動改用 CPU）")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (mode in com.pocketkb.android.ai.ComputeMode.entries)
+                FilterChip(selected = state.mode == mode, enabled = !state.modelBusy,
+                    onClick = { model.setBackend(mode) }, label = { Text(mode.label) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("backend_" + mode.name))
+        }
+    } else Text("運算模式 · " + state.mode.label)
     if (state.e2bDownloaded) TextButton(onClick = model::loadDebriefModel, enabled = !state.modelBusy,
         modifier = Modifier.heightIn(min = 48.dp)) { Text("載入已下載的 Gemma 4 E2B") }
     else TextButton(onClick = onDownload, enabled = !state.modelBusy,

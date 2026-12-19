@@ -164,7 +164,8 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         return RagReply(found, response, mapOf(
             "eventType" to "rag_qa", "kbVersion" to spec.text("version"), "question" to question, "suggested" to suggested,
             "passageIds" to found.map(KnowledgePassage::id), "modelAnswer" to generation?.text, "validation" to validation,
-            "fallback" to (found.isNotEmpty() && validation != "pass"), "promptChars" to generation?.promptChars, "ttftMs" to generation?.ttftMs,
+            "fallback" to (found.isNotEmpty() && validation != "pass"), "requestedBackend" to generation?.execution?.requested?.name, "actualBackend" to generation?.execution?.actual?.name,
+            "backendFallback" to generation?.execution?.fallback, "promptChars" to generation?.promptChars, "ttftMs" to generation?.ttftMs,
             "tokensPerSecond" to generation?.tokensPerSec, "totalMs" to (now() - started).roundToLong(),
             "modelVersion" to generation?.model,
             "modelLoadMs" to generation?.modelLoadMs,

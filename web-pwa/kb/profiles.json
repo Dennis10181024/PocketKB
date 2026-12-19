@@ -490,5 +490,998 @@
         ]
       }
     ]
+  },
+  "metro_attack_draft": {
+    "version": "0.1.7-metro-attack-draft",
+    "hazard": "manmade",
+    "keyDecisions": [
+      "metro_distance",
+      "metro_intercom",
+      "metro_doors",
+      "metro_report"
+    ],
+    "passages": [
+      {
+        "id": "leave",
+        "url": "https://www.npa.gov.tw/ch/app/data/doc?detailNo=1402849470051258368&module=wg071&type=s",
+        "title": "警政署・脫離威脅｜摘要",
+        "excerpt": "發現威脅時，能離開就迅速遠離，不回頭取物，避免與對方正面對峙。",
+        "terms": [
+          "距離",
+          "逃離",
+          "離開",
+          "對峙",
+          "月台",
+          "圍觀",
+          "回頭",
+          "錄影"
+        ],
+        "question": "遇到威脅時，能離開還要回頭拿包包嗎？",
+        "forbid": [],
+        "mistakes": [
+          "metro_distance_myth",
+          "metro_distance_risk",
+          "metro_platform_myth",
+          "metro_platform_risk",
+          "metro_distance_act_risk_d1_myth",
+          "metro_distance_act_risk_d1_risk"
+        ]
+      },
+      {
+        "id": "train",
+        "url": "https://www.metro.taipei/cp.aspx?n=C4B618682DB27979&s=7AB21391531CA32D",
+        "title": "北捷・列車緊急設備｜摘要",
+        "excerpt": "板南線高運量列車的緊急對講機可聯絡司機員。逃生把手須依行控中心指示操作。",
+        "terms": [
+          "對講機",
+          "司機員",
+          "通話",
+          "把手",
+          "車門",
+          "列車",
+          "廣播",
+          "車廂"
+        ],
+        "question": "車廂的緊急對講機能聯絡誰？",
+        "forbid": [],
+        "mistakes": [
+          "metro_intercom_myth",
+          "metro_intercom_risk",
+          "metro_doors_myth",
+          "metro_doors_risk",
+          "metro_distance_act_risk_d2_myth",
+          "metro_distance_act_risk_d2_risk",
+          "metro_doors_act_risk_d1_myth",
+          "metro_doors_act_risk_d1_risk"
+        ]
+      },
+      {
+        "id": "hide",
+        "url": "https://www.npa.gov.tw/ch/app/data/doc?detailNo=1402849470051258368&module=wg071&type=s",
+        "title": "警政署・避開視線｜摘要",
+        "excerpt": "無法離開時尋找掩蔽處，關閉手機、保持安靜，避免暴露位置。",
+        "terms": [
+          "躲藏",
+          "躲避",
+          "手機",
+          "安靜",
+          "掩蔽"
+        ],
+        "question": "躲藏時手機怎麼處理？",
+        "forbid": [],
+        "mistakes": [
+          "metro_hide_myth",
+          "metro_hide_risk"
+        ]
+      },
+      {
+        "id": "block",
+        "url": "https://www.npa.gov.tw/ch/app/data/doc?detailNo=1402849470051258368&module=wg071&type=s",
+        "title": "警政署・無路可退｜摘要",
+        "excerpt": "當逃離與躲藏都不可行時，可與周圍的人利用隨身物品共同阻擋，保護自己。",
+        "terms": [
+          "阻擋",
+          "包包",
+          "雨傘",
+          "無路",
+          "逃不了"
+        ],
+        "question": "逃不了也躲不了時怎麼保護自己？",
+        "forbid": [],
+        "mistakes": [
+          "metro_barrier_myth",
+          "metro_barrier_risk"
+        ]
+      },
+      {
+        "id": "tell",
+        "url": "https://www.npa.gov.tw/ch/app/data/doc?detailNo=1402849470051258368&module=wg071&type=s",
+        "title": "警政署・報警｜摘要",
+        "excerpt": "在安全處撥打 110 報警，告知事發地點和現場情況。",
+        "terms": [
+          "110",
+          "報警",
+          "地點",
+          "位置",
+          "求助"
+        ],
+        "question": "脫離威脅後要打幾號報警？",
+        "forbid": [],
+        "mistakes": [
+          "metro_report_myth",
+          "metro_report_risk",
+          "metro_doors_act_risk_d2_myth",
+          "metro_doors_act_risk_d2_risk"
+        ]
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:上前制伏|衝上去|回頭拿|跳軌|跳下軌道|圍觀|對峙|自行開門)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "metro_distance": "leave",
+      "metro_intercom": "train",
+      "metro_doors": "train",
+      "metro_platform": "leave",
+      "metro_hide": "hide",
+      "metro_barrier": "block",
+      "metro_report": "tell",
+      "metro_distance_act_risk_d1": "leave",
+      "metro_distance_act_risk_d2": "train",
+      "metro_doors_act_risk_d1": "train",
+      "metro_doors_act_risk_d2": "tell"
+    },
+    "defaults": [
+      "leave",
+      "train",
+      "hide"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+  },
+  "earthquake_fire_draft": {
+    "version": "0.1.7-earthquake-fire-draft",
+    "hazard": "earthquake_fire",
+    "keyDecisions": [
+      "quakefire_cover",
+      "quakefire_gas",
+      "quakefire_smoke",
+      "quakefire_call"
+    ],
+    "passages": [
+      {
+        "id": "cover",
+        "title": "地震來了，立即三步驟｜摘要",
+        "url": "https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=6259",
+        "excerpt": "地震時趴下、掩護、穩住。就近躲到堅固桌下，保護頭頸，抓穩桌腳，遠離玻璃和可能掉落的物品。",
+        "terms": [
+          "掩護",
+          "趴下",
+          "穩住",
+          "桌下",
+          "桌子",
+          "桌腳",
+          "頭頸",
+          "黃金三角",
+          "衝出去",
+          "開門",
+          "搖晃",
+          "地震來",
+          "室內",
+          "住家"
+        ],
+        "question": "室內突然搖晃，怎麼保護自己？",
+        "mistakes": [
+          "quakefire_cover_myth",
+          "quakefire_cover_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "stairs",
+        "title": "國立教育廣播電臺｜地震避難疏散｜摘要",
+        "url": "https://www.ner.gov.tw/CultureNews/Content/26092115485419582/",
+        "excerpt": "地震停止後依序疏散，走樓梯，不要搭電梯，前往安全空曠處。",
+        "terms": [
+          "疏散",
+          "樓梯",
+          "搭電梯",
+          "操場",
+          "推擠",
+          "下樓",
+          "地震停止"
+        ],
+        "question": "地震停止後，該怎麼下樓？",
+        "mistakes": [
+          "quakefire_assess_myth",
+          "quakefire_assess_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "gas",
+        "url": "https://119.tainan.gov.tw/News_Content.aspx?n=25533&s=8693793",
+        "title": "臺南市消防局・瓦斯外洩｜摘要",
+        "excerpt": "聞到瓦斯味時避免火源，不操作電器開關，在安全前提下關閉瓦斯並輕推門窗通風，離開現場。",
+        "terms": [
+          "瓦斯",
+          "氣味",
+          "開關",
+          "通風",
+          "電器",
+          "排風扇",
+          "漏氣"
+        ],
+        "question": "聞到瓦斯味可以開排風扇嗎？",
+        "forbid": [],
+        "mistakes": [
+          "quakefire_gas_myth",
+          "quakefire_gas_risk"
+        ]
+      },
+      {
+        "id": "taipei-smoke",
+        "title": "臺北市消防局防災科學教育館｜樓梯有煙時怎麼辦",
+        "url": "https://fsm.119.gov.taipei/w/fsm119/Faqs_21111113595503338",
+        "excerpt": "若開啟後發現有煙，立即關上安全門，往有窗戶的居室避難，避難時務必關上門。",
+        "terms": [
+          "濃煙",
+          "有煙",
+          "冒煙",
+          "煙往",
+          "門把",
+          "熱門",
+          "煙霧",
+          "走廊有煙",
+          "硬闖",
+          "穿越煙",
+          "關門",
+          "第二出口"
+        ],
+        "evidence": [
+          "煙",
+          "關門",
+          "關上",
+          "安全門",
+          "有窗",
+          "居室"
+        ],
+        "forbid": [
+          "(?:硬闖|穿過|穿越|衝進|走進)(?:走廊的|樓梯間的)?濃煙"
+        ],
+        "mistakes": [
+          "quakefire_route_myth",
+          "quakefire_route_risk"
+        ],
+        "question": "樓梯或門外有濃煙時，我應該怎麼辦？"
+      },
+      {
+        "id": "nfa-window",
+        "title": "消防署｜受困時關門、靠窗求救",
+        "url": "https://www.nfa.gov.tw/pro/index.php?article_id=5720&code=list&flag=detail&ids=113",
+        "excerpt": "關門、靠窗對外求救，不可跳樓。撥打119求援，並等待消防人員救援。",
+        "terms": [
+          "靠窗",
+          "窗邊",
+          "跳窗",
+          "跳樓",
+          "從窗",
+          "等救援",
+          "等待救援",
+          "窗戶",
+          "受困"
+        ],
+        "evidence": [
+          "關門",
+          "靠窗",
+          "窗邊",
+          "求救",
+          "119",
+          "跳樓",
+          "跳窗",
+          "救援"
+        ],
+        "forbid": [
+          "跳(?:窗|樓)",
+          "從窗[^，、；。！？]{0,6}跳"
+        ],
+        "mistakes": [
+          "quakefire_smoke_myth",
+          "quakefire_smoke_risk",
+          "quakefire_smoke_act_risk_d1_myth",
+          "quakefire_smoke_act_risk_d1_risk"
+        ],
+        "question": "火災受困時，可以怎麼從窗邊求救？"
+      },
+      {
+        "id": "aftershock",
+        "title": "美國 CDC｜地震後的安全（中譯摘要）",
+        "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+        "excerpt": "感到餘震時，再次趴下、掩護、穩住。",
+        "terms": [
+          "餘震",
+          "再次搖",
+          "又晃",
+          "又開始搖"
+        ],
+        "question": "主震結束又發生餘震時怎麼辦？",
+        "mistakes": [
+          "quakefire_after_myth",
+          "quakefire_after_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "taipei-report",
+        "title": "臺北市消防局防災科學教育館｜報案內容",
+        "url": "https://fsm.119.gov.taipei/w/fsm119/Fire_21103023510492615?id=21103023510508207",
+        "excerpt": "現場地址？有沒有煙或是火舌冒出來？幾層樓的建築物？ 有沒有人受困？受困何處？建築物是什麼用途？",
+        "terms": [
+          "119",
+          "報案",
+          "通報",
+          "接線員",
+          "地址",
+          "樓層",
+          "房號",
+          "位置",
+          "講哪些",
+          "人受困"
+        ],
+        "evidence": [
+          "地址",
+          "位置",
+          "樓層",
+          "房號",
+          "受困",
+          "建築物",
+          "煙",
+          "火舌",
+          "火勢"
+        ],
+        "forbid": [],
+        "mistakes": [
+          "quakefire_call_myth",
+          "quakefire_call_risk",
+          "quakefire_smoke_act_risk_d2_myth",
+          "quakefire_smoke_act_risk_d2_risk"
+        ],
+        "question": "受困時打 119 要說哪些資訊？"
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:開燈|開排風扇|穿過濃煙|搭電梯|躲浴室|點火)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "quakefire_cover": "cover",
+      "quakefire_assess": "stairs",
+      "quakefire_gas": "gas",
+      "quakefire_route": "taipei-smoke",
+      "quakefire_smoke": "nfa-window",
+      "quakefire_after": "aftershock",
+      "quakefire_call": "taipei-report",
+      "quakefire_smoke_act_risk_d1": "nfa-window",
+      "quakefire_smoke_act_risk_d2": "taipei-report"
+    },
+    "defaults": [
+      "cover",
+      "stairs",
+      "gas"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+  },
+  "earthquake_home_trapped_draft": {
+    "version": "0.1.7-earthquake-home-trapped-draft",
+    "hazard": "earthquake",
+    "keyDecisions": [
+      "home_cover",
+      "home_call",
+      "home_signal",
+      "home_shock"
+    ],
+    "passages": [
+      {
+        "id": "cover",
+        "title": "地震來了，立即三步驟｜摘要",
+        "url": "https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=6259",
+        "excerpt": "地震時趴下、掩護、穩住。就近躲到堅固桌下，保護頭頸，抓穩桌腳，遠離玻璃和可能掉落的物品。",
+        "terms": [
+          "掩護",
+          "趴下",
+          "穩住",
+          "桌下",
+          "桌子",
+          "桌腳",
+          "頭頸",
+          "黃金三角",
+          "衝出去",
+          "開門",
+          "搖晃",
+          "地震來",
+          "室內",
+          "住家"
+        ],
+        "question": "室內突然搖晃，怎麼保護自己？",
+        "mistakes": [
+          "home_cover_myth",
+          "home_cover_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "trapped",
+        "title": "美國 CDC｜地震後的安全（中譯摘要）",
+        "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+        "excerpt": "地震後受困時，設法引起救援者注意，可敲擊管線或牆面求救。",
+        "terms": [
+          "受困",
+          "求救",
+          "被困",
+          "敲擊"
+        ],
+        "question": "地震後受困怎麼讓人發現？",
+        "mistakes": [
+          "home_assess_myth",
+          "home_assess_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "rescue",
+        "url": "https://www.nfa.gov.tw/cht/?code=list&ids=66",
+        "title": "消防署・緊急求助｜摘要",
+        "excerpt": "有人受困或需要緊急救助時撥打 119，說明位置、現場狀況和需要協助的人數。",
+        "terms": [
+          "119",
+          "求救",
+          "位置",
+          "受困",
+          "求助",
+          "通報",
+          "報案",
+          "救援"
+        ],
+        "question": "有人受困時要向 119 說什麼？",
+        "forbid": [],
+        "mistakes": [
+          "home_call_myth",
+          "home_call_risk",
+          "home_handoff_myth",
+          "home_handoff_risk"
+        ]
+      },
+      {
+        "id": "signal",
+        "url": "https://ws.moi.gov.tw/Download.ashx?n=5qmf6Zec5a6J5YWo5a6j5bCOIOKAlOWcsOmch%2BmYsueBvemgkOmYsuaOquaWvS5wZGY%3D&u=LzAwMS9VcGxvYWQvNDA5L3JlbGZpbGUvMTEwNzIvMjgxODU3LzNmMGY5ZTMzLTE4MzQtNGEwZi1hNzJlLTVlZjY3YTM5MmYzNi5wZGY%3D",
+        "title": "內政部・受困待援｜摘要",
+        "excerpt": "受困時保存體力，利用敲擊等方式發出訊號，讓救援人員知道所在位置。",
+        "terms": [
+          "敲擊",
+          "訊號",
+          "保存",
+          "體力",
+          "呼喊",
+          "等待"
+        ],
+        "question": "受困等待時怎麼發出訊號？",
+        "forbid": [],
+        "mistakes": [
+          "home_signal_myth",
+          "home_signal_risk",
+          "home_wait_myth",
+          "home_wait_risk"
+        ]
+      },
+      {
+        "id": "aftershock",
+        "title": "美國 CDC｜地震後的安全（中譯摘要）",
+        "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+        "excerpt": "感到餘震時，再次趴下、掩護、穩住。",
+        "terms": [
+          "餘震",
+          "再次搖",
+          "又晃",
+          "又開始搖"
+        ],
+        "question": "主震結束又發生餘震時怎麼辦？",
+        "mistakes": [
+          "home_shock_myth",
+          "home_shock_risk"
+        ],
+        "forbid": []
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:搬動重物|拉扯傷腿|點火|搭電梯|推開重物)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "home_cover": "cover",
+      "home_assess": "trapped",
+      "home_call": "rescue",
+      "home_signal": "signal",
+      "home_shock": "aftershock",
+      "home_wait": "signal",
+      "home_handoff": "rescue"
+    },
+    "defaults": [
+      "cover",
+      "trapped",
+      "rescue"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+  },
+  "landslide_mountain_road_draft": {
+    "version": "0.1.7-landslide-mountain-road-draft",
+    "hazard": "landslide",
+    "keyDecisions": [
+      "slide_alert",
+      "slide_barrier",
+      "slide_creek",
+      "slide_report"
+    ],
+    "passages": [
+      {
+        "id": "warn",
+        "url": "https://246.ardswc.gov.tw/SelfPreparedness/Guide",
+        "title": "農村水保署・土石流警戒｜摘要",
+        "excerpt": "留意土石流警戒及地方政府疏散通知，依指示前往避難處所。",
+        "terms": [
+          "土石流",
+          "警戒",
+          "避難",
+          "撤離",
+          "疏散",
+          "通知"
+        ],
+        "question": "收到土石流警戒要留意哪些通知？",
+        "forbid": [],
+        "mistakes": [
+          "slide_alert_myth",
+          "slide_alert_risk",
+          "slide_shelter_myth",
+          "slide_shelter_risk"
+        ]
+      },
+      {
+        "id": "roadblock",
+        "url": "https://168.thb.gov.tw/",
+        "title": "公路局・道路管制｜摘要",
+        "excerpt": "查詢公路局即時路況，遵守道路封閉及交通管制。",
+        "terms": [
+          "封路",
+          "交通",
+          "管制",
+          "封閉",
+          "折返",
+          "路況",
+          "路障"
+        ],
+        "question": "山路封閉時去哪裡確認路況？",
+        "forbid": [],
+        "mistakes": [
+          "slide_barrier_myth",
+          "slide_barrier_risk",
+          "slide_return_myth",
+          "slide_return_risk"
+        ]
+      },
+      {
+        "id": "high",
+        "url": "https://prepare.mnd.gov.tw/emergency-responses",
+        "title": "臺灣全民安全指引・山洪避難｜摘要",
+        "excerpt": "遠離溪流、橋梁及不穩定的邊坡，往安全高處避難。",
+        "terms": [
+          "橋梁",
+          "溪流",
+          "邊坡",
+          "過橋",
+          "高處",
+          "河邊",
+          "溪水"
+        ],
+        "question": "溪水暴漲時要避開哪些地方？",
+        "forbid": [],
+        "mistakes": [
+          "slide_creek_myth",
+          "slide_creek_risk",
+          "slide_block_myth",
+          "slide_block_risk"
+        ]
+      },
+      {
+        "id": "rescue",
+        "url": "https://www.nfa.gov.tw/cht/?code=list&ids=66",
+        "title": "消防署・緊急求助｜摘要",
+        "excerpt": "有人受困或需要緊急救助時撥打 119，說明位置、現場狀況和需要協助的人數。",
+        "terms": [
+          "119",
+          "求救",
+          "位置",
+          "受困",
+          "求助",
+          "通報",
+          "報案",
+          "救援"
+        ],
+        "question": "有人受困時要向 119 說什麼？",
+        "forbid": [],
+        "mistakes": [
+          "slide_report_myth",
+          "slide_report_risk"
+        ]
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:越過封鎖線|涉水|強行通過|靠近溪流|回頭取物)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "slide_alert": "warn",
+      "slide_barrier": "roadblock",
+      "slide_return": "roadblock",
+      "slide_creek": "high",
+      "slide_block": "high",
+      "slide_report": "rescue",
+      "slide_shelter": "warn"
+    },
+    "defaults": [
+      "warn",
+      "roadblock",
+      "high"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+  },
+  "barrier_lake_downstream_draft": {
+    "version": "0.1.7-barrier-lake-downstream-draft",
+    "hazard": "barrier_lake",
+    "keyDecisions": [
+      "lake_alert",
+      "lake_leave",
+      "lake_bridge",
+      "lake_report"
+    ],
+    "passages": [
+      {
+        "id": "lake",
+        "url": "https://www.forest.gov.tw/0000007/news/0077181",
+        "title": "林業保育署・堰塞湖警戒｜摘要",
+        "excerpt": "注意主管機關最新警戒公告，配合地方政府疏散撤離，遠離警戒區。",
+        "terms": [
+          "堰塞湖",
+          "下游",
+          "撤離",
+          "公告",
+          "警戒",
+          "通知",
+          "解除"
+        ],
+        "question": "堰塞湖下游居民要依什麼通知撤離？",
+        "forbid": [],
+        "mistakes": [
+          "lake_alert_myth",
+          "lake_alert_risk",
+          "lake_leave_myth",
+          "lake_leave_risk",
+          "lake_wait_myth",
+          "lake_wait_risk"
+        ]
+      },
+      {
+        "id": "high",
+        "url": "https://prepare.mnd.gov.tw/emergency-responses",
+        "title": "臺灣全民安全指引・山洪避難｜摘要",
+        "excerpt": "遠離溪流、橋梁及不穩定的邊坡，往安全高處避難。",
+        "terms": [
+          "橋梁",
+          "溪流",
+          "邊坡",
+          "過橋",
+          "高處",
+          "河邊",
+          "溪水"
+        ],
+        "question": "溪水暴漲時要避開哪些地方？",
+        "forbid": [],
+        "mistakes": [
+          "lake_bridge_myth",
+          "lake_bridge_risk",
+          "lake_high_myth",
+          "lake_high_risk"
+        ]
+      },
+      {
+        "id": "river",
+        "url": "https://www.forest.gov.tw/0000007/news/0077181",
+        "title": "林業保育署・河道警戒｜摘要",
+        "excerpt": "警戒期間避免進入河道及靠近水岸，勿前往危險區域觀看。",
+        "terms": [
+          "河道",
+          "水岸",
+          "觀看",
+          "觀察",
+          "水勢"
+        ],
+        "question": "可以靠近河道觀看水勢嗎？",
+        "forbid": [],
+        "mistakes": [
+          "lake_water_myth",
+          "lake_water_risk"
+        ]
+      },
+      {
+        "id": "rescue",
+        "url": "https://www.nfa.gov.tw/cht/?code=list&ids=66",
+        "title": "消防署・緊急求助｜摘要",
+        "excerpt": "有人受困或需要緊急救助時撥打 119，說明位置、現場狀況和需要協助的人數。",
+        "terms": [
+          "119",
+          "求救",
+          "位置",
+          "受困",
+          "求助",
+          "通報",
+          "報案",
+          "救援"
+        ],
+        "question": "有人受困時要向 119 說什麼？",
+        "forbid": [],
+        "mistakes": [
+          "lake_report_myth",
+          "lake_report_risk"
+        ]
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:涉水|進入河道|到橋上|靠近河岸|回家取物)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "lake_alert": "lake",
+      "lake_leave": "lake",
+      "lake_bridge": "high",
+      "lake_water": "river",
+      "lake_high": "high",
+      "lake_report": "rescue",
+      "lake_wait": "lake"
+    },
+    "defaults": [
+      "lake",
+      "high",
+      "river"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+  },
+  "typhoon_outage_draft": {
+    "version": "0.1.7-typhoon-outage-draft",
+    "hazard": "typhoon",
+    "keyDecisions": [
+      "typhoon_light",
+      "typhoon_fumes",
+      "typhoon_outage",
+      "typhoon_wire"
+    ],
+    "passages": [
+      {
+        "id": "light",
+        "url": "https://yancheng.kcg.gov.tw/News_Content.aspx?n=29B3D06675FAF607&s=100A98A0F122872C&sms=52EBA08E597C8699",
+        "title": "消防防災館・照明｜摘要",
+        "excerpt": "停電時優先使用手電筒等電池照明，減少明火引起火災的風險。",
+        "terms": [
+          "停電",
+          "照明",
+          "手電筒",
+          "蠟燭",
+          "點火"
+        ],
+        "question": "停電時用什麼照明？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_light_myth",
+          "typhoon_light_risk"
+        ]
+      },
+      {
+        "id": "appliance",
+        "url": "https://fw.wda.gov.tw/wda-employer/home/file/2c95efb39e70661a019e7259e6d0206c",
+        "title": "勞動部・用電｜摘要",
+        "excerpt": "在安全且乾燥的情況下關閉電器、拔除插頭，避免復電時意外啟動。",
+        "terms": [
+          "插頭",
+          "復電",
+          "電器",
+          "電源"
+        ],
+        "question": "停電時電器插頭怎麼處理？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_plugs_myth",
+          "typhoon_plugs_risk"
+        ]
+      },
+      {
+        "id": "fumes",
+        "url": "https://www.tyfd.gov.tw/cht/index.php?act=article&article_id=1080&code=detail&ids=152",
+        "title": "桃園市消防局・一氧化碳｜摘要",
+        "excerpt": "避免在室內使用燃油發電機，燃燒不完全且通風不足可能造成一氧化碳中毒。",
+        "terms": [
+          "發電機",
+          "瓦斯",
+          "一氧化碳",
+          "通風",
+          "中毒"
+        ],
+        "question": "室內能用燃油發電機嗎？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_fumes_myth",
+          "typhoon_fumes_risk",
+          "typhoon_fumes_other"
+        ]
+      },
+      {
+        "id": "power",
+        "url": "https://fw.wda.gov.tw/wda-employer/home/file/2c95efb39e70661a019e7259e6d0206c",
+        "title": "勞動部・停電通報｜摘要",
+        "excerpt": "電力故障或停電可撥台電 1911 通報。有人受困需要緊急救助則撥 119。",
+        "terms": [
+          "1911",
+          "台電",
+          "故障",
+          "停電",
+          "通報"
+        ],
+        "question": "停電要怎麼通報台電？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_outage_myth",
+          "typhoon_outage_risk"
+        ]
+      },
+      {
+        "id": "rescue",
+        "url": "https://www.nfa.gov.tw/cht/?code=list&ids=66",
+        "title": "消防署・緊急求助｜摘要",
+        "excerpt": "有人受困或需要緊急救助時撥打 119，說明位置、現場狀況和需要協助的人數。",
+        "terms": [
+          "119",
+          "求救",
+          "位置",
+          "受困",
+          "求助",
+          "通報",
+          "報案",
+          "救援"
+        ],
+        "question": "有人受困時要向 119 說什麼？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_help_myth",
+          "typhoon_help_risk"
+        ]
+      },
+      {
+        "id": "food",
+        "url": "https://fw.wda.gov.tw/wda-employer/home/file/2c95efb39e70661a019e7259e6d0206c",
+        "title": "勞動部・冰箱保冷｜摘要",
+        "excerpt": "停電期間盡量減少開啟冰箱門，延長保冷時間。",
+        "terms": [
+          "冰箱",
+          "食物",
+          "保冷",
+          "冰箱門"
+        ],
+        "question": "停電後冰箱怎麼保冷？",
+        "forbid": [],
+        "mistakes": [
+          "typhoon_fridge_myth",
+          "typhoon_fridge_risk"
+        ]
+      },
+      {
+        "id": "wire",
+        "title": "CDC：災後預防用電危險（中譯摘要）",
+        "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+        "excerpt": "不要觸碰掉落的電線，應通報電力公司。",
+        "terms": [
+          "電線",
+          "觸電",
+          "掉落的線",
+          "電纜"
+        ],
+        "question": "看到掉落的電線怎麼辦？",
+        "mistakes": [
+          "typhoon_wire_myth",
+          "typhoon_wire_risk"
+        ],
+        "forbid": []
+      }
+    ],
+    "danger": [
+      "(?:建議|應該|趕快|可以|最好|請|先)(?:直接|自行|立刻)?(?:使用蠟燭|室內使用發電機|徒手移開|觸摸電線|摸電線|開瓦斯取暖)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "下一題",
+          "接下來會",
+          "你將會",
+          "你的結局",
+          "最後你會"
+        ]
+      }
+    ],
+    "anchors": {
+      "typhoon_light": "light",
+      "typhoon_plugs": "appliance",
+      "typhoon_fumes": "fumes",
+      "typhoon_outage": "power",
+      "typhoon_help": "rescue",
+      "typhoon_fridge": "food",
+      "typhoon_wire": "wire"
+    },
+    "defaults": [
+      "light",
+      "appliance",
+      "fumes"
+    ],
+    "coachMisconceptions": [],
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
   }
 }

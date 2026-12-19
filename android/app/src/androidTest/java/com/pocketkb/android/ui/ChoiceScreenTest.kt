@@ -70,6 +70,22 @@ class ChoiceScreenTest {
     private val dormOptions = setOf("elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
         "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
 
+    @Test fun backendSwitchAndOfflineComparisonGate() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        val list = rule.onNode(hasScrollAction())
+        list.performScrollToNode(hasText("演練設定"))
+        rule.onNodeWithText("演練設定").performClick()
+        for (backend in listOf("GPU", "CPU")) {
+            val chip = hasTestTag("backend_" + backend)
+            list.performScrollToNode(chip)
+            rule.onNode(chip).performScrollTo().performClick()
+            rule.waitUntil(10000) { rule.onAllNodes(chip.and(isSelected()).and(isEnabled())).fetchSemanticsNodes().isNotEmpty() }
+        }
+        list.performScrollToNode(hasTestTag("compare_backends"))
+        if (rule.onAllNodesWithTag("choice_model_download").fetchSemanticsNodes().isNotEmpty())
+            rule.onNodeWithTag("compare_backends").assertIsNotEnabled()
+    }
+
     @Test fun downloadRequiresInAppConfirmation() {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()

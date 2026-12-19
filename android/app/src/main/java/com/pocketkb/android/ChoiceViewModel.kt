@@ -6,6 +6,10 @@ import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.pocketkb.android.core.*
+import com.pocketkb.android.ai.ComputeMode
+import com.pocketkb.android.ai.benchCases
+import com.pocketkb.android.ai.benchSummary
+import com.pocketkb.android.ai.runBenchRound
 import com.pocketkb.android.ai.ChoiceKnowledgeAnswer
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ChoiceModelServices
@@ -45,6 +49,8 @@ internal data class ChoiceScreenState(
     val title: String = "", val view: PackObject? = null, val review: PackObject? = null,
     val observation: String? = null, val error: String? = null,
     val model: ChoiceModelKind = ChoiceModelKind.E2B, val modelStatus: String = "",
+    val mode: ComputeMode = ComputeMode.CPU, val comparing: Boolean = false,
+    val benchResult: String? = null, val benchStatus: String = "",
     val modelBusy: Boolean = false, val answer: ChoiceKnowledgeAnswer? = null, val answerBusy: Boolean = false,
     val ragSuggestions: List<String> = emptyList(), val ragReply: RagReply? = null,
     val readingSize: Int = 0, val highContrast: Boolean = false,
@@ -108,7 +114,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     init {
         execute(force = true) {
-            mutableState.value = mutableState.value.copy(model = models.selected)
+            mutableState.value = mutableState.value.copy(model = models.selected, mode = models.mode, benchResult = withContext(Dispatchers.IO) { runCatching { benchFile.takeIf { it.isFile }?.readText() }.getOrNull() })
             val packs = withContext(Dispatchers.IO) {
                 transfers = runCatching { assets.open("packs/transfer-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }.getOrNull()
                 fun kb(name: String) = assets.open("kb/$name.json").bufferedReader().use { parsePackJson(it.readText()) }
@@ -328,13 +334,63 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     fun pauseModelDownload() { if (state.value.downloadingModel) downloadJob?.cancel() }
 
+    private val benchFile get() = File(getApplication<Application>().noBackupFilesDir, "backend-comparison.json")
+    private var comparison: Job? = null
+    fun stopComparison() { comparison?.cancel() }
+
+    fun setBackend(mode: ComputeMode) = modelWork("正在切換運算模式") {
+        models.setMode(mode)
+        mutableState.update { it.copy(mode = mode, modelStatus = "已選擇 ${mode.label}，下次載入時套用。") }
+    }
+
+    fun compare() {
+        if (state.value.modelBusy || state.value.busy || !state.value.e2bDownloaded ||
+            state.value.model != ChoiceModelKind.E2B || state.value.view != null) return
+        mutableState.update { it.copy(modelBusy = true, comparing = true, benchStatus = "正在準備同一組題目…", modelStatus = "") }
+        comparison = viewModelScope.launch(Dispatchers.IO) {
+            val rows = mutableListOf<PackObject>()
+            var outcome = "completed"
+            try {
+                val inputs = state.value.packs.filter { it["id"] in setOf("drill_fire_dorm","earthquake_school","flood_low_home_draft") }.associate { it.text("id") to load(it) }
+                val cases = benchCases(inputs, rags)
+                for (mode in listOf(ComputeMode.CPU, ComputeMode.GPU)) {
+                    mutableState.update { it.copy(benchStatus = "${mode.label} 載入模型中…") }
+                    models.compareBatch(mode) { _, model, loadMs ->
+                        runBenchRound(mode, cases, model, loadMs, { i ->
+                            val progress = if (i == 0) "暖機中" else "第 $i / 6 題"
+                            mutableState.update { it.copy(benchStatus = "${mode.label} · ${models.lastExecution?.label} · $progress") }
+                        }, { rows.add(it) })
+                    }
+                }
+            } catch (e: CancellationException) {
+                outcome = "cancelled"
+                throw e
+            } catch (e: Throwable) {
+                if (e !is Exception && e !is LinkageError && e !is OutOfMemoryError) throw e
+                outcome = "error"
+            } finally {
+                val status = when (outcome) {
+                    "completed" -> "比較完成。"
+                    "cancelled" -> "已停止比較。"
+                    else -> "比較中斷，請確認模型已下載、裝置支援且記憶體足夠。"
+                }
+                val report = (parsePackJson(models.performanceDocument(emptyList())) + mapOf(
+                    "suite" to "offline-6-v1", "status" to outcome, "startedOrder" to listOf("CPU", "GPU"),
+                    "responses" to rows)).json().toString()
+                val saved = runCatching { benchFile.writeText(report) }.isSuccess
+                mutableState.update { it.copy(modelBusy = false, comparing = false, benchResult = report,
+                    benchStatus = status + benchSummary(rows) + if (saved) "" else "未能保存紀錄，請先匯出。", modelStatus = "演練將使用${models.mode.label}模式。") }
+            }
+        }
+    }
+
     fun loadDebriefModel() = modelWork("正在載入 Gemma 4 E2B…") { prepareDebrief() }
 
     private suspend fun prepareDebrief() {
         mutableState.update { it.copy(modelStatus = "正在載入 Gemma 4 E2B…") }
         val loaded = models.prepareDebrief()
         val status = when {
-            loaded -> "Gemma 4 E2B 已載入，可離線使用。"
+            loaded -> "Gemma 4 E2B 已載入，可離線使用。" + models.lastExecution?.label.orEmpty()
             !models.debriefAbiSupported -> "此裝置的原生架構不支援載入 Gemma。教練會提供固定回饋，問答仍可查閱原文。"
             else -> "模型檔已下載，但這台裝置目前無法載入。教練會提供固定回饋，問答仍可查閱原文。"
         }
@@ -481,7 +537,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 "reasonLength" to if (skipped == null) count else 0, "reasonTimeMs" to timing, "response" to result.text,
                 "saferOptionText" to result.saferOptionText, "misconceptionIds" to result.misconceptionIds,
                 "modelAnswer" to generation?.text, "validation" to result.validation, "fallback" to result.fallback,
-                "promptChars" to generation?.promptChars, "ttftMs" to generation?.ttftMs, "totalMs" to (generation?.latencyMs ?: 0),
+                "requestedBackend" to generation?.execution?.requested?.name, "actualBackend" to generation?.execution?.actual?.name,
+                "backendFallback" to generation?.execution?.fallback, "promptChars" to generation?.promptChars, "ttftMs" to generation?.ttftMs, "totalMs" to (generation?.latencyMs ?: 0),
                 "modelLoadMs" to generation?.modelLoadMs,
                 "tokensPerSecond" to generation?.tokensPerSec, "modelVersion" to generation?.model,
                 "passageIds" to result.passages.map { it.id })

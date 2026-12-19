@@ -22,7 +22,10 @@ internal fun choicePerformanceReport(
         fun metric(key: String) = (row[key] as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 }
         val validation = (row["validation"] as? String)?.takeIf(validationCodes::contains)
         mapOf(
-            "kind" to type, "validation" to validation,
+            "kind" to type,
+            "requestedBackend" to (row["requestedBackend"] as? String)?.takeIf { it in setOf("CPU","GPU") },
+            "actualBackend" to (row["actualBackend"] as? String)?.takeIf { it in setOf("CPU","GPU") },
+            "backendFallback" to (row["backendFallback"] as? String)?.takeIf { it in setOf("gpu_init","gpu_generation") }, "validation" to validation,
             "fallback" to (row["fallback"] as? Boolean), "modelLoadMs" to metric("modelLoadMs"),
             "promptChars" to metric("promptChars"), "ttftMs" to metric("ttftMs"), "tokensPerSecond" to metric("tokensPerSecond"),
             "totalMs" to metric("totalMs")?.takeUnless { it == 0.0 && validation in setOf("skipped", "not_asked") },

@@ -40,6 +40,7 @@ internal data class Rq1Generation(
     val outputTokens: Int?,
     val decodeTokensPerSecond: Double?,
     val modelLoadMs: Double? = null,
+    val execution: Execution? = null,
 )
 
 internal data class Rq1ScreenState(

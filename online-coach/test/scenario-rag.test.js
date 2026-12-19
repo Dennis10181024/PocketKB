@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const qa=require('../../web-pwa/rag-qa');
 const base=require('../../web-pwa/kb/fire.json');
 const profiles=require('../../web-pwa/kb/profiles.json');
-for (const file of ['fire-dorm','earthquake-school','flood-low-home-draft']) {
+for (const file of ['fire-dorm','earthquake-school','flood-low-home-draft','metro-attack-draft','earthquake-fire-draft','earthquake-home-trapped-draft','landslide-mountain-road-draft','barrier-lake-downstream-draft','typhoon-outage-draft']) {
   const pack=require('../../web-pwa/scenarios/choice/'+file+'.json');
   const profile=profiles[pack.meta.id], config=profile??pack.coach;
   const kb=qa.scenarioKb(base,profile);
@@ -32,7 +32,7 @@ for (const file of ['fire-dorm','earthquake-school','flood-low-home-draft']) {
       }
     }
   });
-  if(profile)test(file+' coach checks misconceptions',async()=>{
+  if(profile?.coachMisconceptions.length)test(file+' coach checks misconceptions',async()=>{
     const [id,option,reason]=profile.hazard==='earthquake' ?
       ['aftershock','cover_aftershock','餘震不用掩護'] : ['flood_wet_panel','flood_wet_panel_ok','穿雨鞋就能關電'];
     const context=qa.coachContext(pack,id,option,{beats:[],events:[]},config);
