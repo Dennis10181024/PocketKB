@@ -84,7 +84,7 @@
     let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true,optionalReasons:true,formalOptionalReasons:false};
     const optionalReasonsKey=()=>config.formal?'formalOptionalReasons':'optionalReasons';
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
-    let fireKb=null, ragQuestion='', ragReply=null, ragStatus='', ragBusy=false, ragRequest=0, modelBusy=false;
+    let baseKb=null, profiles={}, activeKb=null, ragQuestion='', ragReply=null, ragStatus='', ragBusy=false, ragRequest=0, modelBusy=false;
     let modelStatus='', modelAvailability=null, reviewVisible=false;
     const ai=root.PocketRagQa?.localAiService(root.PocketRagWebModel);
     let pendingCoach=null, coachRecords=[];
@@ -164,7 +164,8 @@
           manifest.packs.some(row=>!(/^[a-z0-9-]+\.json$/.test(row.file)&&/^[0-9a-f]{64}$/.test(row.sha256))))throw new Error('Invalid catalog');
         catalog=manifest.packs;
         transferData=await request('transfer-v1.json','json').catch(()=>null);
-        fireKb=await fetch('./kb/fire.json').then(response=>response.ok?response.json():null).catch(()=>null);
+        profiles=await fetch('./kb/profiles.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+        baseKb=await fetch('./kb/fire.json').then(response=>response.ok?response.json():null).catch(()=>null);
       }catch{error='目前無法載入情境清單。請確認資料已下載後重試。';}
       finally{loading=false;refresh();}
     }
@@ -182,6 +183,7 @@
         if(pack.meta.id!==selected.id||pack.meta.title!==selected.title||
           pack.meta.status!==selected.status||pack.meta.contentNotice!==selected.contentNotice)throw new Error('Pack identity mismatch');
         currentPack=pack;
+        activeKb=baseKb && root.PocketRagQa.scenarioKb(baseKb,profiles[pack.meta.id]);
         runtime=root.PocketChoiceRuntime.createRuntime(pack);
         session=runtime.start();
         view=runtime.snapshot(session);
@@ -221,10 +223,10 @@
       ragBusy=false;
     }
     function canAskRag(){
-      return reviewVisible&&currentPack?.meta.id==='drill_fire_dorm'&&view?.state.ending&&!config.formal&&knowledge===null&&fireKb;
+      return reviewVisible&&Boolean(currentPack?.coach || profiles[currentPack?.meta.id])&&view?.state.ending&&!config.formal&&knowledge===null&&activeKb;
     }
     function canPrepareModel(){
-      return canAskRag()||(!view&&selected?.id==='drill_fire_dorm');
+      return canAskRag()||(!view&&(selected?.id==='drill_fire_dorm'||profiles[selected?.id]));
     }
     const modelMessage=state=>({
       ready:'Gemma 4 E2B 已載入，可離線問答。',
@@ -259,7 +261,7 @@
       if(!canAskRag()||ragBusy||!question.trim())return;
       const id=++ragRequest;
       const stillCurrent=()=>id===ragRequest&&canAskRag();
-      ragQuestion=question.trim().slice(0,fireKb.maxQuestion);
+      ragQuestion=question.trim().slice(0,activeKb.maxQuestion);
       const started=performance.now();
       const input=ragQuestion;
       ragReply=null;
@@ -267,7 +269,7 @@
       ragStatus='查找離線資料…';
       refresh();
       if(modelAvailability==='ready'){ragStatus='本地模型生成中…';refresh();}
-      const reply=await root.PocketRagQa.answerQuestion(fireKb,input,suggested,ai,undefined,'qa-'+id);
+      const reply=await root.PocketRagQa.answerQuestion(activeKb,input,suggested,ai,undefined,'qa-'+id);
       if(!stillCurrent())return;
       modelAvailability=await checkModelAvailability();
       if(!stillCurrent())return;
@@ -284,7 +286,7 @@
       if(!canAskRag())return '';
       const ids=runtime.records(session).filter(row=>row.attempt===view.attempt&&row.optionClass&&row.optionClass!=='correct')
         .map(row=>row.optionId);
-      const suggestions=root.PocketRagQa.suggestions(fireKb,ids);
+      const suggestions=root.PocketRagQa.suggestions(activeKb,ids);
       const busy=ragBusy?'disabled':'';
       const sources=ragReply?.passages.map((source,index)=>'<li><a href="'+esc(source.url)+'" target="_blank" rel="noopener noreferrer">['+
         (index+1)+'] '+esc(source.title)+'</a>'+(ragReply.record.fallback?'<p>'+esc(source.excerpt)+'</p>':'')+'</li>').join('')??'';
@@ -292,6 +294,7 @@
       const fallback=ragReply?.record.fallback?'<p>'+esc(
         ['model_unsupported','model_memory'].includes(fallbackReason)?'此裝置無法執行本地模型，以下為原始資料。':
         fallbackReason==='model_unavailable'?'本地模型尚未就緒，以下為原始資料。':'模型回答未能採用，以下為原始資料。')+'</p>':'';
+      const notice=activeKb.hazard ? fallback.replace('原始資料','官方資料摘要') : fallback;
       return '<section class="choice-review choice-rag" aria-labelledby="choice-rag-title"><h4 id="choice-rag-title">問口袋知識庫</h4>'+
         '<p>離線查詢。問題與回答會保存在試玩紀錄，請勿輸入個人資料。</p><div class="choice-options">'+
         suggestions.map((text,index)=>'<button type="button" class="ghost" data-rag-suggest="'+index+'" '+busy+'>'+esc(text)+'</button>').join('')+'</div>'+
@@ -300,7 +303,7 @@
         (ragBusy?'<button id="choice-rag-cancel" type="button" class="ghost">取消查詢</button>':'')+'</div></form>'+
         modelControls()+
         '<p role="status">'+esc(ragStatus)+'</p><div id="choice-rag-results" tabindex="-1">'+
-        (ragReply?.answer?'<p>'+esc(ragReply.answer)+'</p>':'')+fallback+(sources?'<ol>'+sources+'</ol>':'')+'</div></section>';
+        (ragReply?.answer?'<p>'+esc(ragReply.answer)+'</p>':'')+notice+(sources?'<ol>'+sources+'</ol>':'')+'</div></section>';
     }
     function modelControls(){
       const action={cached:'載入已下載的 Gemma 4 E2B',not_downloaded:'下載 Gemma 4 E2B（約 2.01 GB）'}[modelAvailability];
@@ -344,10 +347,10 @@
       const reasonTimeMs=Math.round(performance.now()-current.reasonStarted);
       current.busy=true;
       refresh();
-      const recordView=view, logger=studyLog;
+      const recordView=view, logger=studyLog, requestKb=activeKb;
       const input={context:current.context,reason:current.reason,skipped,requestId:current.coachRequestId};
-      const result=await root.PocketRagQa.coach(fireKb,input,ai).catch(()=>({
-        text:root.PocketRagQa.coachFallback(fireKb,current.context,current.reason),
+      const result=await root.PocketRagQa.coach(activeKb,input,ai).catch(()=>({
+        text:root.PocketRagQa.coachFallback(activeKb,current.context,current.reason),
         validation:'model_error',fallback:true,generation:null,passages:[]
       }));
       if(pendingCoach!==current)return;
@@ -366,7 +369,7 @@
       void result.generation?.late?.then(late=>{
         if(late.text==null)return;
         logger?.feedback(recordView,{...fields,eventType:'coach_feedback_late',modelAnswer:late.text,
-          validation:root.PocketRagQa.validateCoach(fireKb,late.text.trim(),result.passages,current.context,current.reason),
+          validation:root.PocketRagQa.validateCoach(requestKb,late.text.trim(),result.passages,current.context,current.reason),
           ttftMs:late.ttftMs,totalMs:late.latencyMs,tokensPerSecond:late.tokensPerSec,modelVersion:late.model});
       });
       refresh();
@@ -444,9 +447,9 @@
           '<p>演練中可能出現受傷的結果，你可以隨時停止。</p>'+
           '<p>劇情與評分為草稿，待人工審查。</p>'+
           (selected.contentNotice?'<p>'+esc(selected.contentNotice)+'</p>':'')+
-          (selected.id==='drill_fire_dorm'?'<p>選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。</p>':
+          ((selected.id==='drill_fire_dorm'||profiles[selected.id])?'<p>選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。</p>':
             '<p>點選一個做法就會送出。「先看看四周」和「問同伴」可先取得線索。</p>')+
-          (selected.id==='drill_fire_dorm'?'<details class="choice-stop" '+(modelBusy?'open':'')+'><summary>準備本地模型</summary>'+
+          ((selected.id==='drill_fire_dorm'||profiles[selected.id])?'<details class="choice-stop" '+(modelBusy?'open':'')+'><summary>準備本地模型</summary>'+
             '<p>有模型時，教練可回應你的理由。也可以直接用固定回饋開始。</p>'+modelControls()+'</details>':'')+
           '<div class="choice-tools"><button type="button" class="primary" id="choice-start" '+(loading?'disabled':'')+'>'+(loading?'正在載入':'開始演練')+'</button>'+
           button('choice-reset',selected.status==='draft'||selected.contentNotice?'跳過此情境':'回到情境清單')+'</div>';
@@ -603,12 +606,13 @@
           const optionId=button.dataset.choiceOption;
           const input={decisionId:decision.id,optionId,inputId:requestId,revision,responseTimeMs};
           const timing={revision,backgroundTimeMs:Math.round(backgroundTime),requestId,bufferEndedAtMs};
-          if(!currentPack.coach)return settle(input,timing);
-          const keyDecision=currentPack.coach.keyDecisions.includes(decision.id);
+          const coachConfig=currentPack.coach||profiles[currentPack.meta.id];
+          if(!coachConfig||!activeKb)return settle(input,timing);
+          const keyDecision=coachConfig.keyDecisions.includes(decision.id);
           const occurrence=decision.occurrence;
           pendingCoach={input,timing,decisionId:decision.id,optionId,occurrence,keyDecision,
             optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:performance.now(),
-            coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state)};
+            coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state,coachConfig)};
           if(!keyDecision&&!config[optionalReasonsKey()])void sendReason('not_asked');
           else{refresh();document.querySelector('#choice-coach-reason')?.focus();}
         });

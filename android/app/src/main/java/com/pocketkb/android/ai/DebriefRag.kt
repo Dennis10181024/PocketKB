@@ -24,6 +24,8 @@ internal fun citationNumbers(text: String) = citation.findAll(text).map { it.gro
 
 internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
     private fun PackObject.strings(key: String) = (getValue(key) as List<*>).map { it as String }
+    val hazard = spec["hazard"] as? String ?: "fire"
+    val profile = spec["keyDecisions"]?.let { spec }
     private val passageRows = spec.rows("passages")
     private val passages = passageRows.associate { row -> row.text("id") to
         KnowledgePassage(row.text("id"), row.text("title"), row.text("url"), row.text("excerpt")) }
@@ -70,8 +72,8 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         val wrong = verdicts.text(if (correct) "right_wrong" else "wrong_wrong")
         if (rules.isNotEmpty()) return "第一句逐字用「${wrong}」。接著只寫更正：" +
             rules.joinToString("") { it.text } + " 不要複述玩家原話或再列建議。"
-        val opening = "第一句逐字選其一：理由合理用「${good}」；理由有誤或離題用「${wrong}」。"
-        return opening + " 接著回應理由的具體考量，說明關鍵或較安全的做法。全部最多三句、70 字，不要標題。"
+        val opening = "首句照抄：合理「${good}」錯誤或離題「${wrong}」"
+        return opening + "再針對理由說明關鍵做法。"
     }
 
     fun validateCoach(answer: String, found: List<KnowledgePassage>, context: CoachContext, reason: String): String {
@@ -80,6 +82,13 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         val rules = misconceptions(reason, context.decisionId)
         val clauses = answer.split('。', '！', '？', '；', '\n').map(::normalize)
         if (rules.any { rule -> clauses.none(rule.correction::containsMatchIn) }) return "missing_correction"
+        if (hazard == "fire" && context.decisionId in setOf("door", "roommate")) {
+            if (Regex("安全門|有窗.{0,5}(居室|房間)|換房|前往其他|火勢.{0,3}(擴散|蔓延)").containsMatchIn(answer))
+                return "scene_mismatch"
+            if (context.optionId == "close_only" &&
+                !Regex("(小岑|室友|她|同伴).{0,8}(退回|退開|離開門|遠離門|別開|不要開|退到|退後)").containsMatchIn(answer))
+                return "missing_peer_action"
+        }
         val correct = context.choiceClass == "correct"
         val acceptable = if (correct) listOf("right_right", "right_wrong") else listOf("wrong_reasonable", "wrong_wrong")
         val verdict = verdicts.entries.firstOrNull {
@@ -93,11 +102,17 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         .let { it as? List<*> }.orEmpty().filterIsInstance<String>()
 
     override suspend fun retrieve(query: String, hazard: String, k: Int): List<KnowledgePassage> {
-        if (hazard != "fire") return emptyList()
+        if (hazard != this.hazard) return emptyList()
         val normalized = normalize(query)
         return passageRows.map { row ->
-            row.text("id") to row.strings("terms").map(::normalize).filter(normalized::contains).sumOf(String::length)
+            row.text("id") to if (normalized == normalize(row.text("question"))) 1000 else row.strings("terms").map(::normalize).filter(normalized::contains).sumOf(String::length)
         }.filter { it.second > 0 }.sortedByDescending { it.second }.take(k).map { passages.getValue(it.first) }
+    }
+
+    fun anchor(context: CoachContext): KnowledgePassage? {
+        val byOption = spec["optionAnchors"]?.obj()?.get(context.optionId)
+        val id = byOption ?: spec["anchors"]?.obj()?.get(context.decisionId)
+        return passages[id]
     }
 
     fun defaultPassage() = spec.strings("defaults").take(1).map(passages::getValue)
@@ -135,7 +150,7 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         service: LocalAiService, provider: KnowledgeProvider = this): RagReply {
         val started = now()
         val question = input.trim().take(spec.number("maxQuestion"))
-        val found = provider.retrieve(question, "fire", 3)
+        val found = provider.retrieve(question, hazard, 3)
         val generation = if (found.isEmpty()) null else {
             val prompt = spec.text("prompt") + "\n\n問題（JSON 字串）：" + JSONObject.quote(question)
             service.generate(AiRequest(AiType.QA, prompt, found, 256, null, requestId))
@@ -149,10 +164,20 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         return RagReply(found, response, mapOf(
             "eventType" to "rag_qa", "kbVersion" to spec.text("version"), "question" to question, "suggested" to suggested,
             "passageIds" to found.map(KnowledgePassage::id), "modelAnswer" to generation?.text, "validation" to validation,
-            "fallback" to (found.isNotEmpty() && validation != "pass"), "ttftMs" to generation?.ttftMs,
+            "fallback" to (found.isNotEmpty() && validation != "pass"), "promptChars" to generation?.promptChars, "ttftMs" to generation?.ttftMs,
             "tokensPerSecond" to generation?.tokensPerSec, "totalMs" to (now() - started).roundToLong(),
             "modelVersion" to generation?.model,
             "modelLoadMs" to generation?.modelLoadMs,
         ))
     }
 }
+
+internal fun scenarioRags(base: PackObject, profiles: PackObject): Map<String, DebriefRag> =
+    profiles.mapValues { (_, raw) ->
+        val profile = raw.obj()
+        DebriefRag(base + profile + mapOf(
+            "coachTips" to emptyMap<String, Any>(), "coachMisconceptions" to profile.getValue("coachMisconceptions"),
+            "outputRules" to (base.getValue("outputRules").obj() + mapOf(
+                "facts" to emptyList<Any>(), "danger" to profile.getValue("danger")))
+        ))
+    } + ("drill_fire_dorm" to DebriefRag(base))

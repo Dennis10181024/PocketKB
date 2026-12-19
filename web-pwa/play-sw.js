@@ -1,14 +1,14 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v22-phone-fallback';
+const cacheName = prefix + 'v22-rag-016';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [
   './play.html', './play.js', './play.webmanifest', './play-icon-192.png',
   './play-icon-512.png', './styles.css', './vendor/sha256.min.js',
   './choice-pack.js', './choice-runtime.js', './choice-view.js', './play-study-log.js',
-  './rag-qa.js', './rag-web-model.js', './kb/fire.json',
+  './rag-qa.js', './rag-web-model.js', './kb/fire.json', './kb/profiles.json',
   packDirectory + 'schema-v1.json', packDirectory + 'transfer-v1.json',
   ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
     [1, 2].map(track => './choice-audio/' + profile + '-' + track + '.wav'))

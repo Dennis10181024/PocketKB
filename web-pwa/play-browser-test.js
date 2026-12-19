@@ -69,6 +69,7 @@ async function test() {
       const ready = page.locator('#choice-reveal');
       if (await ready.count()) await ready.tap();
       await page.locator('[data-choice-option="' + option + '"]').tap();
+      await finishChoiceCoach(page);
     }
     await capture('04-結局與回顧');
     assert.match(await page.locator('#play-root').innerText(), /傷勢清單/);
@@ -78,9 +79,11 @@ async function test() {
     assert.match(download.suggestedFilename(), /^PocketKB-.+\.jsonl$/);
     const log = (await readFile(await download.path(), 'utf8')).trim().split('\n').map(JSON.parse);
     assert.equal(log[0].eventType, 'start');
-    assert.equal(log.length, run.choices.length + 1);
-    assert.deepEqual(log.slice(1).map(row => row.optionId), run.choices);
-    assert.ok(log.slice(1).every(row => Number.isInteger(row.bufferEndedAtMs) && row.responseTimeMs >= 0));
+    const feedback = log.filter(row => row.eventType === 'coach_feedback');
+    const choices = log.slice(1).filter(row => row.eventType !== 'coach_feedback');
+    assert.deepEqual(feedback.map(row => row.optionId), run.choices);
+    assert.deepEqual(choices.map(row => row.optionId), run.choices);
+    assert.ok(choices.every(row => Number.isInteger(row.bufferEndedAtMs) && row.responseTimeMs >= 0));
     assert.ok(log.at(-1).ending);
     await page.locator('#choice-retry').tap();
     await page.getByText('停止演練', { exact: true }).tap();

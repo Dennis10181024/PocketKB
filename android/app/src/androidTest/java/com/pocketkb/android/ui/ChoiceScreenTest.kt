@@ -43,7 +43,7 @@ class ChoiceScreenTest {
         list.performScrollToNode(option)
         rule.onNode(option).performClick()
         rule.waitUntil(10_000) { rule.onAllNodes(option).fetchSemanticsNodes().isEmpty() }
-        if (id in dormOptions) {
+        if (id in dormOptions || id == "take_cover" || id == "flood_power_ok") {
             val skip = hasTestTag("choice_coach_skip")
             val reason = hasTestTag("choice_coach_reason")
             list.performScrollToNode(skip.or(reason))
@@ -241,6 +241,25 @@ class ChoiceScreenTest {
         rule.onNodeWithText("包含突發攻擊", substring = true).assertIsDisplayed()
         rule.onNodeWithText("跳過此情境").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").assertIsDisplayed()
+    }
+
+    @Test fun schoolAndFloodCoachWithoutModel() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        for ((pack, option) in listOf("earthquake_school" to "take_cover", "flood_low_home_draft" to "flood_power_ok")) {
+            val list = rule.onNode(hasScrollAction())
+            val entry = hasTestTag("choice_pack_$pack")
+            rule.waitForIdle()
+            list.performScrollToNode(entry)
+            rule.onNode(entry).performClick()
+            list.performScrollToNode(hasTestTag("choice_start"))
+            rule.onNodeWithTag("choice_start").performClick()
+            rule.waitUntil(10000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+            choose(option)
+            list.performScrollToNode(hasText("停止演練"))
+            rule.onNodeWithText("停止演練").performClick()
+            rule.onNodeWithText("停止並回到清單").performClick()
+            rule.waitUntil(10000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 
     @Test fun resumesAfterForceStop() {

@@ -10,7 +10,7 @@ internal fun choicePerformanceReport(
 ): PackObject {
     val responseTypes = setOf("coach_feedback", "coach_feedback_late", "rag_qa")
     val validationCodes = setOf(
-        "pass", "not_asked", "skipped", "timeout", "model_unavailable", "model_error",
+        "pass", "scene_mismatch", "missing_peer_action", "user_skipped", "not_asked", "skipped", "timeout", "model_unavailable", "model_error",
         "cancelled", "duplicate_request", "no_match", "model_no_answer", "too_long", "simplified",
         "bad_citation", "missing_citation", "spoiler", "personal_attack", "wrong_choice_approval",
         "contradiction", "fact_conflict", "missing_correction", "wrong_verdict",
@@ -24,7 +24,7 @@ internal fun choicePerformanceReport(
         mapOf(
             "kind" to type, "validation" to validation,
             "fallback" to (row["fallback"] as? Boolean), "modelLoadMs" to metric("modelLoadMs"),
-            "ttftMs" to metric("ttftMs"), "tokensPerSecond" to metric("tokensPerSecond"),
+            "promptChars" to metric("promptChars"), "ttftMs" to metric("ttftMs"), "tokensPerSecond" to metric("tokensPerSecond"),
             "totalMs" to metric("totalMs")?.takeUnless { it == 0.0 && validation in setOf("skipped", "not_asked") },
         )
     }

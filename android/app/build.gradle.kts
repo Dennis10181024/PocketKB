@@ -7,7 +7,7 @@ plugins {
 
 val syncScenarioAssets by tasks.registering(Sync::class) {
     from("../../web-pwa/choice-audio") { into("choice-audio") }
-    from("../../web-pwa/kb") { include("fire.json"); into("kb") }
+    from("../../web-pwa/kb") { include("fire.json", "profiles.json"); into("kb") }
     from("../../scripts/rq1-eval") { include("dataset.json"); into("rq1") }
     from("../../web-pwa/scenarios") { exclude("choice/**") }
     from("../../web-pwa/scenarios/choice") {
@@ -27,8 +27,8 @@ android {
         applicationId = "com.pocketkb.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.1.5"
+        versionCode = 7
+        versionName = "0.1.6"
         val coachUrl = providers.gradleProperty("pocketkbCoachUrl").getOrElse("http://127.0.0.1:5175")
         require(Regex("https://[^\\s\"\\\\]+|http://127\\.0\\.0\\.1:5175").matches(coachUrl)) { "Coach URL must be HTTPS or the local demo endpoint" }
         buildConfigField("String", "COACH_URL", "\"$coachUrl\"")

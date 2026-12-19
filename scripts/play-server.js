@@ -45,7 +45,7 @@ function serve(config) {
   const publicFiles = new Set([
     'play.html', 'play.js', 'play.webmanifest', 'play-sw.js', 'play-icon-192.png', 'play-icon-512.png',
     'styles.css', 'vendor/sha256.min.js', 'choice-pack.js', 'choice-runtime.js', 'choice-view.js', 'play-study-log.js',
-    'rag-qa.js', 'rag-web-model.js', 'kb/fire.json', 'vendor/rag-sdk/manifest.json',
+    'rag-qa.js', 'rag-web-model.js', 'kb/fire.json', 'kb/profiles.json', 'vendor/rag-sdk/manifest.json',
     folder + 'manifest.json', folder + 'schema-v1.json', folder + 'transfer-v1.json',
     ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
       [1, 2].map(track => 'choice-audio/' + profile + '-' + track + '.wav'))

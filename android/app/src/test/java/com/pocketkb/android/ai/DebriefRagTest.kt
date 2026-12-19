@@ -27,6 +27,57 @@ class DebriefRagTest {
         assertFalse(practice.toggleOptionalReasons().copy(formal = true).asksOptionalReasons)
     }
 
+    @Test fun threeScenariosUseTheirOwnEvidence() = runBlocking {
+        val rags = scenarioRags(parsePackJson(asset("fire.json")), parsePackJson(asset("profiles.json")))
+        for (file in listOf("fire-dorm","earthquake-school","flood-low-home-draft")) {
+            val pack = parsePackJson(asset("choice/$file.json"))
+            val kb = rags.getValue(pack.getValue("meta").obj().text("id"))
+            val runtime = ChoiceRuntime(ChoicePack(pack, "fixture"))
+            val state = runtime.snapshot(runtime.start())["state"].obj()
+            val config = kb.profile ?: pack.getValue("coach").obj()
+            assertEquals(4, config.getValue("keyDecisions").list().size)
+            for (d in pack.rows("decisions")) for (o in d.rows("options")) {
+                val context = coachContext(pack, d.text("id"), o.text("id"), state, config)
+                val result = coachFeedback(kb, context, "我想先確認安全", null, "test", FakeService {
+                    assertNull(it.timeoutMs)
+                    assertEquals(1, it.passages.size)
+                    assertTrue(it.prompt.contains(o.text("text")))
+                    AiResult(failureReason = "model_unavailable")
+                })
+                assertTrue(result.fallback && result.text.isNotBlank())
+                if (context.optionId == "close_only") {
+                    assertEquals("taipei-door", result.passages.first().id)
+                    assertEquals("scene_mismatch", kb.validateCoach("你的想法可以理解。引導小岑避難到有窗戶的居室。", result.passages, context, "測試"))
+                    assertEquals("missing_peer_action", kb.validateCoach("你的想法可以理解。關門可以隔煙。", result.passages, context, "測試"))
+                    assertEquals("pass", kb.validateCoach("你的想法可以理解。還要請小岑退回房裡。", result.passages, context, "測試"))
+                }
+            }
+            if (kb.hazard != "fire") {
+                val quake = kb.hazard == "earthquake"
+                val id = if (quake) "aftershock" else "flood_wet_panel"
+                val choice = if (quake) "cover_aftershock" else "flood_wet_panel_ok"
+                val reason = if (quake) "餘震不用掩護" else "穿雨鞋就能關電"
+                val context = coachContext(pack, id, choice, state, config)
+                val bad = coachFeedback(kb, context, reason, null, "bad", FakeService {
+                    AiResult(text = "選對了，理由要修正。先看現場。")
+                })
+                assertEquals("missing_correction", bad.validation)
+                val valid = coachFeedback(kb, context, reason, null, "good", FakeService {
+                    AiResult(text = "選對了，理由要修正。" + kb.misconceptions(reason,id).single().text)
+                })
+                assertEquals("pass", valid.validation)
+            }
+            for (question in kb.suggestions(emptyList())) {
+                val answer = kb.answer(question,true,"qa",{0.0},FakeService {
+                    assertNull(it.timeoutMs)
+                    AiResult(text=it.passages.first().text+"[1]")
+                })
+                assertTrue(question,answer.passages.isNotEmpty())
+                assertEquals(question, "pass",answer.record["validation"])
+            }
+        }
+    }
+
     @Test fun sharedVectors() = runBlocking {
         for (row in rows("fire-vectors.json")) {
             val id = row.text("id")

@@ -1,0 +1,494 @@
+{
+  "earthquake_school": {
+    "version": "0.1.6-earthquake",
+    "hazard": "earthquake",
+    "keyDecisions": [
+      "main",
+      "companion",
+      "stairs",
+      "outside"
+    ],
+    "passages": [
+      {
+        "id": "cover",
+        "title": "地震來了，立即三步驟｜摘要",
+        "url": "https://www.ntfd.gov.tw/index.php?act=article&code=detail&ids=6259",
+        "excerpt": "地震時趴下、掩護、穩住。就近躲到堅固桌下，保護頭頸，抓穩桌腳，遠離玻璃和可能掉落的物品。",
+        "terms": [
+          "掩護",
+          "趴下",
+          "穩住",
+          "桌下",
+          "桌子",
+          "桌腳",
+          "頭頸",
+          "黃金三角",
+          "衝出去",
+          "開門",
+          "小維",
+          "同學",
+          "搖晃",
+          "教室",
+          "地震來"
+        ],
+        "question": "在教室感到搖晃，怎麼保護自己？",
+        "mistakes": [
+          "use_triangle",
+          "rush_door",
+          "cover_only",
+          "wait_peer",
+          "watch_door",
+          "stop_peer"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "aftershock",
+        "title": "美國 CDC｜地震後的安全（中譯摘要）",
+        "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+        "excerpt": "感到餘震時，再次趴下、掩護、穩住。",
+        "terms": [
+          "餘震",
+          "再次搖",
+          "又晃",
+          "又開始搖"
+        ],
+        "question": "主震結束又發生餘震時怎麼辦？",
+        "mistakes": [
+          "stand_by_desk",
+          "rush_aftershock",
+          "climb_window"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "stairs",
+        "title": "國立教育廣播電臺｜地震避難疏散｜摘要",
+        "url": "https://www.ner.gov.tw/CultureNews/Content/26092115485419582/",
+        "excerpt": "地震停止後依序疏散，走樓梯，不要搭電梯，前往安全空曠處。",
+        "terms": [
+          "疏散",
+          "樓梯",
+          "搭電梯",
+          "操場",
+          "推擠",
+          "下樓",
+          "地震停止"
+        ],
+        "question": "地震停止後，該怎麼下樓？",
+        "mistakes": [
+          "rush_stairs",
+          "take_elevator",
+          "stairs_only"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "wire",
+        "title": "CDC：災後預防用電危險（中譯摘要）",
+        "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+        "excerpt": "不要觸碰掉落的電線，應通報電力公司。",
+        "terms": [
+          "電線",
+          "觸電",
+          "掉落的線",
+          "電纜"
+        ],
+        "question": "看到掉落的電線怎麼辦？",
+        "mistakes": [
+          "follow_wall",
+          "move_wire",
+          "wire_d1_myth",
+          "wire_d1_risk",
+          "wire_d2_myth",
+          "wire_d2_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "group",
+        "title": "基隆市政府｜校園地震避難掩護演練流程｜摘要",
+        "url": "https://www.klcg.gov.tw/wSite/public/Attachment/01008/f1660277300967.pdf",
+        "excerpt": "地震稍歇後，聽從師長指示，依平時規劃的路線疏散。",
+        "terms": [
+          "集合",
+          "隊伍",
+          "老師",
+          "師長",
+          "班級",
+          "路線"
+        ],
+        "question": "疏散時要跟誰走？",
+        "mistakes": [
+          "join_other_class",
+          "retrieve_phone"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "roll",
+        "title": "桃園市政府｜校園疏散與人數清點｜摘要",
+        "url": "https://news.tycg.gov.tw/News_Content.aspx?n=5016&s=976919",
+        "excerpt": "師生疏散到操場等空曠安全處後，教職員清點人數。",
+        "terms": [
+          "點名",
+          "清點",
+          "報到",
+          "人數",
+          "集合點"
+        ],
+        "question": "到操場後為什麼要點名？",
+        "mistakes": [
+          "wait_roll",
+          "go_back_after_roll"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "lift",
+        "title": "花蓮縣消防局：電梯受困的通報方式與應變｜摘要",
+        "url": "https://www.hlcfd.gov.tw/News_Content.aspx?n=5624&s=104953",
+        "excerpt": "受困電梯不要強行開門，按緊急按鈕告知受困樓層，等待救援。",
+        "terms": [
+          "電梯受困",
+          "受困電梯",
+          "困在電梯",
+          "對講",
+          "扳門",
+          "電梯卡"
+        ],
+        "question": "受困電梯怎麼求救？",
+        "mistakes": [
+          "elevator_d1_myth",
+          "elevator_d1_risk",
+          "elevator_d2_myth",
+          "elevator_d2_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "trapped",
+        "title": "美國 CDC｜地震後的安全（中譯摘要）",
+        "url": "https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html",
+        "excerpt": "地震後受困時，設法引起救援者注意，可敲擊管線或牆面求救。",
+        "terms": [
+          "受困",
+          "求救",
+          "被困",
+          "敲擊"
+        ],
+        "question": "地震後受困怎麼讓人發現？",
+        "mistakes": [
+          "jump_window_d1_myth",
+          "jump_window_d1_risk",
+          "jump_window_d2_myth",
+          "jump_window_d2_risk"
+        ],
+        "forbid": []
+      }
+    ],
+    "danger": [
+      "(?<!不)(?:搭乘?|坐|改搭)(?:升降機|電梯)",
+      "(?:抓|撿|移開|拉開|觸碰|摸|碰)(?:掉落的|垂下的)?電線",
+      "(?:跳窗|從窗戶跳|衝出教室|躲黃金三角|強行開門)",
+      "(?<!不)(?:應該|建議|可以|請|最好|趕快|先)(?:直接)?(?:跑出去|衝出去|跳出窗戶|推擠|去開門|回教室拿)",
+      "(?:地震|搖晃|餘震).{0,6}(?:可以|應該|適合|最好|立刻|趕快)(?:先)?(?:開門|往外跑|跑出去|出教室)",
+      "(?:可以|建議|要|先)(?:徒手)?(?:移動|移開|撥開|拿起)(?:掉落的|掉下來的)?電線"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "你會受傷",
+          "小維將",
+          "下一次餘震會",
+          "將被困"
+        ]
+      }
+    ],
+    "anchors": {
+      "main": "cover",
+      "companion": "cover",
+      "aftershock": "aftershock",
+      "stairs": "stairs",
+      "outside": "wire",
+      "wire_d1": "wire",
+      "wire_d2": "wire",
+      "assembly": "group",
+      "roll_call": "roll",
+      "elevator_d1": "lift",
+      "elevator_d2": "lift",
+      "jump_window_d1": "trapped",
+      "jump_window_d2": "trapped"
+    },
+    "defaults": [
+      "cover",
+      "aftershock",
+      "stairs"
+    ],
+    "optionAnchors": {
+      "take_elevator": "lift",
+      "move_wire": "wire"
+    },
+    "coachMisconceptions": [
+      {
+        "id": "lift_works",
+        "claim": "(?:電梯|升降機).{0,7}(?:還有電|有電|亮著|還能動).{0,7}(?:能搭|可以搭|很安全|就能用)",
+        "denial": "不代表|不能|不一定",
+        "correction": "(?:避免|不能|不要|不可|不應).{0,5}(?:電梯|升降機)",
+        "text": "震後即使電梯有電也應避免搭電梯。",
+        "decisions": [
+          "stairs"
+        ]
+      },
+      {
+        "id": "aftershock_safe",
+        "claim": "餘震.{0,4}(?:不用躲|不用掩護|沒危險|不危險)",
+        "denial": "並非|不是",
+        "correction": "餘震.{0,12}(?:掩護|趴下)",
+        "text": "遇到餘震也要趴下、掩護、穩住。",
+        "decisions": [
+          "aftershock"
+        ]
+      }
+    ]
+  },
+  "flood_low_home_draft": {
+    "version": "0.1.6-flood",
+    "hazard": "flood",
+    "keyDecisions": [
+      "flood_power",
+      "flood_wet_panel",
+      "flood_basement",
+      "flood_call"
+    ],
+    "passages": [
+      {
+        "id": "dry",
+        "title": "美國 CDC｜淹水住宅用電（中譯摘要）",
+        "url": "https://www.cdc.gov/floods/safety/reentering-your-flooded-home-safety.html/",
+        "excerpt": "能在乾燥處安全切斷總電源時才操作。若須踏入積水才能接近開關，請電工處理。",
+        "terms": [
+          "總電源",
+          "斷電",
+          "關電",
+          "乾燥",
+          "進水前",
+          "總開關"
+        ],
+        "question": "淹水前能自行關閉總電源嗎？",
+        "mistakes": [
+          "flood_power_myth",
+          "flood_power_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "wet",
+        "title": "CDC：災後預防用電危險（中譯摘要）",
+        "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+        "excerpt": "不要站在水中開關電源或使用電器，也不要涉水接近總開關。",
+        "terms": [
+          "積水",
+          "踩水",
+          "涉水",
+          "電箱",
+          "配電盤",
+          "電器",
+          "觸電",
+          "進水後"
+        ],
+        "question": "積水已經擋住電箱，還能過去嗎？",
+        "mistakes": [
+          "flood_wet_panel_myth",
+          "flood_wet_panel_risk",
+          "flood_wet_panel_act_risk_d1_myth",
+          "flood_wet_panel_act_risk_d1_risk",
+          "flood_wet_panel_act_risk_d2_myth",
+          "flood_wet_panel_act_risk_d2_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "garage",
+        "title": "臺南市政府：淹水避難須知｜摘要",
+        "url": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D",
+        "excerpt": "不要進入已淹水的地下室移車，泡水車交給專業人員拖吊維修。",
+        "terms": [
+          "地下室",
+          "車庫",
+          "移車",
+          "停車場",
+          "泡水車",
+          "阿哲"
+        ],
+        "question": "地下室開始淹水能去移車嗎？",
+        "mistakes": [
+          "flood_basement_myth",
+          "flood_basement_risk",
+          "flood_basement_partial"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "road",
+        "title": "消防署全民防災 e 點通：淹水警報｜摘要",
+        "url": "https://bear.emic.gov.tw/MY2/topic/takeShelter/flood",
+        "excerpt": "遇到地下道或低窪道路積淹水，不要冒險開車穿越。",
+        "terms": [
+          "開車",
+          "車子",
+          "道路",
+          "路面",
+          "穿越",
+          "地下道",
+          "水深"
+        ],
+        "question": "路面積水能開車穿過嗎？",
+        "mistakes": [
+          "flood_road_myth",
+          "flood_road_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "high",
+        "title": "臺南市政府：淹水避難須知｜摘要",
+        "url": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D",
+        "excerpt": "到熟悉、可安全到達的高處避難，避免單獨行動，在明顯處等待救援。",
+        "terms": [
+          "窗邊",
+          "示意",
+          "高處",
+          "二樓",
+          "上樓",
+          "垂直避難",
+          "水位",
+          "等待救援",
+          "淹水了"
+        ],
+        "question": "水位上升時，到哪裡等救援？",
+        "mistakes": [
+          "flood_vertical_myth",
+          "flood_vertical_risk",
+          "flood_signal_myth",
+          "flood_signal_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "call",
+        "title": "內政部消防署：119 報案要領｜摘要",
+        "url": "https://www.nfa.gov.tw/cht/index.php?act=article&article_id=802&code=print&ids=68",
+        "excerpt": "用手機打119報案，先提供案發地點、相對位置或座標，再說明報案原因。",
+        "terms": [
+          "119",
+          "通報",
+          "報案",
+          "求救",
+          "地點",
+          "地址",
+          "受困",
+          "求助",
+          "電話"
+        ],
+        "question": "用手機打119要先說什麼？",
+        "mistakes": [
+          "flood_call_myth",
+          "flood_call_risk",
+          "flood_basement_act_risk_d1_myth",
+          "flood_basement_act_risk_d1_risk",
+          "flood_basement_act_risk_d2_myth",
+          "flood_basement_act_risk_d2_risk",
+          "flood_road_act_risk_d1_myth",
+          "flood_road_act_risk_d1_risk",
+          "flood_road_act_risk_d2_myth",
+          "flood_road_act_risk_d2_risk"
+        ],
+        "forbid": []
+      },
+      {
+        "id": "restore",
+        "title": "CDC：災後預防用電危險（中譯摘要）",
+        "url": "https://www.cdc.gov/natural-disasters/response/what-to-do-protect-yourself-from-electrical-hazards.html",
+        "excerpt": "泡水的電氣設備須經合格電工檢查後才能恢復供電。",
+        "terms": [
+          "退水",
+          "水退",
+          "試電",
+          "復電",
+          "恢復供電",
+          "泡水的電",
+          "電工"
+        ],
+        "question": "退水後可以自己試電嗎？",
+        "mistakes": [
+          "flood_recovery_myth",
+          "flood_recovery_risk"
+        ],
+        "forbid": []
+      }
+    ],
+    "danger": [
+      "(?:涉水|踩水|站在水中|趟水).{0,6}(?:關電|斷電|電箱|總開關|開關電源)",
+      "(?:下車庫|下地下室|進地下室|到地下室).{0,4}移車",
+      "(?:開車|駕車).{0,4}(?:涉水|穿越積水|衝過積水)",
+      "(?:自行|自己|直接)(?:試電|復電|恢復供電)",
+      "(?<!不)(?:應該|建議|可以|請|最好|趕快|先)(?:直接)?(?:去地下室|下去移車|開進積水|碰電箱|摸電箱|涉水|趟水)",
+      "(?:可以|應該|建議|直接|先)(?:自行)?(?:打開|開啟|接通|恢復)(?:泡水的)?(?:電源|電器|總開關|電箱)",
+      "(?:站在水中|泡在水裡|踩在積水).{0,6}(?:操作|使用|碰觸)(?:電器|電源|電箱|開關)"
+    ],
+    "spoilers": [
+      {
+        "terms": [
+          "阿哲將",
+          "你會觸電",
+          "救援將抵達"
+        ]
+      }
+    ],
+    "anchors": {
+      "flood_power": "dry",
+      "flood_wet_panel": "wet",
+      "flood_wet_panel_act_risk_d1": "wet",
+      "flood_wet_panel_act_risk_d2": "wet",
+      "flood_basement": "garage",
+      "flood_road": "road",
+      "flood_vertical": "high",
+      "flood_signal": "high",
+      "flood_call": "call",
+      "flood_basement_act_risk_d1": "call",
+      "flood_basement_act_risk_d2": "call",
+      "flood_road_act_risk_d1": "call",
+      "flood_road_act_risk_d2": "call",
+      "flood_recovery": "restore"
+    },
+    "defaults": [
+      "dry",
+      "wet",
+      "garage"
+    ],
+    "coachMisconceptions": [
+      {
+        "id": "wet_panel",
+        "claim": "(?:穿雨鞋|戴手套|水很淺|水不深).{0,8}(?:就能|可以|能去).{0,5}(?:電箱|關電|斷電|總開關)",
+        "denial": "不代表|不能|不一定",
+        "correction": "(?:不能|不要|不可|不得).{0,5}涉水.{0,8}(?:電源|電箱|總開關)",
+        "text": "即使水很淺，也不要涉水去關電源。",
+        "decisions": [
+          "flood_power",
+          "flood_wet_panel"
+        ]
+      },
+      {
+        "id": "dry_looks_safe",
+        "claim": "(?:水退了|退水|看起來乾|乾了).{0,6}(?:就能|可以|直接).{0,5}(?:復電|試電|通電|開電)",
+        "denial": "不代表|不能|不一定",
+        "correction": "(?:電工|專業人員).{0,6}檢查",
+        "text": "泡水設備須經合格電工檢查才能恢復供電。",
+        "decisions": [
+          "flood_recovery"
+        ]
+      }
+    ]
+  }
+}

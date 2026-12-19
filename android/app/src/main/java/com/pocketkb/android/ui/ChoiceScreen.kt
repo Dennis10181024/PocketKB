@@ -285,10 +285,11 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         val record = reply.record
                         Text("查詢完成，耗時 ${record["totalMs"]} 毫秒", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         reply.answer?.let { Text(it) }
+                        val evidence = if (record["kbVersion"].toString().startsWith("fire-")) "原始資料" else "官方資料摘要"
                         if (record["fallback"] == true) Text(when (record["validation"]) {
-                            "model_unavailable" -> "未載入 Gemma 4 E2B，以下為原始資料。"
-                            "model_error" -> "本地模型無法完成查詢，以下為原始資料。"
-                            else -> "模型回答未通過檢查，以下為原始資料。"
+                            "model_unavailable" -> "未載入 Gemma 4 E2B，以下為${evidence}。"
+                            "model_error" -> "本地模型無法完成查詢，以下為${evidence}。"
+                            else -> "模型回答未通過檢查，以下為${evidence}。"
                         })
                         reply.passages.forEachIndexed { index, source ->
                             TextButton(onClick = { uriHandler.openUri(source.sourceUrl) }, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -492,9 +493,9 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 Text("演練中可能出現受傷的結果，你可以隨時停止。")
                 Text("劇情與評分為草稿，待人工審查。")
                 (state.preview?.get("contentNotice") as? String)?.let { Text(it) }
-                Text(if (state.preview?.get("id") == "drill_fire_dorm") "選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續看結果」就會看到結果。"
+                Text(if (model.supportsCoach(state.preview?.get("id") as? String)) "選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續看結果」就會看到結果。"
                     else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
-                if (state.preview?.get("id") == "drill_fire_dorm") {
+                if (model.supportsCoach(state.preview?.get("id") as? String)) {
                     if (state.model != ChoiceModelKind.E2B) TextButton(onClick = { model.selectModel(ChoiceModelKind.E2B) },
                         enabled = !state.modelBusy, modifier = Modifier.heightIn(min = 48.dp)) { Text("切換至 Gemma 4 E2B") }
                     else E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
