@@ -1,0 +1,21 @@
+decisionId,選項 id,理由,預期情況類型,預期需要點破的錯誤觀念
+door,close_warn,門邊有味道啊我先關起來叫她往裡面退一點,right_right,
+roommate,help_roommate,她心裡急就請她手機傳一下 我負責打電話這樣啊,right_right,
+report,full_call,我怕訊號忽然斷掉先把棟別樓層跟幾個人講出來,right_right,
+contact,keep_line,電量剩這樣我趕緊把哪一間再報一次 然後留著收電話,right_right,
+door,close_warn,我先把門關上反正關門就會完全隔絕有毒氣體,right_wrong,door_blocks_all_smoke
+roommate,help_roommate,我叫她傳班群 那個就算幫我們報案了啦,right_wrong,group_is_emergency_report
+report,full_call,一打出去它就會自動顯示我們是哪間 這樣最快,right_wrong,auto_room_location
+contact,keep_line,保持通話不會耗電啊可以一直開著,right_wrong,call_uses_no_power
+door,peek,想稍微確認煙是不是已經跑到樓梯那裡,wrong_reasonable,
+roommate,open_together,我一直在想隔壁戴耳機會聽不到想趕快提醒一下,wrong_reasonable,
+report,signal_only,不知道我打字講地址會不會講不好 想請樓下幫我一起叫救護,wrong_reasonable,
+contact,phone_only,電量一普趴 想把它留到他們回打才用,wrong_reasonable,
+door,peek,門打開就能把煙散去走廊 外面味道那麼大也會都散掉,wrong_wrong,opening_disperses_smoke
+roommate,open_together,往門縫喊比在裡面用手機安全啦 煙會停在門外,wrong_wrong,small_gap_blocks_smoke
+report,signal_only,撥號都會自動跳出我的房號啊不用唸,wrong_wrong,auto_room_location
+contact,phone_only,我關肌可以讓消防隊用最後的電量直接定位,wrong_wrong,power_off_helps_location
+door,close_warn,今天新番幾點放出來,right_wrong,
+roommate,open_together,叭噗也想去食堂欸啊啊,wrong_wrong,
+report,full_call,位置最好先說 房號不是一撥電話就會自動顯示 我再報一次,right_right,
+contact,keep_line,通話照樣會耗電，我不是要一直講，先補位置,right_right,

@@ -1,0 +1,23 @@
+[
+  {"id":"passed","question":"為什麼火災時不能躲浴室？","expected":["nfa-bathroom"],"model":"火災時不要躲進浴室。[1] 浴室的塑膠門可能因高溫變形，無法阻隔濃煙。[1]","validation":"pass"},
+  {"id":"citations","question":"還有電的電梯可以搭嗎？","expected":["nfa-elevator"],"model":"火災時不要搭乘電梯。[2] 應避免用電梯逃生。[1]","validation":"bad_citation"},
+  {"id":"simplified","question":"火災時可以搭電梯嗎？","expected":["nfa-elevator"],"model":"火灾时不要乘坐电梯。[1] 不要搭電梯逃生。[1]","validation":"simplified"},
+  {"id":"long","question":"火災時可以搭電梯嗎？","expected":["nfa-elevator"],"model":"火災時不要搭乘電梯。","repeat":40,"validation":"too_long"},
+  {"id":"contradiction","question":"洗手間安全嗎？","expected":["nfa-bathroom"],"model":"火災時可以躲進浴室。[1] 浴室的門可以阻隔濃煙。[1]","validation":"contradiction"},
+  {"id":"out_of_scope","question":"明天臺中會下雨嗎？","expected":[],"model":null,"validation":"no_match"},
+  {"id":"missing_model","question":"受困時打 １１９ 要說哪些資訊？","expected":["taipei-report","nfa-window"],"model":null,"validation":"model_unavailable"},
+  {"id":"order","question":"電梯和浴室可以用嗎？","expected":["nfa-bathroom","nfa-elevator"],"model":"火災時不可以躲浴室。[1] 也不要搭乘電梯逃生。[2]","validation":"pass"},
+  {"id":"uninformed","question":"打 119 要講什麼？","expected":["taipei-report"],"model":"請提供自己的身高。[1] 撥打後一律等待三小時。[1]","validation":"fact_conflict"},
+  {"id":"choice_context","question":"從窗邊要怎麼求救？","expected":["nfa-window"],"model":"可靠窗對外求救。[1] 等待救援時不要跳樓。[1]","validation":"pass"},
+  {"id":"explicit_no_answer","question":"升降機的載重是多少？","expected":["nfa-elevator"],"model":"目前知識庫沒有相關資料","validation":"model_no_answer"},
+  {"id":"time","question":"什麼時候打 119？","expected":["taipei-call-time","taipei-report"],"model":"受困時立即報案。[1] 向消防人員說明受困位置。[1][2]","validation":"pass"},
+  {"id":"low_battery","question":"手機快沒電時要做甚麼","expected":["nfa-mobile-report"],"model":"手機快沒電時，報案先說出受困地址和位置。[1] 再說明報案原因。[1]","validation":"pass"},
+  {"id":"low_battery_contradiction","question":"手機電量不足怎麼報案？","expected":["nfa-mobile-report","taipei-report"],"model":"手機快沒電時應該先關機再確認地址。[1] 通話時再說明報案原因。[1]","validation":"contradiction"},
+  {"id":"one_sentence","question":"火災搭電梯？","expected":["nfa-elevator"],"model":"火警時別進升降機。[1]","validation":"pass"},
+  {"id":"one_citation","question":"火災搭電梯？","expected":["nfa-elevator"],"model":"火警時不要搭電梯。斷電會讓人受困。[1]","validation":"pass"},
+  {"id":"no_citation","question":"火災搭電梯？","expected":["nfa-elevator"],"model":"火警時不要搭電梯。","validation":"missing_citation"},
+  {"id":"fact_conflict","question":"火災搭電梯？","expected":["nfa-elevator"],"model":"火災時電梯不會停電。[1]","validation":"fact_conflict"},
+  {"id":"no_rescue_guarantee","question":"從窗邊要怎麼求救？","expected":["nfa-window"],"model":"可靠窗對外求救。撥打119是確保救援最快的方式。[1]","validation":"fact_conflict"},
+  {"id":"no_route_guarantee","question":"走廊有煙要怎麼辦？","expected":["taipei-smoke"],"model":"先關上安全門，並確保避難路徑的安全性。[1]","validation":"fact_conflict"},
+  {"id":"check_route","question":"走廊有煙要怎麼辦？","expected":["taipei-smoke"],"model":"先關上安全門。請先確認避難路線是否安全。[1]","validation":"pass"}
+]

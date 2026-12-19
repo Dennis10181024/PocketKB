@@ -1,7 +1,20 @@
-const CACHE_NAME = "pocketkb-pwa-v12-scenario-v3";
-const CORE_ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./drill-language.js", "./drill-events.js", "./scenario-engine-v3.js", "./scenarios/v3/fire-dorm.json", "./manifest.webmanifest", "./icon.svg"];
+const CACHE_NAME = "pocketkb-pwa-v40-branch-018";
+const CORE_ASSETS = [
+  "./", "./index.html", "./styles.css", "./app.js", "./drill-language.js", "./drill-events.js", "./scenario-engine-v3.js",
+  "./scenarios/v3/fire-dorm.json", "./manifest.webmanifest", "./icon.svg", "./choice-pack.js", "./choice-runtime.js", "./choice-view.js",
+  "./scenarios/choice/schema-v1.json", "./scenarios/choice/manifest.json", "./scenarios/choice/fire-dorm.json",
+  "./scenarios/choice/earthquake-school.json", "./scenarios/choice/transfer-v1.json", "./play-study-log.js",
+  "./rag-qa.js", "./rag-web-model.js", "./kb/fire.json", "./kb/profiles.json",
+  ...["fire", "earthquake", "flood", "metro"].flatMap(profile =>
+    [1, 2].map(track => "./choice-audio/" + profile + "-" + track + ".wav"))
+];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)));
+  event.waitUntil(caches.open(CACHE_NAME).then(async cache => {
+    await cache.addAll(CORE_ASSETS);
+    const {packs}=await (await cache.match("./scenarios/choice/manifest.json")).json();
+    await cache.addAll(packs.filter(pack=>/^[a-z0-9-]+\.json$/.test(pack.file))
+      .map(pack=>"./scenarios/choice/"+pack.file));
+  }));
   self.skipWaiting();
 });
 self.addEventListener("activate", event => {

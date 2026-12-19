@@ -36,5 +36,6 @@ DerivedData/
 tmp/
 temp/
 android/native/llama.cpp/
+web-pwa/vendor/rag-sdk/
 web-pwa/test-results/
 online-coach/logs/
