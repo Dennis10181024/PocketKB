@@ -56,6 +56,13 @@ android {
         }
     }
 
+    buildTypes {
+        getByName("debug") {
+            applicationIdSuffix = ".professor015"
+            versionNameSuffix = "-professor"
+        }
+    }
+
     signingConfigs {
         getByName("debug") {
             storeFile = rootProject.file("debug.keystore")
