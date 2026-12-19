@@ -81,6 +81,7 @@ android {
     sourceSets.getByName("main").assets.srcDir(syncScenarioAssets.map { it.destinationDir })
     sourceSets.getByName("test").resources.srcDir("../../web-pwa/scenarios")
     sourceSets.getByName("test").resources.srcDir("../../web-pwa/kb")
+    sourceSets.getByName("testDebug").resources.srcDir("src/debug/assets")
 
     externalNativeBuild {
         cmake {
