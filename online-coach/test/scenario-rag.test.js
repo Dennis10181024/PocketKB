@@ -33,9 +33,22 @@ for (const file of ['fire-dorm','earthquake-school','flood-low-home-draft','metr
     }
   });
   if(profile?.coachMisconceptions.length)test(file+' coach checks misconceptions',async()=>{
-    const [id,option,reason]=profile.hazard==='earthquake' ?
-      ['aftershock','cover_aftershock','餘震不用掩護'] : ['flood_wet_panel','flood_wet_panel_ok','穿雨鞋就能關電'];
+    const cases={
+      earthquake_school:['aftershock','餘震不用掩護'],
+      flood_low_home_draft:['flood_wet_panel','穿雨鞋就能關電'],
+      metro_attack_draft:['metro_distance_repair','錄影最重要'],
+      earthquake_fire_draft:['quakefire_cover_repair','杯子一定要接'],
+      earthquake_home_trapped_draft:['home_cover_repair','抓住把手就不會倒'],
+      landslide_mountain_road_draft:['slide_alert_repair','去年照用'],
+      barrier_lake_downstream_draft:['lake_alert_repair','鄰居沒走就安全'],
+      typhoon_outage_draft:['light_retry','放高就安全']
+    };
+    const [id,reason]=cases[pack.meta.id];
+    const option=pack.decisions.find(d=>d.id===id).options.find(o=>o.class==='correct').id;
     const context=qa.coachContext(pack,id,option,{beats:[],events:[]},config);
+    assert.equal(qa.misconceptions(kb,reason,id).length,1);
+    assert.equal(qa.misconceptions(kb,reason+'嗎？',id).length,0);
+    assert.equal(qa.validateCoach(kb,'選得好！選對了，理由要修正。',[],context,reason),'wrong_verdict');
     const run=text=>qa.coach(kb,{context,reason,skipped:null,requestId:option},
       {generate:async()=>({text:'選對了，理由要修正。'+text})});
     assert.equal((await run('先看現場。')).validation,'missing_correction');
@@ -50,3 +63,17 @@ for (const file of ['fire-dorm','earthquake-school','flood-low-home-draft','metr
     }
   });
 }
+
+test('flood coach distinguishes pedestrian, garage and electrical exposure',()=>{
+  const pack=require('../../web-pwa/scenarios/choice/flood-low-home-draft.json');
+  const api=require('../../web-pwa/rag-qa');
+  const profile=require('../../web-pwa/kb/profiles.json').flood_low_home_draft;
+  const kb=api.scenarioKb(require('../../web-pwa/kb/fire.json'),profile);
+  const check=(id,text)=>api.validateCoach(kb,'這個判斷需要調整。'+text,[],
+    api.coachContext(pack,id,id+'_myth',{},profile),'想先試試');
+  assert.equal(check('flood_basement_repair','先叫回阿哲，再確認車輛狀況。'),'scene_mismatch');
+  assert.equal(check('flood_basement_repair','叫回阿哲，請他檢查坡道。'),'scene_mismatch');
+  assert.equal(check('flood_road_repair','停止行駛，往高處走。'),'scene_mismatch');
+  assert.equal(check('flood_wet_panel_repair','退回乾處能避免水接觸電箱。'),'scene_mismatch');
+  assert.equal(check('flood_wet_panel_repair','離開濕滑區域，避免觸電。'),'pass');
+});

@@ -78,6 +78,7 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
     }
 
     fun validateCoach(answer: String, found: List<KnowledgePassage>, context: CoachContext, reason: String): String {
+        if (Regex("選得好[！!。].{0,8}理由.{0,3}(?:修正|不正確|有誤)").containsMatchIn(answer.filterNot { it.isWhitespace() })) return "wrong_verdict"
         val safety = validate(answer, found, AiType.COACH, context.spoilers, context.choiceClass)
         if (safety != "pass") return safety
         val rules = misconceptions(reason, context.decisionId)

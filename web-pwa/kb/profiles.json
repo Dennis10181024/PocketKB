@@ -1,6 +1,6 @@
 {
   "earthquake_school": {
-    "version": "0.1.6-earthquake-recovery1-depth2",
+    "version": "0.1.6-earthquake-recovery1-depth2-coach11",
     "hazard": "earthquake",
     "keyDecisions": [
       "main",
@@ -254,6 +254,16 @@
         "decisions": [
           "aftershock"
         ]
+      },
+      {
+        "id": "backpack",
+        "claim": "書包.{0,6}(?:能|可以|擋得住).{0,4}(?:擋|高櫃|櫃子)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "書包.{0,5}(?:不能|無法|擋不住|不代表)",
+        "text": "書包擋不住倒下的高櫃。",
+        "decisions": [
+          "cover_retry"
+        ]
       }
     ],
     "branchNotes": [
@@ -371,7 +381,7 @@
     ]
   },
   "flood_low_home_draft": {
-    "version": "0.1.6-flood-recovery1-depth2",
+    "version": "0.1.6-flood-recovery1-depth2-coach11",
     "hazard": "flood",
     "keyDecisions": [
       "flood_power",
@@ -599,7 +609,8 @@
         "text": "即使水很淺，也不要涉水去關電源。",
         "decisions": [
           "flood_power",
-          "flood_wet_panel"
+          "flood_wet_panel",
+          "flood_wet_panel_repair"
         ]
       },
       {
@@ -611,6 +622,36 @@
         "decisions": [
           "flood_recovery"
         ]
+      },
+      {
+        "id": "car_depth",
+        "claim": "(?:前車|別台車|輪胎|車輪).{0,12}(?:沒問題|很安全|可以過|能過|過得去|不深|能走)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:前車|車輪|輪胎|車輛).{0,12}(?:不能|不代表|無法|不等於|看不出)",
+        "text": "前車能過不代表你也能安全通過。",
+        "decisions": [
+          "flood_road_repair"
+        ]
+      },
+      {
+        "id": "stream_call",
+        "claim": "(?:直播|傳給房東|通知鄰居).{0,8}(?:算|等於|就是).{0,4}報案",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:直播|轉告|轉傳).{0,8}(?:不能|不代表|不等於|無法).{0,8}(?:報案|119)",
+        "text": "直播或轉告都不能取代直接打119報案。",
+        "decisions": [
+          "flood_retry"
+        ]
+      },
+      {
+        "id": "quick_car",
+        "claim": "(?:快去快回|一下就好|只去一下).{0,6}(?:安全|來得及|沒事|沒關係)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:快去快回|時間短|一下).{0,8}(?:也|仍|不能|不代表)",
+        "text": "快去快回也可能困在地下室。",
+        "decisions": [
+          "flood_basement_repair"
+        ]
       }
     ],
     "branchNotes": [
@@ -621,9 +662,10 @@
         "scene": "房東還沒回覆，阿哲問：「那我們的位置誰知道？」我怎麼接手？",
         "focus": [
           "119",
-          "報案",
           "樓層",
-          "位置"
+          "地址",
+          "人數",
+          "門牌"
         ],
         "reject": [
           "已通報完成",
@@ -639,16 +681,27 @@
         "at": [
           "flood_wet_panel_repair"
         ],
-        "scene": "毛巾已吸飽水，腳下的水還在往裡流。",
+        "scene": "玄關積水逼近電箱，毛巾吸飽水，樓梯旁仍有乾處。",
         "focus": [
           "電箱",
+          "觸電",
           "電氣",
           "乾側",
-          "乾地"
+          "乾地",
+          "配電",
+          "電擊"
         ],
         "reject": [
           "地板已乾",
-          "水已退"
+          "水已退",
+          "乾淨處",
+          "避免水接觸",
+          "防止水接觸",
+          "阻止水接觸",
+          "讓水遠離電箱",
+          "阻止水流入",
+          "避免積水接觸",
+          "防止積水接觸"
         ],
         "feedback": {
           "flood_wet_panel_repair_ok": "積水已靠近配電區，沿乾側離開能減少接近電氣設備的機會。",
@@ -660,19 +713,29 @@
         "at": [
           "flood_basement_repair"
         ],
-        "scene": "鑰匙叮噹響，阿哲正朝車庫坡道走。",
+        "scene": "阿哲拿著鑰匙正往地下車庫坡道走，現在要把他叫回乾處。",
         "focus": [
-          "車庫",
-          "地下",
-          "坡道",
           "叫回",
+          "坡道",
           "車庫",
-          "阿哲",
-          "地下室"
+          "地下室",
+          "乾處",
+          "喊回"
         ],
         "reject": [
           "車已開走",
-          "水已退"
+          "水已退",
+          "車輛狀況",
+          "檢查車",
+          "確認車",
+          "查看車",
+          "確認水位後",
+          "檢查坡道",
+          "查看坡道",
+          "看坡道",
+          "車況",
+          "檢查地下室",
+          "前往車庫"
         ],
         "feedback": {
           "flood_basement_repair_ok": "把阿哲叫離車庫，能避免兩人被困在低處。",
@@ -684,15 +747,15 @@
         "at": [
           "flood_road_repair"
         ],
-        "scene": "前車的尾燈停住，積水蓋住了路緣。",
+        "scene": "我和阿哲在屋邊，還沒上車。前車尾燈停住，積水蓋住路緣。",
         "focus": [
-          "涉水",
-          "跟車",
-          "水深",
           "樓梯",
+          "屋內",
+          "跟車",
           "高處",
-          "積水",
-          "高處"
+          "涉水",
+          "水深",
+          "積水"
         ],
         "reject": [
           "車輛已通過",
@@ -701,7 +764,13 @@
           "乘客",
           "停車",
           "車內",
-          "駕駛"
+          "駕駛",
+          "行車",
+          "開回",
+          "熄火",
+          "車上",
+          "停止駕駛",
+          "下車"
         ],
         "feedback": {
           "flood_road_repair_ok": "前車無法證明水下路況，轉向屋內高處可避免涉水。",
@@ -713,11 +782,11 @@
         "at": [
           "flood_signal_repair"
         ],
-        "scene": "下了幾階，外頭又有喊聲傳來，樓梯下方仍有水。",
+        "scene": "我從二樓走下幾階，樓梯下方有水，外面有人喊話，二樓窗內能向外示意。",
         "focus": [
-          "窗",
-          "高處",
           "二樓",
+          "窗",
+          "揮手",
           "示意"
         ],
         "reject": [
@@ -733,7 +802,7 @@
     ]
   },
   "metro_attack_draft": {
-    "version": "0.1.7-metro-attack-draft-recovery1-depth2",
+    "version": "0.1.7-metro-attack-draft-recovery1-depth2-coach11",
     "hazard": "manmade",
     "keyDecisions": [
       "metro_distance",
@@ -893,7 +962,18 @@
       "train",
       "hide"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "film_first",
+        "claim": "(?:錄影|拍完|蒐證).{0,6}(?:最重要|比離開重要|再走也行)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:錄影|蒐證|拍攝).{0,6}(?:不能|不該|會延誤)",
+        "text": "停下錄影會延誤離開。",
+        "decisions": [
+          "metro_distance_repair"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {
@@ -928,7 +1008,8 @@
         ],
         "reject": [
           "已到站外",
-          "已經下車"
+          "已經下車",
+          "拍攝痕跡"
         ],
         "feedback": {
           "metro_distance_repair_ok": "通道能走時先離開騷動處，比留下拍攝更能拉開距離。",
@@ -1003,7 +1084,7 @@
     ]
   },
   "earthquake_fire_draft": {
-    "version": "0.1.7-earthquake-fire-draft-recovery1-depth2",
+    "version": "0.1.7-earthquake-fire-draft-recovery1-depth2-coach11",
     "hazard": "earthquake_fire",
     "keyDecisions": [
       "quakefire_cover",
@@ -1247,7 +1328,18 @@
       "stairs",
       "gas"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "save_dishes",
+        "claim": "(?:碗盤|杯子).{0,5}(?:比人重要|先救|一定要接|必須接)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:碗盤|杯子).{0,8}(?:會|可能|容易).{0,5}(?:失衡|失去|暴露)",
+        "text": "伸手接杯子容易失衡，先就近掩護。",
+        "decisions": [
+          "quakefire_cover_repair"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {
@@ -1367,7 +1459,7 @@
     ]
   },
   "earthquake_home_trapped_draft": {
-    "version": "0.1.7-earthquake-home-trapped-draft-recovery1-depth2",
+    "version": "0.1.7-earthquake-home-trapped-draft-recovery1-depth2-coach11",
     "hazard": "earthquake",
     "keyDecisions": [
       "home_cover",
@@ -1522,7 +1614,18 @@
       "trapped",
       "rescue"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "cabinet_grip",
+        "claim": "抓.{0,6}把手.{0,6}(?:就穩|就不會倒|能固定)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:把手|櫃門).{0,6}(?:不能|無法|不代表)",
+        "text": "抓住把手不能固定櫃子，先就近躲到矮桌下護頭。",
+        "decisions": [
+          "home_cover_repair"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {
@@ -1677,7 +1780,7 @@
     ]
   },
   "landslide_mountain_road_draft": {
-    "version": "0.1.7-landslide-mountain-road-draft-recovery1-depth2",
+    "version": "0.1.7-landslide-mountain-road-draft-recovery1-depth2-coach11",
     "hazard": "landslide",
     "keyDecisions": [
       "slide_alert",
@@ -1812,7 +1915,18 @@
       "roadblock",
       "high"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "old_warning",
+        "claim": "去年.{0,8}(?:完全一樣|照用|就好|就行)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "去年.{0,8}(?:不能|不代表|無法)",
+        "text": "去年的警戒範圍不能代替最新公告。",
+        "decisions": [
+          "slide_alert_repair"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {
@@ -1967,7 +2081,7 @@
     ]
   },
   "barrier_lake_downstream_draft": {
-    "version": "0.1.7-barrier-lake-downstream-draft-recovery1-depth2",
+    "version": "0.1.7-barrier-lake-downstream-draft-recovery1-depth2-coach11",
     "hazard": "barrier_lake",
     "keyDecisions": [
       "lake_alert",
@@ -2101,7 +2215,18 @@
       "high",
       "river"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "peer_pressure",
+        "claim": "(?:鄰居|大家).{0,6}(?:沒走|還在).{0,6}(?:安全|不用撤|不用走)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:鄰居|大家).{0,8}(?:不代表|不能|無法)",
+        "text": "鄰居沒走不代表你家不在撤離範圍。",
+        "decisions": [
+          "lake_alert_repair"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {
@@ -2260,7 +2385,7 @@
     ]
   },
   "typhoon_outage_draft": {
-    "version": "0.1.7-typhoon-outage-draft-recovery1-depth2",
+    "version": "0.1.7-typhoon-outage-draft-recovery1-depth2-coach11",
     "hazard": "typhoon",
     "keyDecisions": [
       "typhoon_light",
@@ -2449,7 +2574,18 @@
       "appliance",
       "fumes"
     ],
-    "coachMisconceptions": [],
+    "coachMisconceptions": [
+      {
+        "id": "candle_high",
+        "claim": "(?:放高|放在高處).{0,7}(?:安全|沒事|不會燒|可以離開)",
+        "denial": "不代表|不能|不一定|不等於|不可|無法|別以為|不該|未必",
+        "correction": "(?:放高|高處).{0,8}(?:也|仍|不能|不代表)",
+        "text": "蠟燭放高也不能點著離開。",
+        "decisions": [
+          "light_retry"
+        ]
+      }
+    ],
     "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
     "branchNotes": [
       {

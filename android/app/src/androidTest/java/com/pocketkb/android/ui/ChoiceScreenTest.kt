@@ -90,6 +90,7 @@ class ChoiceScreenTest {
 
     @Test fun downloadDialogMatchesNetworkAndDoesNotStartWithoutConsent() {
         rule.onNodeWithText("開始情境演練").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         val download = hasTestTag("choice_model_download")
         val list = rule.onNode(hasScrollAction())
@@ -129,6 +130,7 @@ class ChoiceScreenTest {
         val monitor = instrumentation.addMonitor(filter, choice, true)
         try {
             rule.onNodeWithText("開始情境演練").performClick()
+            rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
             rule.onNodeWithTag("choice_start").performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }

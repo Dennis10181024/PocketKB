@@ -7,6 +7,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
+    @Test fun floodCoachRejectsWrongLocationAndVehicleAdvice() {
+        val pack = parsePackJson(asset("choice/flood-low-home-draft.json"))
+        val kb = scenarioRags(parsePackJson(asset("fire.json")), parsePackJson(asset("profiles.json"))).getValue("flood_low_home_draft")
+        fun check(id: String, reply: String) = kb.validateCoach("這個判斷需要調整。" + reply, emptyList(),
+            coachContext(pack, id, id + "_myth", emptyMap(), kb.profile), "想先試試")
+        assertEquals("scene_mismatch", check("flood_basement_repair","先叫回阿哲，再確認車輛狀況。"))
+        assertEquals("scene_mismatch", check("flood_basement_repair","叫回阿哲，請他檢查坡道。"))
+        assertEquals("scene_mismatch", check("flood_road_repair","停止行駛，往高處走。"))
+        assertEquals("scene_mismatch", check("flood_wet_panel_repair","退回乾處能避免水接觸電箱。"))
+        assertEquals("pass", check("flood_wet_panel_repair","離開濕滑區域，避免觸電。"))
+    }
+
     @Test fun operatorDoesNotReverseCallerAndDispatcher() {
         val pack = parsePackJson(asset("choice/fire-dorm.json"))
         val context = coachContext(pack, "operator", "operator_myth", mapOf("facts" to mapOf("called" to true)))
