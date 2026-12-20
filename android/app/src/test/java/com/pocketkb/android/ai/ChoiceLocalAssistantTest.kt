@@ -287,6 +287,20 @@ class ChoiceLocalAssistantTest {
         assertArrayEquals(bytes, store.download(artifact, true) {}.readBytes())
         assertEquals(4L, requested)
         assertNotNull(store.localPath(artifact))
+        connected = false
+        requested = null
+        // A new process verifies the cached model offline without opening a transfer.
+        val restarted = ChoiceModelStore(dir, { ModelNetwork.NONE }) { _, _, _ -> error("network") }
+        assertArrayEquals(bytes, restarted.download(artifact, true) {}.readBytes())
+        connected = true
+        File(dir, artifact.file).writeBytes(ByteArray(bytes.size))
+        val repair = ChoiceModelStore(dir, { ModelNetwork.WIFI }) { _, offset, _ ->
+            requested = offset
+            ModelTransfer(200, null, ByteArrayInputStream(bytes))
+        }
+        assertNull(repair.localPath(artifact))
+        assertArrayEquals(bytes, repair.download(artifact, true) {}.readBytes())
+        assertEquals(0L, requested)
         val bad = artifact.copy(file = "invalid.litertlm", sha256 = "0".repeat(64))
         assertTrue(runCatching { store.download(bad, true) {} }.isFailure)
         assertNull(store.localPath(bad))

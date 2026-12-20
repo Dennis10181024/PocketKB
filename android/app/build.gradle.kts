@@ -56,6 +56,16 @@ android {
         }
     }
 
+    buildTypes {
+        getByName("debug") {
+            // Separate app data when the partner build uses a different debug certificate.
+            val parallelTrial = providers.gradleProperty("pocketkbParallelTrial").orNull == "true"
+            applicationIdSuffix = if (parallelTrial) ".dennisTrial" else ".professor015"
+            manifestPlaceholders["professorLabel"] = if (parallelTrial) "PocketKB 分支試玩 0.1.10" else "PocketKB 教授版 0.1.10"
+            versionNameSuffix = "-professor"
+        }
+    }
+
     signingConfigs {
         getByName("debug") {
             storeFile = rootProject.file("debug.keystore")
@@ -74,6 +84,7 @@ android {
     sourceSets.getByName("main").assets.srcDir(syncScenarioAssets.map { it.destinationDir })
     sourceSets.getByName("test").resources.srcDir("../../web-pwa/scenarios")
     sourceSets.getByName("test").resources.srcDir("../../web-pwa/kb")
+    sourceSets.getByName("testDebug").resources.srcDir("src/debug/assets")
 
     externalNativeBuild {
         cmake {
