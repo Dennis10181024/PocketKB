@@ -1,0 +1,275 @@
+{
+  "dataset": "tw-official-disaster-review",
+  "version": "0.1.8-c.2",
+  "sources": [
+    {
+      "id": "moi-fire-335768",
+      "publisher": "內政部消防署",
+      "title": "火場應變分秒必爭 消防署教你應變逃生及火災預防要訣",
+      "url": "https://www.moi.gov.tw/News_Content.aspx?n=4&s=335768",
+      "version": "公告 335768（發布日 2026-01-03）",
+      "publication_date": "2026-01-03",
+      "last_modified_at": "unknown",
+      "rights_url": "https://www.moi.gov.tw/cp.aspx?n=10954",
+      "license": "內政部全球資訊網政府網站資料開放宣告",
+      "verified_at": "2026-12-20",
+      "rights_basis": "官網公開宣告涵蓋本站文字的重製及加值使用並要求標示出處。僅採所列機關正文短引文。",
+      "usage_rights": [
+        "LOCAL_STORAGE",
+        "REVIEW_DISPLAY",
+        "LOCAL_INFERENCE_REVIEW"
+      ]
+    },
+    {
+      "id": "nfa-earthquake-10534",
+      "publisher": "內政部消防署",
+      "title": "近日地震頻傳 消防署呼籲：平時做好防震準備",
+      "url": "https://www.nfa.gov.tw/cht/index.php?article_id=10534&code=list&flag=detail&ids=1468",
+      "version": "公告 10534（更新日 2022-06-21）",
+      "publication_date": "2021-07-08",
+      "last_modified_at": "2022-06-21",
+      "rights_url": "https://www.nfa.gov.tw/cht/index.php?code=list&ids=329",
+      "license": "政府資料開放授權條款第 1 版",
+      "verified_at": "2026-12-20",
+      "rights_basis": "官網公開宣告涵蓋本站文字的重製及加值使用並要求標示出處。僅採所列機關正文短引文。",
+      "usage_rights": [
+        "LOCAL_STORAGE",
+        "REVIEW_DISPLAY",
+        "LOCAL_INFERENCE_REVIEW"
+      ]
+    },
+    {
+      "id": "nfa-report-68",
+      "publisher": "內政部消防署",
+      "title": "報案要領",
+      "url": "https://www.nfa.gov.tw/cht/index.php?code=list&ids=68",
+      "version": "unknown",
+      "publication_date": "unknown",
+      "last_modified_at": "unknown",
+      "rights_url": "https://www.nfa.gov.tw/cht/index.php?code=list&ids=329",
+      "license": "政府資料開放授權條款第 1 版",
+      "verified_at": "2026-12-20",
+      "rights_basis": "官網公開宣告涵蓋本站文字的重製及加值使用並要求標示出處。僅採所列機關正文短引文。",
+      "usage_rights": [
+        "LOCAL_STORAGE",
+        "REVIEW_DISPLAY",
+        "LOCAL_INFERENCE_REVIEW"
+      ]
+    },
+    {
+      "id": "tfdp-typhoon-189",
+      "publisher": "內政部消防署消防防災館",
+      "title": "颱風來時注意事項",
+      "url": "https://www.tfdp.com.tw/cht/index.php?article_id=189&code=list&flag=detail&ids=58",
+      "version": "文章 189（更新日 2024-03-14）",
+      "publication_date": "unknown",
+      "last_modified_at": "2024-03-14",
+      "rights_url": "https://www.tfdp.com.tw/cht/index.php?code=list&ids=142",
+      "license": "消防防災館政府網站資料開放宣告",
+      "verified_at": "2026-12-20",
+      "rights_basis": "官網公開宣告涵蓋本站文字的重製及加值使用並要求標示出處。僅採所列機關正文短引文。",
+      "usage_rights": [
+        "LOCAL_STORAGE",
+        "REVIEW_DISPLAY",
+        "LOCAL_INFERENCE_REVIEW"
+      ]
+    }
+  ],
+  "chunks": [
+    {
+      "id": "fire-smoke",
+      "source_id": "moi-fire-335768",
+      "title": "濃煙已阻斷火場逃生路徑",
+      "category": "FIRE",
+      "locator": "正文首段／火場逃生避難原則／濃煙無法逃生分支",
+      "source_text": "若逃生路徑已有濃煙無法逃生，則改往未起火相對安全的空間關門避難，並撥打119等待消防人員救援。",
+      "tags": [
+        "濃煙",
+        "有煙",
+        "冒煙",
+        "煙霧",
+        "火場受困",
+        "出口受阻",
+        "出不去"
+      ],
+      "conditions": [
+        "建築物火災，逃生路徑已有濃煙而無法逃生。"
+      ],
+      "candidateChecks": ["SMOKE_BLOCKS_ESCAPE"],
+      "restrictions": [
+        "尚能通往安全出口的情形須依完整火場指引另行核對。無法判定現場哪個空間安全。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "fire-elevator",
+      "source_id": "moi-fire-335768",
+      "title": "火場撤離與電梯",
+      "category": "FIRE",
+      "locator": "正文首段／末句／電梯分句",
+      "source_text": "絕對不可搭乘電梯逃生",
+      "tags": [
+        "電梯",
+        "升降機"
+      ],
+      "conditions": [
+        "建築物火災，需要撤離且尚未受困電梯。"
+      ],
+      "candidateChecks": ["EVACUATION_AHEAD"],
+      "restrictions": [
+        "電梯內受困的救援另案處理。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "eq-indoor-shaking",
+      "source_id": "nfa-earthquake-10534",
+      "title": "室內地震搖晃時保護頭頸",
+      "category": "EARTHQUAKE",
+      "locator": "正文第三段／應立即採至避免受傷",
+      "source_text": "應立即採「趴下、掩護、穩住」的動作，躲在桌子下握住桌腳、保護頭部、頸部避免受傷",
+      "tags": [
+        "地震",
+        "搖晃",
+        "趴下",
+        "掩護",
+        "穩住",
+        "頭部",
+        "頭頸",
+        "頸部",
+        "教室",
+        "室內",
+        "書桌",
+        "辦公室"
+      ],
+      "conditions": [
+        "感到地震搖晃或收到地震警報，身處室內且可就近使用穩固的桌子掩護。"
+      ],
+      "candidateChecks": ["STURDY_TABLE"],
+      "restrictions": [
+        "附近無合適桌子、行動受限、戶外及交通工具需另核對適用指引。"
+      ],
+      "environments": [
+        "INDOOR"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "report-mobile-location",
+      "source_id": "nfa-report-68",
+      "title": "使用手機報案時先說位置",
+      "category": "PREPAREDNESS",
+      "locator": "報案要領／兩點要領第 2 點／括號前",
+      "source_text": "使用行動電話報案，優先將案發地點、相對位置、座標等地點資訊提供後，再表明原因",
+      "tags": [
+        "119",
+        "報案",
+        "報警",
+        "通報",
+        "求助",
+        "求救",
+        "地址",
+        "位置",
+        "怎麼說",
+        "講什麼"
+      ],
+      "conditions": [
+        "臺灣以行動電話向 119 報案，已能接通。"
+      ],
+      "candidateChecks": ["CALL_119", "MOBILE_CALL", "CALL_CONNECTED"],
+      "restrictions": [
+        "市話、簡訊與無法接通的情形另行查閱。可由受理人員引導。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "flood-basement",
+      "source_id": "tfdp-typhoon-189",
+      "title": "已淹水的地下室",
+      "category": "FLOOD",
+      "locator": "颱風來時注意事項／第 6 點",
+      "source_text": "不要隨意進入淹水地下室，以免發生觸電或溺斃。",
+      "tags": [
+        "地下室",
+        "地下停車場",
+        "牽車",
+        "取車"
+      ],
+      "conditions": [
+        "颱風期間地下室已淹水，人在外部考慮進入。"
+      ],
+      "candidateChecks": ["TYPHOON_ACTIVE", "OUTSIDE_BASEMENT"],
+      "restrictions": [
+        "已在裡面受困及退水後的清理用電須另行查核。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "flood-underpass",
+      "source_id": "tfdp-typhoon-189",
+      "title": "地下道積水與通行",
+      "category": "FLOOD",
+      "locator": "颱風來時注意事項／第 10 點",
+      "source_text": "行經地下道時，應留意積淹水高度，切勿強行通過。",
+      "tags": [
+        "地下道",
+        "低窪道路",
+        "穿越",
+        "通過"
+      ],
+      "conditions": [
+        "颱風期間，行經有積水的地下道，尚未駛入。"
+      ],
+      "candidateChecks": ["TYPHOON_ACTIVE", "BEFORE_UNDERPASS"],
+      "restrictions": [
+        "現場封閉或交通管制優先。無法判定特定水深可通行。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    },
+    {
+      "id": "typhoon-eye",
+      "source_id": "tfdp-typhoon-189",
+      "title": "颱風期間風勢突然轉弱",
+      "category": "TYPHOON",
+      "locator": "颱風來時注意事項／第 4 點",
+      "source_text": "風勢突然減弱可能處於颱風眼經過時刻，不可冒然外出。",
+      "tags": [
+        "風變小",
+        "風勢減弱",
+        "風勢變弱",
+        "風停",
+        "颱風眼",
+        "風勢突然減弱"
+      ],
+      "conditions": [
+        "颱風侵襲期間風勢突然減弱。"
+      ],
+      "candidateChecks": ["WIND_WEAKENED"],
+      "restrictions": [
+        "不能透過本片段判斷是否解警或忽略官方撤離。"
+      ],
+      "phases": [
+        "DURING"
+      ],
+      "admission": "REAL_SOURCE_CANDIDATE"
+    }
+  ]
+}

@@ -11,21 +11,29 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToLong
 
-internal data class KnowledgePassage(val id: String, val title: String, val sourceUrl: String, val text: String)
+internal data class KnowledgePassage(
+    val id: String, val title: String, val sourceUrl: String, val text: String,
+    val guideCitation: GuideCitationVersion? = null,
+)
+internal data class GuideCitationVersion(
+    val packDigest: String, val sourceVersion: String, val chunkDigest: String,
+)
 internal fun interface KnowledgeProvider {
     suspend fun retrieve(query: String, hazard: String, k: Int): List<KnowledgePassage>
 }
-internal enum class AiType { COACH, QA }
+internal enum class AiType { COACH, QA, GUIDE }
 internal data class AiRequest(
     val type: AiType, val prompt: String, val passages: List<KnowledgePassage>, val maxTokens: Int,
     val timeoutMs: Long?, val requestId: String,
     val skip: Deferred<Unit>? = null,
+    val guideReview: Boolean = false,
 )
 internal data class AiResult(
     val text: String? = null, val citations: List<Int> = emptyList(), val latencyMs: Long? = null,
     val ttftMs: Double? = null, val tokensPerSec: Double? = null, val model: String? = null,
     val failureReason: String? = null, val late: Deferred<AiResult>? = null,
     val modelLoadMs: Double? = null, val promptChars: Int? = null, val execution: Execution? = null,
+    val nativeTtftMs: Double? = null, val firstFragmentMs: Double? = null, val outputTokens: Int? = null,
 )
 internal interface LocalAiService {
     suspend fun generate(request: AiRequest): AiResult
@@ -39,6 +47,8 @@ internal fun AiRequest.renderPrompt(): String {
     }.joinToString("\n\n")
     return when {
         evidence.isBlank() -> prompt
+        type == AiType.GUIDE && guideReview -> "$prompt\n\n本輪待審官方引文：\n$evidence"
+        type == AiType.GUIDE -> "$prompt\n\n本輪模擬教材：\n$evidence"
         type == AiType.COACH -> "官方資料：\n$evidence\n\n$prompt"
         else -> "$prompt\n\n官方資料：\n$evidence"
     }
@@ -65,7 +75,9 @@ internal class CoordinatorAiService(
                     ?: return@async AiResult(failureReason = "model_unavailable", latencyMs = elapsed())
                 AiResult(generation.answer, citationNumbers(generation.answer), elapsed(),
                     generation.nativeTtftMs ?: generation.firstFragmentMs, generation.decodeTokensPerSecond, modelVersion,
-                    modelLoadMs = generation.modelLoadMs, promptChars = prompt.length, execution = generation.execution)
+                    modelLoadMs = generation.modelLoadMs, promptChars = prompt.length, execution = generation.execution,
+                    nativeTtftMs = generation.nativeTtftMs, firstFragmentMs = generation.firstFragmentMs,
+                    outputTokens = generation.outputTokens)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) { AiResult(failureReason = "model_error", latencyMs = elapsed()) }
         }
@@ -85,8 +97,13 @@ internal class CoordinatorAiService(
                 }
             }
         }
-        return withTimeoutOrNull(request.timeoutMs) { task.await() }
-            ?: AiResult(failureReason = "timeout", latencyMs = elapsed(), late = task)
+        val result = withTimeoutOrNull(request.timeoutMs) { task.await() }
+        if (result != null) return result
+        if (request.type == AiType.GUIDE) {
+            task.cancel()
+            return AiResult(failureReason = "timeout", latencyMs = elapsed())
+        }
+        return AiResult(failureReason = "timeout", latencyMs = elapsed(), late = task)
     }
 }
 

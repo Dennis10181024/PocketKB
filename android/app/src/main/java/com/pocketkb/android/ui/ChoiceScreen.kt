@@ -51,6 +51,8 @@ import com.pocketkb.android.CoachTurn
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ModelNetwork
+import com.pocketkb.android.ai.ModelState
+import com.pocketkb.android.ai.ModelControls
 import com.pocketkb.android.ai.gemmaDownloads
 import com.pocketkb.android.core.*
 import kotlinx.coroutines.Dispatchers
@@ -89,12 +91,9 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var showDrafts by rememberSaveable { mutableStateOf(false) }
     var evaluation by rememberSaveable { mutableStateOf(false) }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
-    var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }
-    var confirmNetwork by remember { mutableStateOf(ModelNetwork.NONE) }
-    fun requestDownload(kind: ChoiceModelKind) {
-        confirmNetwork = model.modelNetwork()
-        confirmModel = kind
-    }
+    val controls = model.controls
+    val settings by controls.state.collectAsStateWithLifecycle()
+    val requestDownload = rememberDownloadRequest(controls)
     var performanceSession by rememberSaveable { mutableStateOf<String?>(null) }
     var performanceStatus by remember { mutableStateOf("") }
     var question by rememberSaveable { mutableStateOf("") }
@@ -218,15 +217,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             catch (_: SecurityException) { performanceStatus = "無法寫入該位置。" }
         }
     }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) model.importModel(uri) }
-    confirmModel?.let { kind ->
-        val artifact = gemmaDownloads.getValue(kind)
-        val gb = String.format(java.util.Locale.ROOT, "%.2f", artifact.bytes / 1_000_000_000.0)
-        ModelDownloadDialog(kind.label, gb, confirmNetwork, onDismiss = { confirmModel = null }) { allowMetered ->
-            confirmModel = null
-            model.downloadModel(kind, confirmed = true, allowMetered = allowMetered)
-        }
-    }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) { model.cancelReviewQuestion(); controls.importModel(uri) } }
     if (exit) AlertDialog(onDismissRequest = { exit = false }, title = { Text("停止這次演練？") },
         confirmButton = { TextButton(onClick = { exit = false; model.exit() }) { Text("停止並回到清單") } },
         dismissButton = { TextButton(onClick = { exit = false }) { Text("繼續") } })
@@ -359,7 +350,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             else -> "疏散"
                         }
                         question = keyword
-                        if (dormRag || state.model == ChoiceModelKind.OFF) onKnowledge(hazard.orEmpty(), keyword)
+                        if (dormRag || settings.model == ChoiceModelKind.OFF) onKnowledge(hazard.orEmpty(), keyword)
                         else knowledgeOpen = !knowledgeOpen
                     }, modifier = Modifier.heightIn(min = 48.dp)) { Text("在口袋知識庫查看／提問") }
                     if (!dormRag && knowledgeOpen && (!preferences.formal || preferences.knowledge)) {
@@ -510,9 +501,9 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 Text(if (model.supportsCoach(state.preview?.get("id") as? String)) "選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續看結果」就會看到結果。"
                     else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
                 if (model.supportsCoach(state.preview?.get("id") as? String)) {
-                    if (state.model != ChoiceModelKind.E2B) TextButton(onClick = { model.selectModel(ChoiceModelKind.E2B) },
-                        enabled = !state.modelBusy, modifier = Modifier.heightIn(min = 48.dp)) { Text("切換至 Gemma 4 E2B") }
-                    else E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
+                    if (settings.model != ChoiceModelKind.E2B) TextButton(onClick = { model.cancelReviewQuestion(); controls.selectModel(ChoiceModelKind.E2B) },
+                        enabled = !settings.modelBusy, modifier = Modifier.heightIn(min = 48.dp)) { Text("切換至 Gemma 4 E2B") }
+                    else E2BControls(settings, controls, editable = false, onDownload = { requestDownload(ChoiceModelKind.E2B) })
                 }
                 Button(onClick = model::start, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
@@ -545,17 +536,17 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             label = { Text("顯示草稿情境") }, modifier = Modifier.heightIn(min = 48.dp))
                         SectionTitle("離線模型")
                         for (kind in ChoiceModelKind.entries) {
-                            FilterChip(selected = state.model == kind, onClick = { model.selectModel(kind) }, enabled = !state.modelBusy,
+                            FilterChip(selected = settings.model == kind, onClick = { model.cancelReviewQuestion(); controls.selectModel(kind) }, enabled = !settings.modelBusy,
                                 label = { Text(kind.label) }, modifier = Modifier.heightIn(min = 48.dp))
                         }
-                        if (state.model == ChoiceModelKind.E2B) {
-                            E2BControls(state, model, onDownload = { requestDownload(ChoiceModelKind.E2B) })
+                        if (settings.model == ChoiceModelKind.E2B) {
+                            E2BControls(settings, controls, onDownload = { requestDownload(ChoiceModelKind.E2B) })
                             SectionTitle("CPU／GPU 效能比較")
                             Text("各暖機一次，再用相同的 3 題教練與 3 題問答測速。請留在此頁，測試會取代上次比較紀錄。")
                             if (state.comparing) {
                                 OutlinedButton(onClick = model::stopComparison) { Text("停止比較") }
                             } else {
-                                Button(onClick = model::compare, enabled = !state.modelBusy && state.e2bDownloaded && !state.busy,
+                                Button(onClick = model::compare, enabled = !settings.modelBusy && settings.e2bDownloaded && !settings.corrupt && !state.busy,
                                     modifier = Modifier.testTag("compare_backends")) { Text("開始同題比較") }
                                 if (state.benchResult != null) TextButton(onClick = {
                                     exportComparison.launch("pocketkb-cpu-gpu.json")
@@ -563,14 +554,14 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             }
                             if (state.benchStatus.isNotBlank()) Text(state.benchStatus)
                         }
-                        else if (state.model in gemmaDownloads) TextButton(onClick = { requestDownload(state.model) }, enabled = !state.modelBusy) {
-                            Text("下載或續傳 ${state.model.label}")
+                        else if (settings.model in gemmaDownloads) TextButton(onClick = { requestDownload(settings.model) }, enabled = !settings.modelBusy) {
+                            Text("下載或續傳 ${settings.model.label}")
                         }
-                        if (state.model == ChoiceModelKind.LLAMA) TextButton(onClick = { import.launch(arrayOf("application/octet-stream", "*/*")) },
-                            enabled = !state.modelBusy) { Text("匯入 GGUF") }
-                        if (state.model != ChoiceModelKind.E2B) DownloadStatus(state)
-                        if (state.model != ChoiceModelKind.E2B && state.downloadingModel)
-                            TextButton(onClick = model::pauseModelDownload) { Text("暫停下載") }
+                        if (settings.model == ChoiceModelKind.LLAMA) TextButton(onClick = { import.launch(arrayOf("application/octet-stream", "*/*")) },
+                            enabled = !settings.modelBusy) { Text("匯入 GGUF") }
+                        if (settings.model != ChoiceModelKind.E2B) DownloadStatus(settings)
+                        if (settings.model != ChoiceModelKind.E2B && settings.downloadingModel)
+                            TextButton(onClick = controls::pauseModelDownload) { Text("暫停下載") }
                         TextButton(onClick = {
                             performanceSession = null
                             performanceStatus = ""
@@ -578,7 +569,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         }, modifier = Modifier.heightIn(min = 48.dp)) { Text("匯出裝置資訊與效能紀錄") }
                         var developer by rememberSaveable { mutableStateOf(false) }
                         TextButton(onClick = { developer = !developer }) { Text("開發者設定") }
-                        if (developer) TextButton(onClick = { evaluation = true }, enabled = !state.modelBusy) { Text("RQ1 評估模式") }
+                        if (developer) TextButton(onClick = { evaluation = true }, enabled = !settings.modelBusy) { Text("RQ1 評估模式") }
                         ImmersiveSettings(preferences, model::setImmersive)
                     }
                 }
@@ -677,27 +668,50 @@ internal fun ModelDownloadDialog(label: String, gb: String, network: ModelNetwor
 }
 
 @Composable
-private fun E2BControls(state: ChoiceScreenState, model: ChoiceViewModel, onDownload: () -> Unit) {
-    if (state.view == null && state.preview == null) {
+internal fun rememberDownloadRequest(model: ModelControls): (ChoiceModelKind) -> Unit {
+    var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }
+    var confirmNetwork by remember { mutableStateOf(ModelNetwork.NONE) }
+    fun requestDownload(kind: ChoiceModelKind) {
+        confirmNetwork = model.modelNetwork()
+        confirmModel = kind
+    }
+    confirmModel?.let { kind ->
+        val artifact = gemmaDownloads.getValue(kind)
+        val gb = String.format(java.util.Locale.ROOT, "%.2f", artifact.bytes / 1_000_000_000.0)
+        ModelDownloadDialog(kind.label, gb, confirmNetwork, onDismiss = { confirmModel = null }) { allowMetered ->
+            confirmModel = null
+            model.downloadModel(kind, confirmed = true, allowMetered = allowMetered)
+        }
+    }
+    return ::requestDownload
+}
+
+@Composable
+internal fun E2BControls(state: ModelState, model: ModelControls, editable: Boolean = true, onDownload: () -> Unit) {
+    if (editable) {
         Text("運算模式（GPU 不支援時自動改用 CPU）")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (mode in com.pocketkb.android.ai.ComputeMode.entries)
                 FilterChip(selected = state.mode == mode, enabled = !state.modelBusy,
-                    onClick = { model.setBackend(mode) }, label = { Text(mode.label) },
+                    onClick = { if (state.mode != mode) model.setBackend(mode) }, label = { Text(mode.label) },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("backend_" + mode.name))
         }
     } else Text("運算模式 · " + state.mode.label)
-    if (state.e2bDownloaded) TextButton(onClick = model::loadDebriefModel, enabled = !state.modelBusy,
-        modifier = Modifier.heightIn(min = 48.dp)) { Text("載入已下載的 Gemma 4 E2B") }
+    Text("Gemma 4 E2B · %.2f GB · 可用空間 %.2f GB".format(
+        gemmaDownloads.getValue(ChoiceModelKind.E2B).bytes / 1e9, state.freeBytes / 1e9))
+    if (state.partialBytes > 0 && !state.downloadingModel) Text("已保留 ${state.partialBytes / 1_000_000} MB，可續傳")
+    if (state.e2bDownloaded && !state.corrupt) TextButton(onClick = model::loadDebriefModel,
+        enabled = !state.modelBusy && !state.loading && state.execution == null,
+        modifier = Modifier.heightIn(min = 48.dp)) { Text(if (state.execution != null || state.loading) state.summary else "載入已下載的 Gemma 4 E2B") }
     else TextButton(onClick = onDownload, enabled = !state.modelBusy,
-        modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_download")) { Text("下載或續傳 Gemma 4 E2B") }
+        modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_download")) { Text(if (state.corrupt) "重新下載並修復 Gemma 4 E2B" else "下載或續傳 Gemma 4 E2B") }
     if (state.downloadingModel) TextButton(onClick = model::pauseModelDownload,
         modifier = Modifier.heightIn(min = 48.dp).testTag("choice_model_pause")) { Text("暫停下載") }
     DownloadStatus(state)
 }
 
 @Composable
-private fun DownloadStatus(state: ChoiceScreenState) {
+internal fun DownloadStatus(state: ModelState) {
     state.downloadProgress?.let { value ->
         LinearProgressIndicator(progress = { value }, modifier = Modifier.fillMaxWidth())
         Text(state.downloadBytesText)

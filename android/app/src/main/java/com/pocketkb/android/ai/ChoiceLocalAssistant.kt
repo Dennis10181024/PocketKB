@@ -190,6 +190,8 @@ private class LlamaChoiceModel(private val engine: LlamaCppEngine) : ChoiceModel
 internal class ChoiceModelCoordinator(
     initial: ChoiceModelKind, private val open: suspend (ChoiceModelKind) -> ChoiceModel?,
 ) {
+    var onRelease: () -> Unit = {}
+    var onMemoryFailure: () -> Unit = {}
     private val lock = Mutex()
     @Volatile private var selected = initial
     private var active: ChoiceModel? = null
@@ -212,6 +214,7 @@ internal class ChoiceModelCoordinator(
         active = null
         loaded = null
         runCatching { old?.close() }
+        onRelease()
     }
 
     suspend fun changeBackend(change: () -> Unit) = withContext(Dispatchers.IO) {
@@ -249,6 +252,7 @@ internal class ChoiceModelCoordinator(
                 false
             } catch (_: OutOfMemoryError) {
                 release()
+                onMemoryFailure()
                 false
             } catch (_: LinkageError) {
                 release()
@@ -267,10 +271,14 @@ internal class ChoiceModelCoordinator(
                 throw cancelled
             } catch (_: OutOfMemoryError) {
                 release()
+                onMemoryFailure()
                 null
             } catch (_: LinkageError) {
                 release()
                 null
+            } catch (error: Exception) {
+                release()
+                throw error
             }
         }
     }
@@ -291,6 +299,7 @@ internal class ChoiceModelCoordinator(
                 null
             } catch (_: OutOfMemoryError) {
                 release()
+                onMemoryFailure()
                 null
             }
         }
@@ -384,6 +393,7 @@ internal class ChoiceModelServices private constructor(private val context: Cont
                 selected != ChoiceModelKind.E2B -> "unavailable"
                 !debriefAbiSupported -> "unsupported"
                 coordinator.isDebriefReady() -> "ready"
+                controls.state.value.corrupt -> "unavailable"
                 models.hasModelFile(gemmaDownloads.getValue(ChoiceModelKind.E2B)) -> "cached"
                 else -> "not_downloaded"
             }
@@ -396,11 +406,19 @@ internal class ChoiceModelServices private constructor(private val context: Cont
         lastExecution = null
         preferences.edit().putString("backend", value.name).apply()
     }
-    private val coordinator = ChoiceModelCoordinator(selected) { kind -> openModel(kind, mode) }
+    val controls by lazy { ModelControls(context, this) }
+    private val coordinator = ChoiceModelCoordinator(selected) { kind -> openModel(kind, mode) }.apply {
+        onRelease = { controls.runtime() }
+        onMemoryFailure = { controls.runtime(problem = "記憶體不足，可直接查閱") }
+    }
     private suspend fun openModel(kind: ChoiceModelKind, requested: ComputeMode): ChoiceModel? {
         val am = context.getSystemService(ActivityManager::class.java)
         val info = ActivityManager.MemoryInfo().also(am::getMemoryInfo)
-        if (info.lowMemory) return null
+        fun unavailable(reason: String, corrupt: Boolean = false): ChoiceModel? {
+            if (kind == ChoiceModelKind.E2B) controls.runtime(problem = reason, corrupt = corrupt)
+            return null
+        }
+        if (info.lowMemory) return unavailable("記憶體不足，可直接查閱")
         return if (kind == ChoiceModelKind.LLAMA) {
             if (!gguf.isFile) return null
             val llama = LlamaCppEngine(context)
@@ -409,11 +427,24 @@ internal class ChoiceModelServices private constructor(private val context: Cont
                 null
             } else LlamaChoiceModel(llama)
         } else {
-            if (!debriefAbiSupported) return null
+            if (!debriefAbiSupported) return unavailable("裝置架構不支援，可直接查閱")
             val artifact = gemmaDownloads[kind] ?: return null
-            if (info.availMem < artifact.bytes + 512L * 1024 * 1024) return null
-            val local = models.localPath(artifact) ?: return null
-            BackendModel(requested, { backend -> GemmaChoiceModel(local, backend) }) { lastExecution = it }
+            if (info.availMem < artifact.bytes + 512L * 1024 * 1024) return unavailable("記憶體不足，可直接查閱")
+            if (kind == ChoiceModelKind.E2B) controls.runtime(loading = true)
+            try {
+                val local = models.localPath(artifact) ?: return unavailable(
+                    "模型未完整下載", corrupt = models.hasModelFile(artifact))
+                BackendModel(requested, { backend -> GemmaChoiceModel(local, backend) }) {
+                    lastExecution = it
+                    if (kind == ChoiceModelKind.E2B) controls.runtime(execution = it)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                unavailable("模型無法載入，可重試或直接查閱")
+            } catch (_: LinkageError) {
+                unavailable("模型元件無法啟動，可直接查閱")
+            }
         }
     }
     private val rag by lazy { RagEngine().apply { rebuild(KnowledgeBase.chunks) } }

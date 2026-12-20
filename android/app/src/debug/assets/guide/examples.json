@@ -1,0 +1,425 @@
+{
+  "schema": 1,
+  "version": "0.1.5-demo.1",
+  "contentKind": "SYNTHETIC_ENGINEERING",
+  "dataset": "pocketkb-lab-tw",
+  "records": [
+    {
+      "id": "F1",
+      "category": "FIRE",
+      "title": "濃煙封住走道",
+      "tags": [
+        "火災",
+        "火警",
+        "火場",
+        "失火",
+        "煙霧",
+        "濃煙",
+        "冒煙",
+        "走廊",
+        "逃生",
+        "走道",
+        "煙味",
+        "出口"
+      ],
+      "body": "火場通道有濃煙時，不要穿越濃煙。若有另一條確認安全的路線，才從該處往下、往外撤離。",
+      "brief": "火場通道已有濃煙，別闖入。只有確認另一條路線安全時，才從那裡往下、往外離開。",
+      "ref": "https://www.nfa.gov.tw/cht/index.php?article_id=21677&code=list&flag=detail&ids=1468",
+      "source": {
+        "id": "EX-F1",
+        "version": "1.0",
+        "title": "情境示例手冊・濃煙封住走道",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "F1 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：煙阻與第二路徑"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "F2",
+      "category": "FIRE",
+      "title": "火場受困時如何求救",
+      "tags": [
+        "火災",
+        "被困",
+        "受困",
+        "關門",
+        "出不去",
+        "都有煙",
+        "都被堵住",
+        "隔煙",
+        "無法離開"
+      ],
+      "body": "火場各出口都被煙火阻斷時，到未起火且相對安全的空間關門隔煙，撥打 119 告知受困位置。",
+      "brief": "若火場所有出口均受煙火阻斷，在未起火的相對安全空間關門隔煙，打 119 說明受困位置。",
+      "ref": "https://www.nfa.gov.tw/cht/index.php?article_id=21677&code=list&flag=detail&ids=1468",
+      "source": {
+        "id": "EX-F2",
+        "version": "1.0",
+        "title": "情境示例手冊・火場受困時如何求救",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "F2 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：第二路徑也受阻"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "F3",
+      "category": "FIRE",
+      "title": "火警時的電梯",
+      "tags": [
+        "火場",
+        "火警",
+        "電梯",
+        "搭乘",
+        "升降機",
+        "停電"
+      ],
+      "body": "火災時不要搭電梯逃生。",
+      "brief": "發生火警時，請勿乘電梯逃生。",
+      "ref": "https://www.moi.gov.tw/News_Content.aspx?n=4&s=335768",
+      "source": {
+        "id": "EX-F3",
+        "version": "1.0",
+        "title": "情境示例手冊・火警時的電梯",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "F3 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：逃生禁忌"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "F4",
+      "category": "FIRE",
+      "title": "火場的浴室與窗邊",
+      "tags": [
+        "火場",
+        "浴室",
+        "廁所",
+        "窗戶",
+        "跳樓",
+        "窗邊",
+        "待救"
+      ],
+      "body": "火場受困時，不要躲入浴室或廁所。在相對安全的房間關門，靠窗示意求救，切勿跳樓。",
+      "brief": "受困火場別躲進浴室或廁所。請在相對安全的房間關門、靠窗求救，不能跳樓。",
+      "ref": "https://www.nfa.gov.tw/cht/index.php?article_id=5720&code=list&flag=detail&ids=21",
+      "source": {
+        "id": "EX-F4",
+        "version": "1.0",
+        "title": "情境示例手冊・火場的浴室與窗邊",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "F4 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：受困避難與對外求救"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "R1",
+      "category": "PREPAREDNESS",
+      "title": "手機打 119 先說什麼",
+      "tags": [
+        "119",
+        "手機",
+        "報案",
+        "報警",
+        "通報",
+        "求救",
+        "求援",
+        "位置",
+        "地址",
+        "沒電",
+        "聯絡",
+        "消防隊"
+      ],
+      "body": "用手機打 119 時，先說案發地點、相對位置或座標，再說明報案原因。",
+      "brief": "行動電話撥 119，先提供事發地點、相對位置或座標，再說明原因。",
+      "ref": "https://www.nfa.gov.tw/cht/index.php?code=list&ids=68",
+      "source": {
+        "id": "EX-R1",
+        "version": "1.0",
+        "title": "情境示例手冊・手機打 119 先說什麼",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "R1 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：行動電話報案"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "E1",
+      "category": "EARTHQUAKE",
+      "title": "教室或辦公室正在搖晃",
+      "tags": [
+        "地震",
+        "搖晃",
+        "餘震",
+        "桌下",
+        "桌腳",
+        "教室",
+        "辦公室",
+        "掩護",
+        "課桌"
+      ],
+      "body": "地震搖晃時，若身旁有可掩護的堅固課桌或辦公桌，就近到桌下趴下、掩護頭頸並抓穩桌腳。",
+      "brief": "搖晃中若旁邊有堅固的課桌或辦公桌可供掩護，就近在桌下趴下，護住頭頸、抓牢桌腳。",
+      "ref": "https://scweb.cwa.gov.tw/webdata/PDF/Earthquake_precautions/index.html",
+      "source": {
+        "id": "EX-E1",
+        "version": "1.0",
+        "title": "情境示例手冊・教室或辦公室正在搖晃",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "E1 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：辦公室及學校"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "E2",
+      "category": "EARTHQUAKE",
+      "title": "車站候車時碰到地震",
+      "tags": [
+        "地震",
+        "車站",
+        "月台",
+        "候車",
+        "搖晃",
+        "等車"
+      ],
+      "body": "地震時若正在車站候車，就地趴下、掩護、穩住，用隨身物品保護頭頸。",
+      "brief": "在車站等車遇到地震時，就地趴下、掩護、穩住，以隨身物品護住頭頸。",
+      "ref": "https://scweb.cwa.gov.tw/webdata/PDF/Earthquake_precautions/index.html",
+      "source": {
+        "id": "EX-E2",
+        "version": "1.0",
+        "title": "情境示例手冊・車站候車時碰到地震",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "E2 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：車站等車"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "W1",
+      "category": "FLOOD",
+      "title": "地下室已進水",
+      "tags": [
+        "淹水",
+        "積水",
+        "地下室",
+        "地下停車場",
+        "牽車",
+        "移車",
+        "車庫",
+        "開車"
+      ],
+      "body": "地下室已淹水時，不要下去移車或取回車輛。",
+      "brief": "地下室已經進水，請勿進入牽車。",
+      "ref": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D#page=1",
+      "source": {
+        "id": "EX-W1",
+        "version": "1.0",
+        "title": "情境示例手冊・地下室已進水",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "W1 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：第 4 點"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "W2",
+      "category": "FLOOD",
+      "title": "積水困住去路",
+      "tags": [
+        "淹水",
+        "洪水",
+        "出不去",
+        "高處",
+        "垂直避難",
+        "樓上",
+        "撤離",
+        "水位",
+        "受困"
+      ],
+      "body": "淹水而無法離開時，與同伴往可安全抵達的熟悉高處避難，在明顯處等待救援。",
+      "brief": "若因淹水無法離開，與同伴前往熟悉且能安全到達的高處，在顯眼處等待救援。",
+      "ref": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D#page=1",
+      "source": {
+        "id": "EX-W2",
+        "version": "1.0",
+        "title": "情境示例手冊・積水困住去路",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "W2 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：第 2 點"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "W3",
+      "category": "FLOOD",
+      "title": "泡水設備的使用限制",
+      "tags": [
+        "淹水",
+        "積水",
+        "電箱",
+        "電源",
+        "電器",
+        "復電",
+        "退水",
+        "開關",
+        "總開關",
+        "漏電",
+        "泡水"
+      ],
+      "body": "淹水或剛退水時，不要貿然操作或修理泡水設備。等技術人員檢查確認安全後再使用。",
+      "brief": "淹水中或剛退水時，別自行操作或維修泡水設備，須等技術人員確認安全後才能再用。",
+      "ref": "https://w3fs.tainan.gov.tw/Download.ashx?n=5re55rC06YG%2F6Zuj6aCI55%2BlLnBkZg%3D%3D&u=LzAwMS9VcGxvYWQvNzAvcmVsZmlsZS8xMTQ1NC8xMTc5MzU5LzMyYWMxZjhhLTIwYWUtNGQ1Ny05ZWI3LTlhYzY3MjUwY2NlZi5wZGY%3D#page=1",
+      "source": {
+        "id": "EX-W3",
+        "version": "1.0",
+        "title": "情境示例手冊・泡水設備的使用限制",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "W3 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：第 4 點"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "W4",
+      "category": "FLOOD",
+      "title": "道路低窪處有積水",
+      "tags": [
+        "積水",
+        "地下道",
+        "道路",
+        "涉水",
+        "開車",
+        "穿越",
+        "馬路"
+      ],
+      "body": "行車遇到地下道或低窪路段積水時，切勿冒險穿越。",
+      "brief": "開車遇到積水的地下道或低窪路段，請勿冒險通過。",
+      "ref": "https://bear.emic.gov.tw/MY2/topic/takeShelter/flood",
+      "source": {
+        "id": "EX-W4",
+        "version": "1.0",
+        "title": "情境示例手冊・道路低窪處有積水",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "W4 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：行車遇積水"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    },
+    {
+      "id": "F5",
+      "category": "FIRE",
+      "title": "安全撤離的方向",
+      "tags": [
+        "火災",
+        "火警",
+        "撤離",
+        "疏散",
+        "往上",
+        "往下",
+        "離開",
+        "安全梯",
+        "逃生路線"
+      ],
+      "body": "火災時，僅在路線確認安全可通行時，往下、往外逃生。不要為了收拾財物延誤離開。",
+      "brief": "火場路線確認安全可走時才往下、往外撤離，切勿為了拿財物耽誤逃生。",
+      "ref": "https://www.moi.gov.tw/News_Content.aspx?n=4&s=335768",
+      "source": {
+        "id": "EX-F5",
+        "version": "1.0",
+        "title": "情境示例手冊・安全撤離的方向",
+        "publisher": "PocketKB 工程示例"
+      },
+      "locator": "F5 §1",
+      "conditions": [
+        "模擬情境用，非正式災時指引",
+        "延伸核對位置：火場逃生避難原則"
+      ],
+      "regions": [],
+      "admission": "SYNTHETIC_ENGINEERING",
+      "purposes": [
+        "DISASTER"
+      ]
+    }
+  ]
+}

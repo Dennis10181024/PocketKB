@@ -2,3 +2,6 @@
 web-pwa/scenarios/choice/*.json text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Candidate packs are checked against the exact bundled bytes.
+android/app/src/debug/assets/guide/official-candidate.* text eol=lf
