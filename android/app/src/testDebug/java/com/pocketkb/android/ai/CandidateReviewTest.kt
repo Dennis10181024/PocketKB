@@ -30,6 +30,19 @@ class CandidateReviewTest {
         }
     }
 
+    @Test fun aStreetNumberOrAmbiguousEmergencyNumberNeverEntersThePrompt() = runBlocking {
+        val ai = Model("cached")
+        val session = GuideSession(this, book(), ai) { "E2B" }
+        try {
+            assertEquals("需要補充", session.ask("手機已接通，報案地址在119巷").label)
+            assertEquals("需要補充", session.ask("手機已接通110或119，怎麼報案").label)
+            assertEquals("需要補充", session.ask("是119").label)
+            assertTrue(ai.calls.isEmpty())
+            assertEquals("report-mobile-location", session.ask("現在已接通").id())
+            assertEquals(1, ai.calls.size)
+        } finally { session.close() }
+    }
+
     private suspend fun GuideSession.ask(question: String, generate: Boolean = true): GuideTurn {
         submit(question, generate)
         return withTimeout(5000) { state.first { !it.busy }.turns.last() }
