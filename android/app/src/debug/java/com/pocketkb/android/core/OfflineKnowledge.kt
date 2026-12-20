@@ -10,7 +10,14 @@ internal enum class OfflinePurpose { LOOKUP, DRILL, DISASTER, CANDIDATE_REVIEW }
 
 internal enum class OfflinePhase(val label: String) { DURING("災害中"), AFTER("災後") }
 internal enum class OfflineEnvironment(val label: String) { INDOOR("室內"), OUTDOOR("戶外"), TRANSIT("交通工具或場站") }
-internal enum class OfflineCondition(val label: String) { REGION("適用地區"), PHASE("災害階段"), ENVIRONMENT("所處環境") }
+internal enum class OfflineCondition(val label: String) {
+    REGION("適用地區"), PHASE("災害階段"), ENVIRONMENT("所處環境"),
+    CALL_119("報案是否撥 119"), MOBILE_CALL("是否使用手機"), CALL_CONNECTED("電話是否已接通"),
+    OUTSIDE_BASEMENT("人在地下室外或裡面"), BEFORE_UNDERPASS("是否尚未駛入地下道"),
+    TYPHOON_ACTIVE("目前是否為颱風期間"), SMOKE_BLOCKS_ESCAPE("濃煙是否已阻斷逃生路徑"),
+    EVACUATION_AHEAD("是否在撤離前考慮搭電梯"), STURDY_TABLE("身旁是否有可掩護的穩固桌子"),
+    WIND_WEAKENED("風勢是否突然減弱"),
+}
 internal enum class OfflineStatus { OK, NO_MATCH, UNAVAILABLE, CLARIFICATION_REQUIRED }
 
 internal data class OfflineSearchInput(
@@ -19,6 +26,7 @@ internal data class OfflineSearchInput(
     val region: String = "",
     val phase: OfflinePhase? = null,
     val environment: OfflineEnvironment? = null,
+    val candidateFacts: Map<OfflineCondition, Boolean> = emptyMap(),
 )
 
 internal data class OfflineSearchRequest(
@@ -96,6 +104,7 @@ internal class OfflineKnowledge private constructor(
         val phases: Set<OfflinePhase>,
         val environments: Set<OfflineEnvironment>,
         val conditions: List<String>,
+        val candidateChecks: Set<OfflineCondition>,
         val figure: Figure?,
         val sourceDetails: OfflineSourceDetails?,
     )
@@ -109,7 +118,8 @@ internal class OfflineKnowledge private constructor(
                 (input.category == null || record.chunk.category == input.category) &&
                 (region == null || !record.regional || record.regions.any { normalizeRegion(it) == region }) &&
                 (input.phase == null || record.phases.isEmpty() || input.phase in record.phases) &&
-                (input.environment == null || record.environments.isEmpty() || input.environment in record.environments)
+                (input.environment == null || record.environments.isEmpty() || input.environment in record.environments) &&
+                record.candidateChecks.none { input.candidateFacts[it] == false }
         }
         val missing = linkedSetOf<OfflineCondition>()
         val cards = rankedRecords(input.query, candidates).mapNotNull { record ->
@@ -117,6 +127,7 @@ internal class OfflineKnowledge private constructor(
                 if (region == null && record.regional) add(OfflineCondition.REGION)
                 if (input.phase == null && record.phases.isNotEmpty()) add(OfflineCondition.PHASE)
                 if (input.environment == null && record.environments.isNotEmpty()) add(OfflineCondition.ENVIRONMENT)
+                addAll(record.candidateChecks.filterNot(input.candidateFacts::containsKey))
             }
             missing.addAll(needs)
             if (needs.isEmpty()) card(request.id, record) else null
@@ -282,6 +293,12 @@ internal class OfflineKnowledge private constructor(
                     row.strings("environments").map(OfflineEnvironment::valueOf).toSet()
                 } else emptySet(),
                 conditions = row.strings("conditions"),
+                candidateChecks = if (candidate) {
+                    row.strings("candidateChecks").map(OfflineCondition::valueOf).toSet()
+                        .also { require(it.isNotEmpty() && it.none { check -> check in setOf(
+                            OfflineCondition.REGION, OfflineCondition.PHASE, OfflineCondition.ENVIRONMENT,
+                        ) }) }
+                } else emptySet(),
                 figure = figure,
                 sourceDetails = sourceDetails,
             )

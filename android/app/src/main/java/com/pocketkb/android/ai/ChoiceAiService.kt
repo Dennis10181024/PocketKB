@@ -11,7 +11,13 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToLong
 
-internal data class KnowledgePassage(val id: String, val title: String, val sourceUrl: String, val text: String)
+internal data class KnowledgePassage(
+    val id: String, val title: String, val sourceUrl: String, val text: String,
+    val guideCitation: GuideCitationVersion? = null,
+)
+internal data class GuideCitationVersion(
+    val packDigest: String, val sourceVersion: String, val chunkDigest: String,
+)
 internal fun interface KnowledgeProvider {
     suspend fun retrieve(query: String, hazard: String, k: Int): List<KnowledgePassage>
 }

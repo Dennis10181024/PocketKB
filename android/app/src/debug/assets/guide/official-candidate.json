@@ -2,7 +2,7 @@
   "schema": 1,
   "contentKind": "REAL_SOURCE_CANDIDATE",
   "dataset": "tw-official-disaster-review",
-  "version": "0.1.8-c.1",
+  "version": "0.1.8-c.2",
   "records": [
     {
       "id": "eq-indoor-shaking",
@@ -45,6 +45,9 @@
       ],
       "conditions": [
         "感到地震搖晃或收到地震警報，身處室內且可就近使用穩固的桌子掩護。"
+      ],
+      "candidateChecks": [
+        "STURDY_TABLE"
       ],
       "restrictions": [
         "附近無合適桌子、行動受限、戶外及交通工具需另核對適用指引。"
@@ -94,6 +97,9 @@
       ],
       "conditions": [
         "建築物火災，需要撤離且尚未受困電梯。"
+      ],
+      "candidateChecks": [
+        "EVACUATION_AHEAD"
       ],
       "restrictions": [
         "電梯內受困的救援另案處理。"
@@ -146,6 +152,9 @@
       "conditions": [
         "建築物火災，逃生路徑已有濃煙而無法逃生。"
       ],
+      "candidateChecks": [
+        "SMOKE_BLOCKS_ESCAPE"
+      ],
       "restrictions": [
         "尚能通往安全出口的情形須依完整火場指引另行核對。無法判定現場哪個空間安全。"
       ],
@@ -194,6 +203,10 @@
       "conditions": [
         "颱風期間地下室已淹水，人在外部考慮進入。"
       ],
+      "candidateChecks": [
+        "TYPHOON_ACTIVE",
+        "OUTSIDE_BASEMENT"
+      ],
       "restrictions": [
         "已在裡面受困及退水後的清理用電須另行查核。"
       ],
@@ -241,6 +254,10 @@
       ],
       "conditions": [
         "颱風期間，行經有積水的地下道，尚未駛入。"
+      ],
+      "candidateChecks": [
+        "TYPHOON_ACTIVE",
+        "BEFORE_UNDERPASS"
       ],
       "restrictions": [
         "現場封閉或交通管制優先。無法判定特定水深可通行。"
@@ -296,6 +313,11 @@
       "conditions": [
         "臺灣以行動電話向 119 報案，已能接通。"
       ],
+      "candidateChecks": [
+        "CALL_119",
+        "MOBILE_CALL",
+        "CALL_CONNECTED"
+      ],
       "restrictions": [
         "市話、簡訊與無法接通的情形另行查閱。可由受理人員引導。"
       ],
@@ -345,6 +367,9 @@
       ],
       "conditions": [
         "颱風侵襲期間風勢突然減弱。"
+      ],
+      "candidateChecks": [
+        "WIND_WEAKENED"
       ],
       "restrictions": [
         "不能透過本片段判斷是否解警或忽略官方撤離。"

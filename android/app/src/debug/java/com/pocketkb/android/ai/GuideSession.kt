@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 /** Single UI owner. No database, saved-state or remote transport. Confine actions to the UI dispatcher. */
 internal class GuideSession(
     private val scope: CoroutineScope, private val catalog: GuideCatalog?, private val ai: LocalAiService,
+    private val modelChanging: () -> Boolean = { false },
     private val selected: () -> String
 ) {
     private val data = MutableStateFlow(GuideState(model = ai.status(), available = catalog != null))
@@ -39,26 +40,37 @@ internal class GuideSession(
         data.value = data.value.copy(model = ai.status())
     }
 
+    fun openSource(source: GuideSource): GuideSource? {
+        if (request == null || model != selected() || generation !== catalog?.service?.catalog?.value) return null
+        return data.value.turns.lastOrNull()?.sources?.firstOrNull { it === source }
+    }
+
     fun cancel() {
         val key = request ?: return
         request = null
-        job?.cancel()
-        ai.cancel(key)
         val view = data.value
-        val item = view.turns.lastOrNull()
-        if (item != null && item.pending) {
-            val end = item.copy(label = "已取消",
-                answer = if (item.sources.isEmpty()) "查詢已停止。" else "已停止生成，可開啟本輪來源。",
+        val item = view.turns.last()
+        val end = when {
+            item.pending -> item.copy(label = "已取消", answer = "查詢已停止。", sources = emptyList(),
                 pending = false, diagnostics = item.diagnostics.copy(answerMode = GuideAnswerMode.CANCELLED,
                     totalLatencyMs = elapsedMs(startedNanos)))
-            data.value = view.copy(turns = view.turns.dropLast(1) + end, busy = false, model = ai.status())
+            item.sources.isNotEmpty() -> item.copy(label = "先前查詢", answer = "本輪來源已關閉。", sources = emptyList())
+            else -> item
+        }
+        data.value = view.copy(turns = view.turns.dropLast(1) + end, busy = false, model = ai.status())
+        if (item.pending) {
+            job?.cancel()
+            ai.cancel(key)
         }
     }
 
     fun submit(input: String, generate: Boolean = true) {
         val q = input.trim().take(240)
         if (q.isEmpty()) return
-        if (model != selected() || generation !== catalog?.service?.catalog?.value) reset() else cancel()
+        if (generation !== catalog?.service?.catalog?.value) reset() else {
+            syncModel()
+            cancel()
+        }
         val key = UUID.randomUUID().toString()
         request = key
         val start = System.nanoTime()
@@ -80,7 +92,6 @@ internal class GuideSession(
             data.value = GuideState(before + GuideTurn(q, label, body, refs, pending, metrics, detail), pending,
                 listOfNotNull(situation.hazard, situation.place, situation.smoke, situation.environment?.label,
                     situation.phase?.label).filter(String::isNotBlank).joinToString("、"), ai.status(), snap?.pack != null)
-            if (!pending) request = null
         }
         fun failure() {
             diagnostics = diagnostics.copy(retrievalStatus = GuideRetrieval.UNAVAILABLE)
@@ -117,7 +128,8 @@ internal class GuideSession(
                     retrievedChunkIds = refs.map { it.reading.card.citation.chunkId }, citationVerified = true,
                 )
                 if (!generate) return@launch direct("僅查原文")
-                if (ai.status() !in setOf("ready", "cached")) return@launch direct("模型未就緒", "model_unavailable")
+                if (modelChanging() || ai.status() !in setOf("ready", "cached"))
+                    return@launch direct("模型未就緒", "model_unavailable")
                 show("等待 Gemma 4 E2B", "已找到資料，可先閱讀來源。", GuideAnswerMode.PENDING, refs)
                 yield()
                 if (!current()) return@launch

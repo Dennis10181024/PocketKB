@@ -108,7 +108,11 @@ class GuideSessionTest {
         try {
             session.submit("宿舍走廊有濃煙")
             withTimeout(5000) { started.await() }
+            val stale = session.state.value.turns.last().sources.first()
+            assertSame(stale, session.openSource(stale))
             assertEquals("W1", session.ask("地下室淹水可以牽車嗎？", false).id())
+            assertNull(session.openSource(stale))
+            assertTrue(session.state.value.turns.first().sources.isEmpty())
             release.complete(Unit)
             yield()
             assertEquals("W1", session.state.value.turns.last().id())
@@ -121,6 +125,56 @@ class GuideSessionTest {
         } finally { release.complete(Unit); session.close() }
     }
 
+    @Test fun cancelAndBeginModelSwitchInvalidateLinksBeforeBlockedModelCanReturn() = runBlocking {
+        for (switching in listOf(false, true)) {
+            val ai = Model("cached")
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            ai.reply = { request ->
+                started.complete(Unit)
+                withContext(NonCancellable) { release.await() }
+                AiResult(request.passages.first().text.substringAfter("短句：") + " [1]")
+            }
+            var epoch = "0"
+            val session = GuideSession(this, book(), ai) { epoch }
+            try {
+                session.submit("宿舍走廊有濃煙")
+                withTimeout(5000) { started.await() }
+                val source = session.state.value.turns.last().sources.first()
+                assertSame(source, session.openSource(source))
+                if (switching) {
+                    epoch = "1"
+                    assertNull(session.openSource(source))
+                    session.syncModel()
+                } else session.cancel()
+                assertNull(session.openSource(source))
+                assertTrue(session.state.value.turns.last().sources.isEmpty())
+                release.complete(Unit)
+                yield()
+                assertEquals(GuideAnswerMode.CANCELLED, session.state.value.turns.last().diagnostics.answerMode)
+            } finally {
+                release.complete(Unit)
+                session.close()
+            }
+        }
+    }
+
+    @Test fun syntheticShortFormIsNeverPairedWithAReplacementPackUsingSameChunkId() = runBlocking {
+        val catalog = book()
+        val ai = Model()
+        val session = GuideSession(this, catalog, ai) { "E2B" }
+        try {
+            val source = session.ask("走廊有濃煙", false).sources.first()
+            val edited = bytes.decodeToString().replace("火場通道有濃煙時", "合成換版測試：火場通道有濃煙時")
+            val updated = edited.encodeToByteArray()
+            val sha = java.security.MessageDigest.getInstance("SHA-256").digest(updated).toHexString()
+            catalog.service.publish(checkNotNull(OfflineKnowledge.load(updated, sha)), emptySet())
+            assertNull(session.openSource(source))
+            assertEquals(GuideRetrieval.UNAVAILABLE, session.ask("走廊有濃煙").diagnostics.retrievalStatus)
+            assertTrue(ai.calls.isEmpty())
+        } finally { session.close() }
+    }
+
     @Test fun statusDistinguishesExplicitOffAndRecoverableFailures() {
         val cached = ModelState(ChoiceModelKind.E2B, ComputeMode.GPU, e2bDownloaded = true)
         assertTrue(cached.summary.contains("提問時載入"))
@@ -130,6 +184,25 @@ class GuideSessionTest {
         assertTrue(cached.copy(problem = "記憶體不足").summary.contains("記憶體不足"))
         assertTrue(cached.copy(e2bDownloaded = false, partialBytes = 42).summary.contains("續傳"))
         assertTrue(cached.copy(execution = Execution(ComputeMode.GPU, ComputeMode.CPU, "gpu_init")).summary.contains("切換為 CPU"))
+    }
+
+    @Test fun phaseCReplay() = runBlocking {
+        val ai = Model()
+        ai.reply = { AiResult("依照這一輪已核對的段落回答。 [1]") }
+        val session = GuideSession(this, book(), ai) { "E2B" }
+        try {
+            val corridor = session.ask("宿舍走廊有濃煙，怎麼辦？")
+            val fire = session.ask("可是我房間櫃子也起火了。")
+            val smoke = session.ask("房間也有煙霧。")
+            assertEquals(listOf("F1", "F2"), corridor.diagnostics.retrievedChunkIds)
+            assertEquals(GuideAnswerMode.FALLBACK, corridor.diagnostics.answerMode)
+            assertEquals(GuideAnswerMode.TEMPLATE, fire.diagnostics.answerMode)
+            assertTrue(fire.answer.contains("通道有濃煙嗎"))
+            assertEquals(listOf("F1", "F2"), smoke.diagnostics.retrievedChunkIds)
+            assertEquals(corridor.answer, smoke.answer)
+            assertEquals(2, ai.calls.size)
+            assertEquals(ai.calls.first().renderPrompt(), ai.calls.last().renderPrompt())
+        } finally { session.close() }
     }
 
     @Test fun threeTurnsRequeryWithoutUserDataOrModelHistory() = runBlocking {

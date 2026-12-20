@@ -14,6 +14,8 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.pocketkb.android.MainActivity
+import com.pocketkb.android.ai.ChoiceModelServices
+import com.pocketkb.android.ai.ModelNetwork
 import com.pocketkb.android.data.PocketKbDatabase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeTrue
@@ -86,17 +88,32 @@ class ChoiceScreenTest {
             rule.onNodeWithTag("compare_backends").assertIsNotEnabled()
     }
 
-    @Test fun downloadRequiresInAppConfirmation() {
+    @Test fun downloadDialogMatchesNetworkAndDoesNotStartWithoutConsent() {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         val download = hasTestTag("choice_model_download")
         val list = rule.onNode(hasScrollAction())
         list.performScrollToNode(download.or(hasText("載入已下載的 Gemma 4 E2B")))
         if (rule.onAllNodes(download).fetchSemanticsNodes().isEmpty()) return
+        val network = rule.runOnIdle { ChoiceModelServices.get(rule.activity.applicationContext).controls.modelNetwork() }
         rule.onNode(download).performClick()
-        rule.onNodeWithText("模型約 2.59 GB", substring = true).assertIsDisplayed()
-        rule.onNodeWithText("確認下載").assertIsDisplayed()
-        rule.onNodeWithText("取消", substring = false).performClick()
+        when (network) {
+            ModelNetwork.NONE -> {
+                rule.onNodeWithText("目前沒有可用的網際網路連線", substring = true).assertIsDisplayed()
+                rule.onNodeWithText("確認下載").assertDoesNotExist()
+                rule.onNodeWithText("關閉").performClick()
+            }
+            ModelNetwork.CELLULAR -> {
+                rule.onNodeWithText("模型約 2.59 GB", substring = true).assertIsDisplayed()
+                rule.onNodeWithText("仍用行動網路下載").assertIsNotEnabled()
+                rule.onNodeWithText("取消", substring = false).performClick()
+            }
+            else -> {
+                rule.onNodeWithText("模型約 2.59 GB", substring = true).assertIsDisplayed()
+                rule.onNodeWithText("確認下載").assertIsDisplayed()
+                rule.onNodeWithText("取消", substring = false).performClick()
+            }
+        }
         rule.onNodeWithTag("choice_model_pause").assertDoesNotExist()
         rule.onNode(download).assertIsEnabled()
     }

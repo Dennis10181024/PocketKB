@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import com.pocketkb.android.core.OfflineCondition.SMOKE_BLOCKS_ESCAPE
 
 class CandidateReviewTest {
     private fun asset(path: String) = checkNotNull(javaClass.classLoader?.getResource(path)).readBytes()
@@ -36,6 +37,29 @@ class CandidateReviewTest {
 
     private fun GuideTurn.id() = sources.first().reading.card.citation.chunkId
 
+    @Test fun reviewQueriesRequireApplicableConditionsBeforeSendingSourcesToModel() = runBlocking {
+        val cases = mapOf(
+            "手機打110報案怎麼說" to null,
+            "手機打119還沒接通，怎麼報案" to null,
+            "我已經在地下室，地下室淹水了怎麼辦" to null,
+            "手機已接通119要報什麼" to "report-mobile-location",
+            "想買珍珠奶茶" to null,
+        )
+        val failures = mutableListOf<String>()
+        for ((question, expected) in cases) {
+            val ai = Model("cached")
+            val session = GuideSession(this, book(), ai) { "E2B" }
+            try {
+                val turn = session.ask(question)
+                val ids = turn.sources.map { it.reading.card.citation.chunkId }
+                if (ids != listOfNotNull(expected) || ai.calls.size != listOfNotNull(expected).size) {
+                    failures += "$question: sources=$ids calls=${ai.calls.size}, expected=$expected"
+                }
+            } finally { session.close() }
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
     @Test fun traditionalChineseConditionsFollowupsAndDirectReading() = runBlocking {
         val ai = Model()
         val session = GuideSession(this, book(), ai) { "E2B" }
@@ -45,7 +69,8 @@ class CandidateReviewTest {
             val clarifies = session.ask(expectedFirst)
             assertEquals(GuideRetrieval.CLARIFICATION_REQUIRED, clarifies.diagnostics.retrievalStatus)
             assertEquals(GuideAnswerMode.TEMPLATE, clarifies.diagnostics.answerMode)
-            assertEquals("eq-indoor-shaking", session.ask("我在教室").id())
+            assertEquals("需要補充", session.ask("我在教室").label)
+            assertEquals("eq-indoor-shaking", session.ask("身旁有穩固的桌子").id())
             val earthquake = session.ask("地震搖晃時應保護哪個身體部位？")
             assertEquals("eq-indoor-shaking", earthquake.id())
             assertEquals("nfa-earthquake-10534", earthquake.sources.first().reading.card.citation.sourceId)
@@ -54,21 +79,25 @@ class CandidateReviewTest {
             assertEquals(GuideAnswerMode.DIRECT, earthquake.diagnostics.answerMode)
             assertEquals("model_unavailable", earthquake.diagnostics.fallbackReason)
             assertEquals(true, earthquake.diagnostics.citationVerified)
-            assertEquals("證據不足", session.ask("我人在戶外").label)
+            assertTrue(session.ask("我人在戶外，怎麼掩護？").sources.isEmpty())
 
             assertEquals("fire-elevator", session.ask("火災時可以收拾財物或搭電梯嗎？").id())
-            assertEquals("fire-smoke", session.ask("走廊有濃煙呢？").id())
-            assertEquals("flood-basement", session.ask("地下室淹水了可以牽車嗎？").id())
-            assertEquals("flood-underpass", session.ask("地下道呢？", generate = false).id())
+            assertEquals("需要補充", session.ask("走廊有濃煙呢？").label)
+            assertEquals("fire-smoke", session.ask("濃煙堵住出口，出不去").id())
+            assertEquals("需要補充", session.ask("地下室淹水了可以牽車嗎？").label)
+            assertEquals("flood-basement", session.ask("颱風期間，我人在地下室外").id())
+            assertEquals("需要補充", session.ask("地下道積水呢？").label)
+            assertEquals("flood-underpass", session.ask("地下道我還沒開進去", generate = false).id())
             assertEquals("typhoon-eye", session.ask("颱風時風變小了怎麼看？").id())
             assertEquals("需要補充", session.ask("119 要說什麼？").label)
-            assertEquals("report-mobile-location", session.ask("我是用手機").id())
+            assertEquals("需要補充", session.ask("我是用手機").label)
+            assertEquals("report-mobile-location", session.ask("現在已接通").id())
             assertEquals(GuideRetrieval.NOT_RUN, session.ask("番茄炒蛋").diagnostics.retrievalStatus)
             val noHit = session.ask("颱風怎麼繳房租")
             assertEquals("無命中", noHit.label)
             assertEquals(GuideRetrieval.NO_MATCH, noHit.diagnostics.retrievalStatus)
             assertTrue(noHit.sources.isEmpty())
-            assertEquals("證據不足", session.ask("地下室淹水我受困了").label)
+            assertTrue(session.ask("地下室淹水我受困了").sources.isEmpty())
             assertEquals("證據不足", session.ask("地震時我在教室，只有玻璃桌").label)
             assertTrue(ai.calls.isEmpty())
         } finally { session.close() }
@@ -78,7 +107,7 @@ class CandidateReviewTest {
         val ai = Model("cached")
         val session = GuideSession(this, book(), ai) { "E2B" }
         try {
-            val firstQuestion = "宿舍走廊有濃煙，第一輪測試"
+            val firstQuestion = "宿舍走廊濃煙堵住出口，第一輪測試"
             val selected = session.ask(firstQuestion)
             assertEquals(GuideAnswerMode.MODEL_SELECTION, selected.diagnostics.answerMode)
             assertEquals(true, selected.diagnostics.generationSuccess)
@@ -88,11 +117,14 @@ class CandidateReviewTest {
             assertTrue(first.renderPrompt().contains("本輪待審官方引文"))
             assertEquals(selected.sources.single().reading.body, first.passages.single().text)
             assertEquals(selected.sources.single().url, first.passages.single().sourceUrl)
+            val citation = selected.sources.single().reading.card.citation
+            assertEquals(GuideCitationVersion(citation.packDigest, citation.sourceVersion, citation.chunkDigest),
+                first.passages.single().guideCitation)
 
             ai.invalid = true
-            val fallback = session.ask("電梯呢？")
+            val fallback = session.ask("可以搭電梯逃生嗎？")
             val second = ai.calls.last()
-            assertTrue(second.prompt.contains("電梯呢？") && second.prompt.contains("火災"))
+            assertTrue(second.prompt.contains("可以搭電梯逃生嗎？") && second.prompt.contains("火災"))
             assertFalse(second.renderPrompt().contains(firstQuestion))
             assertFalse(second.renderPrompt().contains(first.passages.single().text))
             assertEquals(GuideAnswerMode.FALLBACK, fallback.diagnostics.answerMode)
@@ -115,11 +147,16 @@ class CandidateReviewTest {
         val catalog = book()
         val service = catalog.service
         val snap = service.catalog.value
-        val input = OfflineSearchInput("煙霧", DisasterCategory.FIRE, phase = OfflinePhase.DURING)
+        val input = OfflineSearchInput("煙霧", DisasterCategory.FIRE, phase = OfflinePhase.DURING,
+            candidateFacts = mapOf(SMOKE_BLOCKS_ESCAPE to true))
         for (purpose in listOf(OfflinePurpose.DISASTER, OfflinePurpose.DRILL, OfflinePurpose.LOOKUP)) {
             assertEquals(OfflineStatus.NO_MATCH, service.search(OfflineSearchRequest(purpose, input), snap).status)
         }
         val review = OfflineSearchRequest(OfflinePurpose.CANDIDATE_REVIEW, input)
+        assertEquals(OfflineStatus.CLARIFICATION_REQUIRED, service.search(
+            review.copy(input = input.copy(candidateFacts = emptyMap())), snap).status)
+        assertEquals(OfflineStatus.NO_MATCH, service.search(
+            review.copy(input = input.copy(candidateFacts = mapOf(SMOKE_BLOCKS_ESCAPE to false))), snap).status)
         val result = service.search(review, snap)
         val citation = result.cards.single().citation
         assertEquals(hash, citation.packDigest)

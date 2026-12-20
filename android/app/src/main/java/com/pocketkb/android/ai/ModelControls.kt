@@ -18,6 +18,7 @@ internal data class ModelState(
     val e2bDownloaded: Boolean = false, val partialBytes: Long = 0, val freeBytes: Long = 0,
     val loading: Boolean = false, val execution: Execution? = null, val problem: String? = null,
     val corrupt: Boolean = false, val supported: Boolean = true,
+    val selectionEpoch: Long = 0, val selectionChanging: Boolean = false,
 ) {
     val summary get() = when {
         model == ChoiceModelKind.OFF -> "AI 已停用，可直接查閱"
@@ -69,7 +70,7 @@ internal class ModelControls(private val context: Context, private val models: C
         mutableState.update { it.copy(modelBusy = false, modelStatus = "已選擇 ${it.mode.label} 模式。") }
     }
 
-    fun selectModel(kind: ChoiceModelKind) = modelWork("正在切換模型") {
+    fun selectModel(kind: ChoiceModelKind) = modelWork("正在切換模型", changesSelection = true) {
         models.select(kind)
         mutableState.value = state.value.copy(model = kind, modelStatus = when {
             kind == ChoiceModelKind.OFF -> "使用固定旁白與知識庫原文。"
@@ -110,7 +111,7 @@ internal class ModelControls(private val context: Context, private val models: C
 
     fun pauseModelDownload() { if (state.value.downloadingModel) downloadJob?.cancel() }
 
-    fun setBackend(mode: ComputeMode) = modelWork("正在切換運算模式") {
+    fun setBackend(mode: ComputeMode) = modelWork("正在切換運算模式", changesSelection = true) {
         models.setMode(mode)
         mutableState.update { it.copy(mode = mode, modelStatus = "已選擇 ${mode.label}，下次載入時套用。") }
     }
@@ -130,7 +131,7 @@ internal class ModelControls(private val context: Context, private val models: C
         mutableState.update { it.copy(modelStatus = status, modelStatusIsError = !loaded) }
     }
 
-    fun importModel(uri: Uri) = modelWork("匯入本地 GGUF") {
+    fun importModel(uri: Uri) = modelWork("匯入本地 GGUF", changesSelection = true) {
         models.select(ChoiceModelKind.OFF)
         mutableState.value = state.value.copy(model = ChoiceModelKind.OFF)
         withContext(Dispatchers.IO) {
@@ -151,9 +152,13 @@ internal class ModelControls(private val context: Context, private val models: C
         mutableState.value = state.value.copy(model = ChoiceModelKind.LLAMA, modelStatus = "GGUF 已匯入。")
     }
 
-    private fun modelWork(message: String, download: Boolean = false, work: suspend () -> Unit) {
+    private fun modelWork(
+        message: String, download: Boolean = false, changesSelection: Boolean = false, work: suspend () -> Unit,
+    ) {
         if (state.value.modelBusy) return
-        mutableState.update { it.copy(modelBusy = true, downloadingModel = download, modelStatus = message, modelStatusIsError = false) }
+        mutableState.update { it.copy(modelBusy = true, downloadingModel = download, modelStatus = message,
+            modelStatusIsError = false, selectionChanging = changesSelection,
+            selectionEpoch = it.selectionEpoch + if (changesSelection) 1 else 0) }
         val job = scope.launch {
             try { work() }
             catch (cancelled: CancellationException) {
@@ -168,7 +173,7 @@ internal class ModelControls(private val context: Context, private val models: C
             }
             finally {
                 refreshFile()
-                mutableState.update { it.copy(modelBusy = false, downloadingModel = false,
+                mutableState.update { it.copy(modelBusy = false, downloadingModel = false, selectionChanging = false,
                     downloadProgress = null, downloadBytesText = "") }
             }
         }

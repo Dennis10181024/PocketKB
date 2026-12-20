@@ -10,6 +10,10 @@ HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "app/src/debug/assets/guide"
 REVIEW_RIGHTS = {"LOCAL_STORAGE", "REVIEW_DISPLAY", "LOCAL_INFERENCE_REVIEW"}
 CATEGORIES = {"FIRE", "EARTHQUAKE", "TYPHOON", "FLOOD", "PREPAREDNESS"}
+CANDIDATE_CHECKS = {
+    "CALL_119", "MOBILE_CALL", "CALL_CONNECTED", "OUTSIDE_BASEMENT", "BEFORE_UNDERPASS",
+    "TYPHOON_ACTIVE", "SMOKE_BLOCKS_ESCAPE", "EVACUATION_AHEAD", "STURDY_TABLE", "WIND_WEAKENED",
+}
 
 
 def require(condition, message):
@@ -79,6 +83,7 @@ def build(ledger):
             "contentDigest": digest(body.encode("utf-8")),
             "title": required(row, "title"), "category": row["category"],
             "tags": strings(row, "tags"), "conditions": strings(row, "conditions"),
+            "candidateChecks": strings(row, "candidateChecks", CANDIDATE_CHECKS),
             "restrictions": strings(row, "restrictions"),
             "phases": strings(row, "phases", {"DURING", "AFTER"}),
             "admission": admission,

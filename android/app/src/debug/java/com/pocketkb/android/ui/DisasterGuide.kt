@@ -97,19 +97,22 @@ internal fun DisasterGuide(initialAi: Boolean, candidateReview: Boolean, back: (
                 app.assets.open(GUIDE_PATH).use { GuideCatalog.load(it.readBytes()) }
             }
         }.getOrNull()
-        GuideSession(scope, book, engine.localAiService(scope)) { engine.selected.name + engine.mode.name }
+        GuideSession(scope, book, engine.localAiService(scope),
+            modelChanging = { engine.controls.state.value.selectionChanging }) {
+            engine.controls.state.value.selectionEpoch.toString()
+        }
     }
     DisposableEffect(session) { onDispose { session.close() } }
     key(session) { GuideChat(session, engine.controls, initialAi, candidateReview, back) }
 }
 
 @Composable
-private fun GuideChat(
+internal fun GuideChat(
     session: GuideSession, controls: ModelControls, initialAi: Boolean, candidateReview: Boolean, back: () -> Unit,
 ) {
     val settings by controls.state.collectAsState()
     val state by session.state.collectAsState()
-    LaunchedEffect(settings.model, settings.mode) { session.syncModel() }
+    LaunchedEffect(settings.selectionEpoch) { session.syncModel() }
     var draft by remember { mutableStateOf("") }
     var source by remember { mutableStateOf<GuideSource?>(null) }
     var diagnosticTurn by remember { mutableStateOf<GuideTurn?>(null) }
@@ -117,6 +120,8 @@ private fun GuideChat(
     val focus = LocalFocusManager.current
     val list = rememberLazyListState()
     val active = state.turns.isNotEmpty()
+    val readingSource = source?.let(session::openSource)
+    LaunchedEffect(source, readingSource) { if (readingSource == null) source = null }
     fun reset() { focus.clearFocus(); draft = ""; source = null; session.reset() }
     fun submit() {
         if (draft.isBlank()) return
@@ -126,7 +131,7 @@ private fun GuideChat(
     }
     BackHandler {
         when {
-            source != null -> source = null
+            readingSource != null -> source = null
             diagnosticTurn != null -> diagnosticTurn = null
             else -> back()
         }
@@ -143,7 +148,7 @@ private fun GuideChat(
     LaunchedEffect(state.turns) {
         if (active) list.scrollToItem(state.turns.lastIndex)
     }
-    source?.takeIf { item -> state.turns.any { item in it.sources } }?.let { item ->
+    readingSource?.let { item ->
         val r = item.reading
         val id = r.card.citation
         AlertDialog(onDismissRequest = { source = null },
@@ -221,7 +226,7 @@ private fun GuideChat(
                             if (turn.pending) LinearProgressIndicator(Modifier.fillMaxWidth())
                             Text(turn.answer, fontSize = 17.sp, lineHeight = 26.sp)
                             turn.sources.forEachIndexed { i, ref ->
-                                OutlinedButton(onClick = { source = ref }, modifier = Modifier.fillMaxWidth()
+                                OutlinedButton(onClick = { source = session.openSource(ref) }, modifier = Modifier.fillMaxWidth()
                                     .testTag("guide_source_" + ref.reading.card.citation.chunkId)) {
                                     Text("[" + (i+1) + "] " + ref.reading.card.title + " ・ 閱讀")
                                 }

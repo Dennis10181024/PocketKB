@@ -52,6 +52,7 @@ internal class GuideCatalog private constructor(
                 val details = reading.sourceDetails ?: return GuideLookup(OfflineStatus.UNAVAILABLE)
                 GuideSource(reading, "", details.officialUrl)
             } else {
+                if (reading.card.citation.packDigest != GUIDE_HASH) return GuideLookup(OfflineStatus.UNAVAILABLE)
                 val example = examples?.get(card.citation.chunkId) ?: return GuideLookup(OfflineStatus.UNAVAILABLE)
                 GuideSource(reading, example.first, example.second)
             }
@@ -77,6 +78,9 @@ internal class GuideCatalog private constructor(
 internal data class Situation(
     val hazard: String = "", val place: String = "", val smoke: String = "",
     val phase: OfflinePhase? = null, val environment: OfflineEnvironment? = null,
+    val candidateFacts: Map<OfflineCondition, Boolean> = emptyMap(),
+    val reportNumber: String? = null,
+    val candidateTarget: String = "",
 )
 internal data class Plan(val situation: Situation, val terms: String = "", val allow: Set<String> = emptySet(),
                          val primary: String = "", val label: String = "", val message: String = "",
@@ -167,6 +171,9 @@ internal fun planTurn(previous: Situation, raw: String): Plan {
 internal fun guidedRequest(
     plan: Plan, sources: List<GuideSource>, requestId: String, candidateQuestion: String? = null,
 ): AiRequest {
+    fun GuideSource.version() = reading.card.citation.let {
+        GuideCitationVersion(it.packDigest, it.sourceVersion, it.chunkDigest)
+    }
     if (candidateQuestion != null) {
         val situation = plan.situation
         val facts = listOfNotNull(situation.hazard, situation.place, situation.phase?.label,
@@ -178,7 +185,7 @@ internal fun guidedRequest(
             "先輸出第一筆引文並加 [1]，如需第二筆另起一行加 [2]。不加標題或解釋。"
         val passages = sources.map {
             checkNotNull(it.reading.sourceDetails)
-            KnowledgePassage(it.reading.card.citation.chunkId, it.reading.card.title, it.url, it.reading.body)
+            KnowledgePassage(it.reading.card.citation.chunkId, it.reading.card.title, it.url, it.reading.body, it.version())
         }
         return AiRequest(AiType.GUIDE, prompt, passages, 256, 60_000L, requestId, guideReview = true)
     }
@@ -188,7 +195,7 @@ internal fun guidedRequest(
         "優先用短句，允許以「請勿」替換「不要」、以「撥打119」替換「打119」，不得改變語意。每段一行，句尾加對應的 [1] 或 [2]，必須先答 [1]。不加標題或其他文字。"
     return AiRequest(AiType.GUIDE, prompt, sources.map {
         KnowledgePassage(it.reading.card.citation.chunkId, it.reading.card.title, "",
-            "原段：" + it.reading.body + "\n短句：" + it.brief)
+            "原段：" + it.reading.body + "\n短句：" + it.brief, it.version())
     }, 256, 60_000L, requestId)
 }
 
