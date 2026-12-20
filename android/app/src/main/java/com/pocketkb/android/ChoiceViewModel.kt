@@ -100,6 +100,20 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var coachJob: Job? = null
     private var skipSignal: kotlinx.coroutines.CompletableDeferred<Unit>? = null
 
+    internal fun historyBusy() = state.value.busy || coachJob?.isActive == true || answerJob?.isActive == true
+
+    internal fun forgetDrills() {
+        invalidateModelReplies()
+        session = null
+        runtime = null
+        inspectionStarted = null
+        pausedAt = null
+        bufferEndedAtMs = null
+        mutableState.update { it.copy(preview = null, title = "", view = null, review = null,
+            observation = null, error = null, answer = null, answerBusy = false, ragSuggestions = emptyList(),
+            ragReply = null, optionsVisible = false, transferQuiz = null, coach = null, coachRecords = emptyList()) }
+    }
+
     fun skipCoachGeneration() {
         if (state.value.coach?.generating == true) skipSignal?.complete(Unit)
     }

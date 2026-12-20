@@ -132,8 +132,54 @@ class ChoiceScreenTest {
         }
     }
 
+    @Test fun archiveFromHistoryRequiresReceiptAndDoesNotClearOnCancel() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val ctx = instrumentation.targetContext
+        val dao = PocketKbDatabase.get(ctx).drillHistoryDao()
+        val id = java.util.UUID.randomUUID().toString()
+        runBlocking {
+            dao.insertSession(com.pocketkb.android.data.DrillSessionEntity(
+                id, "drill_fire_dorm", "宿舍火災", "CHOICE", System.currentTimeMillis()))
+            dao.appendChoiceTurn(id, JSONObject().put("sessionId",id).put("attempt",1).toString())
+        }
+        val file = File(ctx.cacheDir, "archive-$id.zip")
+        val monitor = instrumentation.addMonitor(IntentFilter(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            addDataType("application/zip")
+        }, Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))), true)
+        try {
+            rule.onNodeWithText("紀錄").performClick()
+            val clear = rule.onNodeWithText("清空演練紀錄")
+            clear.assertIsNotEnabled()
+            val export = rule.onNodeWithText("全部匯出")
+            rule.waitUntil(10000) { rule.onAllNodes(hasText("全部匯出").and(isEnabled())).fetchSemanticsNodes().isNotEmpty() }
+            export.performClick()
+            rule.waitUntil(15000) { rule.onAllNodes(hasText("清空演練紀錄").and(isEnabled())).fetchSemanticsNodes().isNotEmpty() }
+            java.util.zip.ZipFile(file).use { zip ->
+                check(zip.getInputStream(zip.getEntry("manifest.json")).bufferedReader().readText().contains(id))
+            }
+            clear.performClick()
+            rule.onNodeWithText("確認永久清除").assertIsNotEnabled()
+            rule.onNodeWithText("取消").performClick()
+            runBlocking { check(dao.sessionById(id) != null) }
+            // Only attempt deletion against an intentionally invalidated test receipt.
+            file.appendText("changed")
+            clear.performClick()
+            rule.onNode(isToggleable()).performClick()
+            rule.onNodeWithText("確認永久清除").performClick()
+            rule.waitUntil(10000) {
+                rule.onAllNodes(hasText("未清除", substring = true)).fetchSemanticsNodes().isNotEmpty()
+            }
+            runBlocking { check(dao.sessionById(id) != null) }
+        } finally {
+            instrumentation.removeMonitor(monitor)
+            file.delete()
+        }
+    }
+
     @Test fun completedChoiceRemainsInHistoryWithBothExports() {
         rule.onNodeWithText("開始情境演練").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
