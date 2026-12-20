@@ -141,6 +141,36 @@ interface DrillHistoryDao {
 
     @Query("SELECT * FROM drill_sessions WHERE id = :sessionId LIMIT 1")
     suspend fun sessionById(sessionId: String): DrillSessionEntity?
+
+    @Query("SELECT * FROM drill_sessions ORDER BY startedAtMs, id")
+    suspend fun archiveSessions(): List<DrillSessionEntity>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM drill_sessions) OR EXISTS(SELECT 1 FROM drill_turns) OR EXISTS(SELECT 1 FROM choice_resume)")
+    fun hasArchiveRows(): Flow<Boolean>
+
+    @Query("SELECT * FROM drill_turns ORDER BY sessionId, ordinal")
+    suspend fun archiveTurns(): List<DrillTurnEntity>
+
+    @Query("SELECT * FROM drill_messages ORDER BY sessionId, timestampMs, id")
+    suspend fun archiveMessages(): List<DrillMessageEntity>
+
+    @Transaction
+    suspend fun archiveSnapshot() = DrillSnapshot(archiveSessions(), archiveTurns(), archiveMessages(), choiceResume())
+
+    @Query("DELETE FROM drill_turns")
+    suspend fun deleteResearchRows()
+
+    @Query("DELETE FROM drill_sessions")
+    suspend fun deleteSessionsAndMessages()
+
+    @Transaction
+    suspend fun clearExported(snapshot: DrillSnapshot) {
+        check(snapshot == archiveSnapshot()) { "History changed since export" }
+        deleteResearchRows()
+        clearChoice()
+        deleteSessionsAndMessages()
+        check(archiveSnapshot() == DrillSnapshot(emptyList(), emptyList(), emptyList(), null))
+    }
 }
 
 @Database(

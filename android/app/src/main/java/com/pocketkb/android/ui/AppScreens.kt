@@ -525,6 +525,36 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
 
 @Composable
 private fun HistoryScreen(sessions: List<DrillSessionEntity>, actions: PocketKbViewModel) {
+    val choice: com.pocketkb.android.ChoiceViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    val busy by actions.archiveBusy.collectAsState()
+    val hasHistory by actions.hasArchiveRows.collectAsState(initial = false)
+    val notice by actions.archiveStatus.collectAsState()
+    val canClear by actions.canClear.collectAsState()
+    var confirm by remember { mutableStateOf(false) }
+    var checked by remember { mutableStateOf(false) }
+    val saveZip = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) {
+        if (it != null) actions.archiveHistory(choice, it)
+    }
+    if (busy) AlertDialog(onDismissRequest = {}, confirmButton = {},
+        text = { Text("正在處理及核對演練紀錄，請稍候…") })
+    if (confirm && canClear) AlertDialog(
+        onDismissRequest = { confirm = false },
+        title = { Text("清空演練紀錄？") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("將永久刪除所有場次、未完成進度、對話與逐場效能紀錄。保留模型、劇本、設定與已匯出的檔案。")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked, { checked = it })
+                    Text("我已確認研究端收到 ZIP，核對場次及檔案完整，並登錄清冊。")
+                }
+            }
+        },
+        confirmButton = { TextButton(enabled = checked, onClick = {
+            confirm = false
+            actions.archiveHistory(choice, null)
+        }) { Text("確認永久清除", color = if (checked) MaterialTheme.colorScheme.error else PocketColors.MidGray) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } },
+    )
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
     var exportingPerformance by rememberSaveable { mutableStateOf<String?>(null) }
     var exportNotice by rememberSaveable { mutableStateOf("") }
@@ -544,6 +574,21 @@ private fun HistoryScreen(sessions: List<DrillSessionEntity>, actions: PocketKbV
     }
     LazyColumn(contentPadding = PaddingValues(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { PageHeading("每次練習，都算數", "回顧最近 20 次演練，了解自己的決策過程。") }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("全部匯出包含所有場次的作答、理由、問答原文與裝置效能。請保存在受限位置，收件核對後再清空。")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(enabled = hasHistory && !busy, onClick = {
+                        saveZip.launch("PocketKB-${System.currentTimeMillis()}.zip")
+                    }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("全部匯出") }
+                    OutlinedButton(enabled = canClear && !busy, onClick = {
+                        checked = false
+                        confirm = true
+                    }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("清空演練紀錄") }
+                }
+                if (notice.isNotBlank()) Text(notice)
+            }
+        }
         if (exportNotice.isNotBlank()) item { Text(exportNotice) }
         if (sessions.isEmpty()) item {
             Surface(color = PocketColors.Surface, shape = cardShape) {

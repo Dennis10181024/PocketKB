@@ -289,8 +289,72 @@ class PocketKbViewModel(
 
     fun selectTab(tab: AppTab) {
         _uiState.update { it.copy(selectedTab = tab) }
-        if (tab == AppTab.HISTORY) viewModelScope.launch(Dispatchers.IO) {
+        if (tab == AppTab.HISTORY && backfill?.isActive != true) backfill = viewModelScope.launch(Dispatchers.IO) {
             historyRepository.backfillChoiceSessions(choiceTitles)
+        }
+    }
+
+    private var receipt: com.pocketkb.android.data.ExportReceipt? = null
+    private var backfill: Job? = null
+    internal val hasArchiveRows = historyDao.hasArchiveRows()
+    internal val archiveStatus = MutableStateFlow("")
+    internal val archiveBusy = MutableStateFlow(false)
+    internal val canClear = MutableStateFlow(false)
+
+    internal fun archiveHistory(choice: ChoiceViewModel, destination: android.net.Uri?) {
+        if (archiveBusy.value) return
+        val clearing = destination == null
+        val previous = receipt
+        if (clearing && previous == null) return
+        if (choice.historyBusy() || uiState.value.isGenerating || onlineJob?.isActive == true) {
+            archiveStatus.value = "演練仍在處理，請等候完成後再試。"
+            return
+        }
+        archiveBusy.value = true
+        canClear.value = false
+        receipt = null
+        archiveStatus.value = ""
+        viewModelScope.launch {
+            try {
+                persistenceJob?.join()
+                backfill?.join()
+                val app = getApplication<Application>()
+                val resolver = app.contentResolver
+                if (destination != null) {
+                    val saved = withContext(Dispatchers.IO) {
+                        val snapshot = historyDao.archiveSnapshot()
+                        val service = ChoiceModelServices.get(app)
+                        com.pocketkb.android.data.exportDrills(resolver, destination, snapshot, service::performanceDocument)
+                    }
+                    receipt = saved
+                    canClear.value = true
+                    archiveStatus.value = "已匯出並讀回核對 ${saved.snapshot.sessionIds.size} 場。清冊配對碼 " +
+                        saved.snapshot.matchId + "。請先確認研究端已收件。"
+                } else {
+                    val verified = checkNotNull(previous)
+                    withContext(Dispatchers.IO) {
+                        verified.verify(resolver)
+                        historyDao.clearExported(verified.snapshot)
+                    }
+                    choice.forgetDrills()
+                    finishedSessions.clear()
+                    offlineTurns.clear()
+                    pendingOnline = null
+                    remoteSession = null
+                    countdownJob?.cancel()
+                    val old = uiState.value
+                    _uiState.value = PocketKbUiState(selectedTab = AppTab.HISTORY, modelStatus = old.modelStatus,
+                        logResearchText = old.logResearchText, onlineEnabled = old.onlineEnabled)
+                    archiveStatus.value = "已清空本機演練紀錄。請將已匯出的檔案移至研究端並移除手機上的副本。"
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                archiveStatus.value = if (clearing) "匯出檔或紀錄已變更，或無法核對。未清除，請重新匯出。"
+                    else "無法完整匯出或讀回核對。紀錄仍保留，請改選可讀寫的位置再試。"
+            } finally {
+                archiveBusy.value = false
+            }
         }
     }
 

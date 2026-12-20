@@ -11,6 +11,71 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DrillResearchRoomTest {
+    @Test fun zipPairsEveryAttemptAndRefusesStaleClear() = runBlocking<Unit> {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = Room.inMemoryDatabaseBuilder(context, PocketKbDatabase::class.java).build()
+        try {
+            val dao = database.drillHistoryDao()
+            for (i in 1..21) {
+                val id = "same-$i"
+                dao.insertSession(DrillSessionEntity(id, "drill_fire_dorm", "宿舍火災", "CHOICE", i.toLong()))
+                val row = JSONObject().put("sessionId", id).put("attempt", 1)
+                    .put("eventType", "coach_feedback").put("reason", "原因$i").put("ttftMs", i)
+                dao.appendChoiceTurn(id, row.toString())
+                if (i == 1) dao.appendChoiceTurn(id, """{"sessionId":"same-1","attempt":2,"retryFrom":{"revision":1}}""")
+            }
+            dao.saveChoice(ChoiceResumeEntity(scenarioId = "drill_fire_dorm",
+                payload = """{"id":"same-21","digest":"example","data":{"private":"unrevealed"}}"""))
+            dao.insertSession(DrillSessionEntity("old","../old","舊版","legacy",22L))
+            dao.insertMessage(DrillMessageEntity("a","old","USER","舊訊息",1,null,null,null,null))
+            val snapshot = dao.archiveSnapshot()
+            val buffer = java.io.ByteArrayOutputStream()
+            snapshot.writeZip(buffer, "test") { rows ->
+                choicePerformanceReport("X","Y","15",35, 10, 5,"test",1,"fake",null,rows).json().toString()
+            }
+            val files = mutableMapOf<String, ByteArray>()
+            java.util.zip.ZipInputStream(buffer.toByteArray().inputStream()).use { zip ->
+                while (true) {
+                    val path = zip.nextEntry?.name ?: break
+                    check(".." !in path && !path.startsWith("/") && path !in files)
+                    files[path] = zip.readBytes()
+                }
+            }
+            assertEquals(45, files.size)
+            val manifest = JSONObject(files.getValue("manifest.json").decodeToString())
+            assertEquals(22,manifest.getJSONArray("sessions").length())
+            val entries = manifest.getJSONArray("files")
+            assertEquals(44, entries.length())
+            for (n in 0 until entries.length()) {
+                val item = entries.getJSONObject(n)
+                val bytes = files.getValue(item.getString("path"))
+                assertEquals(item.getInt("bytes"),bytes.size)
+                val body = bytes.decodeToString()
+                check("unrevealed" !in body)
+                val id = item.getString("sessionId")
+                if (item.getString("kind") == "choice") {
+                    val lines = body.trim().lines().map { JSONObject(it) }
+                    check(lines.all { it.getString("sessionId") == id })
+                    if (id == "same-1") assertEquals(2, lines.last().getInt("attempt"))
+                    if (id == "old") assertEquals("舊訊息", lines.single().getString("content"))
+                } else {
+                    check("原因" !in body && "sessionId" !in body)
+                    val results = JSONObject(body).getJSONArray("responses")
+                    if (id != "old") assertEquals(id.substringAfter("-").toInt(),results.getJSONObject(0).getInt("ttftMs"))
+                }
+            }
+            dao.appendChoiceTurn("same-1", """{"sessionId":"same-1","eventType":"coach_feedback_late"}""")
+            check(runCatching { dao.clearExported(snapshot) }.isFailure)
+            val updated = dao.archiveSnapshot()
+            assertEquals(22, updated.sessions.size)
+            dao.clearExported(updated)
+            check(dao.archiveSnapshot().sessionIds.isEmpty())
+            check(dao.choiceResume() == null)
+            dao.insertSession(DrillSessionEntity("new","drill_fire_dorm","新一場","CHOICE",30))
+            assertEquals(listOf("new"), dao.archiveSnapshot().sessionIds)
+        } finally { database.close() }
+    }
+
     @Test fun legacyChoiceRowsRecoverOnceAndOnlyPerformanceOmitsPlayerText() = runBlocking<Unit> {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = Room.inMemoryDatabaseBuilder(context, PocketKbDatabase::class.java).build()
