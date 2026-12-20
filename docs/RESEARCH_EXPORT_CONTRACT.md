@@ -23,7 +23,7 @@ PK0001.zip
 - 根層 manifest 必填 `schemaVersion`、`appVersion`、`exportedAt`（ISO 8601 加時區）、`sessions` 及 `files`。已支援研究代碼時寫入 `researchCode`。採外部配對時記錄穩定的 `externalMatchId`，研究清冊建立識別與研究代碼的一對一關係。
 - 每筆 `sessions` 記錄 `sessionId`、`scenarioId`、`packVersion`、`packDigest`（可取得時）、場次順序及相對目錄。每筆 `files` 記錄 `path`、`kind`、`sessionId` 或匯出範圍、位元組數。格式支援 `choice.jsonl`、現有等效的場次操作格式及效能 JSON。若檔案未能取得，於相應場次記錄狀態與原因。
 - 保留現有 JSONL 的操作、時間、輸入理由、教練與複盤問答、結局、重試及診斷事件。依事件型別區分實際採用、晚到、回退及模型候選。獨立應急會話與演練紀錄各有自己的資料範圍，須有明確核准和配對才能另行納入。
-- 目前 `pocketkb-device-performance.json` 是匯出時的效能快照，缺少研究代碼與場次 ID。若無法可靠歸屬到單場，manifest 標記快照範圍，由清冊核對。CPU/GPU 工程基準排除於受測者資料。真實裝置耗能未取得時記為 `unavailable`。
+- 目前的效能 JSON 可由指定 `sessionId` 的研究列產生互動效能，裝置及模型載入資訊則包含匯出時的快照。JSON 本身缺少研究代碼和場次 ID，manifest 須記錄取得報告時所用的 `sessionId` 或快照範圍。CPU/GPU 工程基準排除於受測者資料。真實裝置耗能未取得時記為 `unavailable`。
 
 ## 收件及清除
 
