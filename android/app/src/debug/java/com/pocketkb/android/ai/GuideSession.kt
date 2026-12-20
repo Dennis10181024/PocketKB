@@ -80,8 +80,13 @@ internal class GuideSession(
         val plan = if (candidate) planCandidateTurn(situation, q) else planTurn(situation, q)
         situation = plan.situation
         val before = data.value.turns.takeLast(15)
-        var diagnostics = GuideDiagnostics()
+        val facts = plan.guideFacts()
+        var diagnostics = GuideDiagnostics(knownFacts = facts,
+            retrievalQuery = plan.terms.takeIf { !candidate && it.isNotBlank() })
         fun current() = request == key && model == selected() && snap === catalog?.service?.catalog?.value
+        fun contextualAnswer(body: String) =
+            listOf(if (plan.coverage.isBlank()) "" else facts.joinToString("、") + "。", plan.coverage, body)
+                .filter(String::isNotBlank).joinToString("\n\n")
         fun show(
             label: String, body: String, mode: GuideAnswerMode, refs: List<GuideSource> = emptyList(),
             metrics: String = "",
@@ -90,8 +95,7 @@ internal class GuideSession(
             val pending = mode == GuideAnswerMode.PENDING
             val detail = diagnostics.copy(answerMode = mode, totalLatencyMs = if (pending) null else elapsedMs(start))
             data.value = GuideState(before + GuideTurn(q, label, body, refs, pending, metrics, detail), pending,
-                listOfNotNull(situation.hazard, situation.place, situation.smoke, situation.environment?.label,
-                    situation.phase?.label).filter(String::isNotBlank).joinToString("、"), ai.status(), snap?.pack != null)
+                facts.joinToString("、"), ai.status(), snap?.pack != null)
         }
         fun failure() {
             diagnostics = diagnostics.copy(retrievalStatus = GuideRetrieval.UNAVAILABLE)
@@ -110,12 +114,14 @@ internal class GuideSession(
                     generationSuccess = diagnostics.generationSuccess ?: false.takeIf { diagnostics.generationAttempted })
                 val body = refs.mapIndexed { i, src -> "${src.reading.body} [${i + 1}]" }.joinToString("\n")
                 val mode = if (diagnostics.generationAttempted) GuideAnswerMode.FALLBACK else GuideAnswerMode.DIRECT
-                show("直查 · $label", body, mode, refs, metrics)
+                val badge = if (mode == GuideAnswerMode.FALLBACK) "備用原文" else "直查"
+                show("$badge · $label", contextualAnswer(body), mode, refs, metrics)
             }
             try {
                 val lookup = catalog.lookup(plan, snap)
                 if (!current()) return@launch
-                diagnostics = diagnostics.copy(retrievalStatus = GuideRetrieval.valueOf(lookup.status.name))
+                diagnostics = diagnostics.copy(retrievalStatus = GuideRetrieval.valueOf(lookup.status.name),
+                    missingConditions = lookup.missing.map { it.label })
                 when (lookup.status) {
                     OfflineStatus.UNAVAILABLE -> return@launch failure()
                     OfflineStatus.CLARIFICATION_REQUIRED -> return@launch show("需要補充",
@@ -133,12 +139,13 @@ internal class GuideSession(
                 show("等待 Gemma 4 E2B", "已找到資料，可先閱讀來源。", GuideAnswerMode.PENDING, refs)
                 yield()
                 if (!current()) return@launch
-                diagnostics = diagnostics.copy(generationAttempted = true)
+                val modelRequest = guidedRequest(plan, refs, key, q.takeIf { candidate })
+                diagnostics = diagnostics.copy(generationAttempted = true, promptChars = modelRequest.renderPrompt().length)
                 show("等待 Gemma 4 E2B", "已找到資料，可先閱讀來源。", GuideAnswerMode.PENDING, refs)
-                val result = ai.generate(guidedRequest(plan, refs, key, q.takeIf { candidate }))
+                val result = ai.generate(modelRequest)
                 if (!current()) return@launch
                 diagnostics = diagnostics.copy(generationSuccess = result.failureReason == null && !result.text.isNullOrBlank(),
-                    result = result.guideMetrics())
+                    outputChars = result.text?.length, result = result.guideMetrics())
                 val metrics = listOfNotNull(result.execution?.label, result.latencyMs?.let { "模型耗時 $it ms" },
                     result.nativeTtftMs?.let { "首 token ${it.toLong()} ms" },
                     result.firstFragmentMs?.let { "首片段 ${it.toLong()} ms" },
@@ -148,11 +155,11 @@ internal class GuideSession(
                 val safe = validatedAnswer(result.text.orEmpty(), refs)
                 diagnostics = diagnostics.copy(modelCitationVerified = safe != null)
                 if (safe == null) return@launch direct("回答或引用未通過核對", "validation_failed", metrics)
-                val selectedOnly = candidate || refs.indices.all { i ->
-                    !safe.contains("[${i + 1}]") || safe.contains(refs[i].reading.body.replace(" ", ""))
+                val excerpt = candidate || refs.indices.all { i ->
+                    !safe.contains("[${i + 1}]") || safe.replace(" ", "").contains(refs[i].reading.body.replace(" ", ""))
                 }
-                if (selectedOnly) show("Gemma 選段", safe, GuideAnswerMode.MODEL_SELECTION, refs, metrics)
-                else show("Gemma 受限生成", safe, GuideAnswerMode.MODEL_CONSTRAINED, refs, metrics)
+                if (excerpt) show("Gemma 選段", contextualAnswer(safe), GuideAnswerMode.MODEL_SELECTION, refs, metrics)
+                else show("Gemma 選用精簡段落", contextualAnswer(safe), GuideAnswerMode.MODEL_CONSTRAINED, refs, metrics)
             } catch (e: CancellationException) {
                 if (current()) cancel()
                 throw e
@@ -163,7 +170,9 @@ internal class GuideSession(
             } catch (_: Exception) {
                 if (refs.isEmpty()) failure() else direct("推論失敗", "model_error")
             } finally {
-                if (key == request && !current()) reset()
+                if (key == request && !current()) {
+                    if (generation !== catalog.service.catalog.value) reset() else syncModel()
+                }
             }
         }
     }

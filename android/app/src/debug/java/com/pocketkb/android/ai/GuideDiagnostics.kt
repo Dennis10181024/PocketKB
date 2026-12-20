@@ -5,9 +5,14 @@ internal enum class GuideAnswerMode { PENDING, TEMPLATE, REFUSAL, DIRECT, MODEL_
 
 internal data class GuideDiagnostics(
     val retrievalStatus: GuideRetrieval = GuideRetrieval.NOT_RUN,
+    val knownFacts: List<String> = emptyList(),
+    val retrievalQuery: String? = null,
     val retrievedChunkIds: List<String> = emptyList(),
+    val missingConditions: List<String> = emptyList(),
     val generationAttempted: Boolean = false,
     val generationSuccess: Boolean? = null,
+    val promptChars: Int? = null,
+    val outputChars: Int? = null,
     val answerMode: GuideAnswerMode = GuideAnswerMode.PENDING,
     val fallbackReason: String? = null,
     val citationVerified: Boolean? = null,
@@ -17,9 +22,14 @@ internal data class GuideDiagnostics(
 ) {
     fun display(): String = listOf(
         "retrieval_status" to retrievalStatus,
+        "known_conditions" to knownFacts.joinToString("、"),
+        "retrieval_query" to retrievalQuery,
         "retrieved_chunk_ids" to retrievedChunkIds.joinToString(", ").ifEmpty { "[]" },
+        "missing_conditions" to missingConditions.joinToString("、"),
         "generation_attempted" to generationAttempted,
         "generation_success" to generationSuccess,
+        "prompt_characters" to promptChars,
+        "model_output_characters" to outputChars,
         "answer_mode" to answerMode,
         "fallback_reason" to fallbackReason,
         "citation_verified" to citationVerified,

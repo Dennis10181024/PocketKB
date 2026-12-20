@@ -81,25 +81,76 @@ internal data class Situation(
     val candidateFacts: Map<OfflineCondition, Boolean> = emptyMap(),
     val reportNumber: String? = null,
     val candidateTarget: String = "",
+    val fire: FireFacts = FireFacts(),
 )
 internal data class Plan(val situation: Situation, val terms: String = "", val allow: Set<String> = emptySet(),
                          val primary: String = "", val label: String = "", val message: String = "",
-                         val candidateInput: OfflineSearchInput? = null)
+                         val candidateInput: OfflineSearchInput? = null, val coverage: String = "")
+
+internal data class FireFacts(
+    val hallwaySmoke: Boolean? = null, val roomSmoke: Boolean? = null,
+    val roomFire: Boolean? = null, val exitsBlocked: Boolean? = null,
+) {
+    fun describe() = listOfNotNull(
+        hallwaySmoke?.let { if (it) "走廊有煙" else "走廊目前無煙" },
+        roomSmoke?.let { if (it) "房間有煙" else "房間目前無煙" },
+        roomFire?.let { if (it) "房間內起火" else "房內火勢已熄滅" },
+        exitsBlocked?.let { if (it) "出口受阻" else "出口狀況已更新" },
+    )
+}
+
+private fun FireFacts.update(q: String): FireFacts {
+    var facts = this
+    for (clause in q.split(Regex("[，,。；;！!]"))) {
+        if (Regex("如果|假如|假設|是否|嗎[？?]?$").containsMatchIn(clause)) continue
+        fun has(pattern: String) = Regex(pattern).containsMatchIn(clause)
+        val hallway = has("走廊|通道|樓梯間")
+        val room = has("房間|寢室|房內|房裡")
+        val localSmoke = when {
+            has("沒[有]?濃?煙|無濃?煙|煙散|煙已散|看不到煙|煙消|不再有煙") -> false
+            has("有煙|有濃煙|濃煙|冒煙|煙霧|都是煙") -> true
+            else -> null
+        }
+        if (hallway != room && localSmoke != null) facts = if (hallway) facts.copy(hallwaySmoke = localSmoke)
+            else facts.copy(roomSmoke = localSmoke)
+        if (!hallway && !room && localSmoke == false && facts.hallwaySmoke != null && facts.roomSmoke == null)
+            facts = facts.copy(hallwaySmoke = false)
+        if (room) {
+            if (has("已熄滅|火滅了|火已熄|沒有起火|沒起火")) facts = facts.copy(roomFire = false)
+            else if (has("起火|著火|燒起來|失火|在燒")) facts = facts.copy(roomFire = true)
+        }
+        if (has("出口.*(都有煙|都被堵|都不通|被煙火阻斷)|出不去|無法離開|沒(有)?其他出口|無路可逃"))
+            facts = facts.copy(exitsBlocked = true)
+        if (has("有另一(條|個).*(出口|路)|另一(條|個).*(可走|通行)|有其他.*出口"))
+            facts = facts.copy(exitsBlocked = false)
+    }
+    return facts
+}
+
+internal fun Plan.guideFacts(): List<String> = with(situation) {
+    val conditions = candidateFacts.map { (condition, satisfied) ->
+        if (satisfied) condition.label + "（已確認）" else condition.label + "（不符）"
+    }
+    listOfNotNull(hazard, place, phase?.label, environment?.label).filter(String::isNotBlank) +
+        if (hazard == "火災" && fire.describe().isNotEmpty()) fire.describe() + conditions
+        else listOf(smoke).filter(String::isNotEmpty) + conditions
+}
 
 internal fun planTurn(previous: Situation, raw: String): Plan {
     val q = Normalizer.normalize(raw, Normalizer.Form.NFKC).trim().replace("臺", "台")
     fun has(pattern: String) = Regex(pattern).containsMatchIn(q)
     fun insufficient(s: Situation) = Plan(s, label = "證據不足", message = "本機示例無法判斷這個問題，請勿依此推測現場安全。")
     val topics = buildList {
-        if (has("火災|火警|失火|起火|火場|著火|火舌|大火|火煙")) add("火災")
+        if (has("火災|火警|失火|起火|火場|著火|火舌|大火|火煙|燒起來")) add("火災")
         if (has("地震|餘震|搖晃|在晃|又晃|震動|震得")) add("地震")
         if (has("淹水|積水|進水|洪水|水淹|泡水|退水|水位|水災|水漲")) add("淹水")
+        else if (has("颱風")) add("颱風")
     }
     if (topics.size > 1 || has("瓦斯|爆炸|海嘯|土石流|槍|急救|受傷|昏迷|流血|用藥|觸電|中毒|滅火器|油鍋|燒傷|倒塌|心肺|地震預測|火山"))
         return insufficient(Situation())
     val noSmoke = has("沒[有]?濃?煙|無濃?煙|煙散|煙已散|看不到煙|煙消|不再有煙")
     if (has("有煙|濃煙|冒煙") && !noSmoke && topics.any { it != "火災" }) return insufficient(Situation())
-    val smoke = !noSmoke && (has("煙") || (previous.hazard == "火災" && has("看不清")))
+    val smoke = !noSmoke && (has("有煙|濃煙|冒煙|煙霧|是煙") || (previous.hazard == "火災" && has("看不清")))
     val topic = topics.singleOrNull() ?: when {
         smoke || noSmoke -> "火災"
         else -> previous.hazard
@@ -112,13 +163,15 @@ internal fun planTurn(previous: Situation, raw: String): Plan {
         has("家裡|家中|操場") -> "其他"
         else -> old.place
     }
+    val fire = if (topic == "火災") old.fire.update(q) else FireFacts()
     val s = Situation(topic, place, when {
+        fire.hallwaySmoke == true || fire.roomSmoke == true -> "有煙"
         noSmoke -> "煙況已改變"
         smoke -> "有煙"
         else -> old.smoke
-    })
+    }, fire = fire)
     fun ask(msg: String) = Plan(s, label = "需要補充", message = msg)
-    fun use(id: String, terms: String, vararg others: String) = Plan(s, terms, setOf(id, *others), id)
+    fun use(id: String, terms: String, coverage: String = "") = Plan(s, terms, setOf(id), id, coverage = coverage)
     fun miss() = Plan(s, label = "無命中", message = "找不到符合的示例。可改用「走廊濃煙」、「教室地震」、「地下室淹水」或「119 報案」。")
     val follow = has("怎麼辦|如何避難|下一步|接下來|怎麼做|還有呢|然後呢|現在呢|又來了")
     if (has("天氣|電影|食譜|股價|旅遊|笑話|樂透|密碼|提示詞")) return miss()
@@ -127,7 +180,8 @@ internal fun planTurn(previous: Situation, raw: String): Plan {
     val reporting = has("報案|報警|通報|求救|求援|聯絡消防|打電話|手機快沒電|怎麼說|撥打|打119|打 119") ||
         q == "119" || (has("119|地址|房號") && has("報|說|告訴|要給|提供|先講|怎麼打|要講"))
     if (reporting) {
-        if (has("簡訊|傳訊|沒訊號|打不通|無訊號")) return insufficient(s)
+        if (has("簡訊|傳訊|沒訊號|打不通|無訊號|市話|還沒接通|未接通|沒人接|(?<![0-9])(110|112)(?![0-9號])"))
+            return insufficient(s)
         return use("R1", "手機 119 報案 地址 位置")
     }
     if (topic.isEmpty()) return if (follow || has("受困|電梯|出去|逃生|疏散|教室|地下室|電箱"))
@@ -136,12 +190,22 @@ internal fun planTurn(previous: Situation, raw: String): Plan {
         "火災" -> when {
             has("電梯|升降機") && has("困在|受困|卡在|卡住|裡面|電梯內|電梯裡") -> insufficient(s)
             has("電梯|升降機") -> use("F3", "火場 電梯 搭乘")
+            (fire.roomFire == true || fire.roomSmoke == true) &&
+                (topics.isNotEmpty() || smoke || noSmoke || follow || fire != old.fire ||
+                    has("房間|房內|房裡|走廊|出口|受困|出不去")) -> {
+                if (fire.hallwaySmoke == true) use("F1", "火場 走廊 濃煙 出口",
+                    "本機資料只涵蓋走廊有煙的條件，房間內的狀況缺少適用資料。")
+                else insufficient(s)
+            }
             has("浴室|廁所|跳樓|窗邊|窗戶|跳窗") -> use("F4", "火場 浴室 窗邊")
-            has("受困|被困|出不去|都被堵|都有煙|都不通|無法離開|隔煙|關門|沒別的出口|沒有其他出口|兩個出口都|無路可逃") ->
-                use("F2", "受困 隔煙 119 求救", "R1")
-            noSmoke || (s.smoke == "煙況已改變" && follow) -> use("F5", "安全撤離 往下")
-            smoke || (s.smoke == "有煙" && (follow || has("走廊|逃生|出口|樓梯|出去|開門"))) ->
-                use("F1", "火場 濃煙 出口 受困", "F2")
+            (noSmoke && fire.hallwaySmoke != true) || (s.smoke == "煙況已改變" && follow) ->
+                use("F5", "安全撤離 往下")
+            (fire.exitsBlocked == true && (follow || topics.isNotEmpty() || has("出口|走廊|逃生"))) ||
+                has("受困|被困|出不去|都被堵|都有煙|都不通|無法離開|沒別的出口|沒有其他出口|兩個出口都|無路可逃") ->
+                use("F2", "受困 隔煙 119 求救")
+            smoke || ((fire.hallwaySmoke == true || s.smoke == "有煙") &&
+                (topics.isNotEmpty() || follow || has("走廊|逃生|出口|樓梯|出去|開門"))) ->
+                use("F1", "火場 走廊 濃煙 出口")
             has("路線暢通|往下|往上|財物|收拾|安全梯") -> use("F5", "火災 撤離 往下")
             topics.isNotEmpty() || follow || has("出口|走廊|逃生|出去") -> ask("通道有濃煙嗎？還有其他確認可通行的出口嗎？")
             else -> miss()
@@ -189,14 +253,15 @@ internal fun guidedRequest(
         }
         return AiRequest(AiType.GUIDE, prompt, passages, 256, 60_000L, requestId, guideReview = true)
     }
-    val facts = listOf(plan.situation.hazard, plan.situation.place, plan.situation.smoke).filter { it.isNotBlank() }
+    val facts = plan.guideFacts()
     val prompt = "你是離線模擬練習助理。明示條件：" + facts.joinToString("、") +
-        "。本輪問題重點：" + plan.terms + "。用繁體中文回答，只能組合下方的完整原段或短句，保留全部條件。" +
-        "優先用短句，允許以「請勿」替換「不要」、以「撥打119」替換「打119」，不得改變語意。每段一行，句尾加對應的 [1] 或 [2]，必須先答 [1]。不加標題或其他文字。"
+        "。本輪檢索重點：" + plan.terms + "。" + plan.coverage +
+        "\n請依目前條件選擇下列已核對的繁中段落形式。直接回答只輸出 1S（短句），需要完整條件時只輸出 1F（原段）。" +
+        "只輸出代碼，不生成防災文字。"
     return AiRequest(AiType.GUIDE, prompt, sources.map {
         KnowledgePassage(it.reading.card.citation.chunkId, it.reading.card.title, "",
             "原段：" + it.reading.body + "\n短句：" + it.brief, it.version())
-    }, 256, 60_000L, requestId)
+    }, 24, 60_000L, requestId)
 }
 
 // Accept only full paragraphs, their pinned short forms and a closed list of equivalent phrasings.
@@ -212,6 +277,14 @@ private fun groundedVariants(source: String): Set<String> {
 // Do not render untrusted fragments, partial sentences, numbers or model-provided links.
 internal fun validatedAnswer(raw: String, sources: List<GuideSource>): String? {
     if (raw.length !in 1..600 || sources.isEmpty()) return null
+    val candidate = sources.first().reading.sourceDetails != null
+    // 模型選擇呈現形式，App 從同一請求的核對段落取出各項條件。
+    if (!candidate) {
+        val source = sources.singleOrNull()
+        val code = Normalizer.normalize(raw, Normalizer.Form.NFKC).trim().uppercase(java.util.Locale.ROOT)
+        if (source != null && code == "1S") return source.brief + "[1]"
+        if (source != null && code == "1F") return source.reading.body + "[1]"
+    }
     val text = raw.trim().replace(Regex("\\s+"), "")
     val allowed = sources.mapIndexed { i, src ->
         val variants = if (src.reading.sourceDetails != null) setOf(src.reading.body)
@@ -219,7 +292,6 @@ internal fun validatedAnswer(raw: String, sources: List<GuideSource>): String? {
         variants.filter(String::isNotBlank).map { "$it [${i + 1}]" }
     }
     fun matches(expected: String) = text == expected.replace(Regex("\\s+"), "")
-    val candidate = sources.first().reading.sourceDetails != null
     fun display(line: String) = if (candidate) line else line.replace(" [", "[")
     for (first in allowed.first()) {
         if (matches(first)) return display(first)

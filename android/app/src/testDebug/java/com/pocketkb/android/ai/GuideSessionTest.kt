@@ -11,7 +11,8 @@ class GuideSessionTest {
     private fun book() = GuideCatalog.load(bytes)!!
     private class Model(var statusText: String = "ready") : LocalAiService {
         var reply: suspend (AiRequest) -> AiResult = { request ->
-            AiResult(request.passages.first().text.substringAfter("短句：") + " [1]", latencyMs = 12)
+            check(request.passages.size == 1)
+            AiResult("1S", latencyMs = 12)
         }
         val calls = mutableListOf<AiRequest>()
         val cancelled = mutableListOf<String>()
@@ -88,7 +89,7 @@ class GuideSessionTest {
             val pending = withTimeout(5000) { session.state.first { it.busy && it.turns.last().sources.isNotEmpty() } }
             val turn = withTimeout(5000) { session.state.first { !it.busy }.turns.last() }
             withTimeout(5000) { stopped.await() }
-            assertEquals("直查 · 推論逾時", turn.label)
+            assertEquals("備用原文 · 推論逾時", turn.label)
             assertEquals(pending.turns.last().sources, turn.sources)
             assertTrue(turn.answer.contains(turn.sources.first().reading.body))
         } finally { session.close() }
@@ -186,22 +187,50 @@ class GuideSessionTest {
         assertTrue(cached.copy(execution = Execution(ComputeMode.GPU, ComputeMode.CPU, "gpu_init")).summary.contains("切換為 CPU"))
     }
 
-    @Test fun phaseCReplay() = runBlocking {
+    @Test fun corridorAndRoomFactsChangeTheActualRequestWithoutRepeatingClarification() = runBlocking {
         val ai = Model()
-        ai.reply = { AiResult("依照這一輪已核對的段落回答。 [1]") }
+        ai.reply = { request -> AiResult(if ("房間內起火" in request.prompt) "1F" else "1S") }
         val session = GuideSession(this, book(), ai) { "E2B" }
         try {
             val corridor = session.ask("宿舍走廊有濃煙，怎麼辦？")
             val fire = session.ask("可是我房間櫃子也起火了。")
             val smoke = session.ask("房間也有煙霧。")
-            assertEquals(listOf("F1", "F2"), corridor.diagnostics.retrievedChunkIds)
-            assertEquals(GuideAnswerMode.FALLBACK, corridor.diagnostics.answerMode)
-            assertEquals(GuideAnswerMode.TEMPLATE, fire.diagnostics.answerMode)
-            assertTrue(fire.answer.contains("通道有濃煙嗎"))
-            assertEquals(listOf("F1", "F2"), smoke.diagnostics.retrievedChunkIds)
-            assertEquals(corridor.answer, smoke.answer)
-            assertEquals(2, ai.calls.size)
-            assertEquals(ai.calls.first().renderPrompt(), ai.calls.last().renderPrompt())
+            assertEquals(listOf("F1", "F1", "F1"), listOf(corridor.id(), fire.id(), smoke.id()))
+            assertEquals(GuideAnswerMode.MODEL_CONSTRAINED, corridor.diagnostics.answerMode)
+            assertEquals(GuideAnswerMode.MODEL_SELECTION, fire.diagnostics.answerMode)
+            assertEquals(GuideAnswerMode.MODEL_SELECTION, smoke.diagnostics.answerMode)
+            assertTrue(fire.answer.contains("房間內的狀況缺少適用資料"))
+            assertTrue(smoke.answer.contains("房間有煙"))
+            assertEquals(3, ai.calls.size)
+            assertEquals(3, ai.calls.map { it.renderPrompt() }.distinct().size)
+            assertTrue(ai.calls.all { it.passages.single().id == "F1" && "走廊有煙" in it.prompt && it.maxTokens == 24 })
+            assertTrue("房間內起火" in ai.calls[1].prompt)
+            assertTrue("房間有煙" in ai.calls[2].prompt)
+            assertFalse("櫃子" in ai.calls[2].renderPrompt())
+            assertEquals(true, smoke.diagnostics.modelCitationVerified)
+            assertEquals("火場 走廊 濃煙 出口", smoke.diagnostics.retrievalQuery)
+            assertEquals(2, smoke.diagnostics.outputChars)
+
+            val changed = session.ask("房間的火已熄滅了，房間沒有煙了，接下來呢？")
+            assertEquals("F1", changed.id())
+            assertTrue(ai.calls.last().prompt.contains("房間目前無煙"))
+            assertFalse(ai.calls.last().prompt.contains("房間內起火"))
+            val unrelated = session.ask("想買珍珠奶茶")
+            assertTrue(unrelated.sources.isEmpty())
+            assertEquals(4, ai.calls.size)
+            assertEquals("E1", session.ask("教室正在地震搖晃").id())
+            assertFalse(ai.calls.last().prompt.contains("房間"))
+        } finally { session.close() }
+    }
+
+    @Test fun roomFireWithoutApplicableEvidenceAndInsteadOfAssumingThePhoneWorks() = runBlocking {
+        val ai = Model()
+        val session = GuideSession(this, book(), ai) { "E2B" }
+        try {
+            assertEquals("證據不足", session.ask("我房間起火了，也有煙霧").label)
+            assertEquals("證據不足", session.ask("手機打110報案怎麼說").label)
+            assertEquals("證據不足", session.ask("手機打119還沒接通，怎麼報案").label)
+            assertTrue(ai.calls.isEmpty())
         } finally { session.close() }
     }
 
@@ -211,7 +240,7 @@ class GuideSessionTest {
         try {
             val first = session.ask("私人房號9876，宿舍走廊有濃煙怎麼辦？")
             assertEquals("F1", first.id())
-            assertEquals("Gemma 受限生成", first.label)
+            assertEquals("Gemma 選用精簡段落", first.label)
             assertEquals(GuideAnswerMode.MODEL_CONSTRAINED, first.diagnostics.answerMode)
             assertEquals("F3", session.ask("電梯呢？").id())
             assertEquals("R1", session.ask("手機打119要說什麼？").id())
@@ -286,12 +315,15 @@ class GuideSessionTest {
         try {
             val turn = session.ask("走廊有濃煙", false)
             assertTrue(ai.calls.isEmpty())
-            assertEquals(2, turn.sources.size)
+            assertEquals(1, turn.sources.size)
             val tone = turn.sources[0].reading.body.replace("不要", "請勿")
             assertNotNull(validatedAnswer(tone + "[1]", turn.sources))
             val text = turn.sources[0].brief
             assertNotNull(validatedAnswer(text + "[1]", turn.sources))
-            for (bad in listOf(text+"[2]", text+"[3]", "可以穿過濃煙。[1]", text.substringAfter("才")+"[1]", text+"[1]保證安全"))
+            assertEquals(text + "[1]", validatedAnswer("1S", turn.sources))
+            assertEquals(turn.sources[0].reading.body + "[1]", validatedAnswer("1F", turn.sources))
+            for (bad in listOf("2S", "1S 可以穿越", text+"[2]", text+"[3]", "可以穿過濃煙。[1]",
+                text.substringAfter("才")+"[1]", text+"[1]保證安全"))
                 assertNull(validatedAnswer(bad, turn.sources))
             ai.reply = { AiResult("錯誤建議[1]") }
             assertFalse(session.ask("電梯呢？").answer.contains("錯誤建議"))
@@ -331,7 +363,7 @@ class GuideSessionTest {
                 signal.complete(Unit)
                 withTimeout(5000) { done.await(); yield(); yield() }
                 assertFalse(session.state.value.busy)
-                if (action == 0) {
+                if (action == 0 || action == 2) {
                     assertEquals("已取消", session.state.value.turns.last().label)
                     assertEquals(1, ai.cancelled.size)
                 } else assertTrue(session.state.value.turns.isEmpty())
