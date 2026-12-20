@@ -32,7 +32,7 @@ class ChoiceScreenTest {
         runBlocking { PocketKbDatabase.get(context).drillHistoryDao().clearChoice() }
     }
 
-    private fun choose(id: String) {
+    private fun choose(id: String, expectCoach: Boolean = false) {
         val list = rule.onNode(hasScrollAction())
         val option = hasTestTag("choice_$id")
         val reveal = hasText("我想好了", substring = false)
@@ -43,7 +43,7 @@ class ChoiceScreenTest {
         list.performScrollToNode(option)
         rule.onNode(option).performClick()
         rule.waitUntil(10_000) { rule.onAllNodes(option).fetchSemanticsNodes().isEmpty() }
-        if (id in dormOptions || id == "take_cover" || id == "flood_power_ok") {
+        if (expectCoach || id in dormOptions || id == "take_cover" || id == "flood_power_ok") {
             val skip = hasTestTag("choice_coach_skip")
             val reason = hasTestTag("choice_coach_reason")
             list.performScrollToNode(skip.or(reason))
@@ -55,7 +55,7 @@ class ChoiceScreenTest {
                     rule.onNodeWithText("請用一句話說說你的想法").assertExists()
                     rule.onNodeWithTag("choice_coach_continue").assertDoesNotExist()
                 }
-                rule.onNode(reason).performTextInput("我看到走廊有煙。")
+                rule.onNode(reason).performTextInput(if (expectCoach) "我先確認身邊的情況。" else "我看到走廊有煙。")
                 list.performScrollToNode(hasTestTag("choice_coach_send"))
                 rule.onNodeWithTag("choice_coach_send").performClick()
             }
@@ -338,10 +338,13 @@ class ChoiceScreenTest {
         rule.onNodeWithText("回到情境清單").performClick()
     }
 
-    @Test fun draftIsHiddenUntilOptInAndCanBeSkipped() {
+    @Test fun allPracticePacksAreListedAndMetroCanBeSkipped() {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodesWithTag("choice_pack_typhoon_outage_draft").assertCountEquals(0)
+        for (id in listOf("typhoon_outage_draft", "earthquake_home_trapped_draft", "landslide_mountain_road_draft", "barrier_lake_downstream_draft")) {
+            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_$id"))
+            rule.onNodeWithTag("choice_pack_$id").assertIsDisplayed()
+        }
         rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_flood_low_home_draft"))
         rule.onNodeWithTag("choice_pack_flood_low_home_draft").assertTextContains("待審查", substring = true)
         rule.onNode(hasScrollAction()).performScrollToNode(hasText("自主練習"))
@@ -350,6 +353,37 @@ class ChoiceScreenTest {
         rule.onNodeWithText("包含突發攻擊", substring = true).assertIsDisplayed()
         rule.onNodeWithText("跳過此情境").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").assertIsDisplayed()
+    }
+
+    @Test fun allEightPracticeRoutesCanRecoverOffline() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        val paths = mapOf(
+            "earthquake_school" to listOf("use_triangle", "cover_retry_ok"),
+            "metro_attack_draft" to listOf("metro_distance_myth", "metro_distance_repair_ok"),
+            "flood_low_home_draft" to listOf("flood_power_ok", "flood_wet_panel_myth", "flood_wet_panel_repair_ok"),
+            "typhoon_outage_draft" to listOf("typhoon_light_myth", "light_retry_ok"),
+            "earthquake_home_trapped_draft" to listOf("home_cover_myth", "home_cover_repair_ok"),
+            "landslide_mountain_road_draft" to listOf("slide_alert_myth", "slide_alert_repair_ok"),
+            "barrier_lake_downstream_draft" to listOf("lake_alert_myth", "lake_alert_repair_ok"),
+            "earthquake_fire_draft" to listOf("quakefire_cover_myth", "quakefire_cover_repair_ok"),
+        )
+        for ((pack, path) in paths) {
+            val list = rule.onNode(hasScrollAction())
+            val tag = hasTestTag("choice_pack_$pack")
+            rule.waitForIdle()
+            list.performScrollToNode(tag)
+            rule.onNode(tag).performClick()
+            list.performScrollToNode(hasTestTag("choice_start"))
+            rule.onNodeWithTag("choice_start").performClick()
+            for (id in path) {
+                rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+                choose(id, expectCoach = true)
+            }
+            list.performScrollToNode(hasText("停止演練"))
+            rule.onNodeWithText("停止演練").performClick()
+            rule.onNodeWithText("停止並回到清單").performClick()
+            rule.waitUntil(10000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 
     @Test fun schoolAndFloodCoachWithoutModel() {

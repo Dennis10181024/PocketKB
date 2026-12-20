@@ -38,10 +38,13 @@ for(const {file,cases} of scenarios){
       assert.equal(found[0].text,item.optionText);
     }
   });
+  const parents=pack.decisions.filter(d=>d.options.some(o=>o.followUp));
+  assert.ok(parents.length>=5,file);
   if(pack.coach)continue;
-  test(file+' | recovery preserves injuries, defers next scene and rejects incorrect coach context',async()=>{
+  for(const parent of parents){
+  test(file+' '+parent.id+' | recovery preserves injuries, defers next scene and rejects incorrect coach context',async()=>{
     const kb=rag.scenarioKb(base,config),rt=createRuntime(pack);
-    const parent=pack.decisions.find(d=>d.options.some(o=>o.followUp));
+
     const nextId=parent.options.find(o=>o.followUp).followUp;
     const branch=pack.decisions.find(d=>d.id===nextId);
     for(const choice of branch.options){
@@ -76,10 +79,22 @@ for(const {file,cases} of scenarios){
       assert.equal(v.decision.id,prior.state.resumeDecision);
       assert.ok(v.lines.some(t=>future.includes(t)));
       assert.deepEqual(v.state.injuries,prior.state.injuries);
-      assert.deepEqual(v.state.beats,prior.state.beats);
-      assert.equal(v.state.facts[repairs[parent.id]],choice.class==='correct');
+      assert.ok(!prior.state.beats.some(b=>b.id===prior.state.resumeBeat.record.id));
+      assert.deepEqual(v.state.beats,[...prior.state.beats,prior.state.resumeBeat.record]);
+      assert.equal(v.state.resumeBeat,undefined);
+      if(parent.id==='aftershock'){
+        assert.equal(prior.state.facts.shaking,true);
+        assert.equal(v.state.facts.shaking,false);
+      }
+      if(parent.id==='metro_doors'){
+        assert.equal(prior.state.facts.moving,true);
+        assert.equal(v.state.facts.moving,false);
+      }
+      const flag=repairs[parent.id]||Object.keys(pack.catalog.principles.find(p=>p.id===nextId+'_ok').normal.effect.set)[0].slice(6);
+      assert.equal(v.state.facts[flag],choice.class==='correct');
     }
   });
+  }
 }
 
 test('operator | player reports the room, dispatcher asks',()=>{
@@ -89,3 +104,36 @@ test('operator | player reports the room, dispatcher asks',()=>{
   assert.equal(check('精確詢問樓層與煙況，縮小搜尋範圍是關鍵。'),'scene_mismatch');
   assert.equal(check('接線員詢問樓層時，要告訴他房號和煙況。'),'pass');
 });
+
+for(const {file,cases} of scenarios){
+  const pack=require('../../web-pwa/scenarios/choice/'+file);
+  if(pack.coach)continue;
+  test(file+' | five recovery choices can coexist in one session',()=>{
+    const core=createRuntime(pack), s=core.start(), seen=new Set();
+    const config=profiles[pack.meta.id], kb=rag.scenarioKb(base,config);
+    let view=core.snapshot(s);
+    for(let i=0;view.decision && i<pack.limits.maxTurns+5;i++){
+      const d=pack.decisions.find(d=>d.id===view.decision.id);
+      const choice=d.options.find(o=>o.followUp)||d.options.find(o=>o.class==='correct');
+      if(choice.followUp)seen.add(d.id);
+      const ctx=rag.coachContext(pack,d.id,choice.id,view.state,config);
+      if(d.id==='typhoon_fridge_repair'){
+        assert.equal(rag.validateCoach(kb,'你的想法可以理解。保持冰箱關閉，將易腐食物移至常溫保存。',[],ctx,'保存食物'),'contradiction');
+      }
+      view=core.submitChoice(s,{decisionId:d.id,optionId:choice.id,revision:view.revision,inputId:'multi-'+i});
+      if(choice.followUp)assert.equal(view.decision.id,choice.followUp);
+    }
+    assert.ok(view.state.ending);
+    assert.equal(seen.size,5);
+    const review=core.debrief(s);
+    for(const id of seen)assert.ok(review.mistakes.some(m=>m.decisionId===id));
+    const repairs=cases.filter(c=>c.id.startsWith('repair-'));
+    assert.equal(repairs.length,15);
+    for(const correct of repairs.filter(c=>c.id.endsWith('_ok'))){
+      for(const kind of ['myth','risk']){
+        const other=repairs.find(c=>c.id===correct.id.replace(/ok$/,kind));
+        assert.ok(correct.expected.score.total>other.expected.score.total,other.id);
+      }
+    }
+  });
+}

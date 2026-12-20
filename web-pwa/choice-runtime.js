@@ -223,6 +223,13 @@
       // A short exchange belongs to the same world tick. Never apply smoke or arrival twice.
       if(followUps.has(decision.id)){
         const resume=state.resumeDecision ? decisions.get(state.resumeDecision) : pick(ordinary,ctx);
+        if(state.resumeBeat){
+          const {base,effect,record}=state.resumeBeat;
+          if(base)apply(base);
+          apply(effect);
+          state.beats.push(record);
+          delete state.resumeBeat;
+        }
         if(state.resumeNarration)say(state.resumeNarration);
         delete state.resumeDecision;
         delete state.resumeNarration;
@@ -250,9 +257,14 @@
         }
         const prevented=beat.prevented&&matches(beat.prevented.when,ctx)?beat.prevented:null;
         const result=prevented?.result||pick(beat.overrides,ctx)?.result||beat.normal;
-        if(beat.baseEffect)apply(beat.baseEffect);
-        apply(result.effect);
-        state.beats.push({id:beat.id,variantId:prevented?.id??null,at:state.clock,hidden:Boolean(beat.hidden)});
+        const record={id:beat.id,variantId:prevented?.id??null,at:state.clock,hidden:Boolean(beat.hidden)};
+        if(option.followUp && beat.decisionId){
+          state.resumeBeat={base:beat.baseEffect??null,effect:result.effect,record};
+        }else{
+          if(beat.baseEffect)apply(beat.baseEffect);
+          apply(result.effect);
+          state.beats.push(record);
+        }
         // Hold the next scene until the repair choice is settled. Never fire a beat twice.
         if(option.followUp && beat.decisionId){
           state.resumeDecision=beat.decisionId;
@@ -570,7 +582,7 @@
         const {clock,decisionId,facts,npc,exposure,met,counters,beats,injuries}=state;
         // Ignore text and review history, which the DSL cannot read.
         const peak=consistentInjury?Math.max(0,...injuries.filter(item=>item.subject==='player').map(item=>severity[item.severity])):null;
-        const key=JSON.stringify([clock,decisionId,state.downhill,factKeys.map(k=>facts[k]),readsNpc?npc:null,
+        const key=JSON.stringify([clock,decisionId,state.resumeBeat,state.downhill,factKeys.map(k=>facts[k]),readsNpc?npc:null,
           exposure,readsMet?Object.keys(met).sort():null,sorted(counters),
           readsBeats?beats:beats.filter(b=>once.has(b.id)).map(b=>b.id).sort(),injuries.length>0,peak]);
         if(seen.has(key))continue;

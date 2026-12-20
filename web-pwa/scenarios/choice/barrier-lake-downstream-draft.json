@@ -323,6 +323,114 @@
           "narration": "bridge_d2_ok",
           "effect": {}
         }
+      },
+      {
+        "id": "lake_alert_repair_ok",
+        "sourceIds": [
+          "county"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "用住址核對最新撤離公告，能辨認指示是否適用自己。",
+          "tip": "用住址核對主管機關最新的撤離名單。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "lake_alert_repair_ok",
+          "effect": {
+            "set": {
+              "facts.matchesAlert": true
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_leave_repair_ok",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "及時依指定路線離開，能保留撤離所需的時間。",
+          "tip": "接過她的袋子，陪她沿指定路線出發。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "lake_leave_repair_ok",
+          "effect": {
+            "set": {
+              "facts.leftEarly": true
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_bridge_repair_ok",
+        "sourceIds": [
+          "lake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "走同岸指定路線能避開封閉橋梁和河道。",
+          "tip": "核對路口的管制指示，沿同岸替代線離開。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "lake_bridge_repair_ok",
+          "effect": {
+            "set": {
+              "facts.rerouted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_water_repair_ok",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "先離開河岸能減少兩人再次滑倒或受水位變化影響。",
+          "tip": "陪阿蘭離開水岸，往指定高處移動。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "lake_water_repair_ok",
+          "effect": {
+            "set": {
+              "facts.leftRiver": true
+            }
+          }
+        }
       }
     ],
     "hazards": [
@@ -944,6 +1052,238 @@
             }
           }
         }
+      },
+      {
+        "id": "lake_alert_repair_myth",
+        "sourceIds": [
+          "county"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "住家亮燈無法代表撤離範圍。",
+          "tip": "用住址核對主管機關最新的撤離名單。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_alert_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_alert_repair_myth",
+          "effect": {
+            "delay": "住家亮燈無法代表撤離範圍",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_alert_repair_risk",
+        "sourceIds": [
+          "county"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "河堤上的水況不能取代警戒資訊。",
+          "tip": "用住址核對主管機關最新的撤離名單。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_alert_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_alert_repair_risk",
+          "effect": {
+            "delay": "河堤上的水況不能取代警戒資訊",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_leave_repair_myth",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "等待下一批人會延後出發。",
+          "tip": "接過她的袋子，陪她沿指定路線出發。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_leave_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_leave_repair_myth",
+          "effect": {
+            "delay": "等待下一批人會延後出發",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_leave_repair_risk",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "回頭裝東西要多走一趟。",
+          "tip": "接過她的袋子，陪她沿指定路線出發。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_leave_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_leave_repair_risk",
+          "effect": {
+            "delay": "回頭裝東西要多走一趟",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_bridge_repair_myth",
+        "sourceIds": [
+          "lake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "群組照片無法取代現場管制。",
+          "tip": "核對路口的管制指示，沿同岸替代線離開。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_bridge_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_bridge_repair_myth",
+          "effect": {
+            "delay": "群組照片無法取代現場管制",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_bridge_repair_risk",
+        "sourceIds": [
+          "lake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "沿河找橋會延長靠近水流的時間。",
+          "tip": "核對路口的管制指示，沿同岸替代線離開。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_bridge_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_bridge_repair_risk",
+          "effect": {
+            "delay": "沿河找橋會延長靠近水流的時間",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_water_repair_myth",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "留在岸邊休息仍處在濕滑區。",
+          "tip": "陪阿蘭離開水岸，往指定高處移動。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_water_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_water_repair_myth",
+          "effect": {
+            "delay": "留在岸邊休息仍處在濕滑區",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "lake_water_repair_risk",
+        "sourceIds": [
+          "public"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "往水邊取水會更接近河道。",
+          "tip": "陪阿蘭離開水岸，往指定高處移動。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "lake_water_repair_ok"
+        },
+        "normal": {
+          "narration": "lake_water_repair_risk",
+          "effect": {
+            "delay": "往水邊取水會更接近河道",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1092,7 +1432,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_lake_alert_act_myth"
+          "narration": "hazard_lake_alert_act_myth",
+          "followUp": "lake_alert_repair"
         },
         {
           "id": "lake_alert_risk",
@@ -1171,7 +1512,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_lake_leave_act_myth"
+          "narration": "hazard_lake_leave_act_myth",
+          "followUp": "lake_leave_repair"
         },
         {
           "id": "lake_leave_risk",
@@ -1250,7 +1592,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_lake_bridge_act_myth"
+          "narration": "hazard_lake_bridge_act_myth",
+          "followUp": "lake_bridge_repair"
         },
         {
           "id": "lake_bridge_risk",
@@ -1329,7 +1672,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_lake_water_act_myth"
+          "narration": "hazard_lake_water_act_myth",
+          "followUp": "lake_water_repair"
         },
         {
           "id": "lake_water_risk",
@@ -1842,6 +2186,318 @@
           }
         }
       }
+    },
+    {
+      "id": "lake_alert_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "廣播換了地名，我還不確定自家算哪一區。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "lake_alert_repair_ok",
+          "text": "我用住址核對主管機關最新的撤離名單。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "county"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "lake_alert_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_alert_repair_ok"
+        },
+        {
+          "id": "lake_alert_repair_myth",
+          "text": "我數一數附近還亮著燈的住家再決定。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "county"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_alert_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_alert_repair_myth"
+        },
+        {
+          "id": "lake_alert_repair_risk",
+          "text": "我走到附近河堤、查看水面，再回家決定去留。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "county"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_alert_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_alert_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "廣播已唸到下一區",
+        "why": "用住址核對最新撤離公告，能辨認指示是否適用自己。",
+        "mistakes": {
+          "lake_alert_repair_myth": {
+            "problem": "住家亮燈無法代表撤離範圍。",
+            "risk": "可能錯過指定撤離時間。"
+          },
+          "lake_alert_repair_risk": {
+            "problem": "河堤上的水況不能取代警戒資訊。",
+            "risk": "靠近河道會增加暴露。"
+          }
+        }
+      }
+    },
+    {
+      "id": "lake_leave_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "阿蘭提著袋子回到門口，前一批人已走遠。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "lake_leave_repair_ok",
+          "text": "我接過她的袋子，陪她沿指定路線出發。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "lake_leave_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_leave_repair_ok"
+        },
+        {
+          "id": "lake_leave_repair_myth",
+          "text": "我請她在門邊等候，讓下一批人帶路。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_leave_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_leave_repair_myth"
+        },
+        {
+          "id": "lake_leave_repair_risk",
+          "text": "我折回屋內、再裝一袋衣服，接著找車鑰匙。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_leave_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_leave_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "隊伍走遠了",
+        "why": "及時依指定路線離開，能保留撤離所需的時間。",
+        "mistakes": {
+          "lake_leave_repair_myth": {
+            "problem": "等待下一批人會延後出發。",
+            "risk": "可能跟不上目前的撤離隊伍。"
+          },
+          "lake_leave_repair_risk": {
+            "problem": "回頭裝東西要多走一趟。",
+            "risk": "路線可用的時間可能縮短。"
+          }
+        }
+      }
+    },
+    {
+      "id": "lake_bridge_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "替代線通知到了，橋頭仍拉著封鎖線。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "lake_bridge_repair_ok",
+          "text": "我核對路口的管制指示，沿同岸替代線離開。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "lake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "lake_bridge_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_bridge_repair_ok"
+        },
+        {
+          "id": "lake_bridge_repair_myth",
+          "text": "我守在橋頭，等群組有人貼出通行照片。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "lake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_bridge_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_bridge_repair_myth"
+        },
+        {
+          "id": "lake_bridge_repair_risk",
+          "text": "我沿著潮濕河岸走、找另一座橋，再試著過河。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "lake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_bridge_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_bridge_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "橋邊的替代線",
+        "why": "走同岸指定路線能避開封閉橋梁和河道。",
+        "mistakes": {
+          "lake_bridge_repair_myth": {
+            "problem": "群組照片無法取代現場管制。",
+            "risk": "在橋頭等待會耽誤撤離。"
+          },
+          "lake_bridge_repair_risk": {
+            "problem": "沿河找橋會延長靠近水流的時間。",
+            "risk": "可能走進另一段受管制區。"
+          }
+        }
+      }
+    },
+    {
+      "id": "lake_water_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "阿蘭看著擦傷的手掌，河邊的泥地還在滲水。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "lake_water_repair_ok",
+          "text": "我陪阿蘭離開水岸，往指定高處移動。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "lake_water_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_water_repair_ok"
+        },
+        {
+          "id": "lake_water_repair_myth",
+          "text": "我陪她在岸邊坐下，先等手掌舒服些。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_water_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_water_repair_myth"
+        },
+        {
+          "id": "lake_water_repair_risk",
+          "text": "我沿岸邊走下坡、走到水邊，再替她取水。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "public"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "lake_water_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "lake_water_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "濕地滑倒",
+        "why": "先離開河岸能減少兩人再次滑倒或受水位變化影響。",
+        "mistakes": {
+          "lake_water_repair_myth": {
+            "problem": "留在岸邊休息仍處在濕滑區。",
+            "risk": "起身時可能再跌一次。"
+          },
+          "lake_water_repair_risk": {
+            "problem": "往水邊取水會更接近河道。",
+            "risk": "水位上升時更難退回。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2322,6 +2978,86 @@
       "ask_high_retry_context": [
         "阿蘭問：「來接應的人知道這裡的名字嗎？」",
         "阿蘭小聲問：「家人回了，那接應的人呢？」"
+      ],
+      "lake_alert_repair_ok": [
+        "我沿著公告上的地名，找到住家那一區。",
+        "我把門牌和這次的撤離範圍對上了。"
+      ],
+      "lake_alert_repair_myth": [
+        "我望著鄰家的燈，一戶一戶數過去。",
+        "我看向窗外，數著還亮著燈的屋子。"
+      ],
+      "lake_alert_repair_risk": [
+        "我走向河堤，想看清楚水面起伏。",
+        "我離開家門，往能看見水面的堤邊走。"
+      ],
+      "look_lake_alert_repair_context": [
+        "擴音器已經換了另一個地名。",
+        "我沒聽清楚上一個區域的範圍。"
+      ],
+      "ask_lake_alert_repair_context": [
+        "阿蘭低聲問：「剛才那一段說的是我們嗎？」",
+        "阿蘭問剛才有沒有唸到這一區。"
+      ],
+      "lake_leave_repair_ok": [
+        "我接過袋子，和阿蘭沿指示往外走。",
+        "阿蘭跟上我，我們一起離開門口。"
+      ],
+      "lake_leave_repair_myth": [
+        "我把袋子放在腳邊，和阿蘭等人。",
+        "我把袋子擱下，和阿蘭留在原處。"
+      ],
+      "lake_leave_repair_risk": [
+        "我回到屋裡，把另一個袋子裝滿。",
+        "我又裝了一袋，回頭翻找車鑰匙。"
+      ],
+      "look_lake_leave_repair_context": [
+        "此刻，前方的隊伍愈走愈遠。",
+        "我和阿蘭還留在家門前。"
+      ],
+      "ask_lake_leave_repair_context": [
+        "阿蘭低聲問：「要不要再回去拿一袋？」",
+        "阿蘭說屋裡還有一袋東西。"
+      ],
+      "lake_bridge_repair_ok": [
+        "我沿著指示走上同岸的替代線。",
+        "我把封橋留在身後，跟著改道標誌走。"
+      ],
+      "lake_bridge_repair_myth": [
+        "我留在橋頭，等手機跳出通行照片。",
+        "我盯著群組，等有人傳橋面的照片。"
+      ],
+      "lake_bridge_repair_risk": [
+        "我沿河找橋，回頭已離封鎖線一段路。",
+        "我順著河道往前，想找另一座橋。"
+      ],
+      "look_lake_bridge_repair_context": [
+        "此刻，封鎖線還橫在橋面前。",
+        "手機收到另一條路線的通知。"
+      ],
+      "ask_lake_bridge_repair_context": [
+        "阿蘭低聲問：「群組還有人說橋能過耶。」",
+        "阿蘭說群組裡還有人想過橋。"
+      ],
+      "lake_water_repair_ok": [
+        "我陪阿蘭沿著指示，從岸邊往上走。",
+        "阿蘭護著手掌，我們一起離開河邊。"
+      ],
+      "lake_water_repair_myth": [
+        "我在岸邊坐下來，阿蘭托著受傷的手。",
+        "我靠著阿蘭坐下來，腳邊還是濕的。"
+      ],
+      "lake_water_repair_risk": [
+        "我沿著泥坡往下，伸手靠近水面。",
+        "我蹲到水邊，想替阿蘭取些水。"
+      ],
+      "look_lake_water_repair_context": [
+        "靠近岸邊的土地很泥濘。",
+        "阿蘭正低頭看著手上的擦傷。"
+      ],
+      "ask_lake_water_repair_context": [
+        "阿蘭低聲問：「手有點痛，這裡能休息嗎？」",
+        "阿蘭想找個地方坐下來。"
       ]
     },
     "look": [
@@ -2524,7 +3260,27 @@
       "bridge_d2_myth": "action",
       "bridge_d2_risk": "action",
       "look_high_retry_context": "npc",
-      "ask_high_retry_context": "npc"
+      "ask_high_retry_context": "npc",
+      "lake_alert_repair_ok": "action",
+      "lake_alert_repair_myth": "action",
+      "lake_alert_repair_risk": "action",
+      "look_lake_alert_repair_context": "npc",
+      "ask_lake_alert_repair_context": "npc",
+      "lake_leave_repair_ok": "action",
+      "lake_leave_repair_myth": "action",
+      "lake_leave_repair_risk": "action",
+      "look_lake_leave_repair_context": "npc",
+      "ask_lake_leave_repair_context": "npc",
+      "lake_bridge_repair_ok": "action",
+      "lake_bridge_repair_myth": "action",
+      "lake_bridge_repair_risk": "action",
+      "look_lake_bridge_repair_context": "npc",
+      "ask_lake_bridge_repair_context": "npc",
+      "lake_water_repair_ok": "action",
+      "lake_water_repair_myth": "action",
+      "lake_water_repair_risk": "action",
+      "look_lake_water_repair_context": "npc",
+      "ask_lake_water_repair_context": "npc"
     }
   },
   "assets": []

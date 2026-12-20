@@ -2977,7 +2977,7 @@
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "1e15c371c2859bda5fd0fee599985f008d283e1c261efb8dcbf5ced2d8b55b0a",
+      "packSha256": "9901482a246cbc8830e4d92c264f0592a86934fe46ae2056603fa4b49e0ac39c",
       "cases": [
         {
           "id": "all-correct",
@@ -3036,8 +3036,10 @@
             "watch_door",
             "rush_aftershock",
             "rush_stairs",
+            "stairs_repair_myth",
             "follow_wall",
             "join_other_class",
+            "assembly_repair_myth",
             "wait_roll",
             "wait_roll"
           ],
@@ -3066,10 +3068,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 7,
+                "wrong": 9,
                 "unanswered": 0
               },
               "result": {
@@ -4772,12 +4774,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-companion_repair_ok",
+          "choices": [
+            "take_cover",
+            "wait_peer",
+            "companion_repair_ok",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-companion_repair_myth",
+          "choices": [
+            "take_cover",
+            "wait_peer",
+            "companion_repair_myth",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-companion_repair_risk",
+          "choices": [
+            "take_cover",
+            "wait_peer",
+            "companion_repair_risk",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 0
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-aftershock_repair_ok",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "stand_by_desk",
+            "aftershock_repair_ok",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-aftershock_repair_myth",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "stand_by_desk",
+            "aftershock_repair_myth",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-aftershock_repair_risk",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "stand_by_desk",
+            "aftershock_repair_risk",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-stairs_repair_ok",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "rush_stairs",
+            "stairs_repair_ok",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-stairs_repair_myth",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "rush_stairs",
+            "stairs_repair_myth",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-stairs_repair_risk",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "rush_stairs",
+            "stairs_repair_risk",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 2,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-assembly_repair_ok",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_other_class",
+            "assembly_repair_ok",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-assembly_repair_myth",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_other_class",
+            "assembly_repair_myth",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 1
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-assembly_repair_risk",
+          "choices": [
+            "take_cover",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_other_class",
+            "assembly_repair_risk",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "trauma": 0,
+              "separation": 1
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "8aba22a466c8988c0008750c1f87195a191328d511f7b75f492de308b8365d50",
+      "packSha256": "d62a13e368e87af5bffd6c2d54d12435d63326099b08153a2f89ebe979cf3ba0",
       "cases": [
         {
           "id": "all-correct",
@@ -4825,11 +5343,15 @@
           "id": "reckless",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_myth",
             "driver_retry_myth",
             "metro_doors_myth",
+            "metro_doors_repair_myth",
             "metro_platform_myth",
+            "metro_platform_repair_myth",
             "metro_hide_myth",
+            "metro_hide_repair_myth",
             "metro_barrier_myth",
             "metro_report_myth"
           ],
@@ -4839,7 +5361,7 @@
             "injury": "MILD",
             "exposure": {
               "harm": 4,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 15,
@@ -4847,10 +5369,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -5456,6 +5978,7 @@
           "id": "descent-metro_doors_act_risk-ok-ok",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_ok",
@@ -5467,7 +5990,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
@@ -5484,10 +6007,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5505,6 +6028,7 @@
           "id": "descent-metro_doors_act_risk-ok-myth",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_ok",
@@ -5516,7 +6040,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
@@ -5533,10 +6057,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5554,6 +6078,7 @@
           "id": "descent-metro_doors_act_risk-ok-risk",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_ok",
@@ -5565,7 +6090,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5582,10 +6107,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5603,6 +6128,7 @@
           "id": "descent-metro_doors_act_risk-myth-ok",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_myth",
@@ -5614,7 +6140,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_assisted",
             "score": {
@@ -5631,10 +6157,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5652,6 +6178,7 @@
           "id": "descent-metro_doors_act_risk-myth-myth",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_myth",
@@ -5663,7 +6190,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5680,10 +6207,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5701,6 +6228,7 @@
           "id": "descent-metro_doors_act_risk-myth-risk",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_myth",
@@ -5712,7 +6240,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5729,10 +6257,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5750,6 +6278,7 @@
           "id": "descent-metro_doors_act_risk-risk-ok",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_risk",
@@ -5761,7 +6290,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5778,10 +6307,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5799,6 +6328,7 @@
           "id": "descent-metro_doors_act_risk-risk-myth",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_risk",
@@ -5810,7 +6340,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5827,10 +6357,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -5848,6 +6378,7 @@
           "id": "descent-metro_doors_act_risk-risk-risk",
           "choices": [
             "metro_distance_myth",
+            "metro_distance_repair_myth",
             "metro_intercom_risk",
             "metro_doors_risk",
             "metro_doors_act_risk_d1_risk",
@@ -5859,7 +6390,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 3,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "metro_doors_act_risk_ending",
             "score": {
@@ -5876,10 +6407,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -6021,12 +6552,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-metro_distance_repair_ok",
+          "choices": [
+            "metro_distance_myth",
+            "metro_distance_repair_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_distance_repair_myth",
+          "choices": [
+            "metro_distance_myth",
+            "metro_distance_repair_myth",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_distance_repair_risk",
+          "choices": [
+            "metro_distance_myth",
+            "metro_distance_repair_risk",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_doors_repair_ok",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_myth",
+            "metro_doors_repair_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_doors_repair_myth",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_myth",
+            "metro_doors_repair_myth",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_doors_repair_risk",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_myth",
+            "metro_doors_repair_risk",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_platform_repair_ok",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_myth",
+            "metro_platform_repair_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_platform_repair_myth",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_myth",
+            "metro_platform_repair_myth",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_platform_repair_risk",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_myth",
+            "metro_platform_repair_risk",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_hide_repair_ok",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_myth",
+            "metro_hide_repair_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_hide_repair_myth",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_myth",
+            "metro_hide_repair_myth",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-metro_hide_repair_risk",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_myth",
+            "metro_hide_repair_risk",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "flood-low-home-draft.json",
-      "packSha256": "1866944fe7d55ae7634b0c0e43e18d3e5abdcfb458e6d9396e0f7c9dc4c09b33",
+      "packSha256": "0bfeb0c27e17386687738ec725dac30eb327a2f1c27a2160ecc8f8761ab1578a",
       "cases": [
         {
           "id": "all-correct",
@@ -6085,12 +7132,16 @@
           "choices": [
             "flood_power_myth",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_myth",
+            "flood_basement_repair_myth",
             "flood_road_myth",
+            "flood_road_repair_myth",
             "flood_vertical_myth",
             "flood_call_myth",
             "flood_retry_myth",
             "flood_signal_myth",
+            "flood_signal_repair_myth",
             "flood_recovery_myth"
           ],
           "expected": {
@@ -6099,7 +7150,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 6,
-              "delay": 9
+              "delay": 13
             },
             "facts": {
               "basementResolved": true,
@@ -6119,10 +7170,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 9,
+                "questions": 13,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 9,
+                "wrong": 13,
                 "unanswered": 0
               },
               "result": {
@@ -6904,6 +7955,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_ok",
             "flood_basement_act_risk_d2_ok"
@@ -6914,7 +7966,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
@@ -6931,10 +7983,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -6953,6 +8005,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_ok",
             "flood_basement_act_risk_d2_myth"
@@ -6963,7 +8016,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
@@ -6980,10 +8033,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7002,6 +8055,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_ok",
             "flood_basement_act_risk_d2_risk"
@@ -7012,7 +8066,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7029,10 +8083,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7051,6 +8105,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_myth",
             "flood_basement_act_risk_d2_ok"
@@ -7061,7 +8116,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_assisted",
             "score": {
@@ -7078,10 +8133,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7100,6 +8155,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_myth",
             "flood_basement_act_risk_d2_myth"
@@ -7110,7 +8166,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7127,10 +8183,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7149,6 +8205,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_myth",
             "flood_basement_act_risk_d2_risk"
@@ -7159,7 +8216,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7176,10 +8233,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7198,6 +8255,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_risk",
             "flood_basement_act_risk_d2_ok"
@@ -7208,7 +8266,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7225,10 +8283,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7247,6 +8305,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_risk",
             "flood_basement_act_risk_d2_myth"
@@ -7257,7 +8316,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7274,10 +8333,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7296,6 +8355,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_risk",
             "flood_basement_act_risk_d1_risk",
             "flood_basement_act_risk_d2_risk"
@@ -7306,7 +8366,7 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 3,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_basement_act_risk_ending",
             "score": {
@@ -7323,10 +8383,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 5
               },
               "result": {
@@ -7345,6 +8405,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_ok",
@@ -7356,11 +8417,11 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 19,
+              "total": 18,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7371,12 +8432,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7395,6 +8456,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_ok",
@@ -7406,11 +8468,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 15,
+              "total": 14,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7421,12 +8483,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7445,6 +8507,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_ok",
@@ -7456,11 +8519,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 12,
+              "total": 11,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7471,12 +8534,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7495,6 +8558,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_myth",
@@ -7506,11 +8570,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_assisted",
             "score": {
-              "total": 15,
+              "total": 14,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7521,12 +8585,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7545,6 +8609,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_myth",
@@ -7556,11 +8621,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 1,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 10,
+              "total": 9,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7571,12 +8636,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7595,6 +8660,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_myth",
@@ -7606,11 +8672,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 7,
+              "total": 6,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7621,12 +8687,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7645,6 +8711,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_risk",
@@ -7656,11 +8723,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 12,
+              "total": 11,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7671,12 +8738,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7695,6 +8762,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_risk",
@@ -7706,11 +8774,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 2,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 7,
+              "total": 6,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7721,12 +8789,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7745,6 +8813,7 @@
           "choices": [
             "flood_power_risk",
             "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
             "flood_basement_partial",
             "flood_road_risk",
             "flood_road_act_risk_d1_risk",
@@ -7756,11 +8825,11 @@
             "injury": "SEVERE",
             "exposure": {
               "harm": 3,
-              "delay": 2
+              "delay": 3
             },
             "endingId": "flood_road_act_risk_ending",
             "score": {
-              "total": 4,
+              "total": 3,
               "rating": "需要再練習",
               "descent": {
                 "max": 15,
@@ -7771,12 +8840,12 @@
               },
               "cap": 40,
               "decision": {
-                "points": 4,
+                "points": 3,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 1,
-                "wrong": 3,
+                "wrong": 4,
                 "unanswered": 4
               },
               "result": {
@@ -7965,12 +9034,540 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-flood_wet_panel_repair_ok",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_myth",
+            "flood_wet_panel_repair_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_wet_panel_repair_myth",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_myth",
+            "flood_wet_panel_repair_myth",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 67,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_wet_panel_repair_risk",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_myth",
+            "flood_wet_panel_repair_risk",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 67,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_basement_repair_ok",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_myth",
+            "flood_basement_repair_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_basement_repair_myth",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_myth",
+            "flood_basement_repair_myth",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 67,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_basement_repair_risk",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_myth",
+            "flood_basement_repair_risk",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 4
+            },
+            "score": {
+              "total": 67,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_road_repair_ok",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_myth",
+            "flood_road_repair_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_road_repair_myth",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_myth",
+            "flood_road_repair_myth",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 72,
+              "rating": "大致安全",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_road_repair_risk",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_myth",
+            "flood_road_repair_risk",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 72,
+              "rating": "大致安全",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_signal_repair_ok",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_myth",
+            "flood_signal_repair_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 1
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_signal_repair_myth",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_myth",
+            "flood_signal_repair_myth",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "score": {
+              "total": 62,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_signal_repair_risk",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_ok",
+            "flood_signal_myth",
+            "flood_signal_repair_risk",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 3
+            },
+            "score": {
+              "total": 62,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "typhoon-outage-draft.json",
-      "packSha256": "8871d07101f01c8c34a66116c66f230d251cdf037530459e5a0328dbd5ab430f",
+      "packSha256": "edf7e9a820cdd1aef9acf06a7b8e2f0fed9a6be8f002598897950ac28e9f1754",
       "cases": [
         {
           "id": "all-correct",
@@ -8020,10 +9617,14 @@
             "typhoon_light_myth",
             "light_retry_myth",
             "typhoon_plugs_myth",
+            "typhoon_plugs_repair_myth",
             "typhoon_fumes_other",
             "typhoon_outage_myth",
+            "typhoon_outage_repair_myth",
             "typhoon_help_myth",
+            "typhoon_help_repair_myth",
             "typhoon_fridge_myth",
+            "typhoon_fridge_repair_myth",
             "typhoon_wire_myth"
           ],
           "expected": {
@@ -8032,7 +9633,7 @@
             "injury": "NONE",
             "exposure": {
               "harm": 1,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 20,
@@ -8040,10 +9641,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -8253,6 +9854,7 @@
             "typhoon_plugs_ok",
             "typhoon_fumes_ok",
             "typhoon_outage_myth",
+            "typhoon_outage_repair_myth",
             "typhoon_help_myth"
           ],
           "checkpoint": {
@@ -8263,7 +9865,7 @@
             },
             "exposure": {
               "harm": 0,
-              "delay": 2
+              "delay": 3
             },
             "hazards": [
               "typhoon_help_act_myth"
@@ -9730,12 +11332,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-typhoon_plugs_repair_ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_myth",
+            "typhoon_plugs_repair_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_plugs_repair_myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_myth",
+            "typhoon_plugs_repair_myth",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_plugs_repair_risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_myth",
+            "typhoon_plugs_repair_risk",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_outage_repair_ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_myth",
+            "typhoon_outage_repair_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_outage_repair_myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_myth",
+            "typhoon_outage_repair_myth",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_outage_repair_risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_myth",
+            "typhoon_outage_repair_risk",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_help_repair_ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_myth",
+            "typhoon_help_repair_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_help_repair_myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_myth",
+            "typhoon_help_repair_myth",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_help_repair_risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_myth",
+            "typhoon_help_repair_risk",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_fridge_repair_ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_myth",
+            "typhoon_fridge_repair_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_fridge_repair_myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_myth",
+            "typhoon_fridge_repair_myth",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-typhoon_fridge_repair_risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_myth",
+            "typhoon_fridge_repair_risk",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "earthquake-home-trapped-draft.json",
-      "packSha256": "920fa5d69548fc7d3def8608fe821d29696bcdaeb27f4db432dfff69af8b3250",
+      "packSha256": "45d9da3ed4bdf357586a9b11be924514a88a6a340790ac0630c2dba3c545a72e",
       "cases": [
         {
           "id": "all-correct",
@@ -9783,11 +11901,15 @@
           "id": "reckless",
           "choices": [
             "home_cover_myth",
+            "home_cover_repair_myth",
             "home_assess_myth",
             "home_retry_myth",
             "home_call_myth",
+            "home_call_repair_myth",
             "home_signal_myth",
+            "home_signal_repair_myth",
             "home_shock_myth",
+            "home_shock_repair_myth",
             "home_wait_myth",
             "home_handoff_myth"
           ],
@@ -9797,7 +11919,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 3,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 10,
@@ -9805,10 +11927,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -10443,12 +12565,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-home_cover_repair_ok",
+          "choices": [
+            "home_cover_myth",
+            "home_cover_repair_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_cover_repair_myth",
+          "choices": [
+            "home_cover_myth",
+            "home_cover_repair_myth",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_cover_repair_risk",
+          "choices": [
+            "home_cover_myth",
+            "home_cover_repair_risk",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_call_repair_ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_myth",
+            "home_call_repair_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_call_repair_myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_myth",
+            "home_call_repair_myth",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_call_repair_risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_myth",
+            "home_call_repair_risk",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_signal_repair_ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_myth",
+            "home_signal_repair_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_signal_repair_myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_myth",
+            "home_signal_repair_myth",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_signal_repair_risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_myth",
+            "home_signal_repair_risk",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_shock_repair_ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_myth",
+            "home_shock_repair_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 1
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_shock_repair_myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_myth",
+            "home_shock_repair_myth",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_shock_repair_risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_myth",
+            "home_shock_repair_risk",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 3
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "landslide-mountain-road-draft.json",
-      "packSha256": "1883156c699589d1ff88e184aa2aa7ae82ce225c11245e46ebe1fa5148f38a73",
+      "packSha256": "08c647927f890aea41bcfca63e75a90ccaf178381d289cb9c083f1413b4183a5",
       "cases": [
         {
           "id": "all-correct",
@@ -10496,9 +13134,13 @@
           "id": "reckless",
           "choices": [
             "slide_alert_myth",
+            "slide_alert_repair_myth",
             "slide_barrier_myth",
+            "slide_barrier_repair_myth",
             "slide_return_myth",
+            "slide_return_repair_myth",
             "slide_creek_myth",
+            "slide_creek_repair_myth",
             "slide_block_myth",
             "slide_report_myth",
             "road_retry_myth",
@@ -10510,7 +13152,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 2,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 10,
@@ -10518,10 +13160,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -11156,12 +13798,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-slide_alert_repair_ok",
+          "choices": [
+            "slide_alert_myth",
+            "slide_alert_repair_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_alert_repair_myth",
+          "choices": [
+            "slide_alert_myth",
+            "slide_alert_repair_myth",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_alert_repair_risk",
+          "choices": [
+            "slide_alert_myth",
+            "slide_alert_repair_risk",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_barrier_repair_ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_myth",
+            "slide_barrier_repair_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_barrier_repair_myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_myth",
+            "slide_barrier_repair_myth",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_barrier_repair_risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_myth",
+            "slide_barrier_repair_risk",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_return_repair_ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_myth",
+            "slide_return_repair_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_return_repair_myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_myth",
+            "slide_return_repair_myth",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_return_repair_risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_myth",
+            "slide_return_repair_risk",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_creek_repair_ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_myth",
+            "slide_creek_repair_ok",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_creek_repair_myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_myth",
+            "slide_creek_repair_myth",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-slide_creek_repair_risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_myth",
+            "slide_creek_repair_risk",
+            "slide_block_ok",
+            "slide_report_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "barrier-lake-downstream-draft.json",
-      "packSha256": "d5a95d4610512987f5f55b916f11a478dda155eb2231e575e08630fcca803a2c",
+      "packSha256": "2a2898db289a351b8ef22c12fb9fa16145d31f1138359f8ed06abbc2e573dd7f",
       "cases": [
         {
           "id": "all-correct",
@@ -11209,9 +14367,13 @@
           "id": "reckless",
           "choices": [
             "lake_alert_myth",
+            "lake_alert_repair_myth",
             "lake_leave_myth",
+            "lake_leave_repair_myth",
             "lake_bridge_myth",
+            "lake_bridge_repair_myth",
             "lake_water_myth",
+            "lake_water_repair_myth",
             "lake_high_myth",
             "lake_report_myth",
             "high_retry_myth",
@@ -11223,7 +14385,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 2,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 10,
@@ -11231,10 +14393,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -11879,12 +15041,528 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-lake_alert_repair_ok",
+          "choices": [
+            "lake_alert_myth",
+            "lake_alert_repair_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_alert_repair_myth",
+          "choices": [
+            "lake_alert_myth",
+            "lake_alert_repair_myth",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_alert_repair_risk",
+          "choices": [
+            "lake_alert_myth",
+            "lake_alert_repair_risk",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_leave_repair_ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_myth",
+            "lake_leave_repair_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_leave_repair_myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_myth",
+            "lake_leave_repair_myth",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_leave_repair_risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_myth",
+            "lake_leave_repair_risk",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_bridge_repair_ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_myth",
+            "lake_bridge_repair_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_bridge_repair_myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_myth",
+            "lake_bridge_repair_myth",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_bridge_repair_risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_myth",
+            "lake_bridge_repair_risk",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_water_repair_ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_myth",
+            "lake_water_repair_ok",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_water_repair_myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_myth",
+            "lake_water_repair_myth",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-lake_water_repair_risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_myth",
+            "lake_water_repair_risk",
+            "lake_high_ok",
+            "lake_report_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "earthquake-fire-draft.json",
-      "packSha256": "a0b402a907d4d97ed477a224815a990f548bcb4505fef468cd8c1a75af1d96b6",
+      "packSha256": "a5168280c3315cd6dd42153dcbc3c4cbe15de6afc16f2661b53aa3f76d0ef2c9",
       "cases": [
         {
           "id": "all-correct",
@@ -11932,11 +15610,15 @@
           "id": "reckless",
           "choices": [
             "quakefire_cover_myth",
+            "quakefire_cover_repair_myth",
             "quakefire_assess_myth",
             "peer_retry_myth",
             "quakefire_gas_myth",
+            "quakefire_gas_repair_myth",
             "quakefire_route_myth",
+            "quakefire_route_repair_myth",
             "quakefire_smoke_myth",
+            "quakefire_smoke_repair_myth",
             "quakefire_after_myth",
             "quakefire_call_myth"
           ],
@@ -11946,7 +15628,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 4,
-              "delay": 8
+              "delay": 12
             },
             "score": {
               "total": 10,
@@ -11954,10 +15636,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 12,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 12,
                 "unanswered": 0
               },
               "result": {
@@ -12680,6 +16362,522 @@
                 "injuryDeduction": 0,
                 "companionDeduction": 5,
                 "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_cover_repair_ok",
+          "choices": [
+            "quakefire_cover_myth",
+            "quakefire_cover_repair_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_cover_repair_myth",
+          "choices": [
+            "quakefire_cover_myth",
+            "quakefire_cover_repair_myth",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_cover_repair_risk",
+          "choices": [
+            "quakefire_cover_myth",
+            "quakefire_cover_repair_risk",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_gas_repair_ok",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_myth",
+            "quakefire_gas_repair_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_gas_repair_myth",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_myth",
+            "quakefire_gas_repair_myth",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_gas_repair_risk",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_myth",
+            "quakefire_gas_repair_risk",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 3
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_route_repair_ok",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_myth",
+            "quakefire_route_repair_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_route_repair_myth",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_myth",
+            "quakefire_route_repair_myth",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_route_repair_risk",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_myth",
+            "quakefire_route_repair_risk",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MILD",
+            "exposure": {
+              "harm": 1,
+              "delay": 3
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_smoke_repair_ok",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_myth",
+            "quakefire_smoke_repair_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 1
+            },
+            "score": {
+              "total": 68,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_smoke_repair_myth",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_myth",
+            "quakefire_smoke_repair_myth",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 2
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-quakefire_smoke_repair_risk",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_myth",
+            "quakefire_smoke_repair_risk",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 2,
+              "delay": 3
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
               }
             }
           }

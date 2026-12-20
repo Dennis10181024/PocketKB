@@ -27,7 +27,11 @@
       "canHide": false,
       "moving": true,
       "reported": false,
-      "operatorNotified": false
+      "operatorNotified": false,
+      "metro_distance_repair": false,
+      "metro_doors_repair": false,
+      "metro_platform_repair": false,
+      "metro_hide_repair": false
     },
     "exposure": {
       "harm": 0,
@@ -330,6 +334,114 @@
           "effect": {
             "set": {
               "facts.operatorNotified": true
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_distance_repair_ok",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "通道能走時先離開騷動處，比留下拍攝更能拉開距離。",
+          "tip": "收起手機，和小宇往前拉開距離。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "metro_distance_repair_ok",
+          "effect": {
+            "set": {
+              "facts.metro_distance_repair": true
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_doors_repair_ok",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "站穩聽廣播能保留門口空間，減少列車晃動時的碰撞。",
+          "tip": "退到扶手旁站穩，留意車內廣播。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "metro_doors_repair_ok",
+          "effect": {
+            "set": {
+              "facts.metro_doors_repair": true
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_platform_repair_ok",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "兩人一起離開車門口，能減少停留和逆行造成的碰撞。",
+          "tip": "陪著小宇順著人流走，先離開車門口。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "metro_platform_repair_ok",
+          "effect": {
+            "set": {
+              "facts.metro_platform_repair": true
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_hide_repair_ok",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "躲藏時讓手機和人聲安靜下來，能降低位置被察覺的機會。",
+          "tip": "關掉手機聲音，留在厚牆後安靜等候。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "metro_hide_repair_ok",
+          "effect": {
+            "set": {
+              "facts.metro_hide_repair": true
             }
           }
         }
@@ -1056,6 +1168,238 @@
             }
           }
         }
+      },
+      {
+        "id": "metro_distance_repair_myth",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "錄影會繼續留在騷動附近。",
+          "tip": "收起手機，和小宇往前拉開距離。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_distance_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_distance_repair_myth",
+          "effect": {
+            "delay": "錄影會繼續留在騷動附近",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_distance_repair_risk",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "往後擠會重新接近騷動。",
+          "tip": "收起手機，和小宇往前拉開距離。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_distance_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_distance_repair_risk",
+          "effect": {
+            "delay": "往後擠會重新接近騷動",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_doors_repair_myth",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "靠著車門難以應付開門時的變化。",
+          "tip": "退到扶手旁站穩，留意車內廣播。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_doors_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_doors_repair_myth",
+          "effect": {
+            "delay": "靠著車門難以應付開門時的變化",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_doors_repair_risk",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "在窄處撥開乘客會增加推擠。",
+          "tip": "退到扶手旁站穩，留意車內廣播。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_doors_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_doors_repair_risk",
+          "effect": {
+            "delay": "在窄處撥開乘客會增加推擠",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_platform_repair_myth",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "蹲下找耳機會擋到後方腳步。",
+          "tip": "陪著小宇順著人流走，先離開車門口。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_platform_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_platform_repair_myth",
+          "effect": {
+            "delay": "蹲下找耳機會擋到後方腳步",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_platform_repair_risk",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "折返攔人會逆著人流移動。",
+          "tip": "陪著小宇順著人流走，先離開車門口。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_platform_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_platform_repair_risk",
+          "effect": {
+            "delay": "折返攔人會逆著人流移動",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_hide_repair_myth",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "調低擴音仍有通話聲。",
+          "tip": "關掉手機聲音，留在厚牆後安靜等候。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_hide_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_hide_repair_myth",
+          "effect": {
+            "delay": "調低擴音仍有通話聲",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "metro_hide_repair_risk",
+        "sourceIds": [
+          "npa"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "探頭喊話會暴露位置。",
+          "tip": "關掉手機聲音，留在厚牆後安靜等候。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "metro_hide_repair_ok"
+        },
+        "normal": {
+          "narration": "metro_hide_repair_risk",
+          "effect": {
+            "delay": "探頭喊話會暴露位置",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1222,7 +1566,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_metro_distance_act_myth"
+          "narration": "hazard_metro_distance_act_myth",
+          "followUp": "metro_distance_repair"
         },
         {
           "id": "metro_distance_risk",
@@ -1381,7 +1726,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_metro_doors_act_myth"
+          "narration": "hazard_metro_doors_act_myth",
+          "followUp": "metro_doors_repair"
         },
         {
           "id": "metro_doors_risk",
@@ -1460,7 +1806,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_metro_platform_act_myth"
+          "narration": "hazard_metro_platform_act_myth",
+          "followUp": "metro_platform_repair"
         },
         {
           "id": "metro_platform_risk",
@@ -1539,7 +1886,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_metro_hide_act_myth"
+          "narration": "hazard_metro_hide_act_myth",
+          "followUp": "metro_hide_repair"
         },
         {
           "id": "metro_hide_risk",
@@ -2124,6 +2472,318 @@
           }
         }
       }
+    },
+    {
+      "id": "metro_distance_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "手機畫面還在晃，往前的通道仍能走。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "metro_distance_repair_ok",
+          "text": "我收起手機，和小宇往前拉開距離。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "metro_distance_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_distance_repair_ok"
+        },
+        {
+          "id": "metro_distance_repair_myth",
+          "text": "我站在旁邊繼續錄影，拍完再走。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_distance_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_distance_repair_myth"
+        },
+        {
+          "id": "metro_distance_repair_risk",
+          "text": "我立刻轉身往後擠，靠近人群大聲詢問。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_distance_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_distance_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "收起鏡頭",
+        "why": "通道能走時先離開騷動處，比留下拍攝更能拉開距離。",
+        "mistakes": {
+          "metro_distance_repair_myth": {
+            "problem": "錄影會繼續留在騷動附近。",
+            "risk": "通道可能變得更擁擠。"
+          },
+          "metro_distance_repair_risk": {
+            "problem": "往後擠會重新接近騷動。",
+            "risk": "兩人可能被逆向人流沖散。"
+          }
+        }
+      }
+    },
+    {
+      "id": "metro_doors_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "列車還在移動，門前已經擠滿人。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "metro_doors_repair_ok",
+          "text": "我退到扶手旁站穩，留意車內廣播。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "metro_doors_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_doors_repair_ok"
+        },
+        {
+          "id": "metro_doors_repair_myth",
+          "text": "我靠在車門上等候，準備第一個下車。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_doors_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_doors_repair_myth"
+        },
+        {
+          "id": "metro_doors_repair_risk",
+          "text": "我伸手撥開乘客，搶到車門正中央。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_doors_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_doors_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "車門前的空間",
+        "why": "站穩聽廣播能保留門口空間，減少列車晃動時的碰撞。",
+        "mistakes": {
+          "metro_doors_repair_myth": {
+            "problem": "靠著車門難以應付開門時的變化。",
+            "risk": "失去支撐可能向外跌。"
+          },
+          "metro_doors_repair_risk": {
+            "problem": "在窄處撥開乘客會增加推擠。",
+            "risk": "附近的人也可能失去平衡。"
+          }
+        }
+      }
+    },
+    {
+      "id": "metro_platform_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "小宇按著手腕，後面的乘客還在往外走。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "metro_platform_repair_ok",
+          "text": "我陪著小宇順著人流走，先離開車門口。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "metro_platform_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_platform_repair_ok"
+        },
+        {
+          "id": "metro_platform_repair_myth",
+          "text": "我請他靠在門邊，自己蹲下找耳機。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_platform_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_platform_repair_myth"
+        },
+        {
+          "id": "metro_platform_repair_risk",
+          "text": "我折返、攔住下車的人，再伸手撿起來。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_platform_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_platform_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "耳機與人流",
+        "why": "兩人一起離開車門口，能減少停留和逆行造成的碰撞。",
+        "mistakes": {
+          "metro_platform_repair_myth": {
+            "problem": "蹲下找耳機會擋到後方腳步。",
+            "risk": "乘客可能絆倒。"
+          },
+          "metro_platform_repair_risk": {
+            "problem": "折返攔人會逆著人流移動。",
+            "risk": "小宇可能再被碰撞。"
+          }
+        }
+      }
+    },
+    {
+      "id": "metro_hide_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "通話聲傳到牆外，身旁的人都轉過頭。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "metro_hide_repair_ok",
+          "text": "我關掉手機聲音，留在厚牆後安靜等候。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "metro_hide_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_hide_repair_ok"
+        },
+        {
+          "id": "metro_hide_repair_myth",
+          "text": "我調低通話音量，留在牆邊繼續說話。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_hide_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_hide_repair_myth"
+        },
+        {
+          "id": "metro_hide_repair_risk",
+          "text": "我探頭到牆外、大聲喊話，再招手叫人靠近。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "npa"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "metro_hide_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "metro_hide_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "牆後的聲音",
+        "why": "躲藏時讓手機和人聲安靜下來，能降低位置被察覺的機會。",
+        "mistakes": {
+          "metro_hide_repair_myth": {
+            "problem": "調低擴音仍有通話聲。",
+            "risk": "牆外可能聽出方位。"
+          },
+          "metro_hide_repair_risk": {
+            "problem": "探頭喊話會暴露位置。",
+            "risk": "身旁的人也可能被發現。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2636,6 +3296,86 @@
       "ask_driver_retry_context": [
         "小宇指著通話鈕：「剛才有跟司機說到嗎？」",
         "小宇壓低聲音：「你朋友有回嗎？」"
+      ],
+      "metro_distance_repair_ok": [
+        "我把手機收進口袋，和小宇往前走。",
+        "螢幕暗了，我跟著小宇拉開距離。"
+      ],
+      "metro_distance_repair_myth": [
+        "鏡頭仍對著人群，我停在原處錄影。",
+        "我站到旁邊，讓鏡頭對準後方。"
+      ],
+      "metro_distance_repair_risk": [
+        "我轉向後方，迎著人群往裡擠。",
+        "身旁的人往前，我卻往後走去。"
+      ],
+      "look_metro_distance_repair_context": [
+        "此刻，拍攝畫面一直在晃動。",
+        "眼前，眼前的通道還有空間。"
+      ],
+      "ask_metro_distance_repair_context": [
+        "小宇低聲問：「我們還要拍嗎？」",
+        "小宇看著我舉起的手機。"
+      ],
+      "metro_doors_repair_ok": [
+        "我握住扶手，把門前的位置讓出來。",
+        "扶手冰涼，我站穩後聽著車內廣播。"
+      ],
+      "metro_doors_repair_myth": [
+        "我背靠車門，等車停下的那一刻。",
+        "我挪到門前，背後貼著冰涼的門板。"
+      ],
+      "metro_doors_repair_risk": [
+        "我伸手分開人群，站到門縫前面。",
+        "我伸手撥開乘客，擠到兩扇門中間。"
+      ],
+      "look_metro_doors_repair_context": [
+        "此刻，門前擠得很難轉身。",
+        "列車晃動時大家靠得更緊。"
+      ],
+      "ask_metro_doors_repair_context": [
+        "小宇低聲問：「這邊連手都伸不開。」",
+        "小宇說他快找不到扶手了。"
+      ],
+      "metro_platform_repair_ok": [
+        "我陪小宇跟著人群移出門口。",
+        "門口離我們遠了些，小宇仍護著手腕。"
+      ],
+      "metro_platform_repair_myth": [
+        "我低頭找耳機，鞋子從身旁擦過。",
+        "我蹲下身，盯著門檻找那副耳機。"
+      ],
+      "metro_platform_repair_risk": [
+        "我轉身攔人，後面仍不斷有人往前。",
+        "我伸出手臂，想讓下車的人先停步。"
+      ],
+      "look_metro_platform_repair_context": [
+        "此刻，小宇手腕還在疼痛。",
+        "車門下方都是來往的腳步。"
+      ],
+      "ask_metro_platform_repair_context": [
+        "小宇低聲問：「耳機還在門邊，要撿嗎？」",
+        "小宇惦記著掉落的耳機。"
+      ],
+      "metro_hide_repair_ok": [
+        "我關掉聲音，和小宇安靜靠在牆後。",
+        "手機靜了，我縮回厚牆後面。"
+      ],
+      "metro_hide_repair_myth": [
+        "我把音量往下調，說話聲仍在牆邊響。",
+        "擴音聲小了些，牆邊還聽得見人聲。"
+      ],
+      "metro_hide_repair_risk": [
+        "我探出頭，朝外面的人高聲招呼。",
+        "我從牆後伸手，朝人群喊了一聲。"
+      ],
+      "look_metro_hide_repair_context": [
+        "牆旁聽得見擴音的聲音。",
+        "通話聲蓋過了附近的腳步。"
+      ],
+      "ask_metro_hide_repair_context": [
+        "小宇低聲問：「外面聽得到嗎？」",
+        "小宇壓低聲音問我會不會被聽見。"
       ]
     },
     "look": [
@@ -2832,7 +3572,27 @@
       "driver_retry_myth": "action",
       "driver_retry_risk": "action",
       "look_driver_retry_context": "npc",
-      "ask_driver_retry_context": "npc"
+      "ask_driver_retry_context": "npc",
+      "metro_distance_repair_ok": "action",
+      "metro_distance_repair_myth": "action",
+      "metro_distance_repair_risk": "action",
+      "look_metro_distance_repair_context": "npc",
+      "ask_metro_distance_repair_context": "npc",
+      "metro_doors_repair_ok": "action",
+      "metro_doors_repair_myth": "action",
+      "metro_doors_repair_risk": "action",
+      "look_metro_doors_repair_context": "npc",
+      "ask_metro_doors_repair_context": "npc",
+      "metro_platform_repair_ok": "action",
+      "metro_platform_repair_myth": "action",
+      "metro_platform_repair_risk": "action",
+      "look_metro_platform_repair_context": "npc",
+      "ask_metro_platform_repair_context": "npc",
+      "metro_hide_repair_ok": "action",
+      "metro_hide_repair_myth": "action",
+      "metro_hide_repair_risk": "action",
+      "look_metro_hide_repair_context": "npc",
+      "ask_metro_hide_repair_context": "npc"
     }
   },
   "assets": []

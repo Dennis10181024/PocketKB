@@ -30,7 +30,9 @@
       "flashlight": false,
       "reportedOutage": false,
       "reportedEmergency": false,
-      "reportedWire": false
+      "reportedWire": false,
+      "typhoon_plugs_repair": false,
+      "typhoon_fridge_repair": false
     },
     "exposure": {
       "harm": 0,
@@ -383,6 +385,114 @@
         "normal": {
           "narration": "wirefall_d2_ok",
           "effect": {}
+        }
+      },
+      {
+        "id": "typhoon_plugs_repair_ok",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "乾燥安全時關閉並拔除插頭，能避免復電後電器突然啟動。",
+          "tip": "關掉兩台電器，拔下乾處的插頭。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "typhoon_plugs_repair_ok",
+          "effect": {
+            "set": {
+              "facts.typhoon_plugs_repair": true
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_outage_repair_ok",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "一般停電向台電1911報修，才能把受影響地址交給電力單位。",
+          "tip": "改撥台電1911，報出停電地址。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "typhoon_outage_repair_ok",
+          "effect": {
+            "set": {
+              "facts.reportedOutage": true
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_help_repair_ok",
+        "sourceIds": [
+          "urgent"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "有人身體不適時要在安全處打119，讓救護人員知道地址和症狀。",
+          "tip": "在安全處打119，報位置和不適。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "typhoon_help_repair_ok",
+          "effect": {
+            "set": {
+              "facts.reportedEmergency": true
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_fridge_repair_ok",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "關門可減少冷氣散失，常溫備糧不必靠猜測冷藏溫度來判斷。",
+          "tip": "關好冰箱，拿常溫保存的乾糧。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "typhoon_fridge_repair_ok",
+          "effect": {
+            "set": {
+              "facts.typhoon_fridge_repair": true
+            }
+          }
         }
       }
     ],
@@ -1299,6 +1409,238 @@
             }
           }
         }
+      },
+      {
+        "id": "typhoon_plugs_repair_myth",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "挪動位置仍然接著電源。",
+          "tip": "關掉兩台電器，拔下乾處的插頭。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_plugs_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_plugs_repair_myth",
+          "effect": {
+            "delay": "挪動位置仍然接著電源",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_plugs_repair_risk",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "暖器通電後靠近衣物會累積熱量。",
+          "tip": "關掉兩台電器，拔下乾處的插頭。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_plugs_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_plugs_repair_risk",
+          "effect": {
+            "delay": "暖器通電後靠近衣物會累積熱量",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_outage_repair_myth",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "鄰居的估計無法取代報修。",
+          "tip": "改撥台電1911，報出停電地址。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_outage_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_outage_repair_myth",
+          "effect": {
+            "delay": "鄰居的估計無法取代報修",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_outage_repair_risk",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "冒雨查看設備會接近電力設施。",
+          "tip": "改撥台電1911，報出停電地址。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_outage_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_outage_repair_risk",
+          "effect": {
+            "delay": "冒雨查看設備會接近電力設施",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_help_repair_myth",
+        "sourceIds": [
+          "urgent"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "轉問房東會多一道傳話。",
+          "tip": "在安全處打119，報位置和不適。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_help_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_help_repair_myth",
+          "effect": {
+            "delay": "轉問房東會多一道傳話",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_help_repair_risk",
+        "sourceIds": [
+          "urgent"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "進入不明環境搬機器可能讓自己也暴露。",
+          "tip": "在安全處打119，報位置和不適。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_help_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_help_repair_risk",
+          "effect": {
+            "delay": "進入不明環境搬機器可能讓自己也暴露",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_fridge_repair_myth",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "保存日期以符合保存條件為前提。",
+          "tip": "關好冰箱，拿常溫保存的乾糧。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_fridge_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_fridge_repair_myth",
+          "effect": {
+            "delay": "保存日期以符合保存條件為前提",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "typhoon_fridge_repair_risk",
+        "sourceIds": [
+          "outage"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "氣味和試喝無法可靠判斷食物安全。",
+          "tip": "關好冰箱，拿常溫保存的乾糧。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "typhoon_fridge_repair_ok"
+        },
+        "normal": {
+          "narration": "typhoon_fridge_repair_risk",
+          "effect": {
+            "delay": "氣味和試喝無法可靠判斷食物安全",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1527,7 +1869,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "option_typhoon_plugs_myth"
+          "narration": "option_typhoon_plugs_myth",
+          "followUp": "typhoon_plugs_repair"
         },
         {
           "id": "typhoon_plugs_risk",
@@ -1707,7 +2050,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_typhoon_outage_act_myth"
+          "narration": "hazard_typhoon_outage_act_myth",
+          "followUp": "typhoon_outage_repair"
         },
         {
           "id": "typhoon_outage_risk",
@@ -1786,7 +2130,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_typhoon_help_act_myth"
+          "narration": "hazard_typhoon_help_act_myth",
+          "followUp": "typhoon_help_repair"
         },
         {
           "id": "typhoon_help_risk",
@@ -1865,7 +2210,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_typhoon_fridge_act_myth"
+          "narration": "hazard_typhoon_fridge_act_myth",
+          "followUp": "typhoon_fridge_repair"
         },
         {
           "id": "typhoon_fridge_risk",
@@ -2543,6 +2889,318 @@
           }
         }
       }
+    },
+    {
+      "id": "typhoon_plugs_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "吹風機仍插著，插座附近和雙手都乾燥。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "typhoon_plugs_repair_ok",
+          "text": "我關掉兩台電器，拔下乾處的插頭。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "typhoon_plugs_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_plugs_repair_ok"
+        },
+        {
+          "id": "typhoon_plugs_repair_myth",
+          "text": "我把吹風機連著電線移到桌上。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_plugs_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_plugs_repair_myth"
+        },
+        {
+          "id": "typhoon_plugs_repair_risk",
+          "text": "我打開暖器、靠近衣架，再等電力恢復。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_plugs_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_plugs_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "復電前的插頭",
+        "why": "乾燥安全時關閉並拔除插頭，能避免復電後電器突然啟動。",
+        "mistakes": {
+          "typhoon_plugs_repair_myth": {
+            "problem": "挪動位置仍然接著電源。",
+            "risk": "復電時機器可能突然運轉。"
+          },
+          "typhoon_plugs_repair_risk": {
+            "problem": "暖器通電後靠近衣物會累積熱量。",
+            "risk": "附近衣物可能過熱。"
+          }
+        }
+      }
+    },
+    {
+      "id": "typhoon_outage_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "剛才問不到復電時間，這一帶仍整片漆黑。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "typhoon_outage_repair_ok",
+          "text": "我改撥台電1911，報出停電地址。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "typhoon_outage_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_outage_repair_ok"
+        },
+        {
+          "id": "typhoon_outage_repair_myth",
+          "text": "我在社區留言，請鄰居估計復電時間。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_outage_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_outage_repair_myth"
+        },
+        {
+          "id": "typhoon_outage_repair_risk",
+          "text": "我走出公寓、繞到街角，再查看配電設備。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_outage_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_outage_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "停電報修",
+        "why": "一般停電向台電1911報修，才能把受影響地址交給電力單位。",
+        "mistakes": {
+          "typhoon_outage_repair_myth": {
+            "problem": "鄰居的估計無法取代報修。",
+            "risk": "停電範圍可能沒傳到台電。"
+          },
+          "typhoon_outage_repair_risk": {
+            "problem": "冒雨查看設備會接近電力設施。",
+            "risk": "途中可能遇到掉落物。"
+          }
+        }
+      }
+    },
+    {
+      "id": "typhoon_help_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "機器聲還在響，隔壁住戶說自己站不穩。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "typhoon_help_repair_ok",
+          "text": "我在安全處打119，報位置和不適。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "urgent"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "typhoon_help_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_help_repair_ok"
+        },
+        {
+          "id": "typhoon_help_repair_myth",
+          "text": "我打給房東，請他轉問隔壁住戶的狀況。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "urgent"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_help_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_help_repair_myth"
+        },
+        {
+          "id": "typhoon_help_repair_risk",
+          "text": "我走進隔戶、找出機器，再試著搬到門外。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "urgent"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_help_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_help_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "隔壁住戶求助",
+        "why": "有人身體不適時要在安全處打119，讓救護人員知道地址和症狀。",
+        "mistakes": {
+          "typhoon_help_repair_myth": {
+            "problem": "轉問房東會多一道傳話。",
+            "risk": "救護人員可能更晚收到地址。"
+          },
+          "typhoon_help_repair_risk": {
+            "problem": "進入不明環境搬機器可能讓自己也暴露。",
+            "risk": "現場可能多一人需要協助。"
+          }
+        }
+      }
+    },
+    {
+      "id": "typhoon_fridge_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "冰箱開著，門邊的冷氣愈來愈弱。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "typhoon_fridge_repair_ok",
+          "text": "我關好冰箱，拿常溫保存的乾糧。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "typhoon_fridge_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_fridge_repair_ok"
+        },
+        {
+          "id": "typhoon_fridge_repair_myth",
+          "text": "我取出食物，逐盒看保存日期。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_fridge_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_fridge_repair_myth"
+        },
+        {
+          "id": "typhoon_fridge_repair_risk",
+          "text": "我倒出回溫牛奶、聞味道，再試喝幾口。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "outage"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "typhoon_fridge_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "typhoon_fridge_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "冷藏溫度",
+        "why": "關門可減少冷氣散失，常溫備糧不必靠猜測冷藏溫度來判斷。",
+        "mistakes": {
+          "typhoon_fridge_repair_myth": {
+            "problem": "保存日期以符合保存條件為前提。",
+            "risk": "離開冷藏後食物可能變質。"
+          },
+          "typhoon_fridge_repair_risk": {
+            "problem": "氣味和試喝無法可靠判斷食物安全。",
+            "risk": "試喝就可能吃進變質食品。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -3159,6 +3817,86 @@
       "ask_light_retry_context": [
         "小晴把手收回來：「燭台好燙！」",
         "小晴看著指尖說：「我碰到燭台了。」"
+      ],
+      "typhoon_plugs_repair_ok": [
+        "我關掉電器，把兩條插頭都拔下。",
+        "我手裡握著拔下的兩個插頭。"
+      ],
+      "typhoon_plugs_repair_myth": [
+        "我把吹風機擺好，電線仍連著插座。",
+        "吹風機躺在桌上，插頭仍在牆上。"
+      ],
+      "typhoon_plugs_repair_risk": [
+        "我把暖器推向衣架，轉到加熱檔。",
+        "我把暖器調好，讓它對著衣物。"
+      ],
+      "look_typhoon_plugs_repair_context": [
+        "插座一帶摸得到乾燥地面。",
+        "吹風機電線還連著牆面。"
+      ],
+      "ask_typhoon_plugs_repair_context": [
+        "小晴低聲問：「電來的時候會自己動嗎？」",
+        "小晴說她擔心復電時機器會動。"
+      ],
+      "typhoon_outage_repair_ok": [
+        "我撥了1911，說出停電的地址。",
+        "我把街名和門牌報給台電人員。"
+      ],
+      "typhoon_outage_repair_myth": [
+        "我在社區群組問起復電的時間。",
+        "訊息傳出去，我等鄰居猜復電時間。"
+      ],
+      "typhoon_outage_repair_risk": [
+        "我冒雨繞到街角，朝配電設備看去。",
+        "我走出公寓，風雨撲到臉上。"
+      ],
+      "look_typhoon_outage_repair_context": [
+        "此刻，附近的窗戶都暗著。",
+        "眼前，巷子兩側都沒有燈光。"
+      ],
+      "ask_typhoon_outage_repair_context": [
+        "小晴低聲問：「這條街是找哪裡報修？」",
+        "小晴想知道街坊停電要找誰。"
+      ],
+      "typhoon_help_repair_ok": [
+        "我站在安全處，向119說明鄰居的狀況。",
+        "我報出地址，又說隔壁的人站不穩。"
+      ],
+      "typhoon_help_repair_myth": [
+        "我打給房東，請他再打到隔壁。",
+        "我撥了房東的電話，請他代問隔戶。"
+      ],
+      "typhoon_help_repair_risk": [
+        "我走進隔壁，沿著機器聲找過去。",
+        "門內的機器愈來愈響，我走過去找它。"
+      ],
+      "look_typhoon_help_repair_context": [
+        "住戶的聲音從隔壁傳來。",
+        "我在樓梯口還聽得到機器聲。"
+      ],
+      "ask_typhoon_help_repair_context": [
+        "小晴低聲問：「剛才打的是台電，這次呢？」",
+        "小晴問剛才是不是只聯絡過台電。"
+      ],
+      "typhoon_fridge_repair_ok": [
+        "我推緊冰箱門，從桌上拿起乾糧。",
+        "冰箱門合上，我拆開常溫點心。"
+      ],
+      "typhoon_fridge_repair_myth": [
+        "我逐盒翻看日期，冷空氣往外散。",
+        "我拿起一盒冷藏食品，翻到日期那面。"
+      ],
+      "typhoon_fridge_repair_risk": [
+        "我聞了聞牛奶，倒出一些試味道。",
+        "我湊近杯口聞了聞，喝了一小口。"
+      ],
+      "look_typhoon_fridge_repair_context": [
+        "冰箱前的冷氣正慢慢散掉。",
+        "門邊吹出的風愈來愈不涼。"
+      ],
+      "ask_typhoon_fridge_repair_context": [
+        "小晴低聲問：「這盒牛奶還能喝嗎？」",
+        "小晴想知道牛奶還能不能喝。"
       ]
     },
     "look": [
@@ -3369,7 +4107,27 @@
       "wirefall_d2_myth": "action",
       "wirefall_d2_risk": "action",
       "look_light_retry_context": "npc",
-      "ask_light_retry_context": "npc"
+      "ask_light_retry_context": "npc",
+      "typhoon_plugs_repair_ok": "action",
+      "typhoon_plugs_repair_myth": "action",
+      "typhoon_plugs_repair_risk": "action",
+      "look_typhoon_plugs_repair_context": "npc",
+      "ask_typhoon_plugs_repair_context": "npc",
+      "typhoon_outage_repair_ok": "action",
+      "typhoon_outage_repair_myth": "action",
+      "typhoon_outage_repair_risk": "action",
+      "look_typhoon_outage_repair_context": "npc",
+      "ask_typhoon_outage_repair_context": "npc",
+      "typhoon_help_repair_ok": "action",
+      "typhoon_help_repair_myth": "action",
+      "typhoon_help_repair_risk": "action",
+      "look_typhoon_help_repair_context": "npc",
+      "ask_typhoon_help_repair_context": "npc",
+      "typhoon_fridge_repair_ok": "action",
+      "typhoon_fridge_repair_myth": "action",
+      "typhoon_fridge_repair_risk": "action",
+      "look_typhoon_fridge_repair_context": "npc",
+      "ask_typhoon_fridge_repair_context": "npc"
     }
   },
   "assets": []

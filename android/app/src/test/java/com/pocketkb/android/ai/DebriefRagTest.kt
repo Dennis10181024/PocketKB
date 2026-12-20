@@ -106,6 +106,11 @@ class DebriefRagTest {
             val runtime = ChoiceRuntime(ChoicePack(pack, "fixture"))
             val state = runtime.snapshot(runtime.start())["state"].obj()
             val config = kb.profile ?: pack.getValue("coach").obj()
+            assertTrue(pack.rows("decisions").count { d -> d.rows("options").any { it["followUp"] != null } } >= 5)
+            if (file == "typhoon-outage-draft") {
+                val scene = coachContext(pack, "typhoon_fridge_repair", "typhoon_fridge_repair_risk", state, config)
+                assertEquals("contradiction", kb.validateCoach("你的想法可以理解。保持冰箱關閉，將易腐食物移至常溫保存。", emptyList(), scene, "想保冷"))
+            }
             assertEquals(4, config.getValue("keyDecisions").list().size)
             for (d in pack.rows("decisions")) for (o in d.rows("options")) {
                 val context = coachContext(pack, d.text("id"), o.text("id"), state, config)

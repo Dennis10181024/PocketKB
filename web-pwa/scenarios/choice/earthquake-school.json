@@ -540,6 +540,118 @@
             }
           }
         }
+      },
+      {
+        "id": "companion_repair_ok",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "就近掩護能讓小維少走動，也能繼續聽老師說話。",
+          "tip": "喊他就近躲到桌下，留心老師的聲音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "companion_repair_ok",
+          "effect": {
+            "set": {
+              "facts.calmed": true,
+              "npc.xiaowei.state": "stopped",
+              "facts.stopped": true
+            }
+          }
+        }
+      },
+      {
+        "id": "aftershock_repair_ok",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "餘震時仍需護住頭頸，抓穩桌腳讓掩護留在身邊。",
+          "tip": "就近鑽到桌下護頭，抓住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "aftershock_repair_ok",
+          "effect": {
+            "set": {
+              "facts.afterCovered": true
+            }
+          }
+        }
+      },
+      {
+        "id": "stairs_repair_ok",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "護著頭依序走，前排突然停下時才有空間收腳。",
+          "tip": "護著頭跟回隊伍，留出一步空間。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "stairs_repair_ok",
+          "effect": {
+            "set": {
+              "facts.orderly": true
+            }
+          }
+        }
+      },
+      {
+        "id": "assembly_repair_ok",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "回到自己班級讓老師直接確認，能減少清點落差。",
+          "tip": "回自己班排隊，讓老師看到我。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "assembly_repair_ok",
+          "effect": {
+            "set": {
+              "facts.group": true
+            }
+          }
+        }
       }
     ],
     "hazards": [
@@ -1326,6 +1438,242 @@
             }
           }
         }
+      },
+      {
+        "id": "companion_repair_myth",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "門框旁仍有晃動的門板。",
+          "tip": "喊他就近躲到桌下，留心老師的聲音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "companion_repair_ok"
+        },
+        "normal": {
+          "narration": "companion_repair_myth",
+          "effect": {
+            "delay": "門框旁仍有晃動的門板",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "companion_repair_risk",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "起身追人會離開掩護。",
+          "tip": "喊他就近躲到桌下，留心老師的聲音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "companion_repair_ok"
+        },
+        "normal": {
+          "narration": "companion_repair_risk",
+          "effect": {
+            "delay": "起身追人會離開掩護",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "aftershock_repair_myth",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "扶住櫃門無法固定整座櫃子。",
+          "tip": "就近鑽到桌下護頭，抓住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "aftershock_repair_ok"
+        },
+        "normal": {
+          "narration": "aftershock_repair_myth",
+          "effect": {
+            "delay": "扶住櫃門無法固定整座櫃子",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "aftershock_repair_risk",
+        "sourceIds": [
+          "cwa-school"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "衝去接東西會暴露在落物下。",
+          "tip": "就近鑽到桌下護頭，抓住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "aftershock_repair_ok"
+        },
+        "normal": {
+          "narration": "aftershock_repair_risk",
+          "effect": {
+            "delay": "衝去接東西會暴露在落物下",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "stairs_repair_myth",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "緊貼鞋跟來不及停步。",
+          "tip": "護著頭跟回隊伍，留出一步空間。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "stairs_repair_ok"
+        },
+        "normal": {
+          "narration": "stairs_repair_myth",
+          "effect": {
+            "delay": "緊貼鞋跟來不及停步",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "stairs_repair_risk",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "穿越隊伍會打亂下樓動線。",
+          "tip": "護著頭跟回隊伍，留出一步空間。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "stairs_repair_ok"
+        },
+        "normal": {
+          "narration": "stairs_repair_risk",
+          "effect": {
+            "delay": "穿越隊伍會打亂下樓動線",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "assembly_repair_myth",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "朋友傳話不一定進入本班名冊。",
+          "tip": "回自己班排隊，讓老師看到我。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "assembly_repair_ok"
+        },
+        "normal": {
+          "narration": "assembly_repair_myth",
+          "effect": {
+            "delay": "朋友傳話不一定進入本班名冊",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "assembly_repair_risk",
+        "sourceIds": [
+          "cwa-school",
+          "moi-earthquake"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "離開集合區去找班長會脫隊。",
+          "tip": "回自己班排隊，讓老師看到我。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "assembly_repair_ok"
+        },
+        "normal": {
+          "narration": "assembly_repair_risk",
+          "effect": {
+            "delay": "離開集合區去找班長會脫隊",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1631,7 +1979,8 @@
             "set": {},
             "add": {}
           },
-          "narration": "option_wait_peer"
+          "narration": "option_wait_peer",
+          "followUp": "companion_repair"
         },
         {
           "id": "watch_door",
@@ -1748,7 +2097,8 @@
             "set": {},
             "add": {}
           },
-          "narration": "option_stand_by_desk"
+          "narration": "option_stand_by_desk",
+          "followUp": "aftershock_repair"
         },
         {
           "id": "rush_aftershock",
@@ -1871,7 +2221,8 @@
             "set": {},
             "add": {}
           },
-          "narration": "option_rush_stairs"
+          "narration": "option_rush_stairs",
+          "followUp": "stairs_repair"
         },
         {
           "id": "take_elevator",
@@ -2087,7 +2438,8 @@
             "set": {},
             "add": {}
           },
-          "narration": "option_join_other_class"
+          "narration": "option_join_other_class",
+          "followUp": "assembly_repair"
         },
         {
           "id": "retrieve_phone",
@@ -2765,6 +3117,324 @@
           "cover_retry_risk": {
             "problem": "搖晃時站起來扶家具容易失去平衡。",
             "risk": "小維也可能被帶進櫃子傾倒的範圍。"
+          }
+        }
+      }
+    },
+    {
+      "id": "companion_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "小維扶著門框回頭看我，門還在晃。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "companion_repair_ok",
+          "text": "我喊他就近躲到桌下，留心老師的聲音。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "companion_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "companion_repair_ok"
+        },
+        {
+          "id": "companion_repair_myth",
+          "text": "我請他蹲在門框下，等老師過來接他。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "companion_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "companion_repair_myth"
+        },
+        {
+          "id": "companion_repair_risk",
+          "text": "我站起來追過去，伸手把他拉回座位。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "companion_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "companion_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "門框邊的小維",
+        "why": "就近掩護能讓小維少走動，也能繼續聽老師說話。",
+        "mistakes": {
+          "companion_repair_myth": {
+            "problem": "門框旁仍有晃動的門板。",
+            "risk": "小維可能被門扇打到。"
+          },
+          "companion_repair_risk": {
+            "problem": "起身追人會離開掩護。",
+            "risk": "兩個人都可能在晃動中跌倒。"
+          }
+        }
+      }
+    },
+    {
+      "id": "aftershock_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "櫃頂的東西往下滑，餘震還沒停。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "aftershock_repair_ok",
+          "text": "我就近鑽到桌下護頭，抓住桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "aftershock_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "aftershock_repair_ok"
+        },
+        {
+          "id": "aftershock_repair_myth",
+          "text": "我用手扶著櫃門，靠緊櫃身蹲下。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "aftershock_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "aftershock_repair_myth"
+        },
+        {
+          "id": "aftershock_repair_risk",
+          "text": "我跑去接住物品，再搬到後排地上。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "aftershock_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "aftershock_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "餘震中的落物",
+        "why": "餘震時仍需護住頭頸，抓穩桌腳讓掩護留在身邊。",
+        "mistakes": {
+          "aftershock_repair_myth": {
+            "problem": "扶住櫃門無法固定整座櫃子。",
+            "risk": "上方落物仍可能打到頭。"
+          },
+          "aftershock_repair_risk": {
+            "problem": "衝去接東西會暴露在落物下。",
+            "risk": "移動途中可能跌倒。"
+          }
+        }
+      }
+    },
+    {
+      "id": "stairs_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "前面同學的鞋跟就在腳下，隊伍又慢了。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "stairs_repair_ok",
+          "text": "我護著頭跟回隊伍，留出一步空間。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "stairs_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "stairs_repair_ok"
+        },
+        {
+          "id": "stairs_repair_myth",
+          "text": "我跟緊前面同學，縮短兩人的距離。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "stairs_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "stairs_repair_myth"
+        },
+        {
+          "id": "stairs_repair_risk",
+          "text": "我側過身、穿過空隙，再往下跑一層。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "stairs_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "stairs_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "樓梯上的間距",
+        "why": "護著頭依序走，前排突然停下時才有空間收腳。",
+        "mistakes": {
+          "stairs_repair_myth": {
+            "problem": "緊貼鞋跟來不及停步。",
+            "risk": "前排一停就可能撞上。"
+          },
+          "stairs_repair_risk": {
+            "problem": "穿越隊伍會打亂下樓動線。",
+            "risk": "旁邊的同學也可能踩空。"
+          }
+        }
+      }
+    },
+    {
+      "id": "assembly_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "前面點的全是別班名字，我班的隊伍在旁邊。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "assembly_repair_ok",
+          "text": "我回自己班排隊，讓老師看到我。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "assembly_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "assembly_repair_ok"
+        },
+        {
+          "id": "assembly_repair_myth",
+          "text": "我留在朋友班上，請朋友替我傳話。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "assembly_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "assembly_repair_myth"
+        },
+        {
+          "id": "assembly_repair_risk",
+          "text": "我離開操場、跑回教室，再找班長。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "moi-earthquake"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "assembly_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "assembly_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "認錯班級",
+        "why": "回到自己班級讓老師直接確認，能減少清點落差。",
+        "mistakes": {
+          "assembly_repair_myth": {
+            "problem": "朋友傳話不一定進入本班名冊。",
+            "risk": "老師仍可能以為我失聯。"
+          },
+          "assembly_repair_risk": {
+            "problem": "離開集合區去找班長會脫隊。",
+            "risk": "老師更難確認我的位置。"
           }
         }
       }
@@ -3781,6 +4451,86 @@
       "ask_cover_retry_context": [
         "小維喊：「你旁邊那個櫃子在動！」",
         "小維問我：「那塊木板會不會倒？」"
+      ],
+      "companion_repair_ok": [
+        "小維鬆開門框，縮進最近的桌下。",
+        "門板一晃，小維趕緊往桌底挪。"
+      ],
+      "companion_repair_myth": [
+        "小維蹲在門邊，肩膀貼著門框。",
+        "小維停在門框旁，膝蓋彎了下來。"
+      ],
+      "companion_repair_risk": [
+        "我一起身，腳底就跟著地板晃。",
+        "我離開桌底，踉蹌著朝門邊走。"
+      ],
+      "look_companion_repair_context": [
+        "此刻，門框就在小維手邊。",
+        "小維的手還沒鬆開門框。"
+      ],
+      "ask_companion_repair_context": [
+        "小維低聲問：「那我要站在哪裡？」",
+        "小維盯著我，等我指個方向。"
+      ],
+      "aftershock_repair_ok": [
+        "我縮到近處桌下，手指扣緊桌腳。",
+        "頭頂隔著桌板，我用力握住桌腳。"
+      ],
+      "aftershock_repair_myth": [
+        "櫃門仍在我手掌下來回抖動。",
+        "我蹲在櫃旁，手掌隨著門板抖動。"
+      ],
+      "aftershock_repair_risk": [
+        "我追著滑落的東西跑出兩步。",
+        "我起身伸手，去接櫃頂掉落的物品。"
+      ],
+      "look_aftershock_repair_context": [
+        "櫃頂的物品正在往下掉。",
+        "眼前，桌腳和櫃底都在震動。"
+      ],
+      "ask_aftershock_repair_context": [
+        "小維低聲問：「我聽見櫃子響，怎麼辦？」",
+        "小維說櫃子又響了一聲。"
+      ],
+      "stairs_repair_ok": [
+        "我放慢腳步，前後重新拉開距離。",
+        "前排移動後，我護著頭跟上隊尾。"
+      ],
+      "stairs_repair_myth": [
+        "我緊貼前排，鞋尖幾乎碰到鞋跟。",
+        "每下一階，我的腳尖都快追上前排。"
+      ],
+      "stairs_repair_risk": [
+        "我側身往下擠，隊伍從兩旁擦過。",
+        "我擠進隊伍中間，連著跑了幾階。"
+      ],
+      "look_stairs_repair_context": [
+        "前面那雙鞋幾乎踩到我。",
+        "眼前，前後兩排隔不到一階。"
+      ],
+      "ask_stairs_repair_context": [
+        "小維低聲問：「後面還在往下走耶！」",
+        "小維提醒我後面還有人。"
+      ],
+      "assembly_repair_ok": [
+        "我回到本班，站在老師看得到的地方。",
+        "我沿著隊伍走回自己班的排頭旁。"
+      ],
+      "assembly_repair_myth": [
+        "我請朋友傳話，自己留在別班隊尾。",
+        "我留在朋友那班，等他幫我帶話。"
+      ],
+      "assembly_repair_risk": [
+        "我離開隊伍，往教室方向跑去。",
+        "我往回跑，班上的隊伍落在身後。"
+      ],
+      "look_assembly_repair_context": [
+        "此刻，我排在別班隊伍裡。",
+        "老師的聲音從隔壁隊伍傳來。"
+      ],
+      "ask_assembly_repair_context": [
+        "小維低聲問：「那邊好像是我們班？」",
+        "小維認出那邊同學的制服。"
       ]
     },
     "look": [
@@ -3933,7 +4683,27 @@
       "cover_retry_myth": "action",
       "cover_retry_risk": "action",
       "look_cover_retry_context": "npc",
-      "ask_cover_retry_context": "npc"
+      "ask_cover_retry_context": "npc",
+      "companion_repair_ok": "action",
+      "companion_repair_myth": "action",
+      "companion_repair_risk": "action",
+      "look_companion_repair_context": "npc",
+      "ask_companion_repair_context": "npc",
+      "aftershock_repair_ok": "action",
+      "aftershock_repair_myth": "action",
+      "aftershock_repair_risk": "action",
+      "look_aftershock_repair_context": "npc",
+      "ask_aftershock_repair_context": "npc",
+      "stairs_repair_ok": "action",
+      "stairs_repair_myth": "action",
+      "stairs_repair_risk": "action",
+      "look_stairs_repair_context": "npc",
+      "ask_stairs_repair_context": "npc",
+      "assembly_repair_ok": "action",
+      "assembly_repair_myth": "action",
+      "assembly_repair_risk": "action",
+      "look_assembly_repair_context": "npc",
+      "ask_assembly_repair_context": "npc"
     }
   },
   "assets": []

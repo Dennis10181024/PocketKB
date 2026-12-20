@@ -323,6 +323,114 @@
           "narration": "rock_d2_ok",
           "effect": {}
         }
+      },
+      {
+        "id": "slide_alert_repair_ok",
+        "sourceIds": [
+          "slide"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "這次警戒的日期和範圍才代表目前需要留意的路段。",
+          "tip": "核對最新的警戒區和目前所在路段。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "slide_alert_repair_ok",
+          "effect": {
+            "set": {
+              "facts.noticed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_barrier_repair_ok",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "退到管制範圍外核對公告，能避免進入看不清的封閉路段。",
+          "tip": "退回路旁服務站，核對官方封路資訊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "slide_barrier_repair_ok",
+          "effect": {
+            "set": {
+              "facts.stopped": true
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_return_repair_ok",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "依現場管制改走公告路線，能避開導航尚未更新的封路處。",
+          "tip": "聽從管制人員，在站內迴轉改道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "slide_return_repair_ok",
+          "effect": {
+            "set": {
+              "facts.reversed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_creek_repair_ok",
+        "sourceIds": [
+          "signs"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "離開溪邊和橋頭，能減少再滑倒或遇到水位突升的機會。",
+          "tip": "陪小安一起離開溪邊，往較高路段退。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "slide_creek_repair_ok",
+          "effect": {
+            "set": {
+              "facts.stayedHigh": true
+            }
+          }
+        }
       }
     ],
     "hazards": [
@@ -944,6 +1052,238 @@
             }
           }
         }
+      },
+      {
+        "id": "slide_alert_repair_myth",
+        "sourceIds": [
+          "slide"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "去年的警訊可能不適用這次降雨。",
+          "tip": "核對最新的警戒區和目前所在路段。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_alert_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_alert_repair_myth",
+          "effect": {
+            "delay": "去年的警訊可能不適用這次降雨",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_alert_repair_risk",
+        "sourceIds": [
+          "slide"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "開進警戒區才比對可能太晚。",
+          "tip": "核對最新的警戒區和目前所在路段。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_alert_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_alert_repair_risk",
+          "effect": {
+            "delay": "開進警戒區才比對可能太晚",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_barrier_repair_myth",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "沿路障拍照仍無法確認是否開放。",
+          "tip": "退回路旁服務站，核對官方封路資訊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_barrier_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_barrier_repair_myth",
+          "effect": {
+            "delay": "沿路障拍照仍無法確認是否開放",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_barrier_repair_risk",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "進入管制區查看會暴露在落石附近。",
+          "tip": "退回路旁服務站，核對官方封路資訊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_barrier_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_barrier_repair_risk",
+          "effect": {
+            "delay": "進入管制區查看會暴露在落石附近",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_return_repair_myth",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "最短路線可能仍指向管制區。",
+          "tip": "聽從管制人員，在站內迴轉改道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_return_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_return_repair_myth",
+          "effect": {
+            "delay": "最短路線可能仍指向管制區",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_return_repair_risk",
+        "sourceIds": [
+          "road"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "繞過路障會駛入封閉路段。",
+          "tip": "聽從管制人員，在站內迴轉改道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_return_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_return_repair_risk",
+          "effect": {
+            "delay": "繞過路障會駛入封閉路段",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_creek_repair_myth",
+        "sourceIds": [
+          "signs"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "橋欄旁仍靠近水流。",
+          "tip": "陪小安一起離開溪邊，往較高路段退。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_creek_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_creek_repair_myth",
+          "effect": {
+            "delay": "橋欄旁仍靠近水流",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "slide_creek_repair_risk",
+        "sourceIds": [
+          "signs"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "往岸邊找落腳處會再次踏上濕石。",
+          "tip": "陪小安一起離開溪邊，往較高路段退。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "slide_creek_repair_ok"
+        },
+        "normal": {
+          "narration": "slide_creek_repair_risk",
+          "effect": {
+            "delay": "往岸邊找落腳處會再次踏上濕石",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1092,7 +1432,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_slide_alert_act_myth"
+          "narration": "hazard_slide_alert_act_myth",
+          "followUp": "slide_alert_repair"
         },
         {
           "id": "slide_alert_risk",
@@ -1171,7 +1512,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_slide_barrier_act_myth"
+          "narration": "hazard_slide_barrier_act_myth",
+          "followUp": "slide_barrier_repair"
         },
         {
           "id": "slide_barrier_risk",
@@ -1250,7 +1592,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_slide_return_act_myth"
+          "narration": "hazard_slide_return_act_myth",
+          "followUp": "slide_return_repair"
         },
         {
           "id": "slide_return_risk",
@@ -1329,7 +1672,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_slide_creek_act_myth"
+          "narration": "hazard_slide_creek_act_myth",
+          "followUp": "slide_creek_repair"
         },
         {
           "id": "slide_creek_risk",
@@ -1842,6 +2186,318 @@
           }
         }
       }
+    },
+    {
+      "id": "slide_alert_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "手機上的警訊日期是去年，雨還在下。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "slide_alert_repair_ok",
+          "text": "我核對最新的警戒區和目前所在路段。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "slide"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "slide_alert_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_alert_repair_ok"
+        },
+        {
+          "id": "slide_alert_repair_myth",
+          "text": "我照去年同一季節的封路範圍安排行程。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "slide"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_alert_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_alert_repair_myth"
+        },
+        {
+          "id": "slide_alert_repair_risk",
+          "text": "我先開到警戒區、找路牌，再下車比對。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "slide"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_alert_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_alert_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "過期的警訊",
+        "why": "這次警戒的日期和範圍才代表目前需要留意的路段。",
+        "mistakes": {
+          "slide_alert_repair_myth": {
+            "problem": "去年的警訊可能不適用這次降雨。",
+            "risk": "會漏掉新增的管制路段。"
+          },
+          "slide_alert_repair_risk": {
+            "problem": "開進警戒區才比對可能太晚。",
+            "risk": "回頭的路可能受阻。"
+          }
+        }
+      }
+    },
+    {
+      "id": "slide_barrier_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "路障旁的雨幕遮住了前方，照片也看不清。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "slide_barrier_repair_ok",
+          "text": "我退回路旁服務站，核對官方封路資訊。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "slide_barrier_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_barrier_repair_ok"
+        },
+        {
+          "id": "slide_barrier_repair_myth",
+          "text": "我沿路障走到另一端，等雨小再拍照。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_barrier_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_barrier_repair_myth"
+        },
+        {
+          "id": "slide_barrier_repair_risk",
+          "text": "我走進封路區、查看崩落處，再回報路況。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_barrier_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_barrier_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "路障內側",
+        "why": "退到管制範圍外核對公告，能避免進入看不清的封閉路段。",
+        "mistakes": {
+          "slide_barrier_repair_myth": {
+            "problem": "沿路障拍照仍無法確認是否開放。",
+            "risk": "停留會延後改道。"
+          },
+          "slide_barrier_repair_risk": {
+            "problem": "進入管制區查看會暴露在落石附近。",
+            "risk": "可能被困在封閉路段。"
+          }
+        }
+      }
+    },
+    {
+      "id": "slide_return_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "手機更新後，箭頭依然指向封閉路段。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "slide_return_repair_ok",
+          "text": "我聽從管制人員，在站內迴轉改道。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "slide_return_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_return_repair_ok"
+        },
+        {
+          "id": "slide_return_repair_myth",
+          "text": "我換一套導航，依最短時間選擇路線。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_return_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_return_repair_myth"
+        },
+        {
+          "id": "slide_return_repair_risk",
+          "text": "我駛出站口、繞過路障，再切回原路。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "road"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_return_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_return_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "導航仍指向封路處",
+        "why": "依現場管制改走公告路線，能避開導航尚未更新的封路處。",
+        "mistakes": {
+          "slide_return_repair_myth": {
+            "problem": "最短路線可能仍指向管制區。",
+            "risk": "可能白跑一趟再折返。"
+          },
+          "slide_return_repair_risk": {
+            "problem": "繞過路障會駛入封閉路段。",
+            "risk": "回程可能也無法通行。"
+          }
+        }
+      }
+    },
+    {
+      "id": "slide_creek_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "小安撞到小腿，腳邊的石頭沾滿泥水。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "slide_creek_repair_ok",
+          "text": "我陪小安一起離開溪邊，往較高路段退。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "signs"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "slide_creek_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_creek_repair_ok"
+        },
+        {
+          "id": "slide_creek_repair_myth",
+          "text": "我請他靠著橋欄坐下，等雨勢變小。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "signs"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_creek_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_creek_repair_myth"
+        },
+        {
+          "id": "slide_creek_repair_risk",
+          "text": "我扶他走向岸邊、找平石，再查看水深。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "signs"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "slide_creek_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "slide_creek_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "橋頭的濕石",
+        "why": "離開溪邊和橋頭，能減少再滑倒或遇到水位突升的機會。",
+        "mistakes": {
+          "slide_creek_repair_myth": {
+            "problem": "橋欄旁仍靠近水流。",
+            "risk": "水位改變時可用的退路更少。"
+          },
+          "slide_creek_repair_risk": {
+            "problem": "往岸邊找落腳處會再次踏上濕石。",
+            "risk": "小安可能再度滑倒。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2080,8 +2736,8 @@
         "警訊上的地名和我的位置對上，這一段在範圍內。"
       ],
       "hazard_slide_alert_act_myth": [
-        "朋友不在這條路上，回話時已過一段時間。",
-        "轉傳的警訊只是舊截圖，沒顯示今天的範圍。"
+        "我按著去年的警戒圖找路，沒留意到日期。",
+        "我放大舊警訊，照著去年的範圍找路。"
       ],
       "hazard_slide_alert_act_risk": [
         "出入口的工作人員示意暫停，車還沒進山路。",
@@ -2322,6 +2978,86 @@
       "ask_road_retry_context": [
         "小安問：「朋友知道我們是哪一段被擋住嗎？」",
         "小安說：「這邊還能打電話。」"
+      ],
+      "slide_alert_repair_ok": [
+        "我對著路牌，核對最新公告的範圍。",
+        "我翻到這次警訊，查清自己所在路段。"
+      ],
+      "slide_alert_repair_myth": [
+        "我沿用舊警訊，把去年的路線圈起來。",
+        "我在舊地圖上比著去年的警戒範圍。"
+      ],
+      "slide_alert_repair_risk": [
+        "我把車往警戒區開，沿途尋找路牌。",
+        "車子向前滑動，我隔著雨幕找路名。"
+      ],
+      "look_slide_alert_repair_context": [
+        "我看到手機上的舊日期。",
+        "警訊的年份跟現在不同。"
+      ],
+      "ask_slide_alert_repair_context": [
+        "小安低聲問：「上面的路名是這一段嗎？」",
+        "小安問我路牌上寫的是哪一段。"
+      ],
+      "slide_barrier_repair_ok": [
+        "我收起手機，退到服務站查看公告。",
+        "我回到管制線外，查找封路資訊。"
+      ],
+      "slide_barrier_repair_myth": [
+        "我沿著路障走，鏡頭上全是水珠。",
+        "雨點打在螢幕上，我換到路障另一端。"
+      ],
+      "slide_barrier_repair_risk": [
+        "我越過管制線，往崩落處走去。",
+        "我離開路障外側，往封閉路段靠近。"
+      ],
+      "look_slide_barrier_repair_context": [
+        "照片裡都是模糊的雨幕。",
+        "鏡頭前連路線都看不清楚。"
+      ],
+      "ask_slide_barrier_repair_context": [
+        "小安低聲問：「要再靠近一點嗎？」",
+        "小安問要不要換個位置拍。"
+      ],
+      "slide_return_repair_ok": [
+        "我照著人員手勢，在站內轉過車頭。",
+        "我收起地圖，沿公告的方向迴轉。"
+      ],
+      "slide_return_repair_myth": [
+        "另一套地圖跳出時間最短的路線。",
+        "我換了導航，把行車時間排在最前面。"
+      ],
+      "slide_return_repair_risk": [
+        "我沿著路障邊緣，往原路開回去。",
+        "我轉動方向盤，從路障旁繞回原路。"
+      ],
+      "look_slide_return_repair_context": [
+        "此刻，導航的箭頭指向路障。",
+        "現場手勢跟螢幕方向相反。"
+      ],
+      "ask_slide_return_repair_context": [
+        "小安低聲問：「導航和現場指的方向不一樣。」",
+        "小安說地圖畫的路還沒改。"
+      ],
+      "slide_creek_repair_ok": [
+        "我陪小安慢慢退離橋頭，往高處走。",
+        "小安放慢步子，和我一起離開溪岸。"
+      ],
+      "slide_creek_repair_myth": [
+        "小安靠在橋欄旁，我陪他等雨變小。",
+        "小安坐到橋欄邊，我停下來等他。"
+      ],
+      "slide_creek_repair_risk": [
+        "我扶小安靠向岸邊，低頭找平坦的石頭。",
+        "我伸手扶小安，往溪水的方向走。"
+      ],
+      "look_slide_creek_repair_context": [
+        "小安腳邊全是濕滑的石塊。",
+        "身旁的水聲蓋過了腳步。"
+      ],
+      "ask_slide_creek_repair_context": [
+        "小安低聲問：「這邊踩不穩，我們往哪走？」",
+        "小安說他的腳底一直在滑。"
       ]
     },
     "look": [
@@ -2524,7 +3260,27 @@
       "rock_d2_myth": "action",
       "rock_d2_risk": "action",
       "look_road_retry_context": "npc",
-      "ask_road_retry_context": "npc"
+      "ask_road_retry_context": "npc",
+      "slide_alert_repair_ok": "action",
+      "slide_alert_repair_myth": "action",
+      "slide_alert_repair_risk": "action",
+      "look_slide_alert_repair_context": "npc",
+      "ask_slide_alert_repair_context": "npc",
+      "slide_barrier_repair_ok": "action",
+      "slide_barrier_repair_myth": "action",
+      "slide_barrier_repair_risk": "action",
+      "look_slide_barrier_repair_context": "npc",
+      "ask_slide_barrier_repair_context": "npc",
+      "slide_return_repair_ok": "action",
+      "slide_return_repair_myth": "action",
+      "slide_return_repair_risk": "action",
+      "look_slide_return_repair_context": "npc",
+      "ask_slide_return_repair_context": "npc",
+      "slide_creek_repair_ok": "action",
+      "slide_creek_repair_myth": "action",
+      "slide_creek_repair_risk": "action",
+      "look_slide_creek_repair_context": "npc",
+      "ask_slide_creek_repair_context": "npc"
     }
   },
   "assets": []

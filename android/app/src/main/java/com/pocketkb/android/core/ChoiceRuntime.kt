@@ -308,6 +308,11 @@ internal class ChoiceRuntime(
             // Same-tick follow-ups do not repeat the previous tick's injuries or world events.
             if (decision["id"] in followUps) {
                 state["decisionId"] = state.remove("resumeDecision") ?: checkNotNull(ctx.pick(ordinary))["id"]
+                state.remove("resumeBeat")?.obj()?.let { deferred ->
+                    deferred["base"]?.obj()?.let(::apply)
+                    apply(deferred.effect())
+                    state.append("beats", deferred.getValue("record").obj())
+                }
                 (state.remove("resumeNarration") as? String)?.let { say(it) }
                 return
             }
@@ -336,9 +341,14 @@ internal class ChoiceRuntime(
                 }
                 val prevented = beat["prevented"]?.obj()?.takeIf { ctx.matches(it.condition()) }
                 val result = prevented?.get("result")?.obj() ?: ctx.pick(beat.rows("overrides"))?.get("result")?.obj() ?: beat.getValue("normal").obj()
-                beat["baseEffect"]?.obj()?.let(::apply)
-                apply(result.effect())
-                state.append("beats", mapOf("id" to id, "variantId" to prevented?.get("id"), "at" to state["clock"], "hidden" to beat.flag("hidden")))
+                val record = mapOf("id" to id, "variantId" to prevented?.get("id"), "at" to state["clock"], "hidden" to beat.flag("hidden"))
+                if (option["followUp"] != null && beat["decisionId"] != null) {
+                    state["resumeBeat"] = mapOf("base" to beat["baseEffect"], "effect" to result.effect(), "record" to record)
+                } else {
+                    beat["baseEffect"]?.obj()?.let(::apply)
+                    apply(result.effect())
+                    state.append("beats", record)
+                }
                 if (option["followUp"] != null && beat["decisionId"] != null) {
                     state["resumeDecision"] = beat["decisionId"]
                     if (!beat.flag("hidden")) state["resumeNarration"] = result.text("narration")

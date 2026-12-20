@@ -104,6 +104,8 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
             val phrase = (it.value as String).dropLast(1)
             answer.startsWith(phrase) && answer.getOrNull(phrase.length)?.let { ch -> ch in "。！？，!?," } == true
         }?.key
+        if (Regex("119報警|隔絕煙霧和人|封鎖空氣流通|體力訊號").containsMatchIn(answer)) return "scene_mismatch"
+        if (correct && verdict == "right_wrong" && normalize(reason) == normalize(context.input.text("why"))) return "wrong_verdict"
         if (verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last()) return "wrong_verdict"
         return "pass"
     }

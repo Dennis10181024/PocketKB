@@ -322,6 +322,114 @@
             }
           }
         }
+      },
+      {
+        "id": "quakefire_cover_repair_ok",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "就近掩護頭頸，比接住物品更能降低落物撞擊。",
+          "tip": "就近趴到桌下，護住頭頸並抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "quakefire_cover_repair_ok",
+          "effect": {
+            "set": {
+              "facts.covered": true
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_gas_repair_ok",
+        "sourceIds": [
+          "gas"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "疑似瓦斯外洩時，避免再操作電器開關能減少產生火花的機會。",
+          "tip": "請怡安別再碰燈開關，兩人退離異味處。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "quakefire_gas_repair_ok",
+          "effect": {
+            "set": {
+              "facts.keptAway": true
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_route_repair_ok",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "從看得清的地方重新確認煙況，才不會憑熟悉感進入濃煙。",
+          "tip": "往視線清楚的那一側退，重新查看煙況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "quakefire_route_repair_ok",
+          "effect": {
+            "set": {
+              "facts.routeChecked": true
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_smoke_repair_ok",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "退回可關門的房間並關緊門，能減少濃煙從走道進入。",
+          "tip": "退進看得清楚的房間，把房門關緊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "quakefire_smoke_repair_ok",
+          "effect": {
+            "set": {
+              "facts.smokeBlocked": true
+            }
+          }
+        }
       }
     ],
     "hazards": [
@@ -937,6 +1045,238 @@
             }
           }
         }
+      },
+      {
+        "id": "quakefire_cover_repair_myth",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "盯著杯子會讓頭頸露在桌外。",
+          "tip": "就近趴到桌下，護住頭頸並抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_cover_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_cover_repair_myth",
+          "effect": {
+            "delay": "盯著杯子會讓頭頸露在桌外",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_cover_repair_risk",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "晃動中抱著碗盤移動難以保持平衡。",
+          "tip": "就近趴到桌下，護住頭頸並抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_cover_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_cover_repair_risk",
+          "effect": {
+            "delay": "晃動中抱著碗盤移動難以保持平衡",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_gas_repair_myth",
+        "sourceIds": [
+          "gas"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "關燈也是操作開關。",
+          "tip": "請怡安別再碰燈開關，兩人退離異味處。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_gas_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_gas_repair_myth",
+          "effect": {
+            "delay": "關燈也是操作開關",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_gas_repair_risk",
+        "sourceIds": [
+          "gas"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "啟動抽油煙機仍需操作電器。",
+          "tip": "請怡安別再碰燈開關，兩人退離異味處。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_gas_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_gas_repair_risk",
+          "effect": {
+            "delay": "啟動抽油煙機仍需操作電器",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_route_repair_myth",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "在岔口久等可能繼續吸到煙。",
+          "tip": "往視線清楚的那一側退，重新查看煙況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_route_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_route_repair_myth",
+          "effect": {
+            "delay": "在岔口久等可能繼續吸到煙",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_route_repair_risk",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "熟悉牆面無法隔絕煙氣。",
+          "tip": "往視線清楚的那一側退，重新查看煙況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_route_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_route_repair_risk",
+          "effect": {
+            "delay": "熟悉牆面無法隔絕煙氣",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_smoke_repair_myth",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "留縫仍使房內外空氣相通。",
+          "tip": "退進看得清楚的房間，把房門關緊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_smoke_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_smoke_repair_myth",
+          "effect": {
+            "delay": "留縫仍使房內外空氣相通",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "quakefire_smoke_repair_risk",
+        "sourceIds": [
+          "fire"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "蹲低也無法讓濃煙樓梯變成安全通道。",
+          "tip": "退進看得清楚的房間，把房門關緊。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "quakefire_smoke_repair_ok"
+        },
+        "normal": {
+          "narration": "quakefire_smoke_repair_risk",
+          "effect": {
+            "delay": "蹲低也無法讓濃煙樓梯變成安全通道",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1085,7 +1425,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_quakefire_cover_act_myth"
+          "narration": "hazard_quakefire_cover_act_myth",
+          "followUp": "quakefire_cover_repair"
         },
         {
           "id": "quakefire_cover_risk",
@@ -1244,7 +1585,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_quakefire_gas_act_myth"
+          "narration": "hazard_quakefire_gas_act_myth",
+          "followUp": "quakefire_gas_repair"
         },
         {
           "id": "quakefire_gas_risk",
@@ -1323,7 +1665,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_quakefire_route_act_myth"
+          "narration": "hazard_quakefire_route_act_myth",
+          "followUp": "quakefire_route_repair"
         },
         {
           "id": "quakefire_route_risk",
@@ -1402,7 +1745,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_quakefire_smoke_act_myth"
+          "narration": "hazard_quakefire_smoke_act_myth",
+          "followUp": "quakefire_smoke_repair"
         },
         {
           "id": "quakefire_smoke_risk",
@@ -1824,6 +2168,318 @@
           "peer_retry_risk": {
             "problem": "分頭進廚房檢查會靠近不明氣味。",
             "risk": "兩人可能同時離開原本可見的退路。"
+          }
+        }
+      }
+    },
+    {
+      "id": "quakefire_cover_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "杯子撞上前臂，腳下還在劇烈晃動。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "quakefire_cover_repair_ok",
+          "text": "我就近趴到桌下，護住頭頸並抓穩桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "quakefire_cover_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_cover_repair_ok"
+        },
+        {
+          "id": "quakefire_cover_repair_myth",
+          "text": "我蹲在桌邊伸手接杯子，等桌面停下。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_cover_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_cover_repair_myth"
+        },
+        {
+          "id": "quakefire_cover_repair_risk",
+          "text": "我立刻起身、抱起整疊碗盤，再搬到廚房去。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_cover_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_cover_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "掉落的杯子",
+        "why": "就近掩護頭頸，比接住物品更能降低落物撞擊。",
+        "mistakes": {
+          "quakefire_cover_repair_myth": {
+            "problem": "盯著杯子會讓頭頸露在桌外。",
+            "risk": "上方掉落物仍可能打中我。"
+          },
+          "quakefire_cover_repair_risk": {
+            "problem": "晃動中抱著碗盤移動難以保持平衡。",
+            "risk": "途中可能摔倒。"
+          }
+        }
+      }
+    },
+    {
+      "id": "quakefire_gas_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "怡安剛按過開關，燈亮了，刺鼻的味道還在。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "quakefire_gas_repair_ok",
+          "text": "我請怡安別再碰燈開關，兩人退離異味處。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "gas"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "quakefire_gas_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_gas_repair_ok"
+        },
+        {
+          "id": "quakefire_gas_repair_myth",
+          "text": "我請她先把燈關回去，讓屋裡恢復原狀。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "gas"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_gas_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_gas_repair_myth"
+        },
+        {
+          "id": "quakefire_gas_repair_risk",
+          "text": "我走進廚房、打開抽油煙機，再找氣味來源。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "gas"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_gas_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_gas_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "燈已經亮了",
+        "why": "疑似瓦斯外洩時，避免再操作電器開關能減少產生火花的機會。",
+        "mistakes": {
+          "quakefire_gas_repair_myth": {
+            "problem": "關燈也是操作開關。",
+            "risk": "切換開關時可能產生火花。"
+          },
+          "quakefire_gas_repair_risk": {
+            "problem": "啟動抽油煙機仍需操作電器。",
+            "risk": "兩人會在異味附近停留更久。"
+          }
+        }
+      }
+    },
+    {
+      "id": "quakefire_route_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "我退回岔口，熟悉的內側通道仍看不清楚。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "quakefire_route_repair_ok",
+          "text": "我往視線清楚的那一側退，重新查看煙況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "quakefire_route_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_route_repair_ok"
+        },
+        {
+          "id": "quakefire_route_repair_myth",
+          "text": "我留在走道的岔路口，等熟路變清楚。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_route_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_route_repair_myth"
+        },
+        {
+          "id": "quakefire_route_repair_risk",
+          "text": "我折回熟悉的內側、貼著牆走，再往樓下摸索。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_route_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_route_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "熟路轉濁",
+        "why": "從看得清的地方重新確認煙況，才不會憑熟悉感進入濃煙。",
+        "mistakes": {
+          "quakefire_route_repair_myth": {
+            "problem": "在岔口久等可能繼續吸到煙。",
+            "risk": "煙可能擴散到等待的位置。"
+          },
+          "quakefire_route_repair_risk": {
+            "problem": "熟悉牆面無法隔絕煙氣。",
+            "risk": "再次走入煙中可能加重不適。"
+          }
+        }
+      }
+    },
+    {
+      "id": "quakefire_smoke_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "樓梯口的煙沒有變薄，我身後還有能關門的房間。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "quakefire_smoke_repair_ok",
+          "text": "我退進看得清楚的房間，把房門關緊。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "quakefire_smoke_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_smoke_repair_ok"
+        },
+        {
+          "id": "quakefire_smoke_repair_myth",
+          "text": "我退到門後，留一道縫觀察樓梯。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_smoke_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_smoke_repair_myth"
+        },
+        {
+          "id": "quakefire_smoke_repair_risk",
+          "text": "我走向樓梯入口、蹲低身子，再向下探路。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "fire"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "quakefire_smoke_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "quakefire_smoke_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "樓梯口的濃煙",
+        "why": "退回可關門的房間並關緊門，能減少濃煙從走道進入。",
+        "mistakes": {
+          "quakefire_smoke_repair_myth": {
+            "problem": "留縫仍使房內外空氣相通。",
+            "risk": "煙可能從門縫持續灌進來。"
+          },
+          "quakefire_smoke_repair_risk": {
+            "problem": "蹲低也無法讓濃煙樓梯變成安全通道。",
+            "risk": "呼吸不適可能加劇。"
           }
         }
       }
@@ -2289,6 +2945,86 @@
       "ask_peer_retry_context": [
         "怡安縮回手說：「剛剛那邊差點滑倒。」",
         "怡安低聲說：「我手背有點疼。」"
+      ],
+      "quakefire_cover_repair_ok": [
+        "我讓杯子滾過，伏進桌下抓緊桌腳。",
+        "我用手臂護好後頸，縮在桌板下。"
+      ],
+      "quakefire_cover_repair_myth": [
+        "我蹲低伸手，在桌邊追著杯子。",
+        "我的手追著杯子，頭還露在桌板外。"
+      ],
+      "quakefire_cover_repair_risk": [
+        "我抱起碗盤，搖搖晃晃往廚房走。",
+        "我托著一疊碗盤，踩著晃動的地板。"
+      ],
+      "look_quakefire_cover_repair_context": [
+        "此刻，桌旁的杯子滾來滾去。",
+        "我腳下的地面還在晃動。"
+      ],
+      "ask_quakefire_cover_repair_context": [
+        "怡安低聲問：「杯子滾到腳邊了！」",
+        "怡安說杯子快滾到腳下了。"
+      ],
+      "quakefire_gas_repair_ok": [
+        "我喊住怡安，和她一起退離那股氣味。",
+        "燈還亮著，我們離開開關旁邊。"
+      ],
+      "quakefire_gas_repair_myth": [
+        "我請怡安把燈關回去，屋內暗了下來。",
+        "開關又響了一聲，剛亮的燈暗了。"
+      ],
+      "quakefire_gas_repair_risk": [
+        "我按下抽油煙機，循著味道往裡找。",
+        "抽油煙機響了起來，我走進廚房。"
+      ],
+      "look_quakefire_gas_repair_context": [
+        "電燈亮著卻還是聞得到異味。",
+        "廚房方向的味道仍很刺鼻。"
+      ],
+      "ask_quakefire_gas_repair_context": [
+        "怡安低聲問：「那我現在要把燈關掉嗎？」",
+        "怡安猶豫著要不要再按開關。"
+      ],
+      "quakefire_route_repair_ok": [
+        "我退到看得清的一側，望向樓梯口。",
+        "我停在清楚的走道，重新辨認煙的方向。"
+      ],
+      "quakefire_route_repair_myth": [
+        "我站在岔口，等內側的煙慢慢變淡。",
+        "我留在兩條路中間，盯著熟悉的方向。"
+      ],
+      "quakefire_route_repair_risk": [
+        "我摸著內側牆面，往樓下探路。",
+        "我折回剛才的路，用手貼著牆找方向。"
+      ],
+      "look_quakefire_route_repair_context": [
+        "此刻，內側的路還是一片灰。",
+        "另一側的階梯輪廓仍看得見。"
+      ],
+      "ask_quakefire_route_repair_context": [
+        "怡安低聲問：「我看得見另一側的樓梯口。」",
+        "怡安說她能辨認另一邊的入口。"
+      ],
+      "quakefire_smoke_repair_ok": [
+        "我退進房內，順手把門緊緊帶上。",
+        "門舌喀一聲扣住，我們留在房裡。"
+      ],
+      "quakefire_smoke_repair_myth": [
+        "我站在門框後，透過門縫望著樓梯。",
+        "門留了一條縫，我望向外面那段樓梯。"
+      ],
+      "quakefire_smoke_repair_risk": [
+        "我低下身子，朝樓梯下方探去。",
+        "我彎下腰往下走，眼前仍全是煙。"
+      ],
+      "look_quakefire_smoke_repair_context": [
+        "此刻，房門離我還有幾步遠。",
+        "樓梯的輪廓被煙遮住了。"
+      ],
+      "ask_quakefire_smoke_repair_context": [
+        "怡安低聲問：「我聽見你一直咳，現在往哪？」",
+        "怡安聽見我咳嗽，問我要往哪裡走。"
       ]
     },
     "look": [
@@ -2485,7 +3221,27 @@
       "peer_retry_myth": "action",
       "peer_retry_risk": "action",
       "look_peer_retry_context": "npc",
-      "ask_peer_retry_context": "npc"
+      "ask_peer_retry_context": "npc",
+      "quakefire_cover_repair_ok": "action",
+      "quakefire_cover_repair_myth": "action",
+      "quakefire_cover_repair_risk": "action",
+      "look_quakefire_cover_repair_context": "npc",
+      "ask_quakefire_cover_repair_context": "npc",
+      "quakefire_gas_repair_ok": "action",
+      "quakefire_gas_repair_myth": "action",
+      "quakefire_gas_repair_risk": "action",
+      "look_quakefire_gas_repair_context": "npc",
+      "ask_quakefire_gas_repair_context": "npc",
+      "quakefire_route_repair_ok": "action",
+      "quakefire_route_repair_myth": "action",
+      "quakefire_route_repair_risk": "action",
+      "look_quakefire_route_repair_context": "npc",
+      "ask_quakefire_route_repair_context": "npc",
+      "quakefire_smoke_repair_ok": "action",
+      "quakefire_smoke_repair_myth": "action",
+      "quakefire_smoke_repair_risk": "action",
+      "look_quakefire_smoke_repair_context": "npc",
+      "ask_quakefire_smoke_repair_context": "npc"
     }
   },
   "assets": []

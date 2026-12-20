@@ -86,7 +86,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var exit by remember { mutableStateOf(false) }
     var seeSettings by remember { mutableStateOf(false) }
     var readingSettings by rememberSaveable { mutableStateOf(false) }
-    var showDrafts by rememberSaveable { mutableStateOf(false) }
+    var showDrafts by rememberSaveable { mutableStateOf(true) }
     var evaluation by rememberSaveable { mutableStateOf(false) }
     var knowledgeOpen by rememberSaveable { mutableStateOf(false) }
     var confirmModel by remember { mutableStateOf<ChoiceModelKind?>(null) }

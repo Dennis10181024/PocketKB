@@ -1,6 +1,6 @@
 {
   "earthquake_school": {
-    "version": "0.1.6-earthquake-recovery1",
+    "version": "0.1.6-earthquake-recovery1-depth2",
     "hazard": "earthquake",
     "keyDecisions": [
       "main",
@@ -219,7 +219,11 @@
       "elevator_d2": "lift",
       "jump_window_d1": "trapped",
       "jump_window_d2": "trapped",
-      "cover_retry": "cover"
+      "cover_retry": "cover",
+      "companion_repair": "cover",
+      "aftershock_repair": "aftershock",
+      "stairs_repair": "stairs",
+      "assembly_repair": "group"
     },
     "defaults": [
       "cover",
@@ -272,11 +276,102 @@
           "cover_retry_myth": "書包擋不住整座櫃子傾倒。這時可以改選「我就近躲到桌下護頭，抓穩桌腳。」",
           "cover_retry_risk": "搖晃時站起來扶家具容易失去平衡。這時可以改選「我就近躲到桌下護頭，抓穩桌腳。」"
         }
+      },
+      {
+        "at": [
+          "companion_repair"
+        ],
+        "scene": "小維扶著門框回頭看我，門還在晃。",
+        "focus": [
+          "同伴",
+          "小維",
+          "他",
+          "兩人",
+          "同學"
+        ],
+        "reject": [
+          "已經集合",
+          "主震停了",
+          "自己先離開",
+          "自身安全"
+        ],
+        "feedback": {
+          "companion_repair_ok": "就近掩護能讓小維少走動，也能繼續聽老師說話。",
+          "companion_repair_myth": "門框旁仍有晃動的門板。可以改成「我喊他就近躲到桌下，留心老師的聲音。」",
+          "companion_repair_risk": "起身追人會離開掩護。可以改成「我喊他就近躲到桌下，留心老師的聲音。」"
+        }
+      },
+      {
+        "at": [
+          "aftershock_repair"
+        ],
+        "scene": "櫃頂的東西往下滑，餘震還沒停。",
+        "focus": [
+          "桌",
+          "護頭",
+          "掩護"
+        ],
+        "reject": [
+          "餘震結束",
+          "已到操場",
+          "抓住穩固的家具",
+          "家具邊緣"
+        ],
+        "feedback": {
+          "aftershock_repair_ok": "餘震時仍需護住頭頸，抓穩桌腳讓掩護留在身邊。",
+          "aftershock_repair_myth": "扶住櫃門無法固定整座櫃子。可以改成「我就近鑽到桌下護頭，抓住桌腳。」",
+          "aftershock_repair_risk": "衝去接東西會暴露在落物下。可以改成「我就近鑽到桌下護頭，抓住桌腳。」"
+        }
+      },
+      {
+        "at": [
+          "stairs_repair"
+        ],
+        "scene": "前面同學的鞋跟就在腳下，隊伍又慢了。",
+        "focus": [
+          "距離",
+          "間距",
+          "依序",
+          "護頭",
+          "秩序",
+          "隊伍",
+          "樓梯"
+        ],
+        "reject": [
+          "搭電梯下樓",
+          "已經集合"
+        ],
+        "feedback": {
+          "stairs_repair_ok": "護著頭依序走，前排突然停下時才有空間收腳。",
+          "stairs_repair_myth": "緊貼鞋跟來不及停步。可以改成「我護著頭跟回隊伍，留出一步空間。」",
+          "stairs_repair_risk": "穿越隊伍會打亂下樓動線。可以改成「我護著頭跟回隊伍，留出一步空間。」"
+        }
+      },
+      {
+        "at": [
+          "assembly_repair"
+        ],
+        "scene": "前面點的全是別班名字，我班的隊伍在旁邊。",
+        "focus": [
+          "老師",
+          "本班",
+          "自己班",
+          "清點"
+        ],
+        "reject": [
+          "已點完名",
+          "已全員到齊"
+        ],
+        "feedback": {
+          "assembly_repair_ok": "回到自己班級讓老師直接確認，能減少清點落差。",
+          "assembly_repair_myth": "朋友傳話不一定進入本班名冊。可以改成「我回自己班排隊，讓老師看到我。」",
+          "assembly_repair_risk": "離開集合區去找班長會脫隊。可以改成「我回自己班排隊，讓老師看到我。」"
+        }
       }
     ]
   },
   "flood_low_home_draft": {
-    "version": "0.1.6-flood-recovery1",
+    "version": "0.1.6-flood-recovery1-depth2",
     "hazard": "flood",
     "keyDecisions": [
       "flood_power",
@@ -484,7 +579,11 @@
       "flood_road_act_risk_d1": "call",
       "flood_road_act_risk_d2": "call",
       "flood_recovery": "restore",
-      "flood_retry": "call"
+      "flood_retry": "call",
+      "flood_wet_panel_repair": "wet",
+      "flood_basement_repair": "garage",
+      "flood_road_repair": "road",
+      "flood_signal_repair": "high"
     },
     "defaults": [
       "dry",
@@ -535,11 +634,106 @@
           "flood_retry_myth": "把門牌交給鄰居仍隔了兩次轉述。這時可以改選「我打119報地址、受困樓層和人數。」",
           "flood_retry_risk": "直播畫面不能取代直接報案。這時可以改選「我打119報地址、受困樓層和人數。」"
         }
+      },
+      {
+        "at": [
+          "flood_wet_panel_repair"
+        ],
+        "scene": "毛巾已吸飽水，腳下的水還在往裡流。",
+        "focus": [
+          "電箱",
+          "電氣",
+          "乾側",
+          "乾地"
+        ],
+        "reject": [
+          "地板已乾",
+          "水已退"
+        ],
+        "feedback": {
+          "flood_wet_panel_repair_ok": "積水已靠近配電區，沿乾側離開能減少接近電氣設備的機會。",
+          "flood_wet_panel_repair_myth": "擰毛巾攔不住持續進水。可以改成「我避開濕滑電箱區，從乾的一側退回樓梯。」",
+          "flood_wet_panel_repair_risk": "跨水去清理電箱旁會靠近電氣設備。可以改成「我避開濕滑電箱區，從乾的一側退回樓梯。」"
+        }
+      },
+      {
+        "at": [
+          "flood_basement_repair"
+        ],
+        "scene": "鑰匙叮噹響，阿哲正朝車庫坡道走。",
+        "focus": [
+          "車庫",
+          "地下",
+          "坡道",
+          "叫回",
+          "車庫",
+          "阿哲",
+          "地下室"
+        ],
+        "reject": [
+          "車已開走",
+          "水已退"
+        ],
+        "feedback": {
+          "flood_basement_repair_ok": "把阿哲叫離車庫，能避免兩人被困在低處。",
+          "flood_basement_repair_myth": "留在門邊等同讓他繼續靠近坡道。可以改成「我喊他回乾處，請他幫我看樓梯。」",
+          "flood_basement_repair_risk": "兩人往下找車都會進入低處。可以改成「我喊他回乾處，請他幫我看樓梯。」"
+        }
+      },
+      {
+        "at": [
+          "flood_road_repair"
+        ],
+        "scene": "前車的尾燈停住，積水蓋住了路緣。",
+        "focus": [
+          "涉水",
+          "跟車",
+          "水深",
+          "樓梯",
+          "高處",
+          "積水",
+          "高處"
+        ],
+        "reject": [
+          "車輛已通過",
+          "已到二樓",
+          "停止行駛",
+          "乘客",
+          "停車",
+          "車內",
+          "駕駛"
+        ],
+        "feedback": {
+          "flood_road_repair_ok": "前車無法證明水下路況，轉向屋內高處可避免涉水。",
+          "flood_road_repair_myth": "用別台車的輪胎估水深看不見路面缺口。可以改成「我放棄跟車，帶阿哲轉向屋內樓梯。」",
+          "flood_road_repair_risk": "走進水裡試深度會暴露在水流中。可以改成「我放棄跟車，帶阿哲轉向屋內樓梯。」"
+        }
+      },
+      {
+        "at": [
+          "flood_signal_repair"
+        ],
+        "scene": "下了幾階，外頭又有喊聲傳來，樓梯下方仍有水。",
+        "focus": [
+          "窗",
+          "高處",
+          "二樓",
+          "示意"
+        ],
+        "reject": [
+          "已經退水",
+          "已在屋外"
+        ],
+        "feedback": {
+          "flood_signal_repair_ok": "留在二樓安全窗內回應，能讓外面的人確認位置又不必下水。",
+          "flood_signal_repair_myth": "樓梯轉角不易從外面看到。可以改成「我沿原路退回二樓窗內，朝外揮手回應。」",
+          "flood_signal_repair_risk": "沿濕階下樓可能再度滑倒。可以改成「我沿原路退回二樓窗內，朝外揮手回應。」"
+        }
       }
     ]
   },
   "metro_attack_draft": {
-    "version": "0.1.7-metro-attack-draft-recovery1",
+    "version": "0.1.7-metro-attack-draft-recovery1-depth2",
     "hazard": "manmade",
     "keyDecisions": [
       "metro_distance",
@@ -688,7 +882,11 @@
       "metro_distance_act_risk_d2": "train",
       "metro_doors_act_risk_d1": "train",
       "metro_doors_act_risk_d2": "tell",
-      "driver_retry": "train"
+      "driver_retry": "train",
+      "metro_distance_repair": "leave",
+      "metro_doors_repair": "train",
+      "metro_platform_repair": "leave",
+      "metro_hide_repair": "hide"
     },
     "defaults": [
       "leave",
@@ -717,11 +915,95 @@
           "driver_retry_myth": "群組收到站名，司機員仍不一定知情。這時可以改選「我用對講機向司機員說明車廂和現況。」",
           "driver_retry_risk": "走向車頭得穿過正在移動的人群。這時可以改選「我用對講機向司機員說明車廂和現況。」"
         }
+      },
+      {
+        "at": [
+          "metro_distance_repair"
+        ],
+        "scene": "手機畫面還在晃，往前的通道仍能走。",
+        "focus": [
+          "離開",
+          "拉開",
+          "遠離"
+        ],
+        "reject": [
+          "已到站外",
+          "已經下車"
+        ],
+        "feedback": {
+          "metro_distance_repair_ok": "通道能走時先離開騷動處，比留下拍攝更能拉開距離。",
+          "metro_distance_repair_myth": "錄影會繼續留在騷動附近。可以改成「我收起手機，和小宇往前拉開距離。」",
+          "metro_distance_repair_risk": "往後擠會重新接近騷動。可以改成「我收起手機，和小宇往前拉開距離。」"
+        }
+      },
+      {
+        "at": [
+          "metro_doors_repair"
+        ],
+        "scene": "列車還在移動，門前已經擠滿人。",
+        "focus": [
+          "扶手",
+          "廣播",
+          "站穩"
+        ],
+        "reject": [
+          "已下車",
+          "車門已開"
+        ],
+        "feedback": {
+          "metro_doors_repair_ok": "站穩聽廣播能保留門口空間，減少列車晃動時的碰撞。",
+          "metro_doors_repair_myth": "靠著車門難以應付開門時的變化。可以改成「我退到扶手旁站穩，留意車內廣播。」",
+          "metro_doors_repair_risk": "在窄處撥開乘客會增加推擠。可以改成「我退到扶手旁站穩，留意車內廣播。」"
+        }
+      },
+      {
+        "at": [
+          "metro_platform_repair"
+        ],
+        "scene": "小宇按著手腕，後面的乘客還在往外走。",
+        "focus": [
+          "人流",
+          "離開",
+          "門口",
+          "順著"
+        ],
+        "reject": [
+          "手腕沒受傷",
+          "已經報警"
+        ],
+        "feedback": {
+          "metro_platform_repair_ok": "兩人一起離開車門口，能減少停留和逆行造成的碰撞。",
+          "metro_platform_repair_myth": "蹲下找耳機會擋到後方腳步。可以改成「我陪著小宇順著人流走，先離開車門口。」",
+          "metro_platform_repair_risk": "折返攔人會逆著人流移動。可以改成「我陪著小宇順著人流走，先離開車門口。」"
+        }
+      },
+      {
+        "at": [
+          "metro_hide_repair"
+        ],
+        "scene": "通話聲傳到牆外，身旁的人都轉過頭。",
+        "focus": [
+          "安靜",
+          "靜音",
+          "關閉",
+          "聲音"
+        ],
+        "reject": [
+          "已到站外",
+          "警方抵達",
+          "在被發現時",
+          "已被發現"
+        ],
+        "feedback": {
+          "metro_hide_repair_ok": "躲藏時讓手機和人聲安靜下來，能降低位置被察覺的機會。",
+          "metro_hide_repair_myth": "調低擴音仍有通話聲。可以改成「我關掉手機聲音，留在厚牆後安靜等候。」",
+          "metro_hide_repair_risk": "探頭喊話會暴露位置。可以改成「我關掉手機聲音，留在厚牆後安靜等候。」"
+        }
       }
     ]
   },
   "earthquake_fire_draft": {
-    "version": "0.1.7-earthquake-fire-draft-recovery1",
+    "version": "0.1.7-earthquake-fire-draft-recovery1-depth2",
     "hazard": "earthquake_fire",
     "keyDecisions": [
       "quakefire_cover",
@@ -954,7 +1236,11 @@
       "quakefire_call": "taipei-report",
       "quakefire_smoke_act_risk_d1": "nfa-window",
       "quakefire_smoke_act_risk_d2": "taipei-report",
-      "peer_retry": "stairs"
+      "peer_retry": "stairs",
+      "quakefire_cover_repair": "cover",
+      "quakefire_gas_repair": "gas",
+      "quakefire_route_repair": "taipei-smoke",
+      "quakefire_smoke_repair": "nfa-window"
     },
     "defaults": [
       "cover",
@@ -984,11 +1270,104 @@
           "peer_retry_myth": "讓受傷的同伴單獨循味查看，兩人又得分開。這時可以改選「我問她傷勢，從原位一起確認通道。」",
           "peer_retry_risk": "分頭進廚房檢查會靠近不明氣味。這時可以改選「我問她傷勢，從原位一起確認通道。」"
         }
+      },
+      {
+        "at": [
+          "quakefire_cover_repair"
+        ],
+        "scene": "杯子撞上前臂，腳下還在劇烈晃動。",
+        "focus": [
+          "桌下",
+          "掩護",
+          "頭頸"
+        ],
+        "reject": [
+          "搖晃已停",
+          "已到樓下"
+        ],
+        "feedback": {
+          "quakefire_cover_repair_ok": "就近掩護頭頸，比接住物品更能降低落物撞擊。",
+          "quakefire_cover_repair_myth": "盯著杯子會讓頭頸露在桌外。可以改成「我就近趴到桌下，護住頭頸並抓穩桌腳。」",
+          "quakefire_cover_repair_risk": "晃動中抱著碗盤移動難以保持平衡。可以改成「我就近趴到桌下，護住頭頸並抓穩桌腳。」"
+        }
+      },
+      {
+        "at": [
+          "quakefire_gas_repair"
+        ],
+        "scene": "怡安剛按過開關，燈亮了，刺鼻的味道還在。",
+        "focus": [
+          "開關",
+          "電器",
+          "火花",
+          "異味"
+        ],
+        "reject": [
+          "瓦斯已關",
+          "氣味消失",
+          "關閉瓦斯",
+          "關掉瓦斯",
+          "回到廚房",
+          "關瓦斯",
+          "打開抽油煙機"
+        ],
+        "feedback": {
+          "quakefire_gas_repair_ok": "疑似瓦斯外洩時，避免再操作電器開關能減少產生火花的機會。",
+          "quakefire_gas_repair_myth": "關燈也是操作開關。可以改成「我請怡安別再碰燈開關，兩人退離異味處。」",
+          "quakefire_gas_repair_risk": "啟動抽油煙機仍需操作電器。可以改成「我請怡安別再碰燈開關，兩人退離異味處。」"
+        }
+      },
+      {
+        "at": [
+          "quakefire_route_repair"
+        ],
+        "scene": "我退回岔口，熟悉的內側通道仍看不清楚。",
+        "focus": [
+          "煙",
+          "視線",
+          "清楚"
+        ],
+        "reject": [
+          "已撤離",
+          "煙已散",
+          "關閉門窗",
+          "關窗",
+          "關門窗",
+          "盲目撤離"
+        ],
+        "feedback": {
+          "quakefire_route_repair_ok": "從看得清的地方重新確認煙況，才不會憑熟悉感進入濃煙。",
+          "quakefire_route_repair_myth": "在岔口久等可能繼續吸到煙。可以改成「我往視線清楚的那一側退，重新查看煙況。」",
+          "quakefire_route_repair_risk": "熟悉牆面無法隔絕煙氣。可以改成「我往視線清楚的那一側退，重新查看煙況。」"
+        }
+      },
+      {
+        "at": [
+          "quakefire_smoke_repair"
+        ],
+        "scene": "樓梯口的煙沒有變薄，我身後還有能關門的房間。",
+        "focus": [
+          "關門",
+          "門",
+          "隔煙",
+          "房內"
+        ],
+        "reject": [
+          "已到一樓",
+          "救援抵達",
+          "切斷空氣",
+          "完全隔絕"
+        ],
+        "feedback": {
+          "quakefire_smoke_repair_ok": "退回可關門的房間並關緊門，能減少濃煙從走道進入。",
+          "quakefire_smoke_repair_myth": "留縫仍使房內外空氣相通。可以改成「我退進看得清楚的房間，把房門關緊。」",
+          "quakefire_smoke_repair_risk": "蹲低也無法讓濃煙樓梯變成安全通道。可以改成「我退進看得清楚的房間，把房門關緊。」"
+        }
       }
     ]
   },
   "earthquake_home_trapped_draft": {
-    "version": "0.1.7-earthquake-home-trapped-draft-recovery1",
+    "version": "0.1.7-earthquake-home-trapped-draft-recovery1-depth2",
     "hazard": "earthquake",
     "keyDecisions": [
       "home_cover",
@@ -1132,7 +1511,11 @@
       "home_handoff": "rescue",
       "home_retry": "trapped",
       "cabinet_d1": "trapped",
-      "cabinet_d2": "rescue"
+      "cabinet_d2": "rescue",
+      "home_cover_repair": "cover",
+      "home_call_repair": "rescue",
+      "home_signal_repair": "signal",
+      "home_shock_repair": "aftershock"
     },
     "defaults": [
       "cover",
@@ -1207,11 +1590,94 @@
           "cabinet_d2_myth": "鄰居收到照片不代表救援人員知道門牌。這時可以改選「我請他打119報門牌和卡住的位置。」",
           "cabinet_d2_risk": "量縫搬板時可能再度碰動斜櫃。這時可以改選「我請他打119報門牌和卡住的位置。」"
         }
+      },
+      {
+        "at": [
+          "home_cover_repair"
+        ],
+        "scene": "盒子擦過前臂，窗邊的立櫃仍在晃。",
+        "focus": [
+          "桌下",
+          "護頭",
+          "掩護"
+        ],
+        "reject": [
+          "搖晃停止",
+          "已經撤離"
+        ],
+        "feedback": {
+          "home_cover_repair_ok": "就近躲到矮桌下護頭，能減少直接被物品打到的機會。",
+          "home_cover_repair_myth": "抓把手不能固定立櫃。可以改成「我往近處矮桌下縮，護頭抓牢桌腳。」",
+          "home_cover_repair_risk": "起身接東西會靠近落物。可以改成「我往近處矮桌下縮，護頭抓牢桌腳。」"
+        }
+      },
+      {
+        "at": [
+          "home_call_repair"
+        ],
+        "scene": "鄰居的電話轉進語音信箱，門口仍被擋住。",
+        "focus": [
+          "119",
+          "門牌",
+          "通報",
+          "受困"
+        ],
+        "reject": [
+          "通話已完成",
+          "救援已到"
+        ],
+        "feedback": {
+          "home_call_repair_ok": "打119說清門牌、人數和受困位置，能讓救援人員找到正確住戶。",
+          "home_call_repair_myth": "留言無法確認鄰居何時收到。可以改成「我撥119報門牌和兩人被困位置。」",
+          "home_call_repair_risk": "移動木板會擾動堵住出口的物件。可以改成「我撥119報門牌和兩人被困位置。」"
+        }
+      },
+      {
+        "at": [
+          "home_signal_repair"
+        ],
+        "scene": "喊聲停下後只聽得見自己的喘氣聲。",
+        "focus": [
+          "敲",
+          "體力",
+          "回音"
+        ],
+        "reject": [
+          "已經獲救",
+          "聽見救援回話",
+          "體力訊號"
+        ],
+        "feedback": {
+          "home_signal_repair_ok": "敲擊後停下聽回音，能在傳出位置的同時保存體力。",
+          "home_signal_repair_myth": "接力喊仍然持續消耗體力。可以改成「我改敲身旁的金屬椅腳，停下來聽回音。」",
+          "home_signal_repair_risk": "站上椅面探身會失去穩定支撐。可以改成「我改敲身旁的金屬椅腳，停下來聽回音。」"
+        }
+      },
+      {
+        "at": [
+          "home_shock_repair"
+        ],
+        "scene": "肩膀剛被燈件撞到，地板還在搖。",
+        "focus": [
+          "掩護",
+          "桌下",
+          "頭頸"
+        ],
+        "reject": [
+          "燈已固定",
+          "餘震已停",
+          "避免晃動加劇"
+        ],
+        "feedback": {
+          "home_shock_repair_ok": "餘震時先在近處掩護頭頸，能降低再次被掉落物撞傷的風險。",
+          "home_shock_repair_myth": "抬頭盯燈時仍站在落物下方。可以改成「我躲進桌下護頭，緊緊握住桌腳。」",
+          "home_shock_repair_risk": "站上椅子會讓重心更高。可以改成「我躲進桌下護頭，緊緊握住桌腳。」"
+        }
       }
     ]
   },
   "landslide_mountain_road_draft": {
-    "version": "0.1.7-landslide-mountain-road-draft-recovery1",
+    "version": "0.1.7-landslide-mountain-road-draft-recovery1-depth2",
     "hazard": "landslide",
     "keyDecisions": [
       "slide_alert",
@@ -1335,7 +1801,11 @@
       "slide_shelter": "warn",
       "road_retry": "rescue",
       "rock_d1": "roadblock",
-      "rock_d2": "rescue"
+      "rock_d2": "rescue",
+      "slide_alert_repair": "warn",
+      "slide_barrier_repair": "roadblock",
+      "slide_return_repair": "roadblock",
+      "slide_creek_repair": "high"
     },
     "defaults": [
       "warn",
@@ -1409,11 +1879,95 @@
           "rock_d2_myth": "目的地不能代替目前受困的路段。這時可以改選「我用剛才的路障和行車方向說明位置。」",
           "rock_d2_risk": "走到落石彎道找路牌會增加暴露。這時可以改選「我用剛才的路障和行車方向說明位置。」"
         }
+      },
+      {
+        "at": [
+          "slide_alert_repair"
+        ],
+        "scene": "手機上的警訊日期是去年，雨還在下。",
+        "focus": [
+          "警戒",
+          "最新",
+          "公告",
+          "警訊"
+        ],
+        "reject": [
+          "已解除警戒",
+          "雨停了"
+        ],
+        "feedback": {
+          "slide_alert_repair_ok": "這次警戒的日期和範圍才代表目前需要留意的路段。",
+          "slide_alert_repair_myth": "去年的警訊可能不適用這次降雨。可以改成「我核對最新的警戒區和目前所在路段。」",
+          "slide_alert_repair_risk": "開進警戒區才比對可能太晚。可以改成「我核對最新的警戒區和目前所在路段。」"
+        }
+      },
+      {
+        "at": [
+          "slide_barrier_repair"
+        ],
+        "scene": "路障旁的雨幕遮住了前方，照片也看不清。",
+        "focus": [
+          "管制",
+          "封路",
+          "公告",
+          "路障"
+        ],
+        "reject": [
+          "已開放通車",
+          "解除管制"
+        ],
+        "feedback": {
+          "slide_barrier_repair_ok": "退到管制範圍外核對公告，能避免進入看不清的封閉路段。",
+          "slide_barrier_repair_myth": "沿路障拍照仍無法確認是否開放。可以改成「我退回路旁服務站，核對官方封路資訊。」",
+          "slide_barrier_repair_risk": "進入管制區查看會暴露在落石附近。可以改成「我退回路旁服務站，核對官方封路資訊。」"
+        }
+      },
+      {
+        "at": [
+          "slide_return_repair"
+        ],
+        "scene": "手機更新後，箭頭依然指向封閉路段。",
+        "focus": [
+          "改道",
+          "管制",
+          "封路",
+          "公告"
+        ],
+        "reject": [
+          "原路已開放",
+          "路障移除"
+        ],
+        "feedback": {
+          "slide_return_repair_ok": "依現場管制改走公告路線，能避開導航尚未更新的封路處。",
+          "slide_return_repair_myth": "最短路線可能仍指向管制區。可以改成「我聽從管制人員，在站內迴轉改道。」",
+          "slide_return_repair_risk": "繞過路障會駛入封閉路段。可以改成「我聽從管制人員，在站內迴轉改道。」"
+        }
+      },
+      {
+        "at": [
+          "slide_creek_repair"
+        ],
+        "scene": "小安撞到小腿，腳邊的石頭沾滿泥水。",
+        "focus": [
+          "溪",
+          "橋",
+          "高處",
+          "高地"
+        ],
+        "reject": [
+          "小安沒受傷",
+          "雨已停"
+        ],
+        "feedback": {
+          "slide_creek_repair_ok": "離開溪邊和橋頭，能減少再滑倒或遇到水位突升的機會。",
+          "slide_creek_repair_myth": "橋欄旁仍靠近水流。可以改成「我陪小安一起離開溪邊，往較高路段退。」",
+          "slide_creek_repair_risk": "往岸邊找落腳處會再次踏上濕石。可以改成「我陪小安一起離開溪邊，往較高路段退。」"
+        }
       }
     ]
   },
   "barrier_lake_downstream_draft": {
-    "version": "0.1.7-barrier-lake-downstream-draft-recovery1",
+    "version": "0.1.7-barrier-lake-downstream-draft-recovery1-depth2",
     "hazard": "barrier_lake",
     "keyDecisions": [
       "lake_alert",
@@ -1536,7 +2090,11 @@
       "lake_wait": "lake",
       "high_retry": "rescue",
       "bridge_d1": "high",
-      "bridge_d2": "rescue"
+      "bridge_d2": "rescue",
+      "lake_alert_repair": "lake",
+      "lake_leave_repair": "lake",
+      "lake_bridge_repair": "high",
+      "lake_water_repair": "river"
     },
     "defaults": [
       "lake",
@@ -1610,11 +2168,99 @@
           "bridge_d2_myth": "查詢撤離公告無法代替回報傷者所在岸別。這時可以改選「我撥119報橋名、所在岸別和傷況。」",
           "bridge_d2_risk": "返回封橋線拍照會再次靠近水流。這時可以改選「我撥119報橋名、所在岸別和傷況。」"
         }
+      },
+      {
+        "at": [
+          "lake_alert_repair"
+        ],
+        "scene": "廣播換了地名，我還不確定自家算哪一區。",
+        "focus": [
+          "公告",
+          "住址",
+          "警戒",
+          "撤離"
+        ],
+        "reject": [
+          "警戒解除",
+          "已到高地"
+        ],
+        "feedback": {
+          "lake_alert_repair_ok": "用住址核對最新撤離公告，能辨認指示是否適用自己。",
+          "lake_alert_repair_myth": "住家亮燈無法代表撤離範圍。可以改成「我用住址核對主管機關最新的撤離名單。」",
+          "lake_alert_repair_risk": "河堤上的水況不能取代警戒資訊。可以改成「我用住址核對主管機關最新的撤離名單。」"
+        }
+      },
+      {
+        "at": [
+          "lake_leave_repair"
+        ],
+        "scene": "阿蘭提著袋子回到門口，前一批人已走遠。",
+        "focus": [
+          "離開",
+          "撤離",
+          "指定",
+          "出發",
+          "疏散"
+        ],
+        "reject": [
+          "已到集合點",
+          "通知撤銷"
+        ],
+        "feedback": {
+          "lake_leave_repair_ok": "及時依指定路線離開，能保留撤離所需的時間。",
+          "lake_leave_repair_myth": "等待下一批人會延後出發。可以改成「我接過她的袋子，陪她沿指定路線出發。」",
+          "lake_leave_repair_risk": "回頭裝東西要多走一趟。可以改成「我接過她的袋子，陪她沿指定路線出發。」"
+        }
+      },
+      {
+        "at": [
+          "lake_bridge_repair"
+        ],
+        "scene": "替代線通知到了，橋頭仍拉著封鎖線。",
+        "focus": [
+          "同岸",
+          "管制",
+          "橋",
+          "替代"
+        ],
+        "reject": [
+          "大橋已開放",
+          "已過橋"
+        ],
+        "feedback": {
+          "lake_bridge_repair_ok": "走同岸指定路線能避開封閉橋梁和河道。",
+          "lake_bridge_repair_myth": "群組照片無法取代現場管制。可以改成「我核對路口的管制指示，沿同岸替代線離開。」",
+          "lake_bridge_repair_risk": "沿河找橋會延長靠近水流的時間。可以改成「我核對路口的管制指示，沿同岸替代線離開。」"
+        }
+      },
+      {
+        "at": [
+          "lake_water_repair"
+        ],
+        "scene": "阿蘭看著擦傷的手掌，河邊的泥地還在滲水。",
+        "focus": [
+          "水岸",
+          "河",
+          "岸邊",
+          "高處",
+          "遠離水",
+          "離開水",
+          "水邊"
+        ],
+        "reject": [
+          "手掌沒受傷",
+          "已解除警戒"
+        ],
+        "feedback": {
+          "lake_water_repair_ok": "先離開河岸能減少兩人再次滑倒或受水位變化影響。",
+          "lake_water_repair_myth": "留在岸邊休息仍處在濕滑區。可以改成「我陪阿蘭離開水岸，往指定高處移動。」",
+          "lake_water_repair_risk": "往水邊取水會更接近河道。可以改成「我陪阿蘭離開水岸，往指定高處移動。」"
+        }
       }
     ]
   },
   "typhoon_outage_draft": {
-    "version": "0.1.7-typhoon-outage-draft-recovery1",
+    "version": "0.1.7-typhoon-outage-draft-recovery1-depth2",
     "hazard": "typhoon",
     "keyDecisions": [
       "typhoon_light",
@@ -1715,7 +2361,10 @@
           "救援"
         ],
         "question": "有人受困時要向 119 說什麼？",
-        "forbid": [],
+        "forbid": [
+          "119報警",
+          "1911.{0,5}叫救護車"
+        ],
         "mistakes": [
           "typhoon_help_myth",
           "typhoon_help_risk"
@@ -1733,7 +2382,10 @@
           "冰箱門"
         ],
         "question": "停電後冰箱怎麼保冷？",
-        "forbid": [],
+        "forbid": [
+          "(?:易腐|冷藏|生鮮|牛奶|乳製).{0,10}(?:移至|放在|轉為|改用|改放|置於|移到|放到)常溫",
+          "(?:試喝|試吃|嚐一口).{0,10}(?:安全|變質|確認)"
+        ],
         "mistakes": [
           "typhoon_fridge_myth",
           "typhoon_fridge_risk"
@@ -1786,7 +2438,11 @@
       "generator_d1": "fumes",
       "generator_d2": "rescue",
       "wirefall_d1": "wire",
-      "wirefall_d2": "rescue"
+      "wirefall_d2": "rescue",
+      "typhoon_plugs_repair": "appliance",
+      "typhoon_outage_repair": "power",
+      "typhoon_help_repair": "rescue",
+      "typhoon_fridge_repair": "food"
     },
     "defaults": [
       "light",
@@ -1948,6 +2604,91 @@
           "wirefall_d2_ok": "說清楚所在位置與碰觸落線後跌傷的情形，能讓接應端掌握救援需求。",
           "wirefall_d2_myth": "有人受傷時，電力報修不能代替緊急求助。這時可以改選「我請人打119報位置和觸電跌傷。」",
           "wirefall_d2_risk": "循線查找可能讓我再次碰到帶電物。這時可以改選「我請人打119報位置和觸電跌傷。」"
+        }
+      },
+      {
+        "at": [
+          "typhoon_plugs_repair"
+        ],
+        "scene": "吹風機仍插著，插座附近和雙手都乾燥。",
+        "focus": [
+          "插頭",
+          "拔除",
+          "拔下",
+          "復電"
+        ],
+        "reject": [
+          "已經復電",
+          "地面積水"
+        ],
+        "feedback": {
+          "typhoon_plugs_repair_ok": "乾燥安全時關閉並拔除插頭，能避免復電後電器突然啟動。",
+          "typhoon_plugs_repair_myth": "挪動位置仍然接著電源。可以改成「我關掉兩台電器，拔下乾處的插頭。」",
+          "typhoon_plugs_repair_risk": "暖器通電後靠近衣物會累積熱量。可以改成「我關掉兩台電器，拔下乾處的插頭。」"
+        }
+      },
+      {
+        "at": [
+          "typhoon_outage_repair"
+        ],
+        "scene": "剛才問不到復電時間，這一帶仍整片漆黑。",
+        "focus": [
+          "1911",
+          "台電"
+        ],
+        "reject": [
+          "已經復電",
+          "有人受傷"
+        ],
+        "feedback": {
+          "typhoon_outage_repair_ok": "一般停電向台電1911報修，才能把受影響地址交給電力單位。",
+          "typhoon_outage_repair_myth": "鄰居的估計無法取代報修。可以改成「我改撥台電1911，報出停電地址。」",
+          "typhoon_outage_repair_risk": "冒雨查看設備會接近電力設施。可以改成「我改撥台電1911，報出停電地址。」"
+        }
+      },
+      {
+        "at": [
+          "typhoon_help_repair"
+        ],
+        "scene": "機器聲還在響，隔壁住戶說自己站不穩。",
+        "focus": [
+          "119",
+          "救護"
+        ],
+        "reject": [
+          "鄰居已康復",
+          "救護車到了",
+          "報警",
+          "進入隔壁"
+        ],
+        "feedback": {
+          "typhoon_help_repair_ok": "有人身體不適時要在安全處打119，讓救護人員知道地址和症狀。",
+          "typhoon_help_repair_myth": "轉問房東會多一道傳話。可以改成「我在安全處打119，報位置和不適。」",
+          "typhoon_help_repair_risk": "進入不明環境搬機器可能讓自己也暴露。可以改成「我在安全處打119，報位置和不適。」"
+        }
+      },
+      {
+        "at": [
+          "typhoon_fridge_repair"
+        ],
+        "scene": "冰箱開著，門邊的冷氣愈來愈弱。",
+        "focus": [
+          "冰箱",
+          "冷藏",
+          "關門",
+          "常溫"
+        ],
+        "reject": [
+          "已經復電",
+          "牛奶安全",
+          "常溫保存",
+          "移至常溫",
+          "放在常溫"
+        ],
+        "feedback": {
+          "typhoon_fridge_repair_ok": "關門可減少冷氣散失，常溫備糧不必靠猜測冷藏溫度來判斷。",
+          "typhoon_fridge_repair_myth": "保存日期以符合保存條件為前提。可以改成「我關好冰箱，拿常溫保存的乾糧。」",
+          "typhoon_fridge_repair_risk": "氣味和試喝無法可靠判斷食物安全。可以改成「我關好冰箱，拿常溫保存的乾糧。」"
         }
       }
     ]

@@ -318,6 +318,114 @@
           "narration": "cabinet_d2_ok",
           "effect": {}
         }
+      },
+      {
+        "id": "home_cover_repair_ok",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "就近躲到矮桌下護頭，能減少直接被物品打到的機會。",
+          "tip": "往近處矮桌下縮，護頭抓牢桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "home_cover_repair_ok",
+          "effect": {
+            "set": {
+              "facts.covered": true
+            }
+          }
+        }
+      },
+      {
+        "id": "home_call_repair_ok",
+        "sourceIds": [
+          "call"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "打119說清門牌、人數和受困位置，能讓救援人員找到正確住戶。",
+          "tip": "撥119報門牌和兩人被困位置。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "home_call_repair_ok",
+          "effect": {
+            "set": {
+              "facts.reported": true
+            }
+          }
+        }
+      },
+      {
+        "id": "home_signal_repair_ok",
+        "sourceIds": [
+          "moi"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "敲擊後停下聽回音，能在傳出位置的同時保存體力。",
+          "tip": "改敲身旁的金屬椅腳，停下來聽回音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "home_signal_repair_ok",
+          "effect": {
+            "set": {
+              "facts.signalled": true
+            }
+          }
+        }
+      },
+      {
+        "id": "home_shock_repair_ok",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "餘震時先在近處掩護頭頸，能降低再次被掉落物撞傷的風險。",
+          "tip": "躲進桌下護頭，緊緊握住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "home_shock_repair_ok",
+          "effect": {
+            "set": {
+              "facts.protected": true
+            }
+          }
+        }
       }
     ],
     "hazards": [
@@ -957,6 +1065,238 @@
             }
           }
         }
+      },
+      {
+        "id": "home_cover_repair_myth",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "抓把手不能固定立櫃。",
+          "tip": "往近處矮桌下縮，護頭抓牢桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "home_cover_repair_ok"
+        },
+        "normal": {
+          "narration": "home_cover_repair_myth",
+          "effect": {
+            "delay": "抓把手不能固定立櫃",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "home_cover_repair_risk",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "起身接東西會靠近落物。",
+          "tip": "往近處矮桌下縮，護頭抓牢桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "home_cover_repair_ok"
+        },
+        "normal": {
+          "narration": "home_cover_repair_risk",
+          "effect": {
+            "delay": "起身接東西會靠近落物",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "home_call_repair_myth",
+        "sourceIds": [
+          "call"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "留言無法確認鄰居何時收到。",
+          "tip": "撥119報門牌和兩人被困位置。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "home_call_repair_ok"
+        },
+        "normal": {
+          "narration": "home_call_repair_myth",
+          "effect": {
+            "delay": "留言無法確認鄰居何時收到",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "home_call_repair_risk",
+        "sourceIds": [
+          "call"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "移動木板會擾動堵住出口的物件。",
+          "tip": "撥119報門牌和兩人被困位置。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 2
+            }
+          },
+          "priority": 3,
+          "principleId": "home_call_repair_ok"
+        },
+        "normal": {
+          "narration": "home_call_repair_risk",
+          "effect": {
+            "delay": "移動木板會擾動堵住出口的物件",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "home_signal_repair_myth",
+        "sourceIds": [
+          "moi"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "接力喊仍然持續消耗體力。",
+          "tip": "改敲身旁的金屬椅腳，停下來聽回音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "home_signal_repair_ok"
+        },
+        "normal": {
+          "narration": "home_signal_repair_myth",
+          "effect": {
+            "delay": "接力喊仍然持續消耗體力",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "home_signal_repair_risk",
+        "sourceIds": [
+          "moi"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "站上椅面探身會失去穩定支撐。",
+          "tip": "改敲身旁的金屬椅腳，停下來聽回音。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 3
+            }
+          },
+          "priority": 3,
+          "principleId": "home_signal_repair_ok"
+        },
+        "normal": {
+          "narration": "home_signal_repair_risk",
+          "effect": {
+            "delay": "站上椅面探身會失去穩定支撐",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "home_shock_repair_myth",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "抬頭盯燈時仍站在落物下方。",
+          "tip": "躲進桌下護頭，緊緊握住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "home_shock_repair_ok"
+        },
+        "normal": {
+          "narration": "home_shock_repair_myth",
+          "effect": {
+            "delay": "抬頭盯燈時仍站在落物下方",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "home_shock_repair_risk",
+        "sourceIds": [
+          "eq"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "站上椅子會讓重心更高。",
+          "tip": "躲進桌下護頭，緊緊握住桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 4
+            }
+          },
+          "priority": 3,
+          "principleId": "home_shock_repair_ok"
+        },
+        "normal": {
+          "narration": "home_shock_repair_risk",
+          "effect": {
+            "delay": "站上椅子會讓重心更高",
+            "add": {
+              "exposure.delay": 2
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1105,7 +1445,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_home_cover_act_myth"
+          "narration": "hazard_home_cover_act_myth",
+          "followUp": "home_cover_repair"
         },
         {
           "id": "home_cover_risk",
@@ -1264,7 +1605,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_home_call_act_myth"
+          "narration": "hazard_home_call_act_myth",
+          "followUp": "home_call_repair"
         },
         {
           "id": "home_call_risk",
@@ -1343,7 +1685,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_home_signal_act_myth"
+          "narration": "hazard_home_signal_act_myth",
+          "followUp": "home_signal_repair"
         },
         {
           "id": "home_signal_risk",
@@ -1422,7 +1765,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_home_shock_act_myth"
+          "narration": "hazard_home_shock_act_myth",
+          "followUp": "home_shock_repair"
         },
         {
           "id": "home_shock_risk",
@@ -1852,6 +2196,318 @@
           "cabinet_d2_risk": {
             "problem": "量縫搬板時可能再度碰動斜櫃。",
             "risk": "狹窄的退路可能被鬆動的板材擋住。"
+          }
+        }
+      }
+    },
+    {
+      "id": "home_cover_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "盒子擦過前臂，窗邊的立櫃仍在晃。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "home_cover_repair_ok",
+          "text": "我往近處矮桌下縮，護頭抓牢桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "home_cover_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_cover_repair_ok"
+        },
+        {
+          "id": "home_cover_repair_myth",
+          "text": "我蹲在櫃門前，抓住兩側的把手。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_cover_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_cover_repair_myth"
+        },
+        {
+          "id": "home_cover_repair_risk",
+          "text": "我立刻站起來、伸手接盒子，再放回層板。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_cover_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_cover_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "窗邊的落物",
+        "why": "就近躲到矮桌下護頭，能減少直接被物品打到的機會。",
+        "mistakes": {
+          "home_cover_repair_myth": {
+            "problem": "抓把手不能固定立櫃。",
+            "risk": "櫃子傾斜時可能跟著失衡。"
+          },
+          "home_cover_repair_risk": {
+            "problem": "起身接東西會靠近落物。",
+            "risk": "手臂可能再被砸到。"
+          }
+        }
+      }
+    },
+    {
+      "id": "home_call_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "鄰居的電話轉進語音信箱，門口仍被擋住。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "home_call_repair_ok",
+          "text": "我撥119報門牌和兩人被困位置。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "call"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "home_call_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_call_repair_ok"
+        },
+        {
+          "id": "home_call_repair_myth",
+          "text": "我留言請鄰居回來查看門口情況。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_call_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_call_repair_myth"
+        },
+        {
+          "id": "home_call_repair_risk",
+          "text": "我挪開木板、擠出狹縫，再到樓下找人。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_call_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_call_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "語音信箱",
+        "why": "打119說清門牌、人數和受困位置，能讓救援人員找到正確住戶。",
+        "mistakes": {
+          "home_call_repair_myth": {
+            "problem": "留言無法確認鄰居何時收到。",
+            "risk": "外面的人可能很晚才知道受困。"
+          },
+          "home_call_repair_risk": {
+            "problem": "移動木板會擾動堵住出口的物件。",
+            "risk": "原有縫隙可能變窄。"
+          }
+        }
+      }
+    },
+    {
+      "id": "home_signal_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "喊聲停下後只聽得見自己的喘氣聲。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "home_signal_repair_ok",
+          "text": "我改敲身旁的金屬椅腳，停下來聽回音。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "moi"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "home_signal_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_signal_repair_ok"
+        },
+        {
+          "id": "home_signal_repair_myth",
+          "text": "我和阿哲約好輪流喊，接著往門邊喊。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_signal_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_signal_repair_myth"
+        },
+        {
+          "id": "home_signal_repair_risk",
+          "text": "我站上椅面、探向窗外，再揮手呼喊。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "moi"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_signal_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_signal_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "喊到口乾",
+        "why": "敲擊後停下聽回音，能在傳出位置的同時保存體力。",
+        "mistakes": {
+          "home_signal_repair_myth": {
+            "problem": "接力喊仍然持續消耗體力。",
+            "risk": "也可能蓋住外面的回應。"
+          },
+          "home_signal_repair_risk": {
+            "problem": "站上椅面探身會失去穩定支撐。",
+            "risk": "可能從高處失足。"
+          }
+        }
+      }
+    },
+    {
+      "id": "home_shock_repair",
+      "when": {
+        "always": true
+      },
+      "prompt": "肩膀剛被燈件撞到，地板還在搖。我現在怎麼做？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "home_shock_repair_ok",
+          "text": "我躲進桌下護頭，緊緊握住桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "home_shock_repair_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_shock_repair_ok"
+        },
+        {
+          "id": "home_shock_repair_myth",
+          "text": "我留在燈下盯著零件等晃動停下。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_shock_repair_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_shock_repair_myth"
+        },
+        {
+          "id": "home_shock_repair_risk",
+          "text": "我拉來椅子、站上去，再扶住燈罩。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "eq"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "home_shock_repair_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "home_shock_repair_risk"
+        }
+      ],
+      "review": {
+        "topic": "餘震中的肩傷",
+        "why": "餘震時先在近處掩護頭頸，能降低再次被掉落物撞傷的風險。",
+        "mistakes": {
+          "home_shock_repair_myth": {
+            "problem": "抬頭盯燈時仍站在落物下方。",
+            "risk": "頭頸可能被掉落物打中。"
+          },
+          "home_shock_repair_risk": {
+            "problem": "站上椅子會讓重心更高。",
+            "risk": "餘震時更容易摔落。"
           }
         }
       }
@@ -2335,6 +2991,86 @@
       "ask_home_retry_context": [
         "阿哲低頭說：「我手背剛才被刮到了。」",
         "阿哲說：「剛剛那片木頭刮到我了。」"
+      ],
+      "home_cover_repair_ok": [
+        "我伏在矮桌下，手掌護住後腦。",
+        "我把頭縮進桌下，抓緊眼前的桌腳。"
+      ],
+      "home_cover_repair_myth": [
+        "我緊握把手，櫃門在面前晃動。",
+        "我蹲在櫃子前，手指勾緊兩邊的把手。"
+      ],
+      "home_cover_repair_risk": [
+        "我踮起腳，想把盒子塞回層板。",
+        "我站起來，把盒子舉到層板旁。"
+      ],
+      "look_home_cover_repair_context": [
+        "此刻，立櫃的層板仍在晃動。",
+        "掉下的盒子就在我腳旁。"
+      ],
+      "ask_home_cover_repair_context": [
+        "阿哲低聲問：「這個櫃子怎麼一直動？」",
+        "阿哲盯著窗邊搖動的櫃子。"
+      ],
+      "home_call_repair_ok": [
+        "我接通119，報出門牌和兩人受困。",
+        "我說出地址，告訴接線員我們卡在哪裡。"
+      ],
+      "home_call_repair_myth": [
+        "我聽完提示音，留話請鄰居回來。",
+        "我對著語音信箱說出想請鄰居做的事。"
+      ],
+      "home_call_repair_risk": [
+        "我用肩抵著木板，試著往門外擠。",
+        "我推了推木板，想從縫裡出去。"
+      ],
+      "look_home_call_repair_context": [
+        "此刻，電話裡傳來留言提示。",
+        "眼前，門外一直沒有人回話。"
+      ],
+      "ask_home_call_repair_context": [
+        "阿哲低聲問：「要留話給他嗎？」",
+        "阿哲小聲問要留什麼訊息。"
+      ],
+      "home_signal_repair_ok": [
+        "我敲了幾下金屬椅腳，停下來聽。",
+        "椅腳響了幾聲，我和阿哲都靜下來。"
+      ],
+      "home_signal_repair_myth": [
+        "阿哲接著我喊，聲音愈來愈沙啞。",
+        "我停下換氣，換阿哲接著往門邊喊。"
+      ],
+      "home_signal_repair_risk": [
+        "我踩上椅面，伸手往窗外揮。",
+        "我扶著椅背跨上去，往窗邊探身。"
+      ],
+      "look_home_signal_repair_context": [
+        "此刻，阿哲的嗓子已經啞了。",
+        "屋內只剩下沉重的呼吸聲。"
+      ],
+      "ask_home_signal_repair_context": [
+        "阿哲低聲問：「我口好乾，你還喊得動嗎？」",
+        "阿哲說他快要喊不出聲了。"
+      ],
+      "home_shock_repair_ok": [
+        "我伏低身體，護著頭頸縮回桌下。",
+        "我抓穩桌腳，讓肩膀離開燈的下方。"
+      ],
+      "home_shock_repair_myth": [
+        "我仰頭盯著燈件，腳下仍在晃。",
+        "我抬著頭，視線跟著燈件左右移動。"
+      ],
+      "home_shock_repair_risk": [
+        "我拉過椅子，踩上去想扶住燈罩。",
+        "我站上椅面，把手伸向頭頂的燈罩。"
+      ],
+      "look_home_shock_repair_context": [
+        "燈具的影子還在來回移動。",
+        "頭頂傳來金屬碰撞的聲音。"
+      ],
+      "ask_home_shock_repair_context": [
+        "阿哲低聲問：「燈還晃得很厲害！」",
+        "阿哲提醒我燈罩還在搖晃。"
       ]
     },
     "look": [
@@ -2537,7 +3273,27 @@
       "cabinet_d2_myth": "action",
       "cabinet_d2_risk": "action",
       "look_home_retry_context": "npc",
-      "ask_home_retry_context": "npc"
+      "ask_home_retry_context": "npc",
+      "home_cover_repair_ok": "action",
+      "home_cover_repair_myth": "action",
+      "home_cover_repair_risk": "action",
+      "look_home_cover_repair_context": "npc",
+      "ask_home_cover_repair_context": "npc",
+      "home_call_repair_ok": "action",
+      "home_call_repair_myth": "action",
+      "home_call_repair_risk": "action",
+      "look_home_call_repair_context": "npc",
+      "ask_home_call_repair_context": "npc",
+      "home_signal_repair_ok": "action",
+      "home_signal_repair_myth": "action",
+      "home_signal_repair_risk": "action",
+      "look_home_signal_repair_context": "npc",
+      "ask_home_signal_repair_context": "npc",
+      "home_shock_repair_ok": "action",
+      "home_shock_repair_myth": "action",
+      "home_shock_repair_risk": "action",
+      "look_home_shock_repair_context": "npc",
+      "ask_home_shock_repair_context": "npc"
     }
   },
   "assets": []

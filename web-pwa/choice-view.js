@@ -80,7 +80,7 @@
     let studyLog=null, backgroundAt=null, backgroundTime=0;
     let displayOpen=false, textSize='standard', highContrast=false;
     let showLegacy=false;
-    let showDrafts=false;
+    let showDrafts=true;
     let config={audio:true,haptic:true,buffer:3,formal:false,retries:1,kb:false,showScore:true,optionalReasons:true,formalOptionalReasons:false};
     const optionalReasonsKey=()=>config.formal?'formalOptionalReasons':'optionalReasons';
     let transferData=null, locationId='', transferAnswer=null, knowledge=null;
@@ -461,7 +461,7 @@
           (!config.formal&&catalog?.some(row=>row.status==='practice_review')?'<h3>自主練習</h3><div class="choice-options">'+
             catalog.filter(row=>row.status==='practice_review').map(makePack).join('')+'</div>':'')+
           (showDrafts&&!config.formal?'<h3>草稿</h3><div class="choice-options">'+catalog?.filter(row=>row.status==='draft').map(makePack).join('')+'</div>':'')+
-          '<details class="choice-stop" '+(showLegacy||showDrafts?'open':'')+'><summary>演練設定</summary>'+
+          '<details class="choice-stop" '+(showLegacy?'open':'')+'><summary>演練設定</summary>'+
           (choiceOnly?'':'<label class="choice-setting"><input id="choice-legacy" type="checkbox" '+(showLegacy?'checked':'')+'>顯示舊版對話劇本</label>')+
           (catalog?.some(row=>row.status==='draft')?'<label class="choice-setting"><input id="choice-drafts" type="checkbox" '+(showDrafts?'checked':'')+'>顯示草稿情境</label>':'')+
           switchSetting('audio','播放環境音')+switchSetting('haptic','觸覺提示')+switchSetting('formal','正式實驗模式')+
