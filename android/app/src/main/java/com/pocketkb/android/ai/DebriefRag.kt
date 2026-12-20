@@ -88,6 +88,9 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
             if (note["reject"]?.list().orEmpty().any { answer.contains(it as String) } ||
                 (focus.isNotEmpty() && focus.none { answer.contains(it as String) })) return "scene_mismatch"
         }
+        if (context.decisionId == "operator" &&
+            Regex("(?:你要|你應|你得|精確|主動|先|請)詢問.{0,5}(樓層|房號|煙況)").containsMatchIn(answer))
+            return "scene_mismatch"
         if (hazard == "fire" && context.decisionId in setOf("door", "roommate")) {
             if (Regex("安全門|有窗.{0,5}(居室|房間)|換房|前往其他|火勢.{0,3}(擴散|蔓延)").containsMatchIn(answer))
                 return "scene_mismatch"

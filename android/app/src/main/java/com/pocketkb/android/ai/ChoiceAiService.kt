@@ -164,6 +164,8 @@ internal suspend fun coachFeedback(
         append("\n重點：" + context.fixed)
         if (context.decisionId in setOf("door", "roommate")) append("已在房內，勿換房。")
         append(rag.coachInstruction(right, rules))
+        append("\n只輸出一行繁體中文短評，限45字，不要重述選項。請判斷理由後，任選下面一句當開頭，再用自己的一句話解釋本題重點。務必寫出具體做法，勿用括號：\n")
+        append(if (right) "選得好！\n選對了，理由要修正。" else "你的想法可以理解。\n這個判斷需要調整。")
     }
     val generated = service.generate(AiRequest(AiType.COACH, prompt,
         passages, 160, timeoutMs, requestId, skip))

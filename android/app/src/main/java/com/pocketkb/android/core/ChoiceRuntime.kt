@@ -307,7 +307,8 @@ internal class ChoiceRuntime(
             phase("afterActions")
             // Same-tick follow-ups do not repeat the previous tick's injuries or world events.
             if (decision["id"] in followUps) {
-                state["decisionId"] = checkNotNull(ctx.pick(ordinary))["id"]
+                state["decisionId"] = state.remove("resumeDecision") ?: checkNotNull(ctx.pick(ordinary))["id"]
+                (state.remove("resumeNarration") as? String)?.let { say(it) }
                 return
             }
             state["clock"] = turn.next
@@ -338,12 +339,15 @@ internal class ChoiceRuntime(
                 beat["baseEffect"]?.obj()?.let(::apply)
                 apply(result.effect())
                 state.append("beats", mapOf("id" to id, "variantId" to prevented?.get("id"), "at" to state["clock"], "hidden" to beat.flag("hidden")))
-                if (!beat.flag("hidden")) say(result.text("narration"))
+                if (option["followUp"] != null && beat["decisionId"] != null) {
+                    state["resumeDecision"] = beat["decisionId"]
+                    if (!beat.flag("hidden")) state["resumeNarration"] = result.text("narration")
+                } else if (!beat.flag("hidden")) say(result.text("narration"))
                 pending = beat["decisionId"] as? String ?: pending
             }
             endings.values.firstOrNull { it["phase"] == "afterBeats" && ctx.matches(it.condition()) }?.let { end(it); return }
             check(state.number("clock") < rules.getValue("limits").obj().number("maxTurns"))
-            val next = (pending ?: option["followUp"] as? String)?.let(decisions::getValue) ?: ctx.pick(ordinary) ?: error("No decision")
+            val next = (option["followUp"] as? String ?: pending)?.let(decisions::getValue) ?: ctx.pick(ordinary) ?: error("No decision")
             require(ctx.matches(next.condition()))
             state["decisionId"] = next["id"]
         }
@@ -389,13 +393,15 @@ internal class ChoiceRuntime(
             "decision" to decision?.let { q ->
                 mapOf("id" to q["id"], "prompt" to q["prompt"], "options" to data.getValue("order").list().map { id ->
                     mapOf("id" to id, "text" to q.rows("options").first { it["id"] == id }["text"])
-                }) + if ("coach" in pack.data) mapOf("occurrence" to (1 + data.rows("history").count { it["decisionId"] == q["id"] })) else emptyMap()
+                }) + mapOf("occurrence" to (1 + data.rows("history").count { it["decisionId"] == q["id"] }))
             }).deepCopy().obj()
     }
 
     private fun inspect(session: Session, kind: String): String {
         val state = session.data.getValue("state").obj()
         check(state["ending"] == null)
+        val clue = "${if (kind == "look") "look" else "ask"}_${state.text("decisionId")}_context"
+        if (clue in narration) return narration(clue)
         if (state["downhill"] != null) return session.data.getValue("lines").list().last() as String
         val projection = Context(state).pick(presentation.rows(kind)) ?: error("Missing default")
         return narration(projection.text("narration"))
@@ -527,7 +533,7 @@ internal class ChoiceRuntime(
             mapOf("topic" to review["topic"], "optionText" to row["text"], "actual" to actual,
                 "betterText" to correct["text"], "why" to review["why"],
                 "sources" to correct.getValue("sourceIds").list().map { sources.getValue(it as String) }) +
-            if ("coach" in pack.data) row.filterKeys { it in setOf("decisionId", "optionId", "attempt", "occurrence") } else emptyMap()
+            row.filterKeys { it in setOf("decisionId", "optionId", "attempt", "occurrence") }
     }
 
     fun debrief(session: Session): PackObject {

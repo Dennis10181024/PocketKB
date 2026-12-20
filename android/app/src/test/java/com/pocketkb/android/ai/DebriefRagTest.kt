@@ -7,6 +7,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
+    @Test fun operatorDoesNotReverseCallerAndDispatcher() {
+        val pack = parsePackJson(asset("choice/fire-dorm.json"))
+        val context = coachContext(pack, "operator", "operator_myth", mapOf("facts" to mapOf("called" to true)))
+        assertEquals("scene_mismatch", rag.validateCoach("你的想法可以理解。精確詢問樓層與煙況，縮小搜尋範圍是關鍵。", emptyList(), context, "比較快"))
+    }
+
     @Test fun fireContextBeforeChoiceRejectsReversedFacts() = runBlocking {
         val pack = parsePackJson(asset("choice/fire-dorm.json"))
         for (reported in listOf(false,true)) {
@@ -110,6 +116,18 @@ class DebriefRagTest {
                     AiResult(failureReason = "model_unavailable")
                 })
                 assertTrue(result.fallback && result.text.isNotBlank())
+                if (file != "fire-dorm" && context.notes.isNotEmpty()) {
+                    val note = context.notes.first()
+                    val wrongScene = note.getValue("reject").list().first()
+                    val guarded = coachFeedback(kb, context, "我想先確認安全", null, "bad-scene", FakeService { req ->
+                        assertTrue(req.prompt.contains(note.text("scene")))
+                        AiResult(text = "這個決定值得想一想。$wrongScene。")
+                    })
+                    assertTrue(guarded.fallback)
+                    assertEquals(result.text, guarded.text)
+                    assertFalse(guarded.text.contains(wrongScene.toString()))
+                    assertEquals(config.getValue("anchors").obj()[d.text("id")], guarded.passages.single().id)
+                }
                 if (context.optionId == "close_only") {
                     assertEquals("taipei-door", result.passages.first().id)
                     assertEquals("scene_mismatch", kb.validateCoach("你的想法可以理解。引導小岑避難到有窗戶的居室。", result.passages, context, "測試"))

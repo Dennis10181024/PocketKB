@@ -3,7 +3,7 @@
   "meta": {
     "id": "earthquake_fire_draft",
     "title": "震後樓道裡的焦味",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "hazard": "earthquake_fire",
     "skeletonVersion": "draft-choice-5.5",
     "sources": [
@@ -294,6 +294,33 @@
         "normal": {
           "effect": {},
           "narration": "quakefire_smoke_act_risk_d2_ok"
+        }
+      },
+      {
+        "id": "peer_retry_ok",
+        "sourceIds": [
+          "cause"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "先確認同伴狀況和可見通道，可減少兩人再度分散的機會。",
+          "tip": "問她傷勢，從原位一起確認通道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "peer_retry_ok",
+          "effect": {
+            "set": {
+              "facts.assessed": true
+            }
+          }
         }
       }
     ],
@@ -852,6 +879,64 @@
           },
           "narration": "quakefire_smoke_act_risk_d2_risk"
         }
+      },
+      {
+        "id": "peer_retry_myth",
+        "sourceIds": [
+          "cause"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "讓受傷的同伴單獨循味查看，兩人又得分開。",
+          "tip": "問她傷勢，從原位一起確認通道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "peer_retry_ok"
+        },
+        "normal": {
+          "narration": "peer_retry_myth",
+          "effect": {
+            "delay": "讓受傷的同伴單獨循味查看，兩人又得分開",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "peer_retry_risk",
+        "sourceIds": [
+          "cause"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "分頭進廚房檢查會靠近不明氣味。",
+          "tip": "問她傷勢，從原位一起確認通道。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "peer_retry_ok"
+        },
+        "normal": {
+          "narration": "peer_retry_risk",
+          "effect": {
+            "delay": "分頭進廚房檢查會靠近不明氣味",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1079,7 +1164,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_quakefire_assess_act_myth"
+          "narration": "hazard_quakefire_assess_act_myth",
+          "followUp": "peer_retry"
         },
         {
           "id": "quakefire_assess_risk",
@@ -1663,6 +1749,84 @@
           }
         }
       }
+    },
+    {
+      "id": "peer_retry",
+      "when": {
+        "always": true
+      },
+      "prompt": "怡安手背擦傷了，我還看得清走道。我怎麼跟她說？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "peer_retry_ok",
+          "text": "我問她傷勢，從原位一起確認通道。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cause"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "peer_retry_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "peer_retry_ok"
+        },
+        {
+          "id": "peer_retry_myth",
+          "text": "我請她沿牆找氣味來源，再回來會合。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cause"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "peer_retry_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "peer_retry_myth"
+        },
+        {
+          "id": "peer_retry_risk",
+          "text": "我帶她走近廚房，分頭逐一檢查櫥櫃。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cause"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "peer_retry_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "peer_retry_risk"
+        }
+      ],
+      "review": {
+        "topic": "走道再確認",
+        "why": "先確認同伴狀況和可見通道，可減少兩人再度分散的機會。",
+        "mistakes": {
+          "peer_retry_myth": {
+            "problem": "讓受傷的同伴單獨循味查看，兩人又得分開。",
+            "risk": "一旦走道受阻就更難重新會合。"
+          },
+          "peer_retry_risk": {
+            "problem": "分頭進廚房檢查會靠近不明氣味。",
+            "risk": "兩人可能同時離開原本可見的退路。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2105,6 +2269,26 @@
       "idle": [
         "門外短暫有鞋底擦地的聲音，室內的牆隔著那陣動靜傳來幾聲細響。",
         "屋裡安靜了一拍，遠一些的腳步和門邊掛件的碰聲先後停住。"
+      ],
+      "peer_retry_ok": [
+        "我問起手背，和怡安從原位一起看向走道。",
+        "我聽她說手背的情況，再和她確認眼前的路。"
+      ],
+      "peer_retry_myth": [
+        "怡安沿牆走向氣味傳來的地方，我留在原地。",
+        "我看著怡安沿牆走遠，身邊空了下來。"
+      ],
+      "peer_retry_risk": [
+        "我和怡安分頭查看，視線離開了身後的走道。",
+        "我們分頭走到廚房兩側，開始查看櫃子。"
+      ],
+      "look_peer_retry_context": [
+        "怡安手背有擦傷，我還能看清面前的走道。",
+        "我看見她用另一隻手護著手背。"
+      ],
+      "ask_peer_retry_context": [
+        "怡安縮回手說：「剛剛那邊差點滑倒。」",
+        "怡安低聲說：「我手背有點疼。」"
       ]
     },
     "look": [
@@ -2296,7 +2480,12 @@
       "ask_quakefire_after": "npc",
       "ask_quakefire_call": "npc",
       "ask_default": "npc",
-      "idle": "world"
+      "idle": "world",
+      "peer_retry_ok": "action",
+      "peer_retry_myth": "action",
+      "peer_retry_risk": "action",
+      "look_peer_retry_context": "npc",
+      "ask_peer_retry_context": "npc"
     }
   },
   "assets": []

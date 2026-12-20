@@ -3,7 +3,7 @@
   "meta": {
     "id": "flood_low_home_draft",
     "title": "低窪住家的水聲",
-    "version": "2.0.2",
+    "version": "2.0.3",
     "hazard": "flood",
     "skeletonVersion": "plan-b-flood",
     "sources": [
@@ -424,6 +424,33 @@
         "normal": {
           "effect": {},
           "narration": "flood_road_act_risk_d2_ok"
+        }
+      },
+      {
+        "id": "flood_retry_ok",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "地址、樓層和人數能讓救援人員縮小搜尋範圍。",
+          "tip": "打119報地址、受困樓層和人數。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "flood_retry_ok",
+          "effect": {
+            "set": {
+              "facts.called": true
+            }
+          }
         }
       }
     ],
@@ -1294,6 +1321,64 @@
           },
           "narration": "flood_road_act_risk_d2_risk"
         }
+      },
+      {
+        "id": "flood_retry_myth",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "把門牌交給鄰居仍隔了兩次轉述。",
+          "tip": "打119報地址、受困樓層和人數。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "flood_retry_ok"
+        },
+        "normal": {
+          "narration": "flood_retry_myth",
+          "effect": {
+            "delay": "把門牌交給鄰居仍隔了兩次轉述",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "flood_retry_risk",
+        "sourceIds": [
+          "call-flood"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "直播畫面不能取代直接報案。",
+          "tip": "打119報地址、受困樓層和人數。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 5
+            }
+          },
+          "priority": 3,
+          "principleId": "flood_retry_ok"
+        },
+        "normal": {
+          "narration": "flood_retry_risk",
+          "effect": {
+            "delay": "直播畫面不能取代直接報案",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1909,7 +1994,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_flood_call_act_myth"
+          "narration": "hazard_flood_call_act_myth",
+          "followUp": "flood_retry"
         },
         {
           "id": "flood_call_risk",
@@ -2567,6 +2653,84 @@
           "flood_road_act_risk_d2_risk": {
             "problem": "切斷通訊後直接踏入急水。",
             "risk": "急流可能使人失去平衡，也讓救援端失去聯絡。"
+          }
+        }
+      }
+    },
+    {
+      "id": "flood_retry",
+      "when": {
+        "always": true
+      },
+      "prompt": "房東還沒回覆，阿哲問：「那我們的位置誰知道？」我怎麼接手？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "flood_retry_ok",
+          "text": "我打119報地址、受困樓層和人數。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "flood_retry_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "flood_retry_ok"
+        },
+        {
+          "id": "flood_retry_myth",
+          "text": "我把門牌傳給鄰居，請他轉告房東。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_retry_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "flood_retry_myth"
+        },
+        {
+          "id": "flood_retry_risk",
+          "text": "我開始直播水位，請觀眾找到我家並報案。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "call-flood"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "flood_retry_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "flood_retry_risk"
+        }
+      ],
+      "review": {
+        "topic": "二樓定位",
+        "why": "地址、樓層和人數能讓救援人員縮小搜尋範圍。",
+        "mistakes": {
+          "flood_retry_myth": {
+            "problem": "把門牌交給鄰居仍隔了兩次轉述。",
+            "risk": "受困樓層和人數可能在轉傳時漏掉。"
+          },
+          "flood_retry_risk": {
+            "problem": "直播畫面不能取代直接報案。",
+            "risk": "等觀眾找到地址會拖延接線員核對位置。"
           }
         }
       }
@@ -3433,6 +3597,26 @@
       "idle": [
         "雨珠敲在鐵窗上，一開始是分開的幾聲，後來整排窗框旁全是密密的輕響。",
         "我聽見屋外的雨和水聲疊在一起，原本巷口常聽得到的引擎聲變得很遠。"
+      ],
+      "flood_retry_ok": [
+        "我撥通119，報出地址和二樓的兩個人。",
+        "我把門牌、二樓和受困人數告訴接線員。"
+      ],
+      "flood_retry_myth": [
+        "我把地址交給鄰居，還得等他聯絡房東。",
+        "我把門牌傳出去，等鄰居幫忙聯絡。"
+      ],
+      "flood_retry_risk": [
+        "直播畫面裡看得到水，卻聽不到接線員回話。",
+        "我對著鏡頭報水位，等人認出這棟房子。"
+      ],
+      "look_flood_retry_context": [
+        "照片傳出去了，房東那頭還沒回話。",
+        "螢幕上只有我傳出去的那張水位照。"
+      ],
+      "ask_flood_retry_context": [
+        "阿哲問：「他知道我們兩個都在樓上嗎？」",
+        "阿哲說：「我還沒聽到有人接電話。」"
       ]
     },
     "look": [
@@ -3681,7 +3865,12 @@
       "ask_flood_call": "npc",
       "ask_flood_signal": "npc",
       "ask_flood_recovery": "npc",
-      "idle": "world"
+      "idle": "world",
+      "flood_retry_ok": "action",
+      "flood_retry_myth": "action",
+      "flood_retry_risk": "action",
+      "look_flood_retry_context": "npc",
+      "ask_flood_retry_context": "npc"
     }
   },
   "assets": []

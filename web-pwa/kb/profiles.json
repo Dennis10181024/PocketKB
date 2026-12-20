@@ -1,6 +1,6 @@
 {
   "earthquake_school": {
-    "version": "0.1.6-earthquake",
+    "version": "0.1.6-earthquake-recovery1",
     "hazard": "earthquake",
     "keyDecisions": [
       "main",
@@ -218,7 +218,8 @@
       "elevator_d1": "lift",
       "elevator_d2": "lift",
       "jump_window_d1": "trapped",
-      "jump_window_d2": "trapped"
+      "jump_window_d2": "trapped",
+      "cover_retry": "cover"
     },
     "defaults": [
       "cover",
@@ -250,10 +251,32 @@
           "aftershock"
         ]
       }
+    ],
+    "branchNotes": [
+      {
+        "at": [
+          "cover_retry"
+        ],
+        "scene": "櫃子還在晃，旁邊就是我的課桌。",
+        "focus": [
+          "掩護",
+          "桌",
+          "護頭"
+        ],
+        "reject": [
+          "已經躲好",
+          "主震已停"
+        ],
+        "feedback": {
+          "cover_retry_ok": "就近掩護並穩住身體，能降低被落物打到的機會。",
+          "cover_retry_myth": "書包擋不住整座櫃子傾倒。這時可以改選「我就近躲到桌下護頭，抓穩桌腳。」",
+          "cover_retry_risk": "搖晃時站起來扶家具容易失去平衡。這時可以改選「我就近躲到桌下護頭，抓穩桌腳。」"
+        }
+      }
     ]
   },
   "flood_low_home_draft": {
-    "version": "0.1.6-flood",
+    "version": "0.1.6-flood-recovery1",
     "hazard": "flood",
     "keyDecisions": [
       "flood_power",
@@ -460,7 +483,8 @@
       "flood_basement_act_risk_d2": "call",
       "flood_road_act_risk_d1": "call",
       "flood_road_act_risk_d2": "call",
-      "flood_recovery": "restore"
+      "flood_recovery": "restore",
+      "flood_retry": "call"
     },
     "defaults": [
       "dry",
@@ -489,10 +513,33 @@
           "flood_recovery"
         ]
       }
+    ],
+    "branchNotes": [
+      {
+        "at": [
+          "flood_retry"
+        ],
+        "scene": "房東還沒回覆，阿哲問：「那我們的位置誰知道？」我怎麼接手？",
+        "focus": [
+          "119",
+          "報案",
+          "樓層",
+          "位置"
+        ],
+        "reject": [
+          "已通報完成",
+          "房東已經報案"
+        ],
+        "feedback": {
+          "flood_retry_ok": "地址、樓層和人數能讓救援人員縮小搜尋範圍。",
+          "flood_retry_myth": "把門牌交給鄰居仍隔了兩次轉述。這時可以改選「我打119報地址、受困樓層和人數。」",
+          "flood_retry_risk": "直播畫面不能取代直接報案。這時可以改選「我打119報地址、受困樓層和人數。」"
+        }
+      }
     ]
   },
   "metro_attack_draft": {
-    "version": "0.1.7-metro-attack-draft",
+    "version": "0.1.7-metro-attack-draft-recovery1",
     "hazard": "manmade",
     "keyDecisions": [
       "metro_distance",
@@ -640,7 +687,8 @@
       "metro_distance_act_risk_d1": "leave",
       "metro_distance_act_risk_d2": "train",
       "metro_doors_act_risk_d1": "train",
-      "metro_doors_act_risk_d2": "tell"
+      "metro_doors_act_risk_d2": "tell",
+      "driver_retry": "train"
     },
     "defaults": [
       "leave",
@@ -648,10 +696,32 @@
       "hide"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "driver_retry"
+        ],
+        "scene": "朋友未回訊，還沒直接聯絡司機員。",
+        "focus": [
+          "司機",
+          "對講機",
+          "車廂"
+        ],
+        "reject": [
+          "行控中心",
+          "已完成通報"
+        ],
+        "feedback": {
+          "driver_retry_ok": "車廂對講機能直接聯絡司機員，省去找人轉述的時間。",
+          "driver_retry_myth": "群組收到站名，司機員仍不一定知情。這時可以改選「我用對講機向司機員說明車廂和現況。」",
+          "driver_retry_risk": "走向車頭得穿過正在移動的人群。這時可以改選「我用對講機向司機員說明車廂和現況。」"
+        }
+      }
+    ]
   },
   "earthquake_fire_draft": {
-    "version": "0.1.7-earthquake-fire-draft",
+    "version": "0.1.7-earthquake-fire-draft-recovery1",
     "hazard": "earthquake_fire",
     "keyDecisions": [
       "quakefire_cover",
@@ -883,7 +953,8 @@
       "quakefire_after": "aftershock",
       "quakefire_call": "taipei-report",
       "quakefire_smoke_act_risk_d1": "nfa-window",
-      "quakefire_smoke_act_risk_d2": "taipei-report"
+      "quakefire_smoke_act_risk_d2": "taipei-report",
+      "peer_retry": "stairs"
     },
     "defaults": [
       "cover",
@@ -891,10 +962,33 @@
       "gas"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "peer_retry"
+        ],
+        "scene": "怡安靠近焦味時擦傷手背，走道仍可見。",
+        "focus": [
+          "傷勢",
+          "同伴",
+          "走道",
+          "通道"
+        ],
+        "reject": [
+          "還沒受傷",
+          "瓦斯已關"
+        ],
+        "feedback": {
+          "peer_retry_ok": "先確認同伴狀況和可見通道，可減少兩人再度分散的機會。",
+          "peer_retry_myth": "讓受傷的同伴單獨循味查看，兩人又得分開。這時可以改選「我問她傷勢，從原位一起確認通道。」",
+          "peer_retry_risk": "分頭進廚房檢查會靠近不明氣味。這時可以改選「我問她傷勢，從原位一起確認通道。」"
+        }
+      }
+    ]
   },
   "earthquake_home_trapped_draft": {
-    "version": "0.1.7-earthquake-home-trapped-draft",
+    "version": "0.1.7-earthquake-home-trapped-draft-recovery1",
     "hazard": "earthquake",
     "keyDecisions": [
       "home_cover",
@@ -1035,7 +1129,10 @@
       "home_signal": "signal",
       "home_shock": "aftershock",
       "home_wait": "signal",
-      "home_handoff": "rescue"
+      "home_handoff": "rescue",
+      "home_retry": "trapped",
+      "cabinet_d1": "trapped",
+      "cabinet_d2": "rescue"
     },
     "defaults": [
       "cover",
@@ -1043,10 +1140,78 @@
       "rescue"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "home_retry"
+        ],
+        "scene": "阿哲手背被刮到，門邊的木板還斜著。",
+        "focus": [
+          "原地",
+          "原位",
+          "傷勢",
+          "櫃"
+        ],
+        "reject": [
+          "阿哲沒受傷",
+          "出口已通",
+          "靠近傷口"
+        ],
+        "feedback": {
+          "home_retry_ok": "從原位確認傷勢和可見出口，能避免再靠近不穩的櫃子。",
+          "home_retry_myth": "讓阿哲看門縫，仍得靠近刮傷他的木板。這時可以改選「我從原位查看傷勢和可見的出口。」",
+          "home_retry_risk": "兩人一起搬動斜櫃會改變支撐。這時可以改選「我從原位查看傷勢和可見的出口。」"
+        }
+      },
+      {
+        "at": [
+          "cabinet_d1"
+        ],
+        "scene": "斜櫃卡住我，阿哲還在旁邊。",
+        "focus": [
+          "櫃",
+          "受困",
+          "位置"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "cabinet_d1_ok": "避免再擾動斜櫃，也讓外界知道受困位置。",
+          "cabinet_d1_myth": "靠近持續滑動的櫃面會把同伴也捲進來。這時可以改選「我請阿哲退開，在原位向外喊位置。」",
+          "cabinet_d1_risk": "用力撬動可能讓櫃體再次滑落。這時可以改選「我請阿哲退開，在原位向外喊位置。」"
+        }
+      },
+      {
+        "at": [
+          "cabinet_d2"
+        ],
+        "scene": "阿哲手上的電話出現訊號，要他怎麼利用這段時間？",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "cabinet_d2_ok": "說清楚所在位置與櫃體滑落擠壓傷的情形，能讓接應端掌握救援需求。",
+          "cabinet_d2_myth": "鄰居收到照片不代表救援人員知道門牌。這時可以改選「我請他打119報門牌和卡住的位置。」",
+          "cabinet_d2_risk": "量縫搬板時可能再度碰動斜櫃。這時可以改選「我請他打119報門牌和卡住的位置。」"
+        }
+      }
+    ]
   },
   "landslide_mountain_road_draft": {
-    "version": "0.1.7-landslide-mountain-road-draft",
+    "version": "0.1.7-landslide-mountain-road-draft-recovery1",
     "hazard": "landslide",
     "keyDecisions": [
       "slide_alert",
@@ -1167,7 +1332,10 @@
       "slide_creek": "high",
       "slide_block": "high",
       "slide_report": "rescue",
-      "slide_shelter": "warn"
+      "slide_shelter": "warn",
+      "road_retry": "rescue",
+      "rock_d1": "roadblock",
+      "rock_d2": "rescue"
     },
     "defaults": [
       "warn",
@@ -1175,10 +1343,77 @@
       "high"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "road_retry"
+        ],
+        "scene": "朋友轉傳了雨況，接應端還缺路段。",
+        "focus": [
+          "119",
+          "路段",
+          "通報",
+          "位置"
+        ],
+        "reject": [
+          "已經定位",
+          "道路已開放"
+        ],
+        "feedback": {
+          "road_retry_ok": "直接報出可辨認的路段和人數，接應端才知道去哪裡找人。",
+          "road_retry_myth": "傳照片給朋友仍缺少直接的接應聯絡。這時可以改選「我打119報路段、人數和落石位置。」",
+          "road_retry_risk": "回到落石處定位會重新接近危險路段。這時可以改選「我打119報路段、人數和落石位置。」"
+        }
+      },
+      {
+        "at": [
+          "rock_d1"
+        ],
+        "scene": "落石擋住車道，我撞傷了。",
+        "focus": [
+          "119",
+          "路段",
+          "位置"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "rock_d1_ok": "報明受困路段和傷者，接應端才知道要找哪輛車。",
+          "rock_d1_myth": "問朋友路況會耽擱傷者的定位。這時可以改選「我向119報封路路段和車內傷者。」",
+          "rock_d1_risk": "繼續闖封閉路段可能遇到新的落石。這時可以改選「我向119報封路路段和車內傷者。」"
+        }
+      },
+      {
+        "at": [
+          "rock_d2"
+        ],
+        "scene": "雨打得車頂很響。",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "rock_d2_ok": "說清楚所在位置與落石路段碰撞傷的情形，能讓接應端掌握救援需求。",
+          "rock_d2_myth": "目的地不能代替目前受困的路段。這時可以改選「我用剛才的路障和行車方向說明位置。」",
+          "rock_d2_risk": "走到落石彎道找路牌會增加暴露。這時可以改選「我用剛才的路障和行車方向說明位置。」"
+        }
+      }
+    ]
   },
   "barrier_lake_downstream_draft": {
-    "version": "0.1.7-barrier-lake-downstream-draft",
+    "version": "0.1.7-barrier-lake-downstream-draft-recovery1",
     "hazard": "barrier_lake",
     "keyDecisions": [
       "lake_alert",
@@ -1298,7 +1533,10 @@
       "lake_water": "river",
       "lake_high": "high",
       "lake_report": "rescue",
-      "lake_wait": "lake"
+      "lake_wait": "lake",
+      "high_retry": "rescue",
+      "bridge_d1": "high",
+      "bridge_d2": "rescue"
     },
     "defaults": [
       "lake",
@@ -1306,10 +1544,77 @@
       "river"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "high_retry"
+        ],
+        "scene": "家人收到了平安訊息，阿蘭想知道接應人員怎麼找到我們。",
+        "focus": [
+          "高地",
+          "119",
+          "地標",
+          "位置"
+        ],
+        "reject": [
+          "已經接到人",
+          "警戒解除"
+        ],
+        "feedback": {
+          "high_retry_ok": "從高處報出地標和阻路情況，能讓接應端辨認待援點。",
+          "high_retry_myth": "報平安的貼文缺少接應所需的地名。這時可以改選「我向119報高地地名、人數與阻路處。」",
+          "high_retry_risk": "回封閉的橋頭查路名會離開待援點。這時可以改選「我向119報高地地名、人數與阻路處。」"
+        }
+      },
+      {
+        "at": [
+          "bridge_d1"
+        ],
+        "scene": "我在封橋區跌傷，水聲愈來愈大。",
+        "focus": [
+          "高處",
+          "高地",
+          "橋"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "bridge_d1_ok": "遠離封閉橋面和水流，能減少再次被困的機會。",
+          "bridge_d1_myth": "留在橋邊看別人怎麼走會耽擱離開水邊。這時可以改選「我沿乾路退離橋邊，往同岸高處走。」",
+          "bridge_d1_risk": "重新進入封閉橋面會更接近急流。這時可以改選「我沿乾路退離橋邊，往同岸高處走。」"
+        }
+      },
+      {
+        "at": [
+          "bridge_d2"
+        ],
+        "scene": "手機還能通話，我跌傷後走得很慢。",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "bridge_d2_ok": "說清楚所在位置與封橋區跌撞傷的情形，能讓接應端掌握救援需求。",
+          "bridge_d2_myth": "查詢撤離公告無法代替回報傷者所在岸別。這時可以改選「我撥119報橋名、所在岸別和傷況。」",
+          "bridge_d2_risk": "返回封橋線拍照會再次靠近水流。這時可以改選「我撥119報橋名、所在岸別和傷況。」"
+        }
+      }
+    ]
   },
   "typhoon_outage_draft": {
-    "version": "0.1.7-typhoon-outage-draft",
+    "version": "0.1.7-typhoon-outage-draft-recovery1",
     "hazard": "typhoon",
     "keyDecisions": [
       "typhoon_light",
@@ -1474,7 +1779,14 @@
       "typhoon_outage": "power",
       "typhoon_help": "rescue",
       "typhoon_fridge": "food",
-      "typhoon_wire": "wire"
+      "typhoon_wire": "wire",
+      "light_retry": "light",
+      "stove_d1": "fumes",
+      "stove_d2": "rescue",
+      "generator_d1": "fumes",
+      "generator_d2": "rescue",
+      "wirefall_d1": "wire",
+      "wirefall_d2": "rescue"
     },
     "defaults": [
       "light",
@@ -1482,6 +1794,162 @@
       "fumes"
     ],
     "coachMisconceptions": [],
-    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。"
+    "coachPrompt": "你是防災演練教練。只依本題、玩家的理由與提供的官方資料回饋，不預告後續劇情。",
+    "branchNotes": [
+      {
+        "at": [
+          "light_retry"
+        ],
+        "scene": "小晴縮回燙到的手，走廊的蠟燭還亮著。",
+        "focus": [
+          "手電筒",
+          "燭",
+          "明火",
+          "照明"
+        ],
+        "reject": [
+          "還沒燙傷",
+          "沒有受傷"
+        ],
+        "feedback": {
+          "light_retry_ok": "電池照明能讓兩人看清走道，也不用照看火源。",
+          "light_retry_myth": "移高燭台仍留下無人看管的火焰。這時可以改選「我先熄掉走廊蠟燭，改用手電筒照路。」",
+          "light_retry_risk": "端著燃燒的蠟燭走動容易打翻。這時可以改選「我先熄掉走廊蠟燭，改用手電筒照路。」"
+        }
+      },
+      {
+        "at": [
+          "stove_d1"
+        ],
+        "scene": "我和小晴在客廳用了卡式爐後頭暈，通往戶外的路暢通。",
+        "focus": [
+          "通風",
+          "屋外",
+          "戶外"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "stove_d1_ok": "有人頭暈時應先離開可能有廢氣的空間。",
+          "stove_d1_myth": "留在爐具旁觀察，兩人仍可能吸入廢氣。這時可以改選「我叫小晴一起到戶外通風處。」",
+          "stove_d1_risk": "等飯煮好才離開會延長暴露。這時可以改選「我叫小晴一起到戶外通風處。」"
+        }
+      },
+      {
+        "at": [
+          "stove_d2"
+        ],
+        "scene": "小晴也頭暈，電話能撥出。",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "stove_d2_ok": "說清楚所在位置與燃料爐具引起身體不適的情形，能讓接應端掌握救援需求。",
+          "stove_d2_myth": "問鄰居不能取代兩人的緊急求助。這時可以改選「我打119報地址和兩人用爐後頭暈。」",
+          "stove_d2_risk": "回到爐具附近會再次接近可能的廢氣。這時可以改選「我打119報地址和兩人用爐後頭暈。」"
+        }
+      },
+      {
+        "at": [
+          "generator_d1"
+        ],
+        "scene": "窗邊的發電機還在響，我跟小晴都站不穩，通往屋外的路暢通。",
+        "focus": [
+          "戶外",
+          "屋外",
+          "室外",
+          "離開"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "generator_d1_ok": "靠窗運轉的發電機仍可能讓廢氣進入室內。",
+          "generator_d1_myth": "風扇吹向窗外也無法保證室內空氣安全。這時可以改選「我和小晴離開房間，到屋外通風處。」",
+          "generator_d1_risk": "留在機器旁調整會增加吸入廢氣的時間。這時可以改選「我和小晴離開房間，到屋外通風處。」"
+        }
+      },
+      {
+        "at": [
+          "generator_d2"
+        ],
+        "scene": "小晴說腿軟，我也還在暈。",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "generator_d2_ok": "說清楚所在位置與發電機廢氣暴露的情形，能讓接應端掌握救援需求。",
+          "generator_d2_myth": "查設備排氣會延後通報兩人的症狀。這時可以改選「我向119報位置和發電後兩人不適。」",
+          "generator_d2_risk": "折返搬機器可能再次吸入廢氣。這時可以改選「我向119報位置和發電後兩人不適。」"
+        }
+      },
+      {
+        "at": [
+          "wirefall_d1"
+        ],
+        "scene": "我碰線跌倒，現在已和線分開。",
+        "focus": [
+          "電線",
+          "遠離",
+          "距離"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "wirefall_d1_ok": "落線外觀無法證明已斷電，旁人也要遠離。",
+          "wirefall_d1_myth": "走近查看線頭會讓小晴也接近帶電區域。這時可以改選「我請小晴離開電線附近並提醒路人。」",
+          "wirefall_d1_risk": "移動掉落線路可能讓同行者也觸電。這時可以改選「我請小晴離開電線附近並提醒路人。」"
+        }
+      },
+      {
+        "at": [
+          "wirefall_d2"
+        ],
+        "scene": "線還在路上，我跌倒後起不來。",
+        "focus": [
+          "報",
+          "119",
+          "位置",
+          "路段",
+          "地址"
+        ],
+        "reject": [
+          "平安無傷",
+          "毫髮無傷",
+          "成功逃脫"
+        ],
+        "feedback": {
+          "wirefall_d2_ok": "說清楚所在位置與碰觸落線後跌傷的情形，能讓接應端掌握救援需求。",
+          "wirefall_d2_myth": "有人受傷時，電力報修不能代替緊急求助。這時可以改選「我請人打119報位置和觸電跌傷。」",
+          "wirefall_d2_risk": "循線查找可能讓我再次碰到帶電物。這時可以改選「我請人打119報位置和觸電跌傷。」"
+        }
+      }
+    ]
   }
 }

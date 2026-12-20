@@ -222,7 +222,10 @@
       phase('afterActions');
       // A short exchange belongs to the same world tick. Never apply smoke or arrival twice.
       if(followUps.has(decision.id)){
-        const resume=pick(ordinary,ctx);
+        const resume=state.resumeDecision ? decisions.get(state.resumeDecision) : pick(ordinary,ctx);
+        if(state.resumeNarration)say(state.resumeNarration);
+        delete state.resumeDecision;
+        delete state.resumeNarration;
         if(!resume)throw new TypeError('No continuation after '+decision.id);
         state.decisionId=resume.id;
         return projected();
@@ -250,13 +253,17 @@
         if(beat.baseEffect)apply(beat.baseEffect);
         apply(result.effect);
         state.beats.push({id:beat.id,variantId:prevented?.id??null,at:state.clock,hidden:Boolean(beat.hidden)});
-        if(!beat.hidden)say(result.narration);
+        // Hold the next scene until the repair choice is settled. Never fire a beat twice.
+        if(option.followUp && beat.decisionId){
+          state.resumeDecision=beat.decisionId;
+          if(!beat.hidden)state.resumeNarration=result.narration;
+        }else if(!beat.hidden)say(result.narration);
         pending=beat.decisionId||pending;
       }
       const after=pack.endings.find(rule=>rule.phase==='afterBeats'&&matches(rule.when,ctx));
       if(after){ending(after);return projected();}
       if(state.clock>=pack.limits.maxTurns)throw new TypeError('Pack exceeded its turn limit');
-      const next=(pending||option.followUp)?decisions.get(pending||option.followUp):pick(ordinary,ctx);
+      const next=(option.followUp||pending)?decisions.get(option.followUp||pending):pick(ordinary,ctx);
       if(!next||!matches(next.when,ctx))throw new TypeError('No reachable decision after '+decision.id);
       state.decisionId=next.id;
       return projected();
@@ -281,7 +288,7 @@
       return copy({sessionId:session.id,attempt,revision,retryFrom,state,lines,
         status:pack.presentation.status.filter(row=>matches(row.when,context(state))).map(row=>row.text),
         decision:decision&&{id:decision.id,prompt:decision.prompt,
-          ...(pack.coach?{occurrence:1+history.filter(row=>row.decisionId===decision.id).length}:{}),options:order.map(id=>{
+          occurrence:1+history.filter(row=>row.decisionId===decision.id).length,options:order.map(id=>{
           const {text}=decision.options.find(option=>option.id===id);return {id,text};
         })}});
     }
@@ -302,6 +309,8 @@
     function inspect(session,kind){
       const {state,lines}=current(session);
       if(state.ending)throw new TypeError('Session ended');
+      const clue=pack.presentation.narration[(kind==='look'?'look':'ask')+'_'+state.decisionId+'_context'];
+      if(clue)return clue[0];
       if(state.downhill)return lines.at(-1);
       const row=pick(pack.presentation[kind],context(state));
       return pack.presentation.narration[row.narration][0];
@@ -411,7 +420,7 @@
         const direct=row.impacts.filter(impact=>impact.direct);
         const actual=direct.length?directReview(row,direct[0]).outcome:null;
         return {topic:decision.review.topic,optionText:row.text,...decision.review.mistakes[row.optionId],
-          ...(pack.coach?{decisionId:row.decisionId,optionId:row.optionId,attempt:row.attempt,occurrence:row.occurrence}:{}),
+          decisionId:row.decisionId,optionId:row.optionId,attempt:row.attempt,occurrence:row.occurrence,
           actual,betterText:correct.text,why:decision.review.why,sources:correct.sourceIds.map(id=>sources.get(id))};
       });
     }

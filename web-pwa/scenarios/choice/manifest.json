@@ -12,14 +12,14 @@
       "id": "earthquake_school",
       "title": "學校地震",
       "file": "earthquake-school.json",
-      "sha256": "cdd54ec5ebfc1a4a65fd7af4c0b6a678c9093ef69893a07bbe7dc29baa295b71",
+      "sha256": "1e15c371c2859bda5fd0fee599985f008d283e1c261efb8dcbf5ced2d8b55b0a",
       "status": "pending_review"
     },
     {
       "id": "metro_attack_draft",
       "title": "板南線車廂的突發騷動",
       "file": "metro-attack-draft.json",
-      "sha256": "f49cba18daee3b494c42b6cb7a3a806a9a8c3d8b7ce8935f2e2c14882f50c096",
+      "sha256": "8aba22a466c8988c0008750c1f87195a191328d511f7b75f492de308b8365d50",
       "status": "practice_review",
       "contentNotice": "這一場包含突發攻擊、人群恐慌與非血腥受傷描述。可跳過，或隨時停止。"
     },
@@ -27,7 +27,7 @@
       "id": "flood_low_home_draft",
       "title": "低窪住家的水聲",
       "file": "flood-low-home-draft.json",
-      "sha256": "7099444497b5509ce60200d4a773a1d0a5977f5e207d21834338445594eb78e6",
+      "sha256": "1866944fe7d55ae7634b0c0e43e18d3e5abdcfb458e6d9396e0f7c9dc4c09b33",
       "status": "pending_review",
       "contentNotice": "本情境為待審查版本，包含積淹水、受困及非血腥的受傷結果。"
     },
@@ -35,14 +35,14 @@
       "id": "typhoon_outage_draft",
       "title": "颱風夜，租屋處停電",
       "file": "typhoon-outage-draft.json",
-      "sha256": "7c4a6ddb6989ca4bb9ebd1bcaa751b15bbf4956dcd562a42301e089d31321199",
+      "sha256": "8871d07101f01c8c34a66116c66f230d251cdf037530459e5a0328dbd5ab430f",
       "status": "draft"
     },
     {
       "id": "earthquake_home_trapped_draft",
       "title": "住宅裡的第二次震動",
       "file": "earthquake-home-trapped-draft.json",
-      "sha256": "45c82253e5780ed7a2257315b7feec4fa5c6c57f814f7e28d459920636b64261",
+      "sha256": "920fa5d69548fc7d3def8608fe821d29696bcdaeb27f4db432dfff69af8b3250",
       "status": "draft",
       "contentNotice": "這一場包含受困和非血腥受傷描述，可跳過或隨時停止。"
     },
@@ -50,7 +50,7 @@
       "id": "landslide_mountain_road_draft",
       "title": "山路上的雨聲",
       "file": "landslide-mountain-road-draft.json",
-      "sha256": "14f73866ae7430a4dc40c54f33936b94bb00d0a878193a8e1e2dd9bfc634cfc7",
+      "sha256": "1883156c699589d1ff88e184aa2aa7ae82ce225c11245e46ebe1fa5148f38a73",
       "status": "draft",
       "contentNotice": "這一場包含山區撤離、道路受阻與非血腥受傷描述，可跳過或停止。"
     },
@@ -58,7 +58,7 @@
       "id": "barrier_lake_downstream_draft",
       "title": "河谷聚落的廣播",
       "file": "barrier-lake-downstream-draft.json",
-      "sha256": "c639d9f369499d28a8f7c3f2d8d8ea6621c15099c894d2a03f87517e9984fc5d",
+      "sha256": "d5a95d4610512987f5f55b916f11a478dda155eb2231e575e08630fcca803a2c",
       "status": "draft",
       "contentNotice": "這一場包含緊急撤離、水流聲與非血腥受傷描述，可跳過或停止。"
     },
@@ -66,7 +66,7 @@
       "id": "earthquake_fire_draft",
       "title": "震後樓道裡的焦味",
       "file": "earthquake-fire-draft.json",
-      "sha256": "d3e096b74a77511fd05a4baab681a75e853981d2146e6f1e9ec5174cc39d2dca",
+      "sha256": "a0b402a907d4d97ed477a224815a990f548bcb4505fef468cd8c1a75af1d96b6",
       "status": "practice_review",
       "contentNotice": "這一場包含地震、火警、受困與非血腥受傷描述，可跳過或停止。"
     }

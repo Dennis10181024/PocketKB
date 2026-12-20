@@ -3,7 +3,7 @@
   "meta": {
     "id": "metro_attack_draft",
     "title": "板南線車廂的突發騷動",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "hazard": "manmade",
     "skeletonVersion": "draft-choice-5.5",
     "sources": [
@@ -305,6 +305,33 @@
         "normal": {
           "effect": {},
           "narration": "metro_doors_act_risk_d2_ok"
+        }
+      },
+      {
+        "id": "driver_retry_ok",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "車廂對講機能直接聯絡司機員，省去找人轉述的時間。",
+          "tip": "用對講機向司機員說明車廂和現況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "driver_retry_ok",
+          "effect": {
+            "set": {
+              "facts.operatorNotified": true
+            }
+          }
         }
       }
     ],
@@ -971,6 +998,64 @@
           },
           "narration": "metro_doors_act_risk_d2_risk"
         }
+      },
+      {
+        "id": "driver_retry_myth",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "群組收到站名，司機員仍不一定知情。",
+          "tip": "用對講機向司機員說明車廂和現況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "driver_retry_ok"
+        },
+        "normal": {
+          "narration": "driver_retry_myth",
+          "effect": {
+            "delay": "群組收到站名，司機員仍不一定知情",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "driver_retry_risk",
+        "sourceIds": [
+          "metro"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "走向車頭得穿過正在移動的人群。",
+          "tip": "用對講機向司機員說明車廂和現況。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 1
+            }
+          },
+          "priority": 3,
+          "principleId": "driver_retry_ok"
+        },
+        "normal": {
+          "narration": "driver_retry_risk",
+          "effect": {
+            "delay": "走向車頭得穿過正在移動的人群",
+            "add": {
+              "exposure.delay": 1
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1216,7 +1301,8 @@
           ],
           "cues": [],
           "effect": {},
-          "narration": "hazard_metro_intercom_act_myth"
+          "narration": "hazard_metro_intercom_act_myth",
+          "followUp": "driver_retry"
         },
         {
           "id": "metro_intercom_risk",
@@ -1960,6 +2046,84 @@
           }
         }
       }
+    },
+    {
+      "id": "driver_retry",
+      "when": {
+        "always": true
+      },
+      "prompt": "朋友還沒回訊，車門旁的對講機伸手可及。我怎麼傳消息？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "driver_retry_ok",
+          "text": "我用對講機向司機員說明車廂和現況。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "driver_retry_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "driver_retry_ok"
+        },
+        {
+          "id": "driver_retry_myth",
+          "text": "我把站名傳到群組，再等熟悉路線的人回訊。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "driver_retry_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "driver_retry_myth"
+        },
+        {
+          "id": "driver_retry_risk",
+          "text": "我穿過人群去車頭，當面向司機員說明。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "metro"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "driver_retry_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "driver_retry_risk"
+        }
+      ],
+      "review": {
+        "topic": "列車通報",
+        "why": "車廂對講機能直接聯絡司機員，省去找人轉述的時間。",
+        "mistakes": {
+          "driver_retry_myth": {
+            "problem": "群組收到站名，司機員仍不一定知情。",
+            "risk": "現場狀況可能來不及轉達列車端。"
+          },
+          "driver_retry_risk": {
+            "problem": "走向車頭得穿過正在移動的人群。",
+            "risk": "尋人通報可能讓我再度靠近騷動。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -2452,6 +2616,26 @@
       "idle": [
         "鞋底在地板上斷斷續續擦過，人聲有時靠近一點，又朝另一側散開。",
         "我聽得到周圍有人改變腳步，扶手被帶得輕輕響了一聲，喊話還從別處傳來。"
+      ],
+      "driver_retry_ok": [
+        "我按下通話鈕，報出所在車廂和現場狀況。",
+        "我靠近對講機，把車廂位置告訴司機員。"
+      ],
+      "driver_retry_myth": [
+        "群組多了一行站名，司機員那頭仍在等消息。",
+        "站名傳出去了，手機還在等人回訊。"
+      ],
+      "driver_retry_risk": [
+        "我往車頭走，迎面的人潮拖慢了腳步。",
+        "我擠向車頭，跟身邊的乘客擦肩而過。"
+      ],
+      "look_driver_retry_context": [
+        "對講機就在車門邊，朋友還沒回訊。",
+        "我面前看得到車廂的通話按鈕。"
+      ],
+      "ask_driver_retry_context": [
+        "小宇指著通話鈕：「剛才有跟司機說到嗎？」",
+        "小宇壓低聲音：「你朋友有回嗎？」"
       ]
     },
     "look": [
@@ -2643,7 +2827,12 @@
       "metro_doors_act_risk_assisted": "ending",
       "look_metro_distance": "world",
       "ask_metro_distance": "npc",
-      "idle": "world"
+      "idle": "world",
+      "driver_retry_ok": "action",
+      "driver_retry_myth": "action",
+      "driver_retry_risk": "action",
+      "look_driver_retry_context": "npc",
+      "ask_driver_retry_context": "npc"
     }
   },
   "assets": []

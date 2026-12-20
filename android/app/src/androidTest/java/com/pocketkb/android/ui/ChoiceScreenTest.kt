@@ -202,6 +202,42 @@ class ChoiceScreenTest {
         rule.onNodeWithText("查看完整對話").assertDoesNotExist()
     }
 
+    @Test fun reasonClockExcludesTimeAwayAcrossRepeatedStops() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
+        rule.onNodeWithTag("choice_start").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
+        val list = rule.onNode(hasScrollAction())
+        val close = hasTestTag("choice_close_warn")
+        val reveal = hasText("我想好了", substring = false)
+        list.performScrollToNode(reveal.or(close))
+        if (rule.onAllNodes(reveal).fetchSemanticsNodes().isNotEmpty()) rule.onNode(reveal).performClick()
+        list.performScrollToNode(close)
+        val start = android.os.SystemClock.elapsedRealtime()
+        rule.onNode(close).performClick()
+        val reason = hasTestTag("choice_coach_reason")
+        list.performScrollToNode(reason)
+        rule.onNode(reason).performTextInput("我想把走廊的煙隔開")
+        repeat(2) {
+            rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            android.os.SystemClock.sleep(1500)
+            rule.activityRule.scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            rule.waitForIdle()
+        }
+        list.performScrollToNode(hasTestTag("choice_coach_send"))
+        rule.onNodeWithTag("choice_coach_send").performClick()
+        val next = hasTestTag("choice_coach_continue")
+        rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
+        val elapsed = android.os.SystemClock.elapsedRealtime() - start
+        rule.runOnIdle {
+            val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[com.pocketkb.android.ChoiceViewModel::class.java]
+            val row = vm.state.value.coachRecords.last()
+            val active = (row["reasonTimeMs"] as Number).toLong()
+            check(row["reason"] == "我想把走廊的煙隔開")
+            check(active in 1..(elapsed - 3000)) { "Active=$active elapsed=$elapsed" }
+        }
+    }
+
     @Test fun coachShowsReasonAndExplainsFallbackWithoutModel() {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()

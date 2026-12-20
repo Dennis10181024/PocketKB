@@ -195,6 +195,19 @@ async function main(){
     });
     await open('drill_fire_dorm');
     await page.locator('[data-choice-option="elevator"]').click();
+    // Simulate two hidden periods without sleeping. Elapsed wall time jumps by 25 seconds.
+    await page.evaluate(()=>{
+      const origin=performance.now.bind(performance);
+      let offset=0;
+      Object.defineProperty(performance,'now',{configurable:true,value:()=>origin()+offset});
+      for(const ms of [15000,10000]){
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        offset+=ms;
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      }
+    });
     await page.locator('#choice-coach-reason').fill('我看到電梯還有燈。');
     await page.getByRole('button',{name:'送出理由'}).click();
     await page.getByText('固定回饋',{exact:true}).waitFor({timeout:11000});
@@ -218,6 +231,7 @@ async function main(){
     const timed=lateRecords.find(row=>row.eventType==='coach_feedback'&&row.validation==='timeout');
     const late=lateRecords.find(row=>row.eventType==='coach_feedback_late');
     assert.ok(timed?.fallback);
+    assert.ok(timed.reasonTimeMs>=0 && timed.reasonTimeMs<25000);
     assert.equal(late?.requestId,timed.requestId);
     assert.equal(late?.response,stableReply);
     assert.equal(late?.modelAnswer,'你看到走廊的煙，這是重要的判斷線索。');

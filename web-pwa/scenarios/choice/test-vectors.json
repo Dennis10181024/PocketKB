@@ -2977,7 +2977,7 @@
     },
     {
       "file": "earthquake-school.json",
-      "packSha256": "cdd54ec5ebfc1a4a65fd7af4c0b6a678c9093ef69893a07bbe7dc29baa295b71",
+      "packSha256": "1e15c371c2859bda5fd0fee599985f008d283e1c261efb8dcbf5ced2d8b55b0a",
       "cases": [
         {
           "id": "all-correct",
@@ -4643,12 +4643,141 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-cover_retry_ok",
+          "choices": [
+            "use_triangle",
+            "cover_retry_ok",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MILD",
+            "exposure": {
+              "trauma": 1,
+              "separation": 0
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 5,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-cover_retry_myth",
+          "choices": [
+            "use_triangle",
+            "cover_retry_myth",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-cover_retry_risk",
+          "choices": [
+            "use_triangle",
+            "cover_retry_risk",
+            "reassure_peer",
+            "cover_aftershock",
+            "orderly_stairs",
+            "avoid_wire",
+            "join_class",
+            "answer_roll"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "MODERATE",
+            "exposure": {
+              "trauma": 3,
+              "separation": 0
+            },
+            "score": {
+              "total": 60,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 15,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "metro-attack-draft.json",
-      "packSha256": "f49cba18daee3b494c42b6cb7a3a806a9a8c3d8b7ce8935f2e2c14882f50c096",
+      "packSha256": "8aba22a466c8988c0008750c1f87195a191328d511f7b75f492de308b8365d50",
       "cases": [
         {
           "id": "all-correct",
@@ -4697,6 +4826,7 @@
           "choices": [
             "metro_distance_myth",
             "metro_intercom_myth",
+            "driver_retry_myth",
             "metro_doors_myth",
             "metro_platform_myth",
             "metro_hide_myth",
@@ -4709,7 +4839,7 @@
             "injury": "MILD",
             "exposure": {
               "harm": 4,
-              "delay": 7
+              "delay": 8
             },
             "score": {
               "total": 15,
@@ -4717,10 +4847,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 7,
+                "wrong": 8,
                 "unanswered": 0
               },
               "result": {
@@ -5762,12 +5892,141 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-driver_retry_ok",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_myth",
+            "driver_retry_ok",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-driver_retry_myth",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_myth",
+            "driver_retry_myth",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-driver_retry_risk",
+          "choices": [
+            "metro_distance_ok",
+            "metro_intercom_myth",
+            "driver_retry_risk",
+            "metro_doors_ok",
+            "metro_platform_ok",
+            "metro_hide_ok",
+            "metro_barrier_ok",
+            "metro_report_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "flood-low-home-draft.json",
-      "packSha256": "7099444497b5509ce60200d4a773a1d0a5977f5e207d21834338445594eb78e6",
+      "packSha256": "1866944fe7d55ae7634b0c0e43e18d3e5abdcfb458e6d9396e0f7c9dc4c09b33",
       "cases": [
         {
           "id": "all-correct",
@@ -5830,6 +6089,7 @@
             "flood_road_myth",
             "flood_vertical_myth",
             "flood_call_myth",
+            "flood_retry_myth",
             "flood_signal_myth",
             "flood_recovery_myth"
           ],
@@ -5839,7 +6099,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 6,
-              "delay": 8
+              "delay": 9
             },
             "facts": {
               "basementResolved": true,
@@ -5859,10 +6119,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 8,
+                "questions": 9,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 8,
+                "wrong": 9,
                 "unanswered": 0
               },
               "result": {
@@ -7573,12 +7833,144 @@
               }
             }
           }
+        },
+        {
+          "id": "repair-flood_retry_ok",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_myth",
+            "flood_retry_ok",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 9,
+                "correct": 8,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_retry_myth",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_myth",
+            "flood_retry_myth",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 72,
+              "rating": "大致安全",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-flood_retry_risk",
+          "choices": [
+            "flood_power_ok",
+            "flood_wet_panel_ok",
+            "flood_basement_ok",
+            "flood_road_ok",
+            "flood_vertical_ok",
+            "flood_call_myth",
+            "flood_retry_risk",
+            "flood_signal_ok",
+            "flood_recovery_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 72,
+              "rating": "大致安全",
+              "decision": {
+                "points": 47,
+                "max": 60,
+                "questions": 9,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "typhoon-outage-draft.json",
-      "packSha256": "7c4a6ddb6989ca4bb9ebd1bcaa751b15bbf4956dcd562a42301e089d31321199",
+      "packSha256": "8871d07101f01c8c34a66116c66f230d251cdf037530459e5a0328dbd5ab430f",
       "cases": [
         {
           "id": "all-correct",
@@ -7598,6 +7990,27 @@
             "exposure": {
               "harm": 0,
               "delay": 0
+            },
+            "score": {
+              "total": 100,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 60,
+                "max": 60,
+                "questions": 7,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7605,6 +8018,7 @@
           "id": "reckless",
           "choices": [
             "typhoon_light_myth",
+            "light_retry_myth",
             "typhoon_plugs_myth",
             "typhoon_fumes_other",
             "typhoon_outage_myth",
@@ -7618,7 +8032,28 @@
             "injury": "NONE",
             "exposure": {
               "harm": 1,
-              "delay": 7
+              "delay": 8
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "decision": {
+                "points": 0,
+                "max": 60,
+                "questions": 8,
+                "correct": 0,
+                "partial": 0,
+                "wrong": 8,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
             }
           }
         },
@@ -7627,15 +8062,46 @@
           "choices": [
             "typhoon_light_ok",
             "typhoon_plugs_ok",
-            "typhoon_fumes_myth"
+            "typhoon_fumes_myth",
+            "stove_d1_risk",
+            "stove_d2_risk"
           ],
           "expected": {
-            "clock": 2,
+            "clock": 4,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7644,15 +8110,46 @@
           "choices": [
             "typhoon_light_ok",
             "typhoon_plugs_ok",
-            "typhoon_fumes_risk"
+            "typhoon_fumes_risk",
+            "generator_d1_risk",
+            "generator_d2_risk"
           ],
           "expected": {
-            "clock": 2,
+            "clock": 4,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7665,15 +8162,46 @@
             "typhoon_outage_ok",
             "typhoon_help_ok",
             "typhoon_fridge_ok",
-            "typhoon_wire_risk"
+            "typhoon_wire_risk",
+            "wirefall_d1_risk",
+            "wirefall_d2_risk"
           ],
           "expected": {
-            "clock": 6,
+            "clock": 8,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7682,7 +8210,9 @@
           "choices": [
             "typhoon_light_ok",
             "typhoon_plugs_ok",
-            "typhoon_fumes_myth"
+            "typhoon_fumes_myth",
+            "stove_d1_risk",
+            "stove_d2_risk"
           ],
           "retry": {
             "decisionId": "typhoon_fumes",
@@ -7739,12 +8269,1473 @@
               "typhoon_help_act_myth"
             ]
           }
+        },
+        {
+          "id": "repair-light_retry_ok",
+          "choices": [
+            "typhoon_light_myth",
+            "light_retry_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-light_retry_myth",
+          "choices": [
+            "typhoon_light_myth",
+            "light_retry_myth",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-light_retry_risk",
+          "choices": [
+            "typhoon_light_myth",
+            "light_retry_risk",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 1,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-ok-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_ok",
+            "stove_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 32,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-ok-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_ok",
+            "stove_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-ok-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_ok",
+            "stove_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-myth-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_myth",
+            "stove_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-myth-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_myth",
+            "stove_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 23,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-myth-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_myth",
+            "stove_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-risk-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_risk",
+            "stove_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-risk-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_risk",
+            "stove_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_myth-risk-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_myth",
+            "stove_d1_risk",
+            "stove_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-ok-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_ok",
+            "generator_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 32,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-ok-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_ok",
+            "generator_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-ok-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_ok",
+            "generator_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-myth-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_myth",
+            "generator_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-myth-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_myth",
+            "generator_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 23,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-myth-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_myth",
+            "generator_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-risk-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_risk",
+            "generator_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-risk-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_risk",
+            "generator_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_fumes_act_risk-risk-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_risk",
+            "generator_d1_risk",
+            "generator_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-ok-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_ok",
+            "wirefall_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-ok-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_ok",
+            "wirefall_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-ok-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_ok",
+            "wirefall_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-myth-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_myth",
+            "wirefall_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-myth-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_myth",
+            "wirefall_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-myth-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_myth",
+            "wirefall_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-risk-ok",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_risk",
+            "wirefall_d2_ok"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-risk-myth",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_risk",
+            "wirefall_d2_myth"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-typhoon_wire_act_risk-risk-risk",
+          "choices": [
+            "typhoon_light_ok",
+            "typhoon_plugs_ok",
+            "typhoon_fumes_ok",
+            "typhoon_outage_ok",
+            "typhoon_help_ok",
+            "typhoon_fridge_ok",
+            "typhoon_wire_risk",
+            "wirefall_d1_risk",
+            "wirefall_d2_risk"
+          ],
+          "expected": {
+            "clock": 8,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 40,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 51,
+                "max": 60,
+                "questions": 7,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "earthquake-home-trapped-draft.json",
-      "packSha256": "45c82253e5780ed7a2257315b7feec4fa5c6c57f814f7e28d459920636b64261",
+      "packSha256": "920fa5d69548fc7d3def8608fe821d29696bcdaeb27f4db432dfff69af8b3250",
       "cases": [
         {
           "id": "all-correct",
@@ -7764,6 +9755,27 @@
             "exposure": {
               "harm": 0,
               "delay": 0
+            },
+            "score": {
+              "total": 100,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 60,
+                "max": 60,
+                "questions": 7,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7772,6 +9784,7 @@
           "choices": [
             "home_cover_myth",
             "home_assess_myth",
+            "home_retry_myth",
             "home_call_myth",
             "home_signal_myth",
             "home_shock_myth",
@@ -7784,7 +9797,28 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 3,
-              "delay": 7
+              "delay": 8
+            },
+            "score": {
+              "total": 10,
+              "rating": "需要再練習",
+              "decision": {
+                "points": 0,
+                "max": 60,
+                "questions": 8,
+                "correct": 0,
+                "partial": 0,
+                "wrong": 8,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 10,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
             }
           }
         },
@@ -7792,15 +9826,46 @@
           "id": "fatal",
           "choices": [
             "home_cover_ok",
-            "home_assess_risk"
+            "home_assess_risk",
+            "cabinet_d1_risk",
+            "cabinet_d2_risk"
           ],
           "expected": {
-            "clock": 1,
+            "clock": 3,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 9,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7808,7 +9873,9 @@
           "id": "retry",
           "choices": [
             "home_cover_ok",
-            "home_assess_risk"
+            "home_assess_risk",
+            "cabinet_d1_risk",
+            "cabinet_d2_risk"
           ],
           "retry": {
             "decisionId": "home_assess",
@@ -7824,12 +9891,564 @@
             "home_handoff_ok"
           ],
           "sameAs": "all-correct"
+        },
+        {
+          "id": "repair-home_retry_ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_myth",
+            "home_retry_ok",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_retry_myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_myth",
+            "home_retry_myth",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-home_retry_risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_myth",
+            "home_retry_risk",
+            "home_call_ok",
+            "home_signal_ok",
+            "home_shock_ok",
+            "home_wait_ok",
+            "home_handoff_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-ok-ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_ok",
+            "cabinet_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 24,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-ok-myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_ok",
+            "cabinet_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-ok-risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_ok",
+            "cabinet_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-myth-ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_myth",
+            "cabinet_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-myth-myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_myth",
+            "cabinet_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 15,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-myth-risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_myth",
+            "cabinet_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 12,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-risk-ok",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_risk",
+            "cabinet_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-risk-myth",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_risk",
+            "cabinet_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 12,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-home_assess_act_risk-risk-risk",
+          "choices": [
+            "home_cover_ok",
+            "home_assess_risk",
+            "cabinet_d1_risk",
+            "cabinet_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 9,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "landslide-mountain-road-draft.json",
-      "packSha256": "14f73866ae7430a4dc40c54f33936b94bb00d0a878193a8e1e2dd9bfc634cfc7",
+      "packSha256": "1883156c699589d1ff88e184aa2aa7ae82ce225c11245e46ebe1fa5148f38a73",
       "cases": [
         {
           "id": "all-correct",
@@ -7849,6 +10468,27 @@
             "exposure": {
               "harm": 0,
               "delay": 0
+            },
+            "score": {
+              "total": 100,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 60,
+                "max": 60,
+                "questions": 7,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7861,6 +10501,7 @@
             "slide_creek_myth",
             "slide_block_myth",
             "slide_report_myth",
+            "road_retry_myth",
             "slide_shelter_myth"
           ],
           "expected": {
@@ -7869,7 +10510,28 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 2,
-              "delay": 7
+              "delay": 8
+            },
+            "score": {
+              "total": 10,
+              "rating": "需要再練習",
+              "decision": {
+                "points": 0,
+                "max": 60,
+                "questions": 8,
+                "correct": 0,
+                "partial": 0,
+                "wrong": 8,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 10,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
             }
           }
         },
@@ -7877,15 +10539,46 @@
           "id": "fatal",
           "choices": [
             "slide_alert_ok",
-            "slide_barrier_risk"
+            "slide_barrier_risk",
+            "rock_d1_risk",
+            "rock_d2_risk"
           ],
           "expected": {
-            "clock": 1,
+            "clock": 3,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 9,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7893,7 +10586,9 @@
           "id": "retry",
           "choices": [
             "slide_alert_ok",
-            "slide_barrier_risk"
+            "slide_barrier_risk",
+            "rock_d1_risk",
+            "rock_d2_risk"
           ],
           "retry": {
             "decisionId": "slide_barrier",
@@ -7909,12 +10604,564 @@
             "slide_shelter_ok"
           ],
           "sameAs": "all-correct"
+        },
+        {
+          "id": "repair-road_retry_ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_myth",
+            "road_retry_ok",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-road_retry_myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_myth",
+            "road_retry_myth",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-road_retry_risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_ok",
+            "slide_return_ok",
+            "slide_creek_ok",
+            "slide_block_ok",
+            "slide_report_myth",
+            "road_retry_risk",
+            "slide_shelter_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_EVACUATION",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-ok-ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_ok",
+            "rock_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 24,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-ok-myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_ok",
+            "rock_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-ok-risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_ok",
+            "rock_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-myth-ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_myth",
+            "rock_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-myth-myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_myth",
+            "rock_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 15,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-myth-risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_myth",
+            "rock_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 12,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-risk-ok",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_risk",
+            "rock_d2_ok"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-risk-myth",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_risk",
+            "rock_d2_myth"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 12,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-slide_barrier_act_risk-risk-risk",
+          "choices": [
+            "slide_alert_ok",
+            "slide_barrier_risk",
+            "rock_d1_risk",
+            "rock_d2_risk"
+          ],
+          "expected": {
+            "clock": 3,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 9,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 9,
+                "max": 60,
+                "questions": 7,
+                "correct": 1,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 5
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "barrier-lake-downstream-draft.json",
-      "packSha256": "c639d9f369499d28a8f7c3f2d8d8ea6621c15099c894d2a03f87517e9984fc5d",
+      "packSha256": "d5a95d4610512987f5f55b916f11a478dda155eb2231e575e08630fcca803a2c",
       "cases": [
         {
           "id": "all-correct",
@@ -7934,6 +11181,27 @@
             "exposure": {
               "harm": 0,
               "delay": 0
+            },
+            "score": {
+              "total": 100,
+              "rating": "沉著應變",
+              "decision": {
+                "points": 60,
+                "max": 60,
+                "questions": 7,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 0,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 40,
+                "max": 40,
+                "base": 40,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7946,6 +11214,7 @@
             "lake_water_myth",
             "lake_high_myth",
             "lake_report_myth",
+            "high_retry_myth",
             "lake_wait_myth"
           ],
           "expected": {
@@ -7954,7 +11223,28 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 2,
-              "delay": 7
+              "delay": 8
+            },
+            "score": {
+              "total": 10,
+              "rating": "需要再練習",
+              "decision": {
+                "points": 0,
+                "max": 60,
+                "questions": 8,
+                "correct": 0,
+                "partial": 0,
+                "wrong": 8,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 10,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 10,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
             }
           }
         },
@@ -7963,15 +11253,46 @@
           "choices": [
             "lake_alert_ok",
             "lake_leave_ok",
-            "lake_bridge_risk"
+            "lake_bridge_risk",
+            "bridge_d1_risk",
+            "bridge_d2_risk"
           ],
           "expected": {
-            "clock": 2,
+            "clock": 4,
             "ending": "CRITICAL_FAILURE",
-            "injury": "NOT_ASSESSED",
+            "injury": "SEVERE",
             "exposure": {
               "harm": 0,
-              "delay": 0
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
             }
           }
         },
@@ -7980,7 +11301,9 @@
           "choices": [
             "lake_alert_ok",
             "lake_leave_ok",
-            "lake_bridge_risk"
+            "lake_bridge_risk",
+            "bridge_d1_risk",
+            "bridge_d2_risk"
           ],
           "retry": {
             "decisionId": "lake_bridge",
@@ -7995,12 +11318,573 @@
             "lake_wait_ok"
           ],
           "sameAs": "all-correct"
+        },
+        {
+          "id": "repair-high_retry_ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_myth",
+            "high_retry_ok",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 78,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-high_retry_myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_myth",
+            "high_retry_myth",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-high_retry_risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_ok",
+            "lake_water_ok",
+            "lake_high_ok",
+            "lake_report_myth",
+            "high_retry_risk",
+            "lake_wait_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 70,
+              "rating": "大致安全",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 25,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-ok-ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_ok",
+            "bridge_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "MODERATE",
+            "exposure": {
+              "harm": 0,
+              "delay": 0
+            },
+            "score": {
+              "total": 32,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 2,
+                "misconception": 0,
+                "points": 15
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 10,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-ok-myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_ok",
+            "bridge_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-ok-risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_ok",
+            "bridge_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-myth-ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_myth",
+            "bridge_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_RESCUE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 28,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 1,
+                "points": 10.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-myth-myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_myth",
+            "bridge_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 23,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 2,
+                "points": 6
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-myth-risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_myth",
+            "bridge_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-risk-ok",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_risk",
+            "bridge_d2_ok"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 25,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 1,
+                "misconception": 0,
+                "points": 7.5
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-risk-myth",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_risk",
+            "bridge_d2_myth"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 20,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 1,
+                "points": 3
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "path-lake_bridge_act_risk-risk-risk",
+          "choices": [
+            "lake_alert_ok",
+            "lake_leave_ok",
+            "lake_bridge_risk",
+            "bridge_d1_risk",
+            "bridge_d2_risk"
+          ],
+          "expected": {
+            "clock": 4,
+            "ending": "CRITICAL_FAILURE",
+            "injury": "SEVERE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 17,
+              "rating": "需要再練習",
+              "descent": {
+                "max": 15,
+                "questions": 2,
+                "correct": 0,
+                "misconception": 0,
+                "points": 0
+              },
+              "cap": 40,
+              "decision": {
+                "points": 17,
+                "max": 60,
+                "questions": 7,
+                "correct": 2,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 4
+              },
+              "result": {
+                "points": 0,
+                "max": 40,
+                "base": 0,
+                "injuryDeduction": 20,
+                "companionDeduction": 0,
+                "injuredCompanions": 0
+              }
+            }
+          }
         }
       ]
     },
     {
       "file": "earthquake-fire-draft.json",
-      "packSha256": "d3e096b74a77511fd05a4baab681a75e853981d2146e6f1e9ec5174cc39d2dca",
+      "packSha256": "a0b402a907d4d97ed477a224815a990f548bcb4505fef468cd8c1a75af1d96b6",
       "cases": [
         {
           "id": "all-correct",
@@ -8049,6 +11933,7 @@
           "choices": [
             "quakefire_cover_myth",
             "quakefire_assess_myth",
+            "peer_retry_myth",
             "quakefire_gas_myth",
             "quakefire_route_myth",
             "quakefire_smoke_myth",
@@ -8061,7 +11946,7 @@
             "injury": "MODERATE",
             "exposure": {
               "harm": 4,
-              "delay": 7
+              "delay": 8
             },
             "score": {
               "total": 10,
@@ -8069,10 +11954,10 @@
               "decision": {
                 "points": 0,
                 "max": 60,
-                "questions": 7,
+                "questions": 8,
                 "correct": 0,
                 "partial": 0,
-                "wrong": 7,
+                "wrong": 8,
                 "unanswered": 0
               },
               "result": {
@@ -8666,6 +12551,135 @@
                 "injuryDeduction": 20,
                 "companionDeduction": 0,
                 "injuredCompanions": 0
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-peer_retry_ok",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_myth",
+            "peer_retry_ok",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 1
+            },
+            "score": {
+              "total": 73,
+              "rating": "大致安全",
+              "decision": {
+                "points": 53,
+                "max": 60,
+                "questions": 8,
+                "correct": 7,
+                "partial": 0,
+                "wrong": 1,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-peer_retry_myth",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_myth",
+            "peer_retry_myth",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
+              }
+            }
+          }
+        },
+        {
+          "id": "repair-peer_retry_risk",
+          "choices": [
+            "quakefire_cover_ok",
+            "quakefire_assess_myth",
+            "peer_retry_risk",
+            "quakefire_gas_ok",
+            "quakefire_route_ok",
+            "quakefire_smoke_ok",
+            "quakefire_after_ok",
+            "quakefire_call_ok"
+          ],
+          "expected": {
+            "clock": 7,
+            "ending": "DELAYED_RESCUE",
+            "injury": "NONE",
+            "exposure": {
+              "harm": 0,
+              "delay": 2
+            },
+            "score": {
+              "total": 65,
+              "rating": "有驚無險",
+              "decision": {
+                "points": 45,
+                "max": 60,
+                "questions": 8,
+                "correct": 6,
+                "partial": 0,
+                "wrong": 2,
+                "unanswered": 0
+              },
+              "result": {
+                "points": 20,
+                "max": 40,
+                "base": 25,
+                "injuryDeduction": 0,
+                "companionDeduction": 5,
+                "injuredCompanions": 1
               }
             }
           }

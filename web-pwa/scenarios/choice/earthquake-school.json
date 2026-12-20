@@ -3,7 +3,7 @@
   "meta": {
     "id": "earthquake_school",
     "title": "學校地震",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "hazard": "earthquake",
     "skeletonVersion": "director-4.2b",
     "sources": [
@@ -511,6 +511,34 @@
         "normal": {
           "effect": {},
           "narration": "wire_d2_ok"
+        }
+      },
+      {
+        "id": "cover_retry_ok",
+        "sourceIds": [
+          "cwa-school",
+          "ntfd-cover"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "就近掩護並穩住身體，能降低被落物打到的機會。",
+          "tip": "就近躲到桌下護頭，抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3
+        },
+        "normal": {
+          "narration": "cover_retry_ok",
+          "effect": {
+            "set": {
+              "facts.covered": true
+            }
+          }
         }
       }
     ],
@@ -1238,6 +1266,66 @@
           },
           "narration": "wire_d2_risk"
         }
+      },
+      {
+        "id": "cover_retry_myth",
+        "sourceIds": [
+          "cwa-school",
+          "ntfd-cover"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "書包擋不住整座櫃子傾倒。",
+          "tip": "就近躲到桌下護頭，抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "cover_retry_ok"
+        },
+        "normal": {
+          "narration": "cover_retry_myth",
+          "effect": {
+            "delay": "書包擋不住整座櫃子傾倒",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
+      },
+      {
+        "id": "cover_retry_risk",
+        "sourceIds": [
+          "cwa-school",
+          "ntfd-cover"
+        ],
+        "when": {
+          "always": true
+        },
+        "review": {
+          "why": "搖晃時站起來扶家具容易失去平衡。",
+          "tip": "就近躲到桌下護頭，抓穩桌腳。",
+          "eligibleWhen": {
+            "clock": {
+              "gte": 0
+            }
+          },
+          "priority": 3,
+          "principleId": "cover_retry_ok"
+        },
+        "normal": {
+          "narration": "cover_retry_risk",
+          "effect": {
+            "delay": "搖晃時站起來扶家具容易失去平衡",
+            "set": {
+              "facts.delayed": true
+            }
+          }
+        }
       }
     ],
     "channels": []
@@ -1417,7 +1505,8 @@
             "set": {},
             "add": {}
           },
-          "narration": "option_use_triangle"
+          "narration": "option_use_triangle",
+          "followUp": "cover_retry"
         },
         {
           "id": "rush_door",
@@ -2598,6 +2687,87 @@
           }
         }
       }
+    },
+    {
+      "id": "cover_retry",
+      "when": {
+        "always": true
+      },
+      "prompt": "櫃子還在晃，旁邊就是我的課桌。我現在怎麼護住自己？",
+      "scoreWhenEncountered": true,
+      "options": [
+        {
+          "id": "cover_retry_ok",
+          "text": "我就近躲到桌下護頭，抓穩桌腳。",
+          "class": "correct",
+          "safety": "safe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "principle",
+              "id": "cover_retry_ok"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "cover_retry_ok"
+        },
+        {
+          "id": "cover_retry_myth",
+          "text": "我抱緊書包靠著高櫃，等晃動減弱。",
+          "class": "misconception",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "cover_retry_myth"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "cover_retry_myth"
+        },
+        {
+          "id": "cover_retry_risk",
+          "text": "我站起來扶正高櫃，再叫小維過來幫忙。",
+          "class": "risk_or_delay",
+          "safety": "unsafe",
+          "sourceIds": [
+            "cwa-school",
+            "ntfd-cover"
+          ],
+          "steps": [
+            {
+              "kind": "hazard",
+              "id": "cover_retry_risk"
+            }
+          ],
+          "effect": {},
+          "cues": [],
+          "narration": "cover_retry_risk"
+        }
+      ],
+      "review": {
+        "topic": "櫃旁補救",
+        "why": "就近掩護並穩住身體，能降低被落物打到的機會。",
+        "mistakes": {
+          "cover_retry_myth": {
+            "problem": "書包擋不住整座櫃子傾倒。",
+            "risk": "靠櫃等候延長了暴露在落物下的時間。"
+          },
+          "cover_retry_risk": {
+            "problem": "搖晃時站起來扶家具容易失去平衡。",
+            "risk": "小維也可能被帶進櫃子傾倒的範圍。"
+          }
+        }
+      }
     }
   ],
   "consequences": [
@@ -3591,6 +3761,26 @@
       "idle": [
         "旁邊一雙鞋在地上轉了個方向，遠一些的地方又有人喊起同學的名字。",
         "我聽見附近的腳步短暫停住，又彼此錯開；一聲叫人的聲音從人群外側傳來。"
+      ],
+      "cover_retry_ok": [
+        "我在桌下縮起身子，一手抓緊桌腳。",
+        "掌心扣住桌腳，我把頭藏到桌面下方。"
+      ],
+      "cover_retry_myth": [
+        "我抱住書包，背後仍感覺得到櫃子在晃。",
+        "我把書包抱得更緊，高櫃仍在背後晃動。"
+      ],
+      "cover_retry_risk": [
+        "站起身的瞬間，我得分神撐住櫃子。",
+        "我伸手扶住櫃面，回頭喊小維過來。"
+      ],
+      "look_cover_retry_context": [
+        "櫃板在晃，伸手就能碰到課桌。",
+        "我身旁的桌腳還在跟著地板抖動。"
+      ],
+      "ask_cover_retry_context": [
+        "小維喊：「你旁邊那個櫃子在動！」",
+        "小維問我：「那塊木板會不會倒？」"
       ]
     },
     "look": [
@@ -3738,7 +3928,12 @@
       "look_school": "world",
       "companion_observation": "npc",
       "ask_peer": "npc",
-      "idle": "world"
+      "idle": "world",
+      "cover_retry_ok": "action",
+      "cover_retry_myth": "action",
+      "cover_retry_risk": "action",
+      "look_cover_retry_context": "npc",
+      "ask_cover_retry_context": "npc"
     }
   },
   "assets": []

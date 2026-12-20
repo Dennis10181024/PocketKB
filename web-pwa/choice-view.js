@@ -135,6 +135,7 @@
     function saveConfig(){
       try{localStorage.setItem('pocketkb:choice-immersion',JSON.stringify(config));}catch{}
     }
+    const activeTime=()=>(backgroundAt??performance.now())-backgroundTime;
     function startTimer(){
       openedAt=performance.now();
       backgroundTime=0;
@@ -145,7 +146,7 @@
       if(!view?.decision)return;
       if(!revealed){queueOptions();return;}
       const now=performance.now();
-      if(document.hidden)backgroundAt=now;
+      if(document.hidden)backgroundAt??=now;
       else if(backgroundAt!==null){
         backgroundTime+=now-backgroundAt;
         backgroundAt=null;
@@ -344,7 +345,7 @@
         return;
       }
       if(skipped)current.reason='';
-      const reasonTimeMs=Math.round(performance.now()-current.reasonStarted);
+      const reasonTimeMs=Math.round(Math.max(0,activeTime()-current.reasonStarted));
       current.busy=true;
       refresh();
       const recordView=view, logger=studyLog, requestKb=activeKb;
@@ -611,7 +612,7 @@
           const keyDecision=coachConfig.keyDecisions.includes(decision.id);
           const occurrence=decision.occurrence;
           pendingCoach={input,timing,decisionId:decision.id,optionId,occurrence,keyDecision,
-            optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:performance.now(),
+            optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:activeTime(),
             coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state,coachConfig)};
           if(!keyDecision&&!config[optionalReasonsKey()])void sendReason('not_asked');
           else{refresh();document.querySelector('#choice-coach-reason')?.focus();}

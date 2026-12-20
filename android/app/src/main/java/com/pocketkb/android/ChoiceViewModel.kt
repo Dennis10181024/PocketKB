@@ -64,7 +64,7 @@ internal data class ChoiceScreenState(
 
 internal data class CoachTurn(
     val input: ChoiceInput, val optionText: String, val keyDecision: Boolean, val request: ChoiceRequestKey,
-    val context: CoachContext, val started: Long, val reason: String = "", val invalid: Boolean = false,
+    val context: CoachContext, val activeStarted: Long, val reason: String = "", val invalid: Boolean = false,
     val generating: Boolean = false, val result: CoachResult? = null,
 )
 
@@ -483,6 +483,9 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         mutableState.value = state.value.copy(observation = text)
     }
 
+    // Take both endpoints on the same foreground clock, including an open pause.
+    private fun activeTime(now: Long) = (pausedAt ?: now) - pausedTotal
+
     fun background(paused: Boolean) {
         val now = SystemClock.elapsedRealtime()
         if (paused && pausedAt == null) pausedAt = now
@@ -506,7 +509,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val keyDecision = input.decisionId in config.getValue("keyDecisions").list()
             val option = decision.rows("options").first { it["id"] == optionId }
             val context = coachContext(engine.pack.data, input.decisionId, optionId, view.getValue("state").obj(), config)
-            mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, now)) }
+            mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, activeTime(now))) }
             if (!keyDecision && !state.value.immersive.asksOptionalReasons) sendCoachReason("not_asked")
         }
     }
@@ -526,7 +529,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         val rag = debriefRag ?: return
-        val timing = SystemClock.elapsedRealtime() - previous.started
+        val timing = (activeTime(SystemClock.elapsedRealtime()) - previous.activeStarted).coerceAtLeast(0L)
         val turn = previous.copy(generating = true, invalid = false, reason = if (skipped == null) previous.reason else "")
         mutableState.update { it.copy(coach = turn) }
         val engine = runtime ?: return

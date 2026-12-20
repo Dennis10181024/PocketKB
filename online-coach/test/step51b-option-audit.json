@@ -491,343 +491,428 @@
   },
   "typhoon_light_ok": {
     "text": "我開手電筒，先照亮眼前的通道。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_light_myth": {
     "text": "我點一支蠟燭照走廊，再回房找東西。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "typhoon_light_risk": {
     "text": "我摸黑走進走廊，找應急燈。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "typhoon_plugs_ok": {
     "text": "我拔下乾燥處的電暖器與吹風機插頭。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "typhoon_plugs_myth": {
     "text": "我關掉暖器，把吹風機留著等復電。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_plugs_risk": {
     "text": "我留著暖器加熱檔，用外套蓋住。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "typhoon_fumes_ok": {
     "text": "我選常溫備糧，和小晴待在安全處。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_fumes_myth": {
     "text": "我在客廳用卡式爐煮一點熱食。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "typhoon_fumes_risk": {
     "text": "我把發電機放在窗邊，啟動來接電扇。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "typhoon_fumes_other": {
     "text": "我叫小晴等一下，去翻櫃子再找晚餐。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "typhoon_outage_ok": {
     "text": "我撥1911通報區域停電和地址。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "typhoon_outage_myth": {
     "text": "我打119查復電，再請他轉報。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_outage_risk": {
     "text": "我到大門口察看，再問鄰居是否有人報修。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "typhoon_help_ok": {
     "text": "我在安全處撥119，回報位置與不適。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_help_myth": {
     "text": "我先打1911問停電狀況，再找人求助。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "typhoon_help_risk": {
-    "text": "我進隔戶查看，再把住戶帶出來。",
-    "visibleActions": 2
+    "text": "我直接走進隔壁住戶屋裡查看情況。",
+    "visibleActions": 1,
+    "tone": "果斷"
   },
   "typhoon_fridge_ok": {
     "text": "我關好冰箱，改吃常溫保存的備糧。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_fridge_myth": {
     "text": "我打開冰箱逐層查看，先挑冷飲補充水分。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "typhoon_fridge_risk": {
     "text": "我聞聞回溫牛奶，喝幾口確認味道。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "typhoon_wire_ok": {
     "text": "我留在安全處打1911，報電線位置。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "typhoon_wire_myth": {
     "text": "我到門外拍照，傳給鄰居確認是哪一條。",
-    "visibleActions": 3
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "typhoon_wire_risk": {
     "text": "我用手把路上的電線移開，讓人好走。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "果斷"
   },
   "home_cover_ok": {
-    "text": "我伏到矮桌下護頭，抓緊桌腳。",
-    "visibleActions": 1
+    "text": "我伏到矮桌下護住頭頸，抓緊桌腳。",
+    "visibleActions": 3,
+    "tone": "中立"
   },
   "home_cover_myth": {
     "text": "我抓穩窗邊立櫃，叫阿哲也靠過來。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_cover_risk": {
     "text": "我扶著餐桌起身，往門邊查看走道。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "home_assess_ok": {
-    "text": "我原地查看傷勢和可見的出口。",
-    "visibleActions": 1
+    "text": "我原地查看傷勢，再看哪裡能通行。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_assess_myth": {
-    "text": "我快步走近門邊，招手叫阿哲跟上。",
-    "visibleActions": 2
+    "text": "我請阿哲跟我到門邊查看狀況。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "home_assess_risk": {
-    "text": "我側身鑽進斜櫃後面，再伸手撐住櫃面。",
-    "visibleActions": 2
+    "text": "我側身鑽進斜櫃後，再伸手撐住櫃面。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "home_call_ok": {
     "text": "我打給一一九，報門牌和兩人正受困。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_call_myth": {
-    "text": "我打給樓下鄰居，請他敲門看情況。",
-    "visibleActions": 2
+    "text": "我請樓下的鄰居到門外敲門查看。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "home_call_risk": {
-    "text": "我先錄下房裡的畫面，再傳給群組好友。",
-    "visibleActions": 2
+    "text": "我拍下客廳、剪出門邊畫面，再傳給朋友。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "home_signal_ok": {
     "text": "我在原地敲響金屬椅腳，停下聽回音。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_signal_myth": {
     "text": "我一直朝門口喊，叫阿哲也一起喊。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_signal_risk": {
     "text": "我踢了幾下門旁櫃角，想把聲音傳出去。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "果斷"
   },
   "home_shock_ok": {
-    "text": "我趴回桌下護住頭頸，雙手抓緊桌腳。",
-    "visibleActions": 1
+    "text": "我趴在桌下護頭，再抓緊桌腳。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_shock_myth": {
-    "text": "我站在桌沿旁，伸手接快掉的物品。",
-    "visibleActions": 2
+    "text": "我站在矮桌旁接住掉下來的物品。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "home_shock_risk": {
-    "text": "我走向窗邊觀察，再回頭找阿哲的位置。",
-    "visibleActions": 2
+    "text": "我起身、走到窗邊，再回頭找阿哲。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "home_wait_ok": {
-    "text": "我在原地保存體力，留意接近門口的回聲。",
-    "visibleActions": 1
+    "text": "我坐在原處休息，聽門邊的回聲。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_wait_myth": {
     "text": "我敲兩下散落玻璃，叫阿哲再去找物品。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_wait_risk": {
     "text": "我一面大聲報數，一面對門邊持續喊話。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "home_handoff_ok": {
     "text": "我從原位回答，照救援人員指示配合。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "home_handoff_myth": {
-    "text": "我等人到門前，再請阿哲回應。",
-    "visibleActions": 2
+    "text": "我等人走到門前，再請阿哲回答。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "home_handoff_risk": {
-    "text": "我貼近斜櫃探頭，再催阿哲一起靠過來。",
-    "visibleActions": 2
+    "text": "我走近傾斜的櫃子、探頭，再叫阿哲過來。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "slide_alert_ok": {
-    "text": "我對照所在地和官方警戒範圍。",
-    "visibleActions": 1
+    "text": "我查所在路段，再對照官方警戒區。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_alert_myth": {
-    "text": "我比照去年的警訊，問朋友這裡穩不穩。",
-    "visibleActions": 2
+    "text": "我依照去年收到的警訊判斷路況。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_alert_risk": {
-    "text": "我看遠處雨勢較弱，請小安照原路出發。",
-    "visibleActions": 2
+    "text": "我看遠處雨勢、收起地圖，催小安出發。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "slide_barrier_ok": {
-    "text": "我停在服務站，確認封路通知。",
-    "visibleActions": 1
+    "text": "我停靠服務站，再核對封路的通知。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_barrier_myth": {
-    "text": "我走到路障內側，拍給小安看路況。",
-    "visibleActions": 2
+    "text": "我到路障內側拍攝路面給小安。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_barrier_risk": {
-    "text": "我移開路障，催小安沿山壁把車開過去。",
-    "visibleActions": 2
+    "text": "我下車、移開路障，催小安沿山壁開車。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "slide_return_ok": {
     "text": "我按人員指示在站內迴轉，走公告路線。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_return_myth": {
-    "text": "我靠站牌停等，再刷新舊地圖。",
-    "visibleActions": 2
+    "text": "我在站牌旁等候，更新原來的地圖。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_return_risk": {
     "text": "我請小安改開支線，沿著溪邊找會車處。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "slide_creek_ok": {
     "text": "我請小安別靠近溪邊，留在較高路段。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_creek_myth": {
-    "text": "我帶小安走到橋頭，先看水有多深。",
-    "visibleActions": 2
+    "text": "我帶小安到橋頭觀察溪水深度。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_creek_risk": {
-    "text": "我讓小安在路邊等，自己下到溪邊拍照。",
-    "visibleActions": 2
+    "text": "我請小安在路邊等，走到溪邊拍下水勢。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "slide_block_ok": {
     "text": "我依新管制去指定等待點，讓人接應。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_block_myth": {
-    "text": "我跨過滑濕路肩，去找另一側的入口。",
-    "visibleActions": 2
+    "text": "我從濕滑路肩繞到另一個入口。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_block_risk": {
     "text": "我往原路多走一段，再回來等人。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "slide_report_ok": {
     "text": "我向一一九報位置、人數與落石路段。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_report_myth": {
-    "text": "我告訴朋友雨勢大，請他轉傳。",
-    "visibleActions": 2
+    "text": "我請朋友幫忙轉傳山區目前的雨況。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_report_risk": {
-    "text": "我拍下前方路牌位置，再上傳給群組看。",
-    "visibleActions": 2
+    "text": "我拍下前方路牌、圈出位置，再傳到群組。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "slide_shelter_ok": {
     "text": "我向服務人員報到，再確認小安的狀況。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "slide_shelter_myth": {
-    "text": "我先跟小安去找位子，再回門口。",
-    "visibleActions": 2
+    "text": "我跟小安到避難處裡面找休息的位置。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "slide_shelter_risk": {
-    "text": "我到戶外迎接下一批車，招手叫小安過來。",
-    "visibleActions": 2
+    "text": "我走出門口迎接下一批車，再叫小安過來。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "lake_alert_ok": {
-    "text": "我對照門牌和官方撤離範圍。",
-    "visibleActions": 1
+    "text": "我查門牌，再核對官方撤離區域。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_alert_myth": {
-    "text": "我聽鄰居說還早，請他晚點再通知。",
-    "visibleActions": 2
+    "text": "我依鄰居的說法等下一次通知。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_alert_risk": {
-    "text": "我從窗邊看河水，請阿蘭幫忙判斷。",
-    "visibleActions": 2
+    "text": "我開窗、看看河面，請阿蘭判斷水勢。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "lake_leave_ok": {
     "text": "我請阿蘭和我走，沿指定路線離開。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_leave_myth": {
     "text": "我等阿蘭整理袋子，在門邊看。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_leave_risk": {
     "text": "我回房拿證件，並請她去找其他東西。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "lake_bridge_ok": {
     "text": "我依更新指示，改走同岸的替代路線。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_bridge_myth": {
-    "text": "我在封鎖線外等，再查看群組消息。",
-    "visibleActions": 2
+    "text": "我在封鎖線旁等原來的橋開放。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_bridge_risk": {
     "text": "我趁橋面看起來乾，帶阿蘭跨過管制線。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "lake_water_ok": {
     "text": "我勸阿蘭離開水岸，沿著指示往外走。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_water_myth": {
-    "text": "我帶她靠近濕地，想看清水的位置。",
-    "visibleActions": 2
+    "text": "我帶阿蘭靠近濕地仔細觀察水位。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_water_risk": {
-    "text": "我拍下河面變化，再沿人群走到欄杆旁。",
-    "visibleActions": 2
+    "text": "我錄下水面、跟緊人群，再靠近欄杆拍照。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "lake_high_ok": {
     "text": "我沿官方指示走到同岸高處的待援點。",
-    "visibleActions": 1
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_high_myth": {
     "text": "我跨過濕滑的矮牆，想走較短的小徑。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_high_risk": {
     "text": "我往堤頂走一段，找有空的接應處。",
-    "visibleActions": 2
+    "visibleActions": 2,
+    "tone": "果斷"
   },
   "lake_report_ok": {
     "text": "我向一一九報高地位置、人數及阻路。",
-    "visibleActions": 1
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_report_myth": {
-    "text": "我在家人群組說平安，等大家回應。",
-    "visibleActions": 2
+    "text": "我在家人群組傳出平安的消息。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_report_risk": {
-    "text": "我先拍地名和低處道路，再把照片上傳。",
-    "visibleActions": 2
+    "text": "我先拍下地名、補拍低處道路，再上傳。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "lake_wait_ok": {
-    "text": "我和阿蘭留在高地，等官方通知。",
-    "visibleActions": 1
+    "text": "我和阿蘭留在高地，等廣播新通知。",
+    "visibleActions": 2,
+    "tone": "中立"
   },
   "lake_wait_myth": {
-    "text": "我去看原路狀況，再回來找阿蘭。",
-    "visibleActions": 2
+    "text": "我回原路查看剛才那一帶的狀況。",
+    "visibleActions": 1,
+    "tone": "中立"
   },
   "lake_wait_risk": {
-    "text": "我和她先回住家附近，再聽下一輪廣播。",
-    "visibleActions": 2
+    "text": "我叫住阿蘭、走回家附近，再等廣播通知。",
+    "visibleActions": 3,
+    "tone": "果斷"
   },
   "quakefire_cover_ok": {
     "text": "我立刻躲到堅固桌下護頭，抓穩桌腳。",
@@ -1491,6 +1576,306 @@
   },
   "search_sound_risk": {
     "text": "我取下房卡、寫好兩人姓名，等腳步聲靠近。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_school:cover_retry_ok": {
+    "text": "我就近躲到桌下護頭，抓穩桌腳。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "earthquake_school:cover_retry_myth": {
+    "text": "我抱緊書包靠著高櫃，等晃動減弱。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "earthquake_school:cover_retry_risk": {
+    "text": "我站起來扶正高櫃，再叫小維過來幫忙。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "metro_attack_draft:driver_retry_ok": {
+    "text": "我用對講機向司機員說明車廂和現況。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "metro_attack_draft:driver_retry_myth": {
+    "text": "我把站名傳到群組，再等熟悉路線的人回訊。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "metro_attack_draft:driver_retry_risk": {
+    "text": "我穿過人群去車頭，當面向司機員說明。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "flood_low_home_draft:flood_retry_ok": {
+    "text": "我打119報地址、受困樓層和人數。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "flood_low_home_draft:flood_retry_myth": {
+    "text": "我把門牌傳給鄰居，請他轉告房東。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "flood_low_home_draft:flood_retry_risk": {
+    "text": "我開始直播水位，請觀眾找到我家並報案。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:light_retry_ok": {
+    "text": "我先熄掉走廊蠟燭，改用手電筒照路。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:light_retry_myth": {
+    "text": "我把燭台放在高處，再回房找藥箱。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:light_retry_risk": {
+    "text": "我拿著點燃的燭台，帶小晴走過走廊。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_home_trapped_draft:home_retry_ok": {
+    "text": "我從原位查看傷勢和可見的出口。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:home_retry_myth": {
+    "text": "我請阿哲先去門縫查看動靜。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:home_retry_risk": {
+    "text": "我扶櫃叫阿哲來，合力挪開木板。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "landslide_mountain_road_draft:road_retry_ok": {
+    "text": "我打119報路段、人數和落石位置。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:road_retry_myth": {
+    "text": "我請朋友再轉傳剛拍的路牌照片。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:road_retry_risk": {
+    "text": "我走回落石處定位，再拍下路標傳給朋友。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "barrier_lake_downstream_draft:high_retry_ok": {
+    "text": "我向119報高地地名、人數與阻路處。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:high_retry_myth": {
+    "text": "我請家人代轉剛才那則平安貼文。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:high_retry_risk": {
+    "text": "我下到橋頭找路名，拍完照片再回報位置。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_fire_draft:peer_retry_ok": {
+    "text": "我問她傷勢，從原位一起確認通道。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "earthquake_fire_draft:peer_retry_myth": {
+    "text": "我請她沿牆找氣味來源，再回來會合。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "earthquake_fire_draft:peer_retry_risk": {
+    "text": "我帶她走近廚房，分頭逐一檢查櫥櫃。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:stove_d1_ok": {
+    "text": "我叫小晴一起到戶外通風處。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:stove_d1_myth": {
+    "text": "我留在客廳窗邊觀察風向。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:stove_d1_risk": {
+    "text": "我煮好晚飯、盛兩碗，再出去透氣。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:stove_d2_ok": {
+    "text": "我打119報地址和兩人用爐後頭暈。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:stove_d2_myth": {
+    "text": "我請房東代問鄰居現在的身體狀況。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:stove_d2_risk": {
+    "text": "我走回爐具旁查型號，再拍照傳給瓦斯行。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:generator_d1_ok": {
+    "text": "我和小晴離開房間，到屋外通風處。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:generator_d1_myth": {
+    "text": "我留在窗邊把風扇轉向屋外吹。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:generator_d1_risk": {
+    "text": "我移近機器、調高轉速，再把窗推開些。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:generator_d2_ok": {
+    "text": "我向119報位置和發電後兩人不適。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:generator_d2_myth": {
+    "text": "我先請電器行說明機器排氣的方向。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:generator_d2_risk": {
+    "text": "我回頭搬開發電機，重新接線後再打電話。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:wirefall_d1_ok": {
+    "text": "我請小晴離開電線附近並提醒路人。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:wirefall_d1_myth": {
+    "text": "我叫小晴走近查看掉落的電線頭。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:wirefall_d1_risk": {
+    "text": "我請她靠近、扶我起身，再把線撥到一旁。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "typhoon_outage_draft:wirefall_d2_ok": {
+    "text": "我請人打119報位置和觸電跌傷。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:wirefall_d2_myth": {
+    "text": "我請台電先派人過來檢查掉落的線。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "typhoon_outage_draft:wirefall_d2_risk": {
+    "text": "我沿電線找出斷點、拍下線號，再請人報修。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_home_trapped_draft:cabinet_d1_ok": {
+    "text": "我請阿哲退開，在原位向外喊位置。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:cabinet_d1_myth": {
+    "text": "我請阿哲靠近查看櫃底空隙。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:cabinet_d1_risk": {
+    "text": "我叫阿哲撬櫃角，自己扭身再往外鑽。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "earthquake_home_trapped_draft:cabinet_d2_ok": {
+    "text": "我請他打119報門牌和卡住的位置。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:cabinet_d2_myth": {
+    "text": "我請他傳木櫃的照片給樓下鄰居。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "earthquake_home_trapped_draft:cabinet_d2_risk": {
+    "text": "我叫他靠櫃量出縫寬，移開擋板後再求助。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "landslide_mountain_road_draft:rock_d1_ok": {
+    "text": "我向119報封路路段和車內傷者。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:rock_d1_myth": {
+    "text": "我傳沿途路況給朋友幫忙問路。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:rock_d1_risk": {
+    "text": "我催小安繞過石塊，再沿山壁開到彎外。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "landslide_mountain_road_draft:rock_d2_ok": {
+    "text": "我用剛才的路障和行車方向說明位置。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:rock_d2_myth": {
+    "text": "我請對方從目的地推算受困路段。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "landslide_mountain_road_draft:rock_d2_risk": {
+    "text": "我先下車走回彎口，拍下路牌再唸出編號。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "barrier_lake_downstream_draft:bridge_d1_ok": {
+    "text": "我沿乾路退離橋邊，往同岸高處走。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:bridge_d1_myth": {
+    "text": "我留在原來的地方看人群方向。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:bridge_d1_risk": {
+    "text": "我走回橋上、抓緊欄杆，再往對岸前進。",
+    "visibleActions": 3,
+    "tone": "果斷"
+  },
+  "barrier_lake_downstream_draft:bridge_d2_ok": {
+    "text": "我撥119報橋名、所在岸別和傷況。",
+    "visibleActions": 2,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:bridge_d2_myth": {
+    "text": "我請親戚代查最新的撤離公告。",
+    "visibleActions": 1,
+    "tone": "中立"
+  },
+  "barrier_lake_downstream_draft:bridge_d2_risk": {
+    "text": "我走回封橋線，拍下水位再請家人轉報。",
     "visibleActions": 3,
     "tone": "果斷"
   }
