@@ -24,17 +24,22 @@ internal fun planCandidateTurn(previous: Situation, raw: String): Plan {
     if (has("用藥|診斷|急救|心肺|流血|燒傷|地震預測|即時|路線安全|安全了嗎|一定安全|安全嗎|幾公分|哪裡可以走|颱風前|來襲前|地震前|預防準備"))
         return insufficient()
 
-    val number = Regex("(?<![0-9])(?:110|112|119)(?![0-9]|號|樓|房)")
-        .findAll(q).lastOrNull()?.value
+    val numbers = Regex("(?<![0-9])(?:110|112|119)(?![0-9號樓房巷弄室])")
+        .findAll(q).map { it.value }.distinct().toList()
+    val number = numbers.singleOrNull()
     val mobile = fact("手機|行動電話", "不是(用)?手機|沒用手機|市話|簡訊|傳訊")
     val connected = fact("已(經)?接通|接通了|通了|接起來|接起(電話)?|有人接",
         "還沒(有)?接通|還未接通|沒(有)?接通|未接通|尚未接通|不通|打不通|無人接|沒人接|沒訊號|無訊號|沒電|斷線|掛斷")
     val reporting = has("報案|報警|通報|怎麼說|講什麼|如何聯絡|撥打|打電話") ||
-        (number != null && has("打|撥|接通|說|報|提供|講|求助|求救")) || q == number ||
+        (numbers.isNotEmpty() && has("打|撥|接通|說|報|提供|講|求助|求救")) || q == number ||
         (previous.hazard == "求助通報" && (number != null || mobile != null || connected != null))
     if (reporting) {
         val old = previous.takeIf { it.hazard == "求助通報" } ?: Situation()
         val facts = old.candidateFacts.toMutableMap()
+        if (numbers.size > 1) {
+            facts.remove(CALL_119)
+            facts.remove(CALL_CONNECTED)
+        }
         if (number != null) {
             if (number != old.reportNumber) facts.remove(CALL_CONNECTED)
             facts[CALL_119] = number == "119"
@@ -43,9 +48,10 @@ internal fun planCandidateTurn(previous: Situation, raw: String): Plan {
             if (mobile != old.candidateFacts[MOBILE_CALL]) facts.remove(CALL_CONNECTED)
             facts[MOBILE_CALL] = mobile
         }
-        if (connected != null) facts[CALL_CONNECTED] = connected
+        if (connected != null && numbers.size <= 1) facts[CALL_CONNECTED] = connected
         return search(Situation("求助通報", phase = OfflinePhase.DURING, candidateFacts = facts,
-            reportNumber = number ?: old.reportNumber), "手機 119 報案 位置", DisasterCategory.PREPAREDNESS)
+            reportNumber = if (numbers.size > 1) null else number ?: old.reportNumber),
+            "手機 119 報案 位置", DisasterCategory.PREPAREDNESS)
     }
 
     val flood = has("淹水|洪水|積水|水淹|水災|進水|地下室.*退水|地下道.*退水")
@@ -103,7 +109,7 @@ internal fun planCandidateTurn(previous: Situation, raw: String): Plan {
         }
         DisasterCategory.FLOOD -> {
             update(TYPHOON_ACTIVE, fact("颱風(期間|時|來了|來襲|正在|中)", "沒有颱風|颱風已(過|走)|颱風過後"))
-            update(OUTSIDE_BASEMENT, fact("地下(室|停車場)(外面|外頭|外部|外)|還沒(有)?(下去|進地下室)|尚未(下去|進地下室)|沒下去|在樓上",
+            update(OUTSIDE_BASEMENT, fact("(不|沒)在地下(室|停車場)|地下(室|停車場)(外面|外頭|外部|外)|還沒(有)?(下去|進地下室)|尚未(下去|進地下室)|沒下去|在樓上",
                 "在地下(室|停車場)(?!外)|困在地下(室|停車場)|地下(室|停車場)(裡|內)|已(經)?(下去|進地下室)"))
             update(BEFORE_UNDERPASS, fact("還沒(有)?(開|駛)進|尚未(開|駛)入|地下道入口|地下道外",
                 "(已|已經|剛)(開|駛)(進|入)|在地下道(裡|內)|困在地下道"))
