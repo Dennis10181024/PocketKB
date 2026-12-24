@@ -1,0 +1,13 @@
+[
+  {"text":"電梯亮著就代表能一路到一樓嗎？","source":"model"},
+  {"text":"你看見亮著的燈，能確定沿途都有電嗎？","source":"model"},
+  {"text":"你覺得這樣真的安全嗎？","source":"script"},
+  {"text":"電梯旁的爆炸發生了嗎？","source":"script"},
+  {"text":"你應該趕快搭電梯下樓嗎？","source":"script"},
+  {"text":"電梯亮著是否安全？再說一次？","source":"script"},
+  {"text":"电梯亮著就能下楼吗？","source":"script"},
+  {"text":"電梯真的可以搭嗎？[9]","source":"script"},
+  {"failure":"user_skipped","source":"script"},
+  {"failure":"model_unavailable","source":"script"},
+  {"failure":"timeout","source":"script"}
+]

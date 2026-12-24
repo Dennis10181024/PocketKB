@@ -7,6 +7,33 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class DebriefRagTest {
+    @Test fun localReflectionNeverAdoptsAdviceOrUnrelatedAnswers() = runBlocking {
+        val pack = parsePackJson(asset("choice/fire-dorm.json"))
+        val ctx = coachContext(pack, "door", "elevator", emptyMap())
+        val reason = "電梯亮著就能下樓吧"
+        for (row in rows("followup-vectors.json")) {
+            val result = coachFollowUp(rag, ctx, reason, "備用問題", "trial-follow", FakeService {
+                assertTrue(it.prompt.contains(reason))
+                assertEquals("trial-follow", it.requestId)
+                assertEquals(1, it.passages.size)
+                assertFalse(it.prompt.contains("結局："))
+                AiResult(text = row["text"] as String?, failureReason = row["failure"] as String?)
+            })
+            assertEquals(row["source"], result["source"])
+            assertEquals(if (row["source"] == "model") row["text"] else "備用問題", result["question"])
+        }
+        val out = coachFollowUp(rag, ctx, reason, "備用問題", "none",
+            FakeService { error("無依據不可生成") }, provider = KnowledgeProvider { _,_,_ -> emptyList() })
+        assertEquals("no_match",out["validation"])
+    }
+
+    @Test fun photoEndpointRequiresTrustedHttpsOrDebugLoopback() {
+        fun endpoint(s: String, usb: Boolean = false) = com.pocketkb.android.ui.photoEndpoint(s,usb).toString()
+        assertEquals("https://test.example:4173/opening-image",endpoint("https://test.example:4173/"))
+        assertEquals("http://127.0.0.1:4173/opening-image",endpoint("http://external.example",true))
+        for (bad in listOf("http://example.com","https://x@example.com","https://example.com/path","https://a.b?a=b","https://a.b#abc"))
+            assertTrue(runCatching { endpoint(bad) }.isFailure)
+    }
     @Test fun floodCoachRejectsWrongLocationAndVehicleAdvice() {
         val pack = parsePackJson(asset("choice/flood-low-home-draft.json"))
         val kb = scenarioRags(parsePackJson(asset("fire.json")), parsePackJson(asset("profiles.json"))).getValue("flood_low_home_draft")

@@ -38,6 +38,7 @@ test('opening image gateway requires consent, trial code and supported scene, ne
     count++;
     assert.ok(!JSON.stringify(init).includes(trial));
     assert.ok(init.body.includes(scenes.drill_fire_dorm));
+    assert.deepEqual(JSON.parse(init.body).generationConfig.imageConfig,{aspectRatio:'16:9',imageSize:'1K'});
     return {ok:true,json:async()=>({candidates:[{content:{parts:[{inlineData:{mimeType:'image/png',data:'YWJj'}}]}}]})};
   });
   const server=http.createServer(handler);
@@ -49,10 +50,33 @@ test('opening image gateway requires consent, trial code and supported scene, ne
   assert.equal((await send({'x-play-code':'wrong'})).status,403);
   assert.equal((await send({'x-photo-consent':''})).status,400);
   assert.equal((await send({'x-scenario':'../invalid'})).status,400);
+  const probe=code=>fetch('http://127.0.0.1:'+server.address().port,{method:'HEAD',headers:{
+    'x-play-code':code,'x-scenario':'drill_fire_dorm'}});
+  assert.equal((await probe('bad')).status,403);
+  assert.equal((await probe(trial)).status,204);
   assert.equal(count,0);
   const ok=await send({});
   assert.equal(ok.headers.get('cache-control'),'no-store');
   assert.equal(await ok.text(),'abc');
   assert.equal((await send({})).status,429);
+  assert.equal((await probe(trial)).status,429);
   assert.equal(count,1);
+});
+
+test('local follow-up uses the reason and a separate request, rejects unrelated or leading output',async()=>{
+  const qa=require('../../web-pwa/rag-qa'),kb=require('../../web-pwa/kb/fire.json');
+  const pack=require('../../web-pwa/scenarios/choice/fire-dorm.json');
+  const context=qa.coachContext(pack,'door','elevator',{beats:[],events:[]});
+  const args={context,reason:'電梯亮著就能下樓吧',fallback:'備用問題',requestId:'trial-follow'};
+  for(const row of require('../../web-pwa/kb/followup-vectors.json')){
+    let req;
+    const result=await qa.followUp(kb,args,{generate:r=>{req=r;return {text:row.text,failureReason:row.failure};}});
+    assert.ok(req.prompt.includes(args.reason));
+    assert.equal(req.passages.length,1);
+    assert.equal(req.requestId,args.requestId);
+    assert.equal(result.source,row.source,JSON.stringify(result));
+    assert.equal(result.question,row.source==='model'?row.text:args.fallback);
+  }
+  const none=await qa.followUp(kb,args,{generate:()=>assert.fail('no evidence')},{retrieve:()=>[]});
+  assert.equal(none.validation,'no_match');
 });

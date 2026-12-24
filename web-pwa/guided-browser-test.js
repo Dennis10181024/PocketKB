@@ -12,16 +12,21 @@ async function run(){
     const page=await browser.newPage({viewport:{width:393,height:852},serviceWorkers:'block'});
     page.setDefaultTimeout(8000);
     const errors=[];
-    let sent=0;
+    let sent=0,probes=0;
     page.on('pageerror',err=>errors.push(String(err)));
     await page.route('**/opening-image',async route=>{
-      const req=route.request();sent++;
+      const req=route.request();
+      if(req.method()==='HEAD'){
+        assert.equal(req.postDataBuffer(),null);
+        probes++;
+        return route.fulfill({status:probes===1?503:204});
+      }
+      sent++;
       assert.equal(req.headers()['x-scenario'],'drill_fire_dorm');
       assert.equal(req.headers()['x-photo-consent'],'one-opening');
       assert.equal(req.headers()['content-type'],'image/jpeg');
       assert.ok(req.postDataBuffer().length<1500000);
-      if(sent===1)await route.fulfill({status:503});
-      else await route.fulfill({path:path.join(__dirname,'play-icon-512.png'),contentType:'image/png'});
+      await route.fulfill({path:path.join(__dirname,'play-icon-512.png'),contentType:'image/png'});
     });
     const base='http://127.0.0.1:'+server.address().port;
     await page.goto(base+'/play.html');
@@ -37,10 +42,13 @@ async function run(){
     for(let n=0;n<2;n++){
       await page.locator('#choice-photo').setInputFiles(path.join(__dirname,'play-icon-192.png'));
       await page.locator('#choice-code').fill('only-local-test');
-      assert.equal(sent,n);
+      await page.locator('#choice-local-preview').waitFor({state:'visible'});
+      assert.equal(sent,0);
+      assert.equal(probes,n);
       await page.locator('#choice-generate').click();
       await page.getByText(n?/已生成，後續/:/生成未完成/).waitFor();
     }
+    assert.equal(sent,1);
     assert.equal(await canvas.getAttribute('data-personal'),'');
     await page.locator('#choice-start').click();
     await ready();
@@ -61,7 +69,7 @@ async function run(){
     await page.locator('#choice-coach-continue').click();
     await ready();
     assert.equal(await canvas.getAttribute('data-frame'),'12');
-    assert.equal(sent,2);
+    assert.equal(sent,1);
     assert.deepEqual(errors,[]);
     console.log('PASS consent, retry, opening-only, guided second choice, original elevator consequence');
     if(process.argv.includes('--contact')){

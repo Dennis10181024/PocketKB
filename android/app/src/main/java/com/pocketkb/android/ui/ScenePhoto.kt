@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.net.Uri
+import com.pocketkb.android.BuildConfig
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
 import java.io.ByteArrayOutputStream
 import java.net.URL
+import java.net.HttpURLConnection
 import javax.net.ssl.HttpsURLConnection
 import kotlin.math.roundToInt
 
@@ -54,7 +56,7 @@ internal class OpeningPhoto {
     var pending by mutableStateOf(false)
     var message by mutableStateOf("")
     var job: Job? = null
-    @Volatile var connection: HttpsURLConnection? = null
+    @Volatile var connection: HttpURLConnection? = null
     fun clear() {
         job?.cancel()
         job = null
@@ -91,36 +93,78 @@ private fun decodePhoto(source: ImageDecoder.Source, max: Int) =
             (size.height * scale).roundToInt().coerceAtLeast(1))
     }
 
-private suspend fun renderOpening(context: Context, uri: Uri, url: URL, code: String, id: String,
-                                  photo: OpeningPhoto): Bitmap = withContext(Dispatchers.IO) {
-    require(url.protocol == "https" && url.host.isNotBlank() && url.userInfo == null)
-    val bitmap = if (android.os.Build.VERSION.SDK_INT >= 28)
+private const val USB_ROOT = "http://127.0.0.1:4173"
+
+internal fun photoEndpoint(root: String, usb: Boolean): URL {
+    if (usb) {
+        require(BuildConfig.DEBUG)
+        return URL("$USB_ROOT/opening-image")
+    }
+    val uri = java.net.URI(root)
+    require(uri.scheme == "https" && !uri.host.isNullOrBlank() && uri.userInfo == null &&
+        uri.rawPath in listOf("", "/") && uri.rawQuery == null && uri.rawFragment == null)
+    return uri.resolve("/opening-image").toURL()
+}
+
+private class PhotoError(val status: Int) : Exception()
+private fun photoMessage(status: Int) = when (status) {
+    403 -> "配對碼不符，請確認電腦顯示的本次配對碼。"
+    413 -> "照片太大，請換一張。"
+    424 -> "請管理員檢查 Gemini 金鑰、圖片模型與帳單權限。"
+    429 -> "服務忙碌或已達生成上限，請稍後再試。"
+    503 -> "尚未設定圖片服務，請先在電腦啟動試玩伺服器。"
+    504 -> "生成逾時，請改用內建圖。"
+    else -> "沒有取得圖片，請檢查伺服器連線或改用內建圖。"
+}
+
+private fun readPreview(context: Context, uri: Uri) =
+    if (android.os.Build.VERSION.SDK_INT >= 28)
         decodePhoto(ImageDecoder.createSource(context.contentResolver, uri), 1024)
     else legacyBitmap({ requireNotNull(context.contentResolver.openInputStream(uri)) }, 1024)
+
+private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: String,
+                                  photo: OpeningPhoto): Bitmap = withContext(Dispatchers.IO) {
+    fun connect(): HttpURLConnection {
+        val connection = url.openConnection() as HttpURLConnection
+        check(connection is HttpsURLConnection || (BuildConfig.DEBUG && url.toString() == "$USB_ROOT/opening-image"))
+        photo.connection = connection
+        return connection.apply {
+            instanceFollowRedirects = false
+            useCaches = false
+            connectTimeout = 10000
+            readTimeout = 10000
+            setRequestProperty("X-Play-Code", code)
+            setRequestProperty("X-Scenario", id)
+        }
+    }
+    val probe = connect()
+    try {
+        probe.requestMethod = "HEAD"
+        ensureActive()
+        if (probe.responseCode != 204) throw PhotoError(probe.responseCode)
+    } finally {
+        probe.disconnect()
+        if (photo.connection === probe) photo.connection = null
+    }
+    ensureActive()
     val jpeg = ByteArrayOutputStream().use {
         check(bitmap.compress(Bitmap.CompressFormat.JPEG, 84, it))
         it.toByteArray()
     }
-    bitmap.recycle()
     ensureActive()
-    val connection = url.openConnection() as HttpsURLConnection
-    photo.connection = connection
+    val connection = connect()
     try {
         with(connection) {
-            instanceFollowRedirects = false
-            useCaches = false
-            connectTimeout = 10000
             readTimeout = 65000
             requestMethod = "POST"
             doOutput = true
             setFixedLengthStreamingMode(jpeg.size)
             setRequestProperty("Content-Type", "image/jpeg")
             setRequestProperty("X-Photo-Consent", "one-opening")
-            setRequestProperty("X-Play-Code", code)
-            setRequestProperty("X-Scenario", id)
             ensureActive()
             outputStream.use { it.write(jpeg) }
-            check(responseCode == 200 && contentType?.startsWith("image/") == true)
+            if (responseCode != 200) throw PhotoError(responseCode)
+            check(contentType?.startsWith("image/") == true)
             val data = inputStream.use { stream ->
                 val out = ByteArrayOutputStream()
                 val buf = ByteArray(16384)
@@ -151,30 +195,51 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
     val scope = rememberCoroutineScope()
     var uri by remember(id) { mutableStateOf<Uri?>(null) }
     var server by remember(id) { mutableStateOf("") }
+    var usb by remember(id) { mutableStateOf(false) }
     var code by remember(id) { mutableStateOf("") }
     var open by remember(id) { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
         if (it != null) { uri = it; open = true; photo.clear() }
     }
     DisposableEffect(id) { onDispose { photo.clear() } }
+    val preview by key(uri) { produceState<Bitmap?>(null) {
+        val source = uri ?: return@produceState
+        value = withContext(Dispatchers.IO) { runCatching { readPreview(context, source) }.getOrNull() }
+        if (value == null) photo.message = "無法讀取這張照片，請重新選擇。"
+    } }
     if (!photo.pending) TextButton(onClick = { picker.launch("image/*") }) {
         Text(if (uri == null) "用自己的照片生成開場（選填）" else "重新選擇照片")
     }
     if (open && !photo.pending && photo.image == null) {
         Text("請避開人臉、門牌和私人資訊。僅使用研究團隊提供的可信網址。")
-        OutlinedTextField(server, { server = it.trim() }, singleLine = true, label = { Text("試玩伺服器 https://…") })
+        preview?.let {
+            Image(it.asImageBitmap(), "尚未上傳的照片", modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp))
+            Text("上傳前預覽 · 請確認整張照片都不含個資。")
+        }
+        if (BuildConfig.DEBUG) {
+            Row {
+                Checkbox(usb, onCheckedChange = { usb = it; code = "" })
+                Text("USB 本機試玩（已連線自己的電腦）", Modifier.padding(top = 12.dp))
+            }
+        }
+        if (!usb) OutlinedTextField(server, { server = it.trim() }, singleLine = true, label = { Text("試玩伺服器 https://…") })
         OutlinedTextField(code, { code = it.trim() }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(), label = { Text("試玩配對碼") })
         Text("按下同意後，縮圖會經上述伺服器送到 Google Gemini 生成一張情境圖。照片不寫入演練紀錄，外部處理由服務商政策規範。可直接開始使用預設圖。")
-        OutlinedButton(enabled = server.startsWith("https://") && code.length >= 12, onClick = {
-            val input = uri ?: return@OutlinedButton
+        val endpoint = runCatching { photoEndpoint(server, usb) }.getOrNull()
+        OutlinedButton(enabled = preview != null && endpoint != null && code.length >= 12, onClick = {
+            val input = preview ?: return@OutlinedButton
+            val url = endpoint ?: return@OutlinedButton
             photo.pending = true
             photo.message = "正在生成開場圖…"
             photo.job = scope.launch {
                 try {
-                    photo.image = renderOpening(context, input, URL(server.trimEnd('/') + "/opening-image"), code, id, photo)
+                    photo.image = renderOpening(input, url, code, id, photo)
+                    uri = null
+                    code = ""
                     photo.message = "已生成，接下來使用內建場景。"
                 } catch (cancel: CancellationException) { throw cancel }
+                catch (error: PhotoError) { ensureActive(); photo.message = photoMessage(error.status) }
                 catch (_: Exception) { ensureActive(); photo.message = "生成未完成，請檢查照片、連線及配對碼。仍可用預設圖開始。" }
                 finally { if (isActive) photo.pending = false }
             }

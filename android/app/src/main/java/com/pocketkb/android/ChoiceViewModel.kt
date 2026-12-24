@@ -21,6 +21,7 @@ import com.pocketkb.android.ai.CoachContext
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.coachContext
 import com.pocketkb.android.ai.coachFeedback
+import com.pocketkb.android.ai.coachFollowUp
 import com.pocketkb.android.ai.reasonLength
 import com.pocketkb.android.data.ChoiceResumeEntity
 import com.pocketkb.android.data.DrillHistoryRepository
@@ -59,7 +60,10 @@ internal data class CoachTurn(
     val generating: Boolean = false, val result: CoachResult? = null,
     val scene: PackObject? = null, val followQuestion: String? = null, val reflecting: Boolean = false,
     val reflection: PackObject? = null, val reasonMs: Long? = null,
+    val askInfo: PackObject = emptyMap(), val askStarted: Long = 0L,
 ) {
+    val asking get() = generating && followQuestion != null && reflection == null
+    val activeRequestId get() = request.requestId + if (asking) "-follow" else ""
     fun responseFor(option: PackObject) = scene?.get("responses")?.obj()?.get(option["id"]) as? String ?: option.text("text")
     val needsReason get() = keyDecision || followQuestion != null
 }
@@ -428,9 +432,9 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         val ok = chosen["class"] == "correct"
         val feedback = if (ok) "你這次抓到重點了。" + review.text("why")
             else review.getValue("mistakes").obj().getValue(optionId).obj().text("problem")
-        val record = mapOf("question" to turn.followQuestion, "answerId" to optionId,
+        val record = turn.askInfo + mapOf("question" to turn.followQuestion, "answerId" to optionId,
             "answer" to turn.responseFor(chosen), "correct" to ok, "reply" to feedback,
-            "elapsedMs" to (activeTime(SystemClock.elapsedRealtime()) - turn.activeStarted - turn.reasonMs!!).coerceAtLeast(0L))
+            "elapsedMs" to (activeTime(SystemClock.elapsedRealtime()) - turn.askStarted).coerceAtLeast(0L))
         mutableState.update { it.copy(coach = turn.copy(reflecting = false, reflection = record)) }
         sendCoachReason()
     }
@@ -449,8 +453,22 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val cue = previous.scene?.rows("reasonCues")?.firstOrNull { row ->
                 row["terms"].list().any { term -> term.toString() in previous.reason }
             }
-            mutableState.update { it.copy(coach = previous.copy(reflecting = true, reasonMs = timing,
-                followQuestion = cue?.text("ask") ?: previous.followQuestion, invalid = false)) }
+            val fallback = cue?.text("ask") ?: previous.followQuestion
+            val turn = previous.copy(generating = true, reasonMs = timing, invalid = false)
+            mutableState.update { it.copy(coach = turn) }
+            val skip = kotlinx.coroutines.CompletableDeferred<Unit>()
+            skipSignal = skip
+            coachJob = viewModelScope.launch {
+                val info = try {
+                    coachFollowUp(rag, turn.context, turn.reason, fallback, turn.activeRequestId, ai, skip)
+                } catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { mapOf("question" to fallback, "source" to "script",
+                    "validation" to "retrieval_error", "requestId" to turn.activeRequestId) }
+                if (state.value.coach?.activeRequestId != turn.activeRequestId) return@launch
+                skipSignal = null
+                mutableState.update { it.copy(coach = turn.copy(reflecting = true, generating = false,
+                    askInfo = info, followQuestion = info.text("question"), askStarted = activeTime(SystemClock.elapsedRealtime()))) }
+            }
             return
         }
         val turn = previous.copy(generating = true, invalid = false, reason = if (skipped == null) previous.reason else "")
@@ -539,7 +557,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         dao.exitChoice(target.id, turn, historySummary(engine, target, engine.records(target), exited = true))
         runtime = null
         session = null
-        state.value.coach?.takeIf { it.generating }?.let { ai.cancel(it.request.requestId); coachJob?.cancel() }
+        state.value.coach?.takeIf { it.generating }?.let { ai.cancel(it.activeRequestId); coachJob?.cancel() }
         invalidateModelReplies()
         mutableState.value = state.value.copy(view = null, review = null, observation = null, coach = null, coachRecords = emptyList())
     }

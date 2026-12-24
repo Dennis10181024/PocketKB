@@ -266,7 +266,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     if (coach == null) Text("哪裡有問題｜"+mistake.text("problem")) else {
                         Text("你當時的理由｜"+coach.text("reason").ifBlank { "未填寫" })
                         Text("教練當時的回應｜"+coach.text("response"))
-                        coach["reflection"]?.obj()?.let { Text("追問時的回答｜" + it.text("answer")) }
+                        coach["reflection"]?.obj()?.let { Text("當時的追問｜" + it.text("question")); Text("追問時的回答｜" + it.text("answer")) }
                     }
                     Text("可能導致｜"+mistake.text("risk"))
                     (mistake["actual"] as? String)?.let { Text("本場記錄：$it") }
@@ -459,6 +459,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                                     Text("你選了「" + coach.optionText + "」")
                                     Text("你的理由　" + coach.reason)
                                     Text("教練追問", fontWeight = FontWeight.Bold)
+                                    Text(if (coach.askInfo["source"] == "model") "本地 Gemma" else "劇本引導", style = MaterialTheme.typography.labelMedium)
                                     Text(coach.followQuestion!!)
                                     Text("再想一次，你會怎麼做？這次回答不改變原本的選擇與分數。", style = MaterialTheme.typography.bodyMedium)
                                     decision.rows("options").forEach { alternative ->
@@ -469,10 +470,10 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                                     }
                                 }
                                 coach.generating -> {
-                                    GenerationWait("本地模型正在回應…")
+                                    GenerationWait(if (coach.asking) "本地模型正在讀你的理由…" else "本地模型正在回應…")
                                     OutlinedButton(onClick = model::skipCoachGeneration,
                                         modifier = Modifier.heightIn(min = 48.dp).testTag("choice_skip_ai")) {
-                                        Text("跳過 AI 回應，查看預設回饋")
+                                        Text(if (coach.asking) "改用劇本追問" else "跳過 AI 回應，查看預設回饋")
                                     }
                                 }
                                 else -> {

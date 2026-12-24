@@ -200,7 +200,11 @@ async function main(){
     assert.equal(await page.getByLabel('非關鍵題詢問理由（可略過）').isChecked(),false);
     await page.evaluate(()=>{
       PocketRagWebModel.prepare=async()=> 'ready';
-      PocketRagWebModel.generate=async()=>{
+      PocketRagWebModel.generate=async(prompt)=>{
+        if(prompt.includes('反思問題')) {
+          await new Promise(resolve=>setTimeout(resolve,250));
+          return {text:'電梯還有燈就能確定它可以到一樓嗎？',ttftMs:120,tokensPerSecond:15};
+        }
         await new Promise(resolve=>setTimeout(resolve,8600));
         return {text:'你看到走廊的煙，這是重要的判斷線索。',ttftMs:8100,tokensPerSecond:12};
       };
@@ -222,6 +226,7 @@ async function main(){
     });
     await page.locator('#choice-coach-reason').fill('我看到電梯還有燈。');
     await page.getByRole('button',{name:'送出理由'}).click();
+    await page.getByText('教練追問 · 本地 Gemma',{exact:true}).waitFor();
     await page.locator('[data-reflect="close_warn"]').click();
     await page.getByText('固定回饋',{exact:true}).waitFor({timeout:11000});
     const stableReply=await page.locator('#choice-coach-reply').innerText();
@@ -249,6 +254,9 @@ async function main(){
     assert.equal(late?.response,stableReply);
     assert.equal(late?.modelAnswer,'你看到走廊的煙，這是重要的判斷線索。');
     assert.equal(timed.reflection.correct,true);
+    assert.equal(timed.reflection.source,'model');
+    assert.equal(timed.reflection.question,'電梯還有燈就能確定它可以到一樓嗎？');
+    assert.notEqual(timed.reflection.requestId,timed.requestId);
     assert.equal(timed.optionId,'elevator');
     assert.deepEqual(pageErrors,[]);
     assert.deepEqual(api,[]);

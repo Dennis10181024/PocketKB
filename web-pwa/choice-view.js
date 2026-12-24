@@ -53,7 +53,7 @@
         '<p><strong>我選了</strong> 「'+esc(row.optionText)+'」</p>'+
         (record?'<p><strong>你當時的理由</strong> '+esc(record.reason||'未填寫')+'</p><p><strong>教練當時的回應</strong> '+esc(record.response)+'</p>':
           '<p><strong>哪裡有問題</strong> '+esc(row.problem)+'</p>')+
-        (record?.reflection?'<p><strong>追問時的回答</strong> '+esc(record.reflection.answer)+'</p>':'')+
+        (record?.reflection?'<p><strong>當時的追問</strong> '+esc(record.reflection.question)+'</p><p><strong>追問時的回答</strong> '+esc(record.reflection.answer)+'</p>':'')+
         '<p><strong>可能導致</strong> '+esc(row.risk)+(row.actual?'<br>本場記錄：'+esc(row.actual):'')+'</p>'+
         (record?'<p><strong>較安全的選項</strong> 「'+esc(row.betterText)+'」<br>':
           '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>')+
@@ -105,9 +105,28 @@
       return picture+'<details class="choice-stop" '+(photoOpen?'open':'')+'><summary>用自己的照片生成開場（選填）</summary>'+
         '<p>請避開人臉、門牌和個人資料。按同意後，縮圖會經試玩伺服器送至 Google Gemini。外部處理由服務商政策規範，照片不寫入演練紀錄。只有這一張需要網路。</p>'+
         (upload||photo?'':'<input type="file" id="choice-photo" accept="image/*" aria-label="選擇環境照片">'+
+        '<canvas id="choice-local-preview" aria-label="尚未上傳的照片" style="width:100%;max-height:240px;object-fit:contain" hidden></canvas>'+
         '<label>試玩配對碼<input type="password" id="choice-code" autocomplete="off"></label>'+
         '<button id="choice-generate" type="button">同意上傳並生成一張</button>')+
         '<p role="status">'+esc(photoStatus)+'</p><button type="button" id="choice-default">改用預設圖</button></details>';
+    }
+    async function previewLocal(){
+      const file=document.getElementById('choice-photo')?.files?.[0];
+      const canvas=document.getElementById('choice-local-preview');
+      if(!canvas)return;
+      canvas.hidden=true;
+      if(!file||file.size>20*1024*1024)return;
+      try{
+        const image=await createImageBitmap(file);
+        if(document.getElementById('choice-photo')?.files?.[0]===file){
+          const scale=Math.min(1,640/Math.max(image.width,image.height));
+          canvas.width=Math.max(1,Math.round(image.width*scale));
+          canvas.height=Math.max(1,Math.round(image.height*scale));
+          canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+          canvas.hidden=false;
+        }
+        image.close();
+      }catch{ /* The submit handler reports unreadable photos. */ }
     }
     async function generateOpening(){
       const file=document.getElementById('choice-photo')?.files?.[0];
@@ -122,6 +141,9 @@
       const timeout=setTimeout(()=>task.abort(),70000);
       photoStatus='正在生成開場圖…可直接開始，使用預設圖。';refresh();
       try{
+        const headers={'X-Play-Code':code,'X-Scenario':id};
+        const probe=await fetch('/opening-image',{method:'HEAD',headers,signal:task.signal,cache:'no-store',redirect:'error',credentials:'omit'});
+        if(probe.status!==204)throw new Error(String(probe.status));
         const image=await createImageBitmap(file);
         const scale=Math.min(1,1024/Math.max(image.width,image.height));
         const canvas=document.createElement('canvas');
@@ -130,12 +152,15 @@
         const body=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.84));
         if(!body||task.signal.aborted)throw Error();
         const res=await fetch('/opening-image',{method:'POST',body,cache:'no-store',redirect:'error',credentials:'omit',
-          signal:task.signal,headers:{'X-Photo-Consent':'one-opening','X-Play-Code':code,'X-Scenario':id}});
-        if(!res.ok||!res.headers.get('content-type')?.startsWith('image/'))throw Error();
+          signal:task.signal,headers:{...headers,'X-Photo-Consent':'one-opening'}});
+        if(!res.ok||!res.headers.get('content-type')?.startsWith('image/'))throw Error(String(res.status));
         const result=await createImageBitmap(await res.blob());
         if(upload!==task){result.close();return;}
         photo=result;photoStatus='已生成，後續使用內建場景。';
-      }catch{if(upload===task)photoStatus='生成未完成，請檢查伺服器、照片與配對碼。你仍可用預設圖開始。';}
+      }catch(error){
+        const detail={403:'試玩配對碼不符。',413:'請換一張較小的照片。',424:'請管理員檢查 Gemini 金鑰、模型和帳單。',429:'服務忙碌或已達上限。',503:'尚未設定圖片服務。',504:'圖片生成逾時。'};
+        if(upload===task)photoStatus='生成未完成，'+(detail[error.message]||'請檢查連線與照片。')+'你仍可用預設圖開始。';
+      }
       finally{clearTimeout(timeout);if(upload===task){upload=null;refresh();}}
     }
     function showScenes(){
@@ -270,7 +295,7 @@
     function reset(){
       clearPhoto();
       cancelRag();
-      if(pendingCoach?.busy)ai?.cancel(pendingCoach.coachRequestId);
+      if(pendingCoach?.busy)ai?.cancel(pendingCoach.askId||pendingCoach.coachRequestId);
       pendingCoach=null;
       coachRecords=[];
       if(!modelBusy&&modelAvailability!=='ready'){
@@ -398,9 +423,9 @@
       const answer=d.options.find(o=>o.id===answerId);
       if(!answer)return;
       const correct=answer.class==='correct';
-      current.reflection={question:current.followQuestion,answerId,answer:current.scene?.responses?.[answerId]??answer.text,correct,
+      current.reflection={...current.askInfo,question:current.followQuestion,answerId,answer:current.scene?.responses?.[answerId]??answer.text,correct,
         reply:correct?'你這次抓到重點了。'+d.review.why:d.review.mistakes[answerId].problem,
-        elapsedMs:Math.round(Math.max(0,activeTime()-current.reasonStarted-current.reasonMs))};
+        elapsedMs:Math.round(Math.max(0,activeTime()-current.askStarted))};
       current.reflecting=false;
       void sendReason();
     }
@@ -413,7 +438,8 @@
         '<h3 id="choice-coach-title" tabindex="-1">教練回饋</h3>'+
         '<p class="choice-coach-selection">'+esc(current.optionText)+'</p>'+
         (current.reflecting||current.reflection?'<p class="dialog-user">你的理由　'+esc(current.reason)+'</p>'+
-          '<p class="dialog-guide" id="choice-follow" tabindex="-1"><strong>教練追問</strong><br>'+esc(current.followQuestion)+'</p>':'')+
+          '<p class="dialog-guide" id="choice-follow" tabindex="-1"><strong>教練追問 · '+(current.askInfo?.source==='model'?'本地 Gemma':'劇本引導')+'</strong><br>'+esc(current.followQuestion)+'</p>':'')+
+        (current.askId?'<p role="status">本地模型正在讀你的理由…</p><button id="choice-use-script" type="button">改用劇本追問</button>':
         (current.reflecting?'<p>再想一次，你會怎麼做？這次回答不改變原本的選擇與分數。</p><div class="choice-options">'+
           view.decision.options.map(o=>'<button class="choice-option" type="button" data-reflect="'+esc(o.id)+'">'+esc(current.scene?.responses?.[o.id]??o.text)+'</button>').join('')+'</div>':
         current.result?(current.reflection?'<p class="dialog-user">你再想過後　'+esc(current.reflection.answer)+'</p><p class="dialog-guide">'+esc(current.reflection.reply)+'</p><strong>回到你最初的選擇</strong>':'')+'<p class="choice-coach-source">'+(current.result.fallback?'固定回饋':'本地模型')+'</p>'+
@@ -430,7 +456,7 @@
           '<p id="choice-coach-help" '+(current.error?'role="alert"':'')+'>'+esc(current.error||
             (current.needsReason?'至少 4 個字，空白及標點不計。':''))+'</p>'+
           '<div class="choice-tools"><button type="submit" class="primary">送出理由</button>'+
-          (current.needsReason?'':'<button type="button" id="choice-coach-skip" class="ghost">略過</button>')+'</div></form>')+'</section>';
+          (current.needsReason?'':'<button type="button" id="choice-coach-skip" class="ghost">略過</button>')+'</div></form>'))+'</section>';
     }
     async function sendReason(skipped=null){
       const current=pendingCoach;
@@ -447,7 +473,18 @@
       if(current.followQuestion&&!current.reflection){
         const cue=current.scene?.reasonCues?.find(c=>c.terms.some(term=>current.reason.includes(term)));
         if(cue)current.followQuestion=cue.ask;
-        current.reasonMs=reasonTimeMs;current.reflecting=true;
+        current.reasonMs=reasonTimeMs;
+        const requestId=current.coachRequestId+'-follow';
+        current.askId=requestId;current.busy=true;
+        const scripted=validation=>({question:current.followQuestion,requestId,source:'script',validation});
+        const skip=new Promise(resolve=>{current.skipAsk=()=>{ai.cancel(requestId);resolve(scripted('user_skipped'));};});
+        refresh();
+        const result=await Promise.race([skip,root.PocketRagQa.followUp(activeKb,{
+          context:current.context,reason:current.reason,requestId,fallback:current.followQuestion
+        },ai).catch(()=>scripted('model_error'))]);
+        if(pendingCoach!==current||current.askId!==requestId)return;
+        current.askInfo=result;current.followQuestion=result.question;
+        current.askStarted=activeTime();current.askId=null;current.skipAsk=null;current.busy=false;current.reflecting=true;
         refresh();document.querySelector('#choice-follow')?.focus();return;
       }
       current.busy=true;
@@ -608,6 +645,7 @@
       showScenes();
       el('generate')?.addEventListener('click',generateOpening);
       el('default')?.addEventListener('click',()=>{clearPhoto();refresh();});
+      el('photo')?.addEventListener('change',previewLocal);
       for(const button of document.querySelectorAll('[data-reflect]')){
         const turn=pendingCoach;
         button.addEventListener('click',()=>reflect(turn,button.dataset.reflect));
@@ -639,6 +677,7 @@
       el('coach-reason')?.addEventListener('input',event=>{pendingCoach.reason=event.target.value;});
       el('coach-form')?.addEventListener('submit',event=>{event.preventDefault();void sendReason();});
       el('coach-skip')?.addEventListener('click',()=>{void sendReason('skipped');});
+      el('use-script')?.addEventListener('click',()=>pendingCoach?.skipAsk?.());
       el('coach-continue')?.addEventListener('click',()=>{
         if(pendingCoach?.result)settle(pendingCoach.input,pendingCoach.timing);
       });
