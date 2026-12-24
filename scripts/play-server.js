@@ -42,10 +42,12 @@ function parseArgs(args) {
 }
 
 function serve(config) {
+  const photo = require('./opening-image').photoRoute();
   const publicFiles = new Set([
     'play.html', 'play.js', 'play.webmanifest', 'play-sw.js', 'play-icon-192.png', 'play-icon-512.png',
     'styles.css', 'vendor/sha256.min.js', 'choice-pack.js', 'choice-runtime.js', 'choice-view.js', 'play-study-log.js',
     'rag-qa.js', 'rag-web-model.js', 'kb/fire.json', 'kb/profiles.json', 'vendor/rag-sdk/manifest.json',
+    folder + 'scenes.json', ...Array.from({length:12},(_,i)=>'frames/'+i+'.png'),
     folder + 'manifest.json', folder + 'schema-v1.json', folder + 'transfer-v1.json',
     ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
       [1, 2].map(track => 'choice-audio/' + profile + '-' + track + '.wav'))
@@ -69,6 +71,10 @@ function serve(config) {
     const peer = request.socket.remoteAddress;
     if (peer !== '127.0.0.1' && !(config.lan && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(peer))) {
       return response.writeHead(403).end();
+    }
+    if (request.url === '/opening-image') {
+      if (transport !== 'https' && peer !== '127.0.0.1') return response.writeHead(403).end();
+      return photo(request,response);
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') return response.writeHead(405).end();
     const pathname = request.url.split('?')[0];

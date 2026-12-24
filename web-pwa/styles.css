@@ -249,3 +249,11 @@ select:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
 .choice-coach-dots { display: inline-block; animation: choice-coach-type 1.1s ease-in-out infinite alternate; }
 @keyframes choice-coach-type { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .choice-coach-dots { animation: none; } }
+
+.scene-picture {position:relative;max-width:520px;margin:12px auto;border-radius:14px;overflow:hidden}
+.scene-picture canvas {display:block;width:100%;height:auto}
+.scene-picture figcaption {position:absolute;bottom:8px;left:8px;color:white;background:#101926df;padding:3px 9px;border-radius:8px;font-size:0.9rem}
+.choice-stop input {display:block;max-width:100%;margin:8px 0;font-size:1rem}
+.choice-coach .dialog-user,.choice-coach .dialog-guide {padding:14px;max-width:90%;border-radius:14px;overflow-wrap:anywhere}
+.choice-coach .dialog-user {margin-left:auto;background:#18344e;color:#fff}
+.choice-coach .dialog-guide {background:#fff3df;color:#202938}

@@ -6,6 +6,7 @@ plugins {
 }
 
 val syncScenarioAssets by tasks.registering(Sync::class) {
+    from("../../web-pwa/frames") { into("frames") }
     from("../../web-pwa/choice-audio") { into("choice-audio") }
     from("../../web-pwa/kb") { include("fire.json", "profiles.json"); into("kb") }
     from("../../scripts/rq1-eval") { include("dataset.json"); into("rq1") }
@@ -27,8 +28,8 @@ android {
         applicationId = "com.pocketkb.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.1.11"
+        versionCode = 13
+        versionName = "0.1.12"
         val coachUrl = providers.gradleProperty("pocketkbCoachUrl").getOrElse("http://127.0.0.1:5175")
         require(Regex("https://[^\\s\"\\\\]+|http://127\\.0\\.0\\.1:5175").matches(coachUrl)) { "Coach URL must be HTTPS or the local demo endpoint" }
         buildConfigField("String", "COACH_URL", "\"$coachUrl\"")
@@ -61,7 +62,7 @@ android {
             // Separate app data when the partner build uses a different debug certificate.
             val parallelTrial = providers.gradleProperty("pocketkbParallelTrial").orNull == "true"
             applicationIdSuffix = if (parallelTrial) ".dennisTrial" else ".professor015"
-            manifestPlaceholders["professorLabel"] = if (parallelTrial) "PocketKB 分支試玩 0.1.11" else "PocketKB 教授版 0.1.11"
+            manifestPlaceholders["professorLabel"] = if (parallelTrial) "PocketKB 分支試玩 0.1.12" else "PocketKB 教授版 0.1.12"
             versionNameSuffix = "-professor"
         }
     }

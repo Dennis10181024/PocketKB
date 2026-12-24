@@ -75,6 +75,8 @@ async function main(){
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.ok((await page.locator('[data-choice-option]').first().boundingBox()).height>=48);
     }
+    await page.getByText(/消防隊是不是已經知道了/).waitFor();
+    assert.equal(await page.locator('[data-episode]').count(),0);
     const beforeFatal=await page.locator('#choice-question + p').innerText();
     await page.locator('[data-choice-option="elevator"]').click();
     assert.equal(await page.locator('#choice-coach-skip').count(),0);
@@ -84,7 +86,14 @@ async function main(){
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await page.locator('#choice-coach-reason').fill('電梯燈還亮著，我想快點離開。');
     await page.getByRole('button',{name:'送出理由'}).click();
+    await page.locator('[data-reflect="close_warn"]').click();
     await page.getByText('固定回饋',{exact:true}).waitFor();
+    const episode=page.locator('[data-episode="door"]');
+    await episode.locator('[data-path="1"]').click();
+    assert.match(await episode.innerText(),/可能的代價/);
+    await episode.locator('[data-path="0"]').click();
+    assert.match(await episode.innerText(),/這樣做的效果/);
+    assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     assert.equal(await page.locator('#choice-question + p').innerText(),beforeFatal);
     await page.locator('#choice-coach-continue').click();
     for (const id of ['elevator_d1_ok','elevator_d2_risk']) {
@@ -213,6 +222,7 @@ async function main(){
     });
     await page.locator('#choice-coach-reason').fill('我看到電梯還有燈。');
     await page.getByRole('button',{name:'送出理由'}).click();
+    await page.locator('[data-reflect="close_warn"]').click();
     await page.getByText('固定回饋',{exact:true}).waitFor({timeout:11000});
     const stableReply=await page.locator('#choice-coach-reply').innerText();
     await new Promise(resolve=>setTimeout(resolve,850));
@@ -220,7 +230,7 @@ async function main(){
     await page.locator('#choice-coach-continue').click();
     await page.locator('#choice-reveal').click();
     await page.locator('[data-choice-option="elevator_d1_risk"]').click();
-    assert.equal(await page.locator('#choice-coach-reason').count(),0);
+    assert.equal(await page.locator('#choice-coach-reason').count(),1);
     await finishChoiceCoach(page);
     await page.locator('#choice-reveal').click();
     await page.locator('[data-choice-option="elevator_d2_risk"]').click();
@@ -238,7 +248,8 @@ async function main(){
     assert.equal(late?.requestId,timed.requestId);
     assert.equal(late?.response,stableReply);
     assert.equal(late?.modelAnswer,'你看到走廊的煙，這是重要的判斷線索。');
-    assert.ok(lateRecords.some(row=>row.eventType==='coach_feedback'&&row.validation==='not_asked'));
+    assert.equal(timed.reflection.correct,true);
+    assert.equal(timed.optionId,'elevator');
     assert.deepEqual(pageErrors,[]);
     assert.deepEqual(api,[]);
     console.log('PASS choice PWA: mobile widths, legacy toggle, offline cold reload, observe, ask, fatal, retry, rescue, injuries, no API');

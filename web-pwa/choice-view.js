@@ -53,6 +53,7 @@
         '<p><strong>我選了</strong> 「'+esc(row.optionText)+'」</p>'+
         (record?'<p><strong>你當時的理由</strong> '+esc(record.reason||'未填寫')+'</p><p><strong>教練當時的回應</strong> '+esc(record.response)+'</p>':
           '<p><strong>哪裡有問題</strong> '+esc(row.problem)+'</p>')+
+        (record?.reflection?'<p><strong>追問時的回答</strong> '+esc(record.reflection.answer)+'</p>':'')+
         '<p><strong>可能導致</strong> '+esc(row.risk)+(row.actual?'<br>本場記錄：'+esc(row.actual):'')+'</p>'+
         (record?'<p><strong>較安全的選項</strong> 「'+esc(row.betterText)+'」<br>':
           '<p><strong>為什麼另一個做法較好</strong> 「'+esc(row.betterText)+'」 '+esc(row.why)+'<br>')+
@@ -88,6 +89,71 @@
     let modelStatus='', modelAvailability=null, reviewVisible=false;
     const ai=root.PocketRagQa?.localAiService(root.PocketRagWebModel);
     let pendingCoach=null, coachRecords=[];
+    let frames={}, photo=null, upload=null, photoStatus='', photoOpen=false;
+    function clearPhoto(){
+      upload?.abort(); upload=null; photo?.close(); photo=null; photoStatus=''; photoOpen=false;
+    }
+    function frame(id,description,custom=false){
+      if(!Number.isInteger(id))return '';
+      return '<figure class="scene-picture"><canvas role="img" width="672" height="320" aria-label="AI 示意圖 · '+esc(description)+'" data-frame="'+id+'"'+
+        (custom?' data-personal':'')+'></canvas><figcaption>'+(custom?'個人開場 · AI 示意圖':'AI 情境示意圖')+'</figcaption></figure>';
+    }
+    function preview(){
+      const picture=frame(frames[selected.id]?.opening,selected.title,Boolean(photo)&&!config.formal);
+      if(config.formal)return picture;
+      if(!root.isSecureContext)return picture+'<p>這個連線無法安全上傳照片，開場使用內建圖。請用 HTTPS 或在電腦本機試玩個人開場。</p>';
+      return picture+'<details class="choice-stop" '+(photoOpen?'open':'')+'><summary>用自己的照片生成開場（選填）</summary>'+
+        '<p>請避開人臉、門牌和個人資料。按同意後，縮圖會經試玩伺服器送至 Google Gemini。外部處理由服務商政策規範，照片不寫入演練紀錄。只有這一張需要網路。</p>'+
+        (upload||photo?'':'<input type="file" id="choice-photo" accept="image/*" aria-label="選擇環境照片">'+
+        '<label>試玩配對碼<input type="password" id="choice-code" autocomplete="off"></label>'+
+        '<button id="choice-generate" type="button">同意上傳並生成一張</button>')+
+        '<p role="status">'+esc(photoStatus)+'</p><button type="button" id="choice-default">改用預設圖</button></details>';
+    }
+    async function generateOpening(){
+      const file=document.getElementById('choice-photo')?.files?.[0];
+      const code=document.getElementById('choice-code')?.value?.trim();
+      if(upload||!selected||view||config.formal)return;
+      photoOpen=true;
+      if(!root.isSecureContext||!file||file.size>20000000||!(code?.length>=12)){
+        photoStatus='請用 HTTPS 或本機網址開啟，選擇 20 MB 以內的照片並填入試玩配對碼。也可以直接開始。';
+        refresh();return;
+      }
+      const task=upload=new AbortController(), id=selected.id;
+      const timeout=setTimeout(()=>task.abort(),70000);
+      photoStatus='正在生成開場圖…可直接開始，使用預設圖。';refresh();
+      try{
+        const image=await createImageBitmap(file);
+        const scale=Math.min(1,1024/Math.max(image.width,image.height));
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+        canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);image.close();
+        const body=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.84));
+        if(!body||task.signal.aborted)throw Error();
+        const res=await fetch('/opening-image',{method:'POST',body,cache:'no-store',redirect:'error',credentials:'omit',
+          signal:task.signal,headers:{'X-Photo-Consent':'one-opening','X-Play-Code':code,'X-Scenario':id}});
+        if(!res.ok||!res.headers.get('content-type')?.startsWith('image/'))throw Error();
+        const result=await createImageBitmap(await res.blob());
+        if(upload!==task){result.close();return;}
+        photo=result;photoStatus='已生成，後續使用內建場景。';
+      }catch{if(upload===task)photoStatus='生成未完成，請檢查伺服器、照片與配對碼。你仍可用預設圖開始。';}
+      finally{clearTimeout(timeout);if(upload===task){upload=null;refresh();}}
+    }
+    function showScenes(){
+      for(const canvas of document.querySelectorAll('canvas[data-frame]')){
+        const n=Number(canvas.dataset.frame);
+        function draw(img,individual){
+          const w=img.width/(individual?1:4),h=img.height/(individual?1:4);
+          const width=Math.min(w,h*2.1)*(individual?1:0.86);
+          const height=width/2.1;
+          canvas.getContext('2d').drawImage(img,(individual?0:n%4*w)+(w-width)/2,
+            (individual?0:Math.floor(n%16/4)*h)+(h-height)/2,width,height,0,0,672,320);
+        }
+        if(canvas.hasAttribute('data-personal')&&photo){draw(photo,true);continue;}
+        const img=new Image();img.onload=()=>draw(img,false);
+        img.onerror=()=>{canvas.parentElement?.remove();};
+        img.src='./frames/'+Math.floor(n/16)+'.png';
+      }
+    }
     let mutedTrack=null, trackId='', revealTimer=null, revealed=false, bufferEndedAtMs=null;
     const reduced=()=>root.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     try{
@@ -98,7 +164,7 @@
       Object.assign(config,JSON.parse(localStorage.getItem('pocketkb:choice-immersion')??'null')||{});
     }catch{}
     function profile(hazard){
-      return ({fire:'fire',earthquake_fire:'fire',earthquake:'earthquake',flood:'flood',manmade:'metro'})[hazard];
+      return ({fire:'fire',earthquake_fire:'fire',earthquake:'earthquake',flood:'flood',typhoon:'flood',landslide:'flood',barrier_lake:'flood',manmade:'metro'})[hazard];
     }
     function audio(){
       const sound=view?.decision&&profile(currentPack?.meta.hazard);
@@ -164,6 +230,7 @@
         if(manifest.schemaVersion!==1||!manifest.packs.length||
           manifest.packs.some(row=>!(/^[a-z0-9-]+\.json$/.test(row.file)&&/^[0-9a-f]{64}$/.test(row.sha256))))throw new Error('Invalid catalog');
         catalog=manifest.packs;
+        frames=await request('scenes.json','json').catch(()=>({}));
         transferData=await request('transfer-v1.json','json').catch(()=>null);
         profiles=await fetch('./kb/profiles.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
         baseKb=await fetch('./kb/fire.json').then(response=>response.ok?response.json():null).catch(()=>null);
@@ -173,6 +240,7 @@
     queueMicrotask(loadCatalog);
     async function start(){
       if(loading||!selected)return;
+      clearPhoto();
       loading=true;
       error='';
       refresh();
@@ -200,6 +268,7 @@
       finally{loading=false;refresh(true);}
     }
     function reset(){
+      clearPhoto();
       cancelRag();
       if(pendingCoach?.busy)ai?.cancel(pendingCoach.coachRequestId);
       pendingCoach=null;
@@ -311,6 +380,30 @@
       return '<p id="choice-rag-model-status" role="status">'+esc(modelStatus||modelMessage(modelAvailability)||'正在檢查 Chrome 裡的模型…')+'</p>'+
         (action?'<button type="button" id="choice-rag-download" class="ghost" '+(modelBusy||ragBusy?'disabled':'')+'>'+esc(action)+'</button>':'');
     }
+    function storyCards(at){
+      const scenes=transferData?.episodes?.[currentPack?.meta.id]||[];
+      if(!scenes.length)return '';
+      const intro=at?'':'<h4>換個情況試試看</h4><p>可重看本場沒遇到的情況。短劇情不改變演練分數。</p>';
+      return intro+scenes.filter(s=>!at||s.at===at).map(s=>
+        '<details data-episode="'+esc(s.at)+'"'+(at?' open':'')+'><summary style="min-height:48px;padding-top:12px">'+
+        (at?'換個情況 · ':'')+esc(s.title)+'</summary>'+frame(frames[currentPack.meta.id]?.episodes[s.at],s.title)+'<p>'+esc(s.scene)+'</p>'+
+        '<div class="choice-options">'+s.choices.map((o,i)=>
+          '<button type="button" class="choice-option" data-path="'+i+'" aria-pressed="false">'+esc(o.text)+'</button>').join('')+
+        '</div><div role="status"></div><div hidden><p>'+esc(s.lesson)+'</p>'+duties(s.sources,sourceLink)+'</div>'+
+        (at?'<small>可試兩種做法，不影響主線或分數。</small>':'')+'</details>').join('');
+    }
+    function reflect(current,answerId){
+      if(!current?.reflecting||current!==pendingCoach)return;
+      const d=currentPack.decisions.find(d=>d.id===current.decisionId);
+      const answer=d.options.find(o=>o.id===answerId);
+      if(!answer)return;
+      const correct=answer.class==='correct';
+      current.reflection={question:current.followQuestion,answerId,answer:current.scene?.responses?.[answerId]??answer.text,correct,
+        reply:correct?'你這次抓到重點了。'+d.review.why:d.review.mistakes[answerId].problem,
+        elapsedMs:Math.round(Math.max(0,activeTime()-current.reasonStarted-current.reasonMs))};
+      current.reflecting=false;
+      void sendReason();
+    }
     function coachPanel(){
       const current=pendingCoach;
       const label='你為什麼選這個，而不是其他選項？';
@@ -319,33 +412,44 @@
       return '<section class="choice-review choice-coach" aria-labelledby="choice-coach-title">'+
         '<h3 id="choice-coach-title" tabindex="-1">教練回饋</h3>'+
         '<p class="choice-coach-selection">'+esc(current.optionText)+'</p>'+
-        (current.result?'<p class="choice-coach-source">'+(current.result.fallback?'固定回饋':'本地模型')+'</p>'+
+        (current.reflecting||current.reflection?'<p class="dialog-user">你的理由　'+esc(current.reason)+'</p>'+
+          '<p class="dialog-guide" id="choice-follow" tabindex="-1"><strong>教練追問</strong><br>'+esc(current.followQuestion)+'</p>':'')+
+        (current.reflecting?'<p>再想一次，你會怎麼做？這次回答不改變原本的選擇與分數。</p><div class="choice-options">'+
+          view.decision.options.map(o=>'<button class="choice-option" type="button" data-reflect="'+esc(o.id)+'">'+esc(current.scene?.responses?.[o.id]??o.text)+'</button>').join('')+'</div>':
+        current.result?(current.reflection?'<p class="dialog-user">你再想過後　'+esc(current.reflection.answer)+'</p><p class="dialog-guide">'+esc(current.reflection.reply)+'</p><strong>回到你最初的選擇</strong>':'')+'<p class="choice-coach-source">'+(current.result.fallback?'固定回饋':'本地模型')+'</p>'+
           (current.result.fallback&&deviceUnavailable?
             '<p class="choice-model-unavailable">此裝置無法執行本地模型，以下為預設回饋</p>':'')+
           '<p id="choice-coach-reply" tabindex="-1" role="status">'+esc(current.result.text)+'</p>'+
           (current.result.saferOptionText?'<p id="choice-coach-safer-option"><strong>較安全的選擇</strong> '+esc(current.result.saferOptionText)+'</p>':'')+
+          storyCards(current.decisionId)+
           '<button type="button" class="primary" id="choice-coach-continue">繼續</button>':
         current.busy?'<p role="status">'+(deviceUnavailable?'正在準備預設回饋':'本地模型正在回應')+
           '<span class="choice-coach-dots" aria-hidden="true">…</span></p>':
         '<form id="choice-coach-form"><label for="choice-coach-reason">'+label+'</label>'+
           '<textarea id="choice-coach-reason" rows="3" maxlength="320" aria-describedby="choice-coach-help" aria-invalid="'+Boolean(current.error)+'">'+esc(current.reason)+'</textarea>'+
           '<p id="choice-coach-help" '+(current.error?'role="alert"':'')+'>'+esc(current.error||
-            (current.keyDecision?'至少 4 個字，空白及標點不計。':''))+'</p>'+
+            (current.needsReason?'至少 4 個字，空白及標點不計。':''))+'</p>'+
           '<div class="choice-tools"><button type="submit" class="primary">送出理由</button>'+
-          (current.keyDecision?'':'<button type="button" id="choice-coach-skip" class="ghost">略過</button>')+'</div></form>')+'</section>';
+          (current.needsReason?'':'<button type="button" id="choice-coach-skip" class="ghost">略過</button>')+'</div></form>')+'</section>';
     }
     async function sendReason(skipped=null){
       const current=pendingCoach;
-      if(!current||current.busy||current.result||skipped==='skipped'&&current.keyDecision)return;
+      if(!current||current.busy||current.result||current.reflecting||skipped&&current.needsReason)return;
       const count=root.PocketRagQa.reasonLength(current.reason);
-      if(!skipped&&current.keyDecision&&count<4){
+      if(!skipped&&current.needsReason&&count<4){
         current.error='請用一句話說說你的想法';
         refresh();
         document.querySelector('#choice-coach-reason')?.focus();
         return;
       }
       if(skipped)current.reason='';
-      const reasonTimeMs=Math.round(Math.max(0,activeTime()-current.reasonStarted));
+      const reasonTimeMs=current.reasonMs??Math.round(Math.max(0,activeTime()-current.reasonStarted));
+      if(current.followQuestion&&!current.reflection){
+        const cue=current.scene?.reasonCues?.find(c=>c.terms.some(term=>current.reason.includes(term)));
+        if(cue)current.followQuestion=cue.ask;
+        current.reasonMs=reasonTimeMs;current.reflecting=true;
+        refresh();document.querySelector('#choice-follow')?.focus();return;
+      }
       current.busy=true;
       refresh();
       const recordView=view, logger=studyLog, requestKb=activeKb;
@@ -359,7 +463,7 @@
       current.busy=false;
       const fields={eventType:'coach_feedback',requestId:input.requestId,decisionId:current.decisionId,
         occurrence:current.occurrence,optionId:current.optionId,optionText:current.optionText,keyDecision:current.keyDecision,
-        reason:current.reason,skipped:skipped!==null,reasonLength:skipped?0:count,reasonTimeMs,response:result.text,
+        reflection:current.reflection??null,reason:current.reason,skipped:skipped!==null,reasonLength:skipped?0:count,reasonTimeMs,response:result.text,
         saferOptionText:result.saferOptionText??null,misconceptionIds:result.misconceptionIds??[],
         modelAnswer:result.generation?.text??null,validation:result.validation,fallback:result.fallback,
         ttftMs:result.generation?.ttftMs??null,totalMs:result.generation?.latencyMs??0,
@@ -417,7 +521,7 @@
           '<p>'+esc(review.summary)+'</p>'+
           (config.showScore&&review.score?renderScore(review):'')+
           duties(view.lines,esc)+'<h3>傷勢清單</h3>'+injuries(review.injuries)+
-          '<h3>演練回顧</h3>'+renderReview(review,ragSection(),coachRecords)+
+          '<h3>演練回顧</h3>'+renderReview(review,ragSection(),coachRecords)+storyCards()+
           (!config.formal||config.kb?button('choice-kb','在口袋知識庫查看／提問'):'')+
           (transfer?'<h4>換個場所再想一次</h4><label for="choice-transfer">場所</label><select id="choice-transfer"><option value="">先選一個場所</option>'+
             transferData.locations.map(place=>'<option value="'+place.id+'" '+(place.id===locationId?'selected':'')+'>'+esc(place.label)+'</option>').join('')+'</select>'+
@@ -430,8 +534,10 @@
             '<p>請從關鍵決定再試一次，練習走到安全結局。</p>':'')+
           (studyLog?button('choice-export','下載試玩紀錄'):'')+button('choice-reset','回到情境清單')+'</div>';
       }else if(view){
+        const cue=transferData?.episodes?.[currentPack.meta.id]?.find(row=>row.at===view.decision.id)?.cue;
         content=heading(selected.title)+
-          '<h3>現在發生什麼</h3><div class="choice-scene">'+view.lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>'+
+          (pendingCoach?'':frame(frames[selected.id]?.decisions[view.decision.id]?.frame,view.decision.prompt))+
+          '<h3>現在發生什麼</h3><div class="choice-scene">'+(cue?[...view.lines,cue]:view.lines).map(line=>'<p>'+esc(line)+'</p>').join('')+'</div>'+
           (view.status.length?'<p class="choice-status">現場狀態｜'+view.status.slice(0,2).map(esc).join('、')+'</p>':'')+
           '<h3 id="choice-question">我面臨什麼決定</h3><p id="choice-question-text">'+esc(view.decision.prompt)+'</p>'+
           (pendingCoach?coachPanel():revealed?'<div class="choice-options" role="group" aria-labelledby="choice-question" aria-describedby="choice-question-text">'+view.decision.options.map(option=>
@@ -448,7 +554,7 @@
           '<p>演練中可能出現受傷的結果，你可以隨時停止。</p>'+
           '<p>劇情與評分為草稿，待人工審查。</p>'+
           (selected.contentNotice?'<p>'+esc(selected.contentNotice)+'</p>':'')+
-          ((selected.id==='drill_fire_dorm'||profiles[selected.id])?'<p>選擇做法後，關鍵題會請你說明理由。讀完教練回饋，按「繼續」就會看到結果。</p>':
+          preview()+((selected.id==='drill_fire_dorm'||profiles[selected.id])?'<p>選擇後，關鍵題或有風險的選擇會請你說明理由，教練可能再問一句。讀完教練回饋，按「繼續」就會看到結果。</p>':
             '<p>點選一個做法就會送出。「先看看四周」和「問同伴」可先取得線索。</p>')+
           ((selected.id==='drill_fire_dorm'||profiles[selected.id])?'<details class="choice-stop" '+(modelBusy?'open':'')+'><summary>準備本地模型</summary>'+
             '<p>有模型時，教練可回應你的理由。也可以直接用固定回饋開始。</p>'+modelControls()+'</details>':'')+
@@ -488,7 +594,24 @@
         '<p>目前知識庫沒有相關資料。</p>';
     }
     function bind(){
+      for(const card of document.querySelectorAll('[data-episode]')){
+        const scene=transferData.episodes[currentPack.meta.id].find(s=>s.at===card.dataset.episode);
+        const paths=card.querySelectorAll('[data-path]');
+        for(const path of paths)path.addEventListener('click',()=>{
+          const option=scene.choices[Number(path.dataset.path)];
+          for(const b of paths)b.setAttribute('aria-pressed',String(b===path));
+          card.querySelector('[role=status]').textContent=(option.safe?'這樣做的效果｜':'可能的代價｜')+option.effect;
+          card.querySelector('div[hidden]')?.removeAttribute('hidden');
+        });
+      }
       const el=id=>document.querySelector('#choice-'+id);
+      showScenes();
+      el('generate')?.addEventListener('click',generateOpening);
+      el('default')?.addEventListener('click',()=>{clearPhoto();refresh();});
+      for(const button of document.querySelectorAll('[data-reflect]')){
+        const turn=pendingCoach;
+        button.addEventListener('click',()=>reflect(turn,button.dataset.reflect));
+      }
       if(canPrepareModel()&&modelAvailability===null){
         modelAvailability='checking';
         void checkModelAvailability().then(status=>{
@@ -614,7 +737,12 @@
           pendingCoach={input,timing,decisionId:decision.id,optionId,occurrence,keyDecision,
             optionText:decision.options.find(row=>row.id===optionId).text,reason:'',reasonStarted:activeTime(),
             coachRequestId:session.id+'-coach-'+revision,context:root.PocketRagQa.coachContext(currentPack,decision.id,optionId,view.state,coachConfig)};
-          if(!keyDecision&&!config[optionalReasonsKey()])void sendReason('not_asked');
+          if(pendingCoach.context.choiceClass!=='correct'){
+            pendingCoach.scene=frames[selected.id]?.decisions[decision.id];
+            pendingCoach.followQuestion=pendingCoach.scene?.ask||'再看一次眼前的狀況。你會保留原來的選擇，還是換一個做法？';
+          }
+          pendingCoach.needsReason=keyDecision||Boolean(pendingCoach.followQuestion);
+          if(!pendingCoach.needsReason&&!config[optionalReasonsKey()])void sendReason('not_asked');
           else{refresh();document.querySelector('#choice-coach-reason')?.focus();}
         });
       }

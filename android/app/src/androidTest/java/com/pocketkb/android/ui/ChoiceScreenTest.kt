@@ -61,6 +61,16 @@ class ChoiceScreenTest {
                 list.performScrollToNode(hasTestTag("choice_coach_send"))
                 rule.onNodeWithTag("choice_coach_send").performClick()
             }
+            val follow = hasTestTag("reflect_$id")
+            if (rule.onAllNodes(follow).fetchSemanticsNodes().isNotEmpty()) {
+                val action = if (id == "elevator") hasTestTag("reflect_close_warn") else follow
+                if (id == "elevator") rule.onNodeWithText("教練追問").assertExists()
+                list.performScrollToNode(action)
+                rule.onNode(action).performClick()
+                if (id == "elevator") {
+                    rule.waitUntil(10_000) { rule.onAllNodesWithText("你這次抓到重點了", substring = true).fetchSemanticsNodes().isNotEmpty() }
+                }
+            }
             val next = hasTestTag("choice_coach_continue")
             rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
             list.performScrollToNode(next)
@@ -223,6 +233,7 @@ class ChoiceScreenTest {
 
     @Test fun reasonClockExcludesTimeAwayAcrossRepeatedStops() {
         rule.onNodeWithText("開始情境演練").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
@@ -259,6 +270,7 @@ class ChoiceScreenTest {
 
     @Test fun coachShowsReasonAndExplainsFallbackWithoutModel() {
         rule.onNodeWithText("開始情境演練").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
@@ -299,6 +311,7 @@ class ChoiceScreenTest {
 
     @Test fun operatorAsksForRoomAndReturnsToDoorGap() {
         rule.onNodeWithText("開始情境演練").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
@@ -317,6 +330,7 @@ class ChoiceScreenTest {
         capture("step52-notice")
         rule.onNodeWithTag("choice_start").performClick()
         await("choice_prompt")
+        rule.onNodeWithText("消防隊是不是已經知道了", substring = true).assertExists()
         capture("step52-choice")
         val list = rule.onNode(hasScrollAction())
         list.performScrollToNode(hasText("先看看四周"))

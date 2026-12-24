@@ -57,7 +57,12 @@ internal data class CoachTurn(
     val input: ChoiceInput, val optionText: String, val keyDecision: Boolean, val request: ChoiceRequestKey,
     val context: CoachContext, val activeStarted: Long, val reason: String = "", val invalid: Boolean = false,
     val generating: Boolean = false, val result: CoachResult? = null,
-)
+    val scene: PackObject? = null, val followQuestion: String? = null, val reflecting: Boolean = false,
+    val reflection: PackObject? = null, val reasonMs: Long? = null,
+) {
+    fun responseFor(option: PackObject) = scene?.get("responses")?.obj()?.get(option["id"]) as? String ?: option.text("text")
+    val needsReason get() = keyDecision || followQuestion != null
+}
 
 internal data class ChoiceImmersiveSettings(
     val audio: Boolean = true, val haptic: Boolean = true, val buffer: Int = 3,
@@ -113,6 +118,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
     private var bufferEndedAtMs: Long? = null
     private val schema by lazy { assets.open("packs/schema-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }
     private var transfers: PackObject? = null
+    private var scenes: PackObject = emptyMap()
+    fun scenesFor(id: String) = scenes[id]?.obj()
     private var rags = emptyMap<String, DebriefRag>()
     private val debriefRag get() = rags[runtime?.pack?.id]
     fun supportsCoach(id: String?) = id in rags
@@ -121,6 +128,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         execute(force = true) {
             mutableState.value = mutableState.value.copy(benchResult = withContext(Dispatchers.IO) { runCatching { benchFile.takeIf { it.isFile }?.readText() }.getOrNull() })
             val packs = withContext(Dispatchers.IO) {
+                scenes = assets.open("packs/scenes.json").bufferedReader().use { parsePackJson(it.readText()) }
                 transfers = runCatching { assets.open("packs/transfer-v1.json").bufferedReader().use { parsePackJson(it.readText()) } }.getOrNull()
                 fun kb(name: String) = assets.open("kb/$name.json").bufferedReader().use { parsePackJson(it.readText()) }
                 rags = scenarioRags(kb("fire"), kb("profiles"))
@@ -204,7 +212,8 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         val view = engine.snapshot(target)
         val review = if (view["decision"] == null) engine.debrief(target) else null
         val hazard = engine.pack.meta.text("hazard")
-        val quiz = transfers?.get("hazards")?.obj()?.get(hazard)?.obj()?.let { it + ("locations" to transfers?.get("locations")) }
+        val quiz = transfers?.get("hazards")?.obj()?.get(hazard)?.obj()?.let { it + ("locations" to transfers?.get("locations")) +
+            ("episodes" to (transfers?.get("episodes")?.obj()?.get(engine.pack.id) ?: emptyList<PackObject>())) }
         val previous = engine.records(target).lastOrNull { it["optionId"] != null && it["eventType"] != "transfer" }
         val decision = view["decision"]?.obj()
         val suggestions = if (review != null && supportsCoach(engine.pack.id)) {
@@ -214,7 +223,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         runtime = engine
         session = target
         bufferEndedAtMs = null
-        mutableState.value = state.value.copy(title = engine.pack.title, view = view + ("hazard" to hazard), review = review, preview = null,
+        mutableState.value = state.value.copy(title = engine.pack.title, view = view + mapOf("hazard" to hazard, "scenarioId" to engine.pack.id), review = review, preview = null,
             observation = null, optionsVisible = false, transferQuiz = quiz, ragSuggestions = suggestions, coach = null,
             reducedCue = previous?.get("hazards")?.list().orEmpty().isNotEmpty() || decision?.get("id") in setOf("main", "aftershock"))
         inspectionStarted = null
@@ -396,27 +405,54 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             val keyDecision = input.decisionId in config.getValue("keyDecisions").list()
             val option = decision.rows("options").first { it["id"] == optionId }
             val context = coachContext(engine.pack.data, input.decisionId, optionId, view.getValue("state").obj(), config)
-            mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, activeTime(now))) }
-            if (!keyDecision && !state.value.immersive.asksOptionalReasons) sendCoachReason("not_asked")
+            val scene = scenesFor(engine.pack.id)?.get("decisions")?.obj()?.get(input.decisionId)?.obj()
+            val follow = if (context.choiceClass == "correct") null else scene?.text("ask")
+                    ?: "再看一次眼前的狀況。你會保留原來的選擇，還是換一個做法？"
+            mutableState.update { it.copy(coach = CoachTurn(input, option.text("text"), keyDecision, key(engine, target, view), context, activeTime(now), scene = scene, followQuestion = follow)) }
+            if (follow == null && !keyDecision && !state.value.immersive.asksOptionalReasons) sendCoachReason("not_asked")
         }
     }
 
     fun editCoachReason(text: String) {
         val turn = state.value.coach ?: return
-        if (!turn.generating && turn.result == null)
+        if (!turn.generating && !turn.reflecting && turn.result == null)
             mutableState.update { it.copy(coach = turn.copy(reason = text.take(320), invalid = false)) }
+    }
+
+    fun reflectOn(optionId: String) {
+        val turn = state.value.coach ?: return
+        if (!turn.reflecting || turn.reflection != null) return
+        val d = runtime?.pack?.data?.rows("decisions")?.first { it["id"] == turn.input.decisionId } ?: return
+        val chosen = d.rows("options").firstOrNull { it["id"] == optionId } ?: return
+        val review = d.getValue("review").obj()
+        val ok = chosen["class"] == "correct"
+        val feedback = if (ok) "你這次抓到重點了。" + review.text("why")
+            else review.getValue("mistakes").obj().getValue(optionId).obj().text("problem")
+        val record = mapOf("question" to turn.followQuestion, "answerId" to optionId,
+            "answer" to turn.responseFor(chosen), "correct" to ok, "reply" to feedback,
+            "elapsedMs" to (activeTime(SystemClock.elapsedRealtime()) - turn.activeStarted - turn.reasonMs!!).coerceAtLeast(0L))
+        mutableState.update { it.copy(coach = turn.copy(reflecting = false, reflection = record)) }
+        sendCoachReason()
     }
 
     fun sendCoachReason(skipped: String? = null) {
         val previous = state.value.coach ?: return
-        if (previous.generating || previous.result != null || skipped != null && previous.keyDecision) return
+        if (previous.generating || previous.result != null || previous.reflecting || skipped != null && previous.needsReason) return
         val count = reasonLength(previous.reason)
-        if (previous.keyDecision && count < 4) {
+        if (previous.needsReason && count < 4) {
             mutableState.update { it.copy(coach = previous.copy(invalid = true)) }
             return
         }
         val rag = debriefRag ?: return
-        val timing = (activeTime(SystemClock.elapsedRealtime()) - previous.activeStarted).coerceAtLeast(0L)
+        val timing = previous.reasonMs ?: (activeTime(SystemClock.elapsedRealtime()) - previous.activeStarted).coerceAtLeast(0L)
+        if (previous.followQuestion != null && previous.reflection == null) {
+            val cue = previous.scene?.rows("reasonCues")?.firstOrNull { row ->
+                row["terms"].list().any { term -> term.toString() in previous.reason }
+            }
+            mutableState.update { it.copy(coach = previous.copy(reflecting = true, reasonMs = timing,
+                followQuestion = cue?.text("ask") ?: previous.followQuestion, invalid = false)) }
+            return
+        }
         val turn = previous.copy(generating = true, invalid = false, reason = if (skipped == null) previous.reason else "")
         mutableState.update { it.copy(coach = turn) }
         val engine = runtime ?: return
@@ -436,7 +472,7 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
                 "scenarioId" to engine.pack.id, "packVersion" to engine.pack.meta["version"], "packDigest" to engine.pack.digest,
                 "evaluatorVersion" to 1, "inputSource" to "choice", "decisionId" to request.decisionId,
                 "occurrence" to request.occurrence, "optionId" to turn.input.optionId, "optionText" to turn.optionText,
-                "keyDecision" to turn.keyDecision, "reason" to turn.reason, "skipped" to (skipped != null),
+                "reflection" to turn.reflection, "keyDecision" to turn.keyDecision, "reason" to turn.reason, "skipped" to (skipped != null),
                 "generationSkipped" to (result.validation == "user_skipped"),
                 "reasonLength" to if (skipped == null) count else 0, "reasonTimeMs" to timing, "response" to result.text,
                 "saferOptionText" to result.saferOptionText, "misconceptionIds" to result.misconceptionIds,

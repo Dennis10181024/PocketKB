@@ -1,7 +1,7 @@
 'use strict';
 
 const prefix = 'pocketkb-choice-play-';
-const cacheName = prefix + 'v22-branch-018';
+const cacheName = prefix + 'v24-guided-scenes';
 const packDirectory = './scenarios/choice/';
 const manifestUrl = packDirectory + 'manifest.json';
 const appFiles = [
@@ -10,7 +10,8 @@ const appFiles = [
   './choice-pack.js', './choice-runtime.js', './choice-view.js', './play-study-log.js',
   './rag-qa.js', './rag-web-model.js', './kb/fire.json', './kb/profiles.json',
   packDirectory + 'schema-v1.json', packDirectory + 'transfer-v1.json',
-  ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
+  './scenarios/choice/scenes.json', ...Array.from({length:12},(_,i)=>'./frames/'+i+'.png'),
+    ...['fire', 'earthquake', 'flood', 'metro'].flatMap(profile =>
     [1, 2].map(track => './choice-audio/' + profile + '-' + track + '.wav'))
 ];
 

@@ -9,6 +9,8 @@ async function finishChoiceCoach(page, reason = '我根據目前看到的情況�
     await page.locator('#choice-coach-reason').fill(reason);
     await panel.getByRole('button', {name:'送出理由'}).click();
   }
+  const reflection = page.locator('[data-reflect]');
+  if (await reflection.count()) await reflection.first().click();
   const next = page.locator('#choice-coach-continue');
   if (inspect) {
     await next.waitFor();

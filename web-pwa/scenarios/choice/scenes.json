@@ -1,0 +1,772 @@
+{
+  "drill_fire_dorm": {
+    "opening": 0,
+    "decisions": {
+      "handoff_followup": {
+        "frame": 1,
+        "ask": "門外又問了一次。這次你要讓對方聽清楚什麼？"
+      },
+      "handoff": {
+        "frame": 2,
+        "ask": "如果對方只能停留幾秒，你會先做哪件事？"
+      },
+      "door": {
+        "frame": 3,
+        "ask": "小岑說：「電梯那邊還亮著耶。」你怎麼回她？",
+        "responses": {
+          "close_warn": "妳先退回房裡，我來把門關緊。",
+          "peek": "我先開門找煙少一點的地方。",
+          "elevator": "還有電，我們趕快搭下去。",
+          "close_only": "我會關門，妳自己決定站哪。"
+        },
+        "reasonCues": [
+          {
+            "terms": [
+              "亮",
+              "有電",
+              "通電",
+              "燈"
+            ],
+            "ask": "小岑問：「電梯現在有電，就表示能一路到一樓嗎？」你會怎麼回她？"
+          },
+          {
+            "terms": [
+              "快",
+              "時間",
+              "來不及"
+            ],
+            "ask": "小岑指著看不清楚的走廊問：「我們真的走得到電梯嗎？」你怎麼回她？"
+          }
+        ]
+      },
+      "roommate": {
+        "frame": 4,
+        "ask": "小岑若還是放不下隔壁的人，怎樣才能讓她願意留下？"
+      },
+      "report": {
+        "frame": 5,
+        "ask": "換成你在接電話，聽完能直接找到這間房嗎？"
+      },
+      "seal": {
+        "frame": 6,
+        "ask": "焦味從門底傳來，哪個做法能處理煙進來的位置？"
+      },
+      "window": {
+        "frame": 7,
+        "ask": "如果外面的人看不見你，怎麼讓自己被發現？"
+      },
+      "contact": {
+        "frame": 8,
+        "ask": "如果消防隊等一下要回撥，你的做法還能接到嗎？"
+      },
+      "location_check": {
+        "frame": 9,
+        "ask": "假設對方只知道這棟樓，要怎麼找到你？"
+      },
+      "search_sound": {
+        "frame": 10,
+        "ask": "聲音還聽不清楚，怎麼讓走廊的人知道房裡有人？"
+      },
+      "wait": {
+        "frame": 11,
+        "ask": "等待時，你靠什麼知道有人來了？"
+      },
+      "elevator_d1": {
+        "frame": 12,
+        "ask": "門打不開時，外面的人怎麼知道你卡在哪裡？"
+      },
+      "elevator_d2": {
+        "frame": 13,
+        "ask": "隔著電梯門，外面還缺哪些資訊？"
+      },
+      "jump_d1": {
+        "frame": 14,
+        "ask": "現在自己動不了，要怎麼讓人找到你？"
+      },
+      "jump_d2": {
+        "frame": 15,
+        "ask": "從樓下看得出你在哪一層的平台嗎？"
+      },
+      "climb_window_d1": {
+        "frame": 144,
+        "ask": "手邊的支撐不穩，換位置會發生什麼事？"
+      },
+      "climb_window_d2": {
+        "frame": 145,
+        "ask": "你希望來接應的人先知道你的什麼狀況？"
+      },
+      "smoke_d1": {
+        "frame": 146,
+        "ask": "看不清眼前時，你還記得哪個位置？"
+      },
+      "smoke_d2": {
+        "frame": 147,
+        "ask": "看不到人，還能透過什麼方式聯絡？"
+      },
+      "pull_back": {
+        "frame": 148,
+        "ask": "煙正往裡灌，小岑又在門邊，哪兩件事要一起顧到？"
+      },
+      "regroup": {
+        "frame": 149,
+        "ask": "只聽到聲音卻看不到對方，你們怎麼找到彼此？"
+      },
+      "operator": {
+        "frame": 150,
+        "ask": "接線員已經知道棟別和人數，還差什麼？"
+      },
+      "direct_call": {
+        "frame": 151,
+        "ask": "你怎麼確定求助真的送到了消防隊？"
+      },
+      "burn_help": {
+        "frame": 152,
+        "ask": "手一碰就痛，兩個人怎麼分工？"
+      },
+      "smoke_gap": {
+        "frame": 153,
+        "ask": "煙從地上散開，現在要留意哪裡？"
+      },
+      "restore_line": {
+        "frame": 154,
+        "ask": "電話黑掉了，對方怎麼再聯絡你？"
+      }
+    },
+    "episodes": {
+      "door": 166,
+      "roommate": 167,
+      "report": 168,
+      "handoff": 169
+    }
+  },
+  "earthquake_school": {
+    "opening": 162,
+    "decisions": {
+      "main": {
+        "frame": 16,
+        "ask": "桌腳正在滑動。旁邊的同學問你：「現在要靠哪裡？」",
+        "responses": {
+          "take_cover": "跟我到桌下，護住頭頸、抓牢桌腳。",
+          "use_triangle": "櫃子旁有空隙，我們去扶住它。",
+          "rush_door": "教室門開著，現在一起跑。",
+          "cover_only": "去桌下護住頭就夠了。"
+        }
+      },
+      "companion": {
+        "frame": 17,
+        "ask": "小維擔心隔壁班，你怎麼讓他先顧好自己？"
+      },
+      "aftershock": {
+        "frame": 18,
+        "ask": "桌腳又在滑，剛才的判斷還適用嗎？"
+      },
+      "stairs": {
+        "frame": 19,
+        "ask": "樓梯前已經有人排隊，你會怎麼留出空間？"
+      },
+      "outside": {
+        "frame": 20,
+        "ask": "從出口到操場，地面和頭頂各有什麼要留意？"
+      },
+      "assembly": {
+        "frame": 21,
+        "ask": "聽到別班同學喊你，自己的老師找得到你嗎？"
+      },
+      "roll_call": {
+        "frame": 22,
+        "ask": "老師聽完你的回答，知道小維的情況嗎？"
+      },
+      "jump_window_d1": {
+        "frame": 23,
+        "ask": "從窗下怎麼讓人知道你的位置？"
+      },
+      "jump_window_d2": {
+        "frame": 24,
+        "ask": "若有人來搬動你，他先需要知道什麼？"
+      },
+      "elevator_d1": {
+        "frame": 25,
+        "ask": "受困樓層不明，怎麼聯絡外面？"
+      },
+      "elevator_d2": {
+        "frame": 26,
+        "ask": "門仍關著，現在能確定轎廂的位置嗎？"
+      },
+      "wire_d1": {
+        "frame": 27,
+        "ask": "同學正走過來，怎麼讓他知道電線在哪？"
+      },
+      "wire_d2": {
+        "frame": 28,
+        "ask": "你要怎麼讓人聽到，又不用他走近？"
+      },
+      "cover_retry": {
+        "frame": 29,
+        "ask": "櫃子還在動，哪裡離落物更遠？"
+      },
+      "companion_repair": {
+        "frame": 30,
+        "ask": "小維回頭了，你能給他哪個明確訊息？"
+      },
+      "aftershock_repair": {
+        "frame": 31,
+        "ask": "上面的東西在滑，你會怎麼顧頭頸？"
+      },
+      "stairs_repair": {
+        "frame": 155,
+        "ask": "前面的人忽然停下，你停得住嗎？"
+      },
+      "assembly_repair": {
+        "frame": 156,
+        "ask": "如果留在這排，哪位老師能幫你點名？"
+      }
+    },
+    "episodes": {
+      "main": 170,
+      "companion": 171,
+      "aftershock": 172,
+      "outside": 173
+    }
+  },
+  "metro_attack_draft": {
+    "opening": 163,
+    "decisions": {
+      "metro_distance": {
+        "frame": 32,
+        "ask": "小宇正回頭，怎樣才不會讓兩人靠近騷動？"
+      },
+      "metro_intercom": {
+        "frame": 33,
+        "ask": "小宇問：「現在誰能最快把消息送到司機員那裡？」",
+        "responses": {
+          "metro_intercom_ok": "我直接用對講機講車廂和現況。",
+          "metro_intercom_myth": "先讓朋友幫我們查要找誰。",
+          "metro_intercom_risk": "我回後面請那邊的人代報。"
+        }
+      },
+      "metro_doors": {
+        "frame": 34,
+        "ask": "車速變慢，能確定已停穩了嗎？"
+      },
+      "metro_platform": {
+        "frame": 35,
+        "ask": "如果此時有人彎下腰，後方人潮會怎樣？"
+      },
+      "metro_hide": {
+        "frame": 36,
+        "ask": "躲在牆後，還有哪些聲音會讓人注意到你？"
+      },
+      "metro_barrier": {
+        "frame": 37,
+        "ask": "前面走不通，手邊什麼能隔開危險？"
+      },
+      "metro_report": {
+        "frame": 38,
+        "ask": "站外已能通話，誰需要知道現場位置？"
+      },
+      "metro_distance_act_risk_d1": {
+        "frame": 39,
+        "ask": "人群之間的空隙在縮小，你要往哪一側移？"
+      },
+      "metro_distance_act_risk_d2": {
+        "frame": 40,
+        "ask": "哪裡比較聽得清楚廣播？"
+      },
+      "metro_doors_act_risk_d1": {
+        "frame": 41,
+        "ask": "如果你不在月台上，站務人員要怎麼找？"
+      },
+      "metro_doors_act_risk_d2": {
+        "frame": 42,
+        "ask": "換了位置，剛才的定位還有用嗎？"
+      },
+      "driver_retry": {
+        "frame": 43,
+        "ask": "朋友還沒回訊，哪個設備能直接聯絡車上人員？"
+      },
+      "metro_distance_repair": {
+        "frame": 44,
+        "ask": "你看著鏡頭時，注意得到前面哪裡能走嗎？"
+      },
+      "metro_doors_repair": {
+        "frame": 45,
+        "ask": "前面擠滿了，開門時人群會往哪裡動？"
+      },
+      "metro_platform_repair": {
+        "frame": 46,
+        "ask": "耳機還在地上，身後的人看得見你嗎？"
+      },
+      "metro_hide_repair": {
+        "frame": 47,
+        "ask": "轉角外的人還聽得到什麼？"
+      }
+    },
+    "episodes": {
+      "metro_distance": 179,
+      "metro_intercom": 180,
+      "metro_doors": 181,
+      "metro_platform": 182
+    }
+  },
+  "flood_low_home_draft": {
+    "opening": 164,
+    "decisions": {
+      "flood_power": {
+        "frame": 48,
+        "ask": "玄關現在還乾燥，這個時機和進水後有什麼不同？"
+      },
+      "flood_wet_panel": {
+        "frame": 49,
+        "ask": "阿哲問：「水已經淹進來，還要過去關電嗎？」",
+        "responses": {
+          "flood_wet_panel_ok": "留在乾的這邊，我們往梯口退。",
+          "flood_wet_panel_myth": "我先鋪毛巾把水吸掉。",
+          "flood_wet_panel_risk": "我走過水去看看總開關。"
+        },
+        "reasonCues": [
+          {
+            "terms": [
+              "淺",
+              "一點水",
+              "不深",
+              "鞋"
+            ],
+            "ask": "阿哲指著腳邊問：「水很淺就代表能走到電箱嗎？」你會怎麼答？"
+          }
+        ]
+      },
+      "flood_basement": {
+        "frame": 50,
+        "ask": "阿哲很擔心車，你能請他一起做什麼？"
+      },
+      "flood_road": {
+        "frame": 51,
+        "ask": "水蓋住路面，你怎麼知道前面有多深？"
+      },
+      "flood_vertical": {
+        "frame": 52,
+        "ask": "水正往屋裡流，哪一條路還能走？"
+      },
+      "flood_call": {
+        "frame": 53,
+        "ask": "你說完以後，救援人員知道要到哪一層找嗎？"
+      },
+      "flood_signal": {
+        "frame": 54,
+        "ask": "從街上看，怎麼分辨是哪扇窗戶？"
+      },
+      "flood_recovery": {
+        "frame": 55,
+        "ask": "水退了，電路裡面也確定乾了嗎？"
+      },
+      "flood_wet_panel_act_risk_d1": {
+        "frame": 56,
+        "ask": "如果有人靠過來幫忙，他會踩到什麼？"
+      },
+      "flood_wet_panel_act_risk_d2": {
+        "frame": 57,
+        "ask": "怎麼讓接線員知道你現在能不能移動？"
+      },
+      "flood_basement_act_risk_d1": {
+        "frame": 58,
+        "ask": "車庫有好幾層，你要怎麼說清楚位置？"
+      },
+      "flood_basement_act_risk_d2": {
+        "frame": 59,
+        "ask": "除了你自己，誰的情況也要讓對方知道？"
+      },
+      "flood_road_act_risk_d1": {
+        "frame": 60,
+        "ask": "車子被水圍住，外面看得見哪些地標？"
+      },
+      "flood_road_act_risk_d2": {
+        "frame": 61,
+        "ask": "水位正在變，對方需要更新什麼？"
+      },
+      "flood_retry": {
+        "frame": 62,
+        "ask": "從外面看，怎麼知道你在二樓哪裡？"
+      },
+      "flood_wet_panel_repair": {
+        "frame": 63,
+        "ask": "要碰到電箱得先踩過哪裡？"
+      },
+      "flood_basement_repair": {
+        "frame": 157,
+        "ask": "阿哲正往下走，怎麼讓他知道你需要他？"
+      },
+      "flood_road_repair": {
+        "frame": 158,
+        "ask": "路面已經看不見，還能靠什麼判斷？"
+      },
+      "flood_signal_repair": {
+        "frame": 159,
+        "ask": "樓梯傳來叫聲，你怎麼讓對方知道位置？"
+      }
+    },
+    "episodes": {
+      "flood_power": 174,
+      "flood_basement": 175,
+      "flood_road": 176,
+      "flood_vertical": 177,
+      "flood_recovery": 178
+    }
+  },
+  "typhoon_outage_draft": {
+    "opening": 165,
+    "decisions": {
+      "typhoon_light": {
+        "frame": 64,
+        "ask": "如果風把東西吹倒，哪種照明還能用？"
+      },
+      "typhoon_plugs": {
+        "frame": 65,
+        "ask": "突然復電時，什麼會自己啟動？"
+      },
+      "typhoon_fumes": {
+        "frame": 66,
+        "ask": "在室內用燃料，排出的氣體會往哪裡去？"
+      },
+      "typhoon_outage": {
+        "frame": 67,
+        "ask": "想知道何時復電，該找誰？"
+      },
+      "typhoon_help": {
+        "frame": 68,
+        "ask": "隔壁有人不舒服。你要把這件事交給誰？",
+        "responses": {
+          "typhoon_help_ok": "我在安全的地方打 119 說明位置和症狀。",
+          "typhoon_help_myth": "我先問 1911 停電的事。",
+          "typhoon_help_risk": "我自己進去看看。"
+        }
+      },
+      "typhoon_fridge": {
+        "frame": 69,
+        "ask": "每多開一次冰箱，裡面的溫度會怎樣？"
+      },
+      "typhoon_wire": {
+        "frame": 70,
+        "ask": "電線掉在路上，能看出有沒有電嗎？"
+      },
+      "light_retry": {
+        "frame": 71,
+        "ask": "離開房間後，誰還能看著火苗？"
+      },
+      "stove_d1": {
+        "frame": 72,
+        "ask": "已經不舒服，現在哪裡還能呼吸新鮮空氣？"
+      },
+      "stove_d2": {
+        "frame": 73,
+        "ask": "怎麼讓救援人員知道接觸過什麼？"
+      },
+      "generator_d1": {
+        "frame": 74,
+        "ask": "機器還在運轉，廢氣往哪裡去？"
+      },
+      "generator_d2": {
+        "frame": 75,
+        "ask": "對方需要知道設備放在哪裡嗎？"
+      },
+      "wirefall_d1": {
+        "frame": 76,
+        "ask": "其他人走近也會遇到什麼？"
+      },
+      "wirefall_d2": {
+        "frame": 77,
+        "ask": "你能怎麼說清楚落線位置？"
+      },
+      "typhoon_plugs_repair": {
+        "frame": 78,
+        "ask": "電源恢復的瞬間，插著的設備會怎樣？"
+      },
+      "typhoon_outage_repair": {
+        "frame": 79,
+        "ask": "報修端還缺哪個位置？"
+      },
+      "typhoon_help_repair": {
+        "frame": 160,
+        "ask": "鄰居的狀況能等到復電再處理嗎？"
+      },
+      "typhoon_fridge_repair": {
+        "frame": 161,
+        "ask": "冷藏溫度變了，靠氣味判斷可靠嗎？"
+      }
+    },
+    "episodes": {}
+  },
+  "earthquake_home_trapped_draft": {
+    "opening": 94,
+    "decisions": {
+      "home_cover": {
+        "frame": 80,
+        "ask": "餐具往下掉，你能先護住哪裡？"
+      },
+      "home_assess": {
+        "frame": 81,
+        "ask": "出口被擋住，移動前要確認誰的狀況？"
+      },
+      "home_call": {
+        "frame": 82,
+        "ask": "阿哲問：「電話如果只通一下，你最想讓誰聽到什麼？」",
+        "responses": {
+          "home_call_ok": "讓 119 知道地址和我們兩人受困。",
+          "home_call_myth": "叫樓下鄰居來敲門。",
+          "home_call_risk": "把現場影片傳給朋友。"
+        }
+      },
+      "home_signal": {
+        "frame": 83,
+        "ask": "電話打不出去，有人經過時能聽見什麼？"
+      },
+      "home_shock": {
+        "frame": 84,
+        "ask": "天花板又在響，現在還適合移動嗎？"
+      },
+      "home_wait": {
+        "frame": 85,
+        "ask": "如果還要等一陣子，怎麼保留體力？"
+      },
+      "home_handoff": {
+        "frame": 86,
+        "ask": "門外逐戶詢問，你想讓他聽清楚什麼？"
+      },
+      "home_retry": {
+        "frame": 87,
+        "ask": "阿哲手背受傷，木板還會動嗎？"
+      },
+      "cabinet_d1": {
+        "frame": 88,
+        "ask": "如果自己使力，斜櫃可能怎麼動？"
+      },
+      "cabinet_d2": {
+        "frame": 89,
+        "ask": "阿哲能幫你傳達哪些訊息？"
+      },
+      "home_cover_repair": {
+        "frame": 90,
+        "ask": "盒子落下來時，往窗邊還是往桌旁？"
+      },
+      "home_call_repair": {
+        "frame": 91,
+        "ask": "對方沒有接到電話，誰知道你們受困？"
+      },
+      "home_signal_repair": {
+        "frame": 92,
+        "ask": "嗓子啞了，還能怎麼讓人發現你？"
+      },
+      "home_shock_repair": {
+        "frame": 93,
+        "ask": "肩膀已經痛了，還能怎麼保護自己？"
+      }
+    },
+    "episodes": {}
+  },
+  "landslide_mountain_road_draft": {
+    "opening": 110,
+    "decisions": {
+      "slide_alert": {
+        "frame": 96,
+        "ask": "警訊顯示的時間和路段，跟你所在的地方相符嗎？"
+      },
+      "slide_barrier": {
+        "frame": 97,
+        "ask": "小安問：「隔著路障看不清楚，怎麼確認這段能不能走？」",
+        "responses": {
+          "slide_barrier_ok": "先在服務站查封路通知。",
+          "slide_barrier_myth": "我進去拍路況給你看。",
+          "slide_barrier_risk": "我搬開路障，你靠山壁走。"
+        }
+      },
+      "slide_return": {
+        "frame": 98,
+        "ask": "原路封閉了，誰知道現在能在哪裡迴轉？"
+      },
+      "slide_creek": {
+        "frame": 99,
+        "ask": "溪邊比較近，水聲變大又代表什麼？"
+      },
+      "slide_block": {
+        "frame": 100,
+        "ask": "替代道路也封了，上一條通知還適用嗎？"
+      },
+      "slide_report": {
+        "frame": 101,
+        "ask": "在山路上，什麼能讓接應的人找到你？"
+      },
+      "slide_shelter": {
+        "frame": 102,
+        "ask": "到了避難處，怎麼讓人知道你已經到達？"
+      },
+      "road_retry": {
+        "frame": 103,
+        "ask": "只說正在下雨，對方知道是哪一段嗎？"
+      },
+      "rock_d1": {
+        "frame": 104,
+        "ask": "車外還有落石，此時能確定哪裡安全嗎？"
+      },
+      "rock_d2": {
+        "frame": 105,
+        "ask": "雨很大，哪個標記還能說清楚？"
+      },
+      "slide_alert_repair": {
+        "frame": 106,
+        "ask": "去年的提醒能代表今天的路況嗎？"
+      },
+      "slide_barrier_repair": {
+        "frame": 107,
+        "ask": "看不清路障後面，能靠照片判斷嗎？"
+      },
+      "slide_return_repair": {
+        "frame": 108,
+        "ask": "舊路口和新箭頭不一致，你相信哪項訊息？"
+      },
+      "slide_creek_repair": {
+        "frame": 109,
+        "ask": "小安撞到腿，下一步要把誰的情況算進去？"
+      }
+    },
+    "episodes": {}
+  },
+  "barrier_lake_downstream_draft": {
+    "opening": 126,
+    "decisions": {
+      "lake_alert": {
+        "frame": 112,
+        "ask": "廣播裡相似的地名，哪個才是你所在的區域？"
+      },
+      "lake_leave": {
+        "frame": 113,
+        "ask": "阿蘭還在找東西，大家要等到什麼時候？"
+      },
+      "lake_bridge": {
+        "frame": 114,
+        "ask": "阿蘭指著橋面說：「看起來沒水啊？」你怎麼回她？",
+        "responses": {
+          "lake_bridge_ok": "我們照新通知，換走同岸的路。",
+          "lake_bridge_myth": "先在這裡等橋重開。",
+          "lake_bridge_risk": "趁橋面還乾，現在就過去。"
+        }
+      },
+      "lake_water": {
+        "frame": 115,
+        "ask": "河水裡的樹枝變多了，還留在岸邊嗎？"
+      },
+      "lake_high": {
+        "frame": 116,
+        "ask": "同岸高處和對岸，哪裡不用經過橋？"
+      },
+      "lake_report": {
+        "frame": 117,
+        "ask": "從高處能看到哪些地標？"
+      },
+      "lake_wait": {
+        "frame": 118,
+        "ask": "雨變小了，誰能確認可以回家？"
+      },
+      "high_retry": {
+        "frame": 119,
+        "ask": "家人已收到訊息，接應的人也知道嗎？"
+      },
+      "bridge_d1": {
+        "frame": 120,
+        "ask": "橋頭已經封了，哪一側還有通道？"
+      },
+      "bridge_d2": {
+        "frame": 121,
+        "ask": "走得慢，接應人員要知道什麼？"
+      },
+      "lake_alert_repair": {
+        "frame": 122,
+        "ask": "怎麼核對這次通知說的區域？"
+      },
+      "lake_leave_repair": {
+        "frame": 123,
+        "ask": "如果換成你在等阿蘭，你會怎麼催她？"
+      },
+      "lake_bridge_repair": {
+        "frame": 124,
+        "ask": "熟悉的舊路和新通知不一樣怎麼辦？"
+      },
+      "lake_water_repair": {
+        "frame": 125,
+        "ask": "阿蘭手掌受傷，還留在河邊嗎？"
+      }
+    },
+    "episodes": {}
+  },
+  "earthquake_fire_draft": {
+    "opening": 142,
+    "decisions": {
+      "quakefire_cover": {
+        "frame": 128,
+        "ask": "杯子往下滑，頭頂哪裡有遮擋？"
+      },
+      "quakefire_assess": {
+        "frame": 129,
+        "ask": "搖晃停了，焦味又是從哪裡來的？"
+      },
+      "quakefire_gas": {
+        "frame": 130,
+        "ask": "怡安說：「好暗，我要開燈嗎？」你聞到一股怪味，怎麼回答？",
+        "responses": {
+          "quakefire_gas_ok": "先別開，幫我看前面哪裡沒煙。",
+          "quakefire_gas_myth": "妳開燈檢查爐子，我在這裡等。",
+          "quakefire_gas_risk": "我自己進廚房找味道。"
+        }
+      },
+      "quakefire_route": {
+        "frame": 131,
+        "ask": "熟悉的出口起煙了，還有哪邊看得清楚？"
+      },
+      "quakefire_smoke": {
+        "frame": 132,
+        "ask": "門外的視線被遮住，你還能辨認樓梯嗎？"
+      },
+      "quakefire_after": {
+        "frame": 133,
+        "ask": "腳下又晃了，身旁哪些東西會掉？"
+      },
+      "quakefire_call": {
+        "frame": 134,
+        "ask": "要怎麼讓接線員同時知道震後和煙的情況？"
+      },
+      "quakefire_smoke_act_risk_d1": {
+        "frame": 135,
+        "ask": "在煙裡找不到原路，還記得最後看到哪裡嗎？"
+      },
+      "quakefire_smoke_act_risk_d2": {
+        "frame": 136,
+        "ask": "看不到樓梯時，怎麼跟外面保持聯絡？"
+      },
+      "peer_retry": {
+        "frame": 137,
+        "ask": "怡安手背受傷，怎麼分工才不會漏掉她？"
+      },
+      "quakefire_cover_repair": {
+        "frame": 138,
+        "ask": "杯子已經掉落，現在能躲到哪裡？"
+      },
+      "quakefire_gas_repair": {
+        "frame": 139,
+        "ask": "燈亮了，代表刺鼻味道消失了嗎？"
+      },
+      "quakefire_route_repair": {
+        "frame": 140,
+        "ask": "內側還看不清楚，哪個方向有退路？"
+      },
+      "quakefire_smoke_repair": {
+        "frame": 141,
+        "ask": "身後那扇門能幫你隔開什麼？"
+      }
+    },
+    "episodes": {
+      "quakefire_assess": 183,
+      "quakefire_gas": 184,
+      "quakefire_route": 185,
+      "quakefire_call": 186,
+      "quakefire_after": 187
+    }
+  }
+}
