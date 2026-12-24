@@ -29,24 +29,31 @@ async function generate(id, jpeg, env, signal, send=fetch) {
   if(!image || !['image/png','image/jpeg','image/webp'].includes(image.mimeType)||image.data.length>11000000)throw Error('empty');
   return {mime:image.mimeType,bytes:Buffer.from(image.data,'base64')};
 }
-function photoRoute(env=process.env,send=fetch){
+function photoRoute(env=process.env,send=fetch,quota=null){
   const code=Buffer.from(env.POCKETKB_PHOTO_CODE||'');
   const limit=Number(env.POCKETKB_PHOTO_LIMIT??20);
   let busy=false,used=0;
   return async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
     const fail=status=>res.writeHead(status).end();
-    if(!env.GEMINI_API_KEY||!/^gemini-[\w.-]+$/.test(env.POCKETKB_IMAGE_MODEL||DEFAULT_MODEL)||code.length<12||
+    if(!env.GEMINI_API_KEY||!/^gemini-[\w.-]+$/.test(env.POCKETKB_IMAGE_MODEL||DEFAULT_MODEL)||(!quota&&code.length<12)||
       !Number.isSafeInteger(limit)||limit<1)return fail(503);
     if(req.method!=='HEAD'&&(req.method!=='POST'||req.headers['content-type']!=='image/jpeg'||req.headers['x-photo-consent']!=='one-opening'))return fail(400);
     const token=Buffer.from(req.headers['x-play-code']||'');
-    if(token.length!==code.length||!timingSafeEqual(code,token))return fail(403);
+    const member=quota?quota.identify(token):null;
+    if(quota ? !member : token.length!==code.length||!timingSafeEqual(code,token))return fail(403);
     const id=req.headers['x-scenario'];
     if(!Object.hasOwn(scenes,id))return fail(400);
-    if(busy||used>=limit)return fail(429);
-    if(req.method==='HEAD')return res.writeHead(204,{'X-Photo-Remaining':String(limit-used)}).end();
+    if(busy||(!quota&&used>=limit))return fail(429);
+    if(req.method==='HEAD'){
+      try{
+        const left=quota?await quota.remaining(member):limit-used;
+        if(left<1)return res.writeHead(429,{'X-Photo-Remaining':'0'}).end();
+        return res.writeHead(204,{'X-Photo-Remaining':String(left)}).end();
+      }catch{return fail(503);}
+    }
     const size=Number(req.headers['content-length']);
-    if(!(size>0&&size<=1500000))return fail(413);
+    if(!(size>=4&&size<=1500000))return fail(413);
     busy=true;
     const abort=new AbortController();
     const timer=setTimeout(()=>abort.abort(),60000);
@@ -56,7 +63,12 @@ function photoRoute(env=process.env,send=fetch){
       for await(const buf of req)chunks.push(buf);
       const jpeg=Buffer.concat(chunks);
       if(jpeg.length!==size||jpeg.readUInt16BE()!==0xffd8||jpeg.readUInt16BE(size-2)!==0xffd9)return fail(400);
-      used++;
+      if(abort.signal.aborted)throw Error('timeout');
+      if(quota){
+        try{if(!await quota.reserve(member))return fail(429);}
+        catch{return fail(503);}
+      }else used++;
+      if(abort.signal.aborted)throw Error('timeout');
       const {mime,bytes}=await generate(id,jpeg,env,abort.signal,send);
       res.writeHead(200,{'Content-Type':mime,'X-Content-Type-Options':'nosniff'}).end(bytes);
     }catch(error){

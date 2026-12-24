@@ -103,6 +103,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     val scenes = (view?.get("scenarioId") as? String ?: state.preview?.get("id") as? String)?.let { model.scenesFor(it) }
     LaunchedEffect(state.preview,view,state.immersive.formal) {
         if (state.immersive.formal || state.preview == null) opening.clear()
+        if (state.immersive.formal) opening.invitation = ""
     }
     val progress = view?.get("state")?.obj()
     val decision = view?.get("decision")?.obj()

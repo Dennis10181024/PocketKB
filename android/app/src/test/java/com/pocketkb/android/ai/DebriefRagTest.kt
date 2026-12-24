@@ -34,6 +34,14 @@ class DebriefRagTest {
         for (bad in listOf("http://example.com","https://x@example.com","https://example.com/path","https://a.b?a=b","https://a.b#abc"))
             assertTrue(runCatching { endpoint(bad) }.isFailure)
     }
+    @Test fun trialInvitationOnlyResolvesToTheDedicatedCloudRunService() {
+        val token = "PK14.1234567890." + "ab".repeat(16)
+        val endpoint = com.pocketkb.android.ui.invitedEndpoint(token)!!
+        assertEquals("https://pocketkb-images-1234567890.asia-east1.run.app/opening-image", endpoint.toString())
+        assertFalse(endpoint.toString().contains(token))
+        for (bad in listOf("", "PK14.", token+"?x", token+"@evil.org", token.dropLast(1), token.replace("1234567890","example.org")))
+            assertNull(com.pocketkb.android.ui.invitedEndpoint(bad))
+    }
     @Test fun floodCoachRejectsWrongLocationAndVehicleAdvice() {
         val pack = parsePackJson(asset("choice/flood-low-home-draft.json"))
         val kb = scenarioRags(parsePackJson(asset("fire.json")), parsePackJson(asset("profiles.json"))).getValue("flood_low_home_draft")

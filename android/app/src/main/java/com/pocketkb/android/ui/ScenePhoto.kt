@@ -52,6 +52,8 @@ internal fun ScenePhoto(frame: Int?, description: String, custom: Bitmap? = null
 }
 
 internal class OpeningPhoto {
+    // Kept only in the current Compose screen, never in saved state, Room or exports.
+    var invitation by mutableStateOf("")
     var image by mutableStateOf<Bitmap?>(null)
     var pending by mutableStateOf(false)
     var message by mutableStateOf("")
@@ -95,6 +97,12 @@ private fun decodePhoto(source: ImageDecoder.Source, max: Int) =
 
 private const val USB_ROOT = "http://127.0.0.1:4173"
 
+internal fun invitedEndpoint(invitation: String): URL? {
+    val project = Regex("""PK14\.([1-9][0-9]{4,19})\.[0-9a-f]{32}""")
+        .matchEntire(invitation)?.groupValues?.get(1) ?: return null
+    return photoEndpoint("https://pocketkb-images-$project.asia-east1.run.app", false)
+}
+
 internal fun photoEndpoint(root: String, usb: Boolean): URL {
     if (usb) {
         require(BuildConfig.DEBUG)
@@ -108,11 +116,11 @@ internal fun photoEndpoint(root: String, usb: Boolean): URL {
 
 private class PhotoError(val status: Int) : Exception()
 private fun photoMessage(status: Int) = when (status) {
-    403 -> "配對碼不符，請確認電腦顯示的本次配對碼。"
+    403 -> "邀請碼或配對碼不符，請向主辦人確認。"
     413 -> "照片太大，請換一張。"
     424 -> "請管理員檢查 Gemini 金鑰、圖片模型與帳單權限。"
-    429 -> "服務忙碌或已達生成上限，請稍後再試。"
-    503 -> "尚未設定圖片服務，請先在電腦啟動試玩伺服器。"
+    429 -> "圖片生成次數已用完或服務忙碌，仍可用內建圖開始。"
+    503 -> "圖片服務尚未就緒，請改用內建圖或聯絡主辦人。"
     504 -> "生成逾時，請改用內建圖。"
     else -> "沒有取得圖片，請檢查伺服器連線或改用內建圖。"
 }
@@ -131,8 +139,8 @@ private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: St
         return connection.apply {
             instanceFollowRedirects = false
             useCaches = false
-            connectTimeout = 10000
-            readTimeout = 10000
+            connectTimeout = 15000
+            readTimeout = 25000
             setRequestProperty("X-Play-Code", code)
             setRequestProperty("X-Scenario", id)
         }
@@ -195,6 +203,7 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
     val scope = rememberCoroutineScope()
     var uri by remember(id) { mutableStateOf<Uri?>(null) }
     var server by remember(id) { mutableStateOf("") }
+    var manual by remember(id) { mutableStateOf(false) }
     var usb by remember(id) { mutableStateOf(false) }
     var code by remember(id) { mutableStateOf("") }
     var open by remember(id) { mutableStateOf(false) }
@@ -216,25 +225,46 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
             Image(it.asImageBitmap(), "尚未上傳的照片", modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp))
             Text("上傳前預覽 · 請確認整張照片都不含個資。")
         }
-        if (BuildConfig.DEBUG) {
+        Row {
+            FilterChip(selected = !manual, onClick = { manual = false; usb = false; code = "" },
+                label = { Text("雲端邀請碼") })
+            Spacer(Modifier.width(8.dp))
+            FilterChip(selected = manual, onClick = { manual = true },
+                label = { Text("自訂伺服器") })
+        }
+        if (manual && BuildConfig.DEBUG) {
             Row {
                 Checkbox(usb, onCheckedChange = { usb = it; code = "" })
                 Text("USB 本機試玩（已連線自己的電腦）", Modifier.padding(top = 12.dp))
             }
         }
-        if (!usb) OutlinedTextField(server, { server = it.trim() }, singleLine = true, label = { Text("試玩伺服器 https://…") })
-        OutlinedTextField(code, { code = it.trim() }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(), label = { Text("試玩配對碼") })
-        Text("按下同意後，縮圖會經上述伺服器送到 Google Gemini 生成一張情境圖。照片不寫入演練紀錄，外部處理由服務商政策規範。可直接開始使用預設圖。")
-        val endpoint = runCatching { photoEndpoint(server, usb) }.getOrNull()
-        OutlinedButton(enabled = preview != null && endpoint != null && code.length >= 12, onClick = {
+        val endpoint = if (manual) runCatching { photoEndpoint(server, usb) }.getOrNull()
+            else invitedEndpoint(photo.invitation)
+        if (manual) {
+            if (!usb) OutlinedTextField(server, { server = it.trim() }, singleLine = true, label = { Text("試玩伺服器 https://…") })
+            OutlinedTextField(code, { code = it.trim() }, singleLine = true,
+                visualTransformation = PasswordVisualTransformation(), label = { Text("試玩配對碼") })
+        } else {
+            Text("貼上研究團隊私下提供的 PK14 邀請碼。可用行動網路，無須電腦。請勿輸入 API 金鑰。")
+            OutlinedTextField(photo.invitation, { photo.invitation = it.trim().take(64) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                isError = photo.invitation.isNotEmpty() && endpoint == null,
+                label = { Text("個人邀請碼") })
+            if (endpoint != null) Text("圖片服務 · " + endpoint.host, style = MaterialTheme.typography.bodySmall)
+            else if (photo.invitation.isNotEmpty()) Text("格式不符，請貼上完整的 PK14 邀請碼。")
+            if (photo.invitation.isNotEmpty()) TextButton(onClick = { photo.invitation = "" }) { Text("清除邀請碼") }
+        }
+        Text("同意後，照片縮圖會經試玩伺服器送至 Google Gemini，生成一張開場圖。照片不寫入演練紀錄，外部處理由服務商政策規範。送出後即使用一次額度，取消無法撤回已送出的照片。可直接用內建圖開始。")
+        val credential = if (manual) code else photo.invitation
+        OutlinedButton(enabled = preview != null && endpoint != null && credential.length >= 12, onClick = {
             val input = preview ?: return@OutlinedButton
             val url = endpoint ?: return@OutlinedButton
             photo.pending = true
             photo.message = "正在生成開場圖…"
             photo.job = scope.launch {
                 try {
-                    photo.image = renderOpening(input, url, code, id, photo)
+                    photo.image = renderOpening(input, url, credential, id, photo)
                     uri = null
                     code = ""
                     photo.message = "已生成，接下來使用內建場景。"
@@ -245,6 +275,9 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
             }
         }) { Text("同意上傳並生成一張") }
     }
+    if (photo.pending) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     if (photo.message.isNotEmpty()) Text(photo.message)
-    if (open) TextButton(onClick = { photo.clear(); uri = null; open = false; code = "" }) { Text("改用預設圖") }
+    if (open) TextButton(onClick = { photo.clear(); uri = null; open = false; code = "" }) {
+        Text(if (photo.pending) "停止等待，改用內建圖" else "改用預設圖")
+    }
 }
