@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "packId": "earthquake_school",
+  "decisionId": "main",
+  "guidance": {
+    "use_triangle": {
+      "directionId": "cover_position",
+      "reasonSuggestions": ["我覺得櫃子旁邊比較近", "旁邊的空隙看起來放得下我"],
+      "question": "你剛才怎麼判斷那個位置能保護你？",
+      "answerSuggestions": ["我主要看旁邊的空間", "我是看離座位有多遠"]
+    }
+  },
+  "cases": [
+    {
+      "name": "normal", "optionId": "take_cover",
+      "phases": ["select","preview","teach","settle"],
+      "next": "companion", "ending": "SELF_EVACUATION", "injury": "NONE"
+    },
+    {
+      "name": "wrong", "optionId": "use_triangle",
+      "phases": ["select","preview","reason","asking","answer","explaining","teach","settle"],
+      "next": "cover_retry", "repair": "cover_retry_ok", "ending": "DELAYED_EVACUATION", "injury": "MILD"
+    }
+  ]
+}
