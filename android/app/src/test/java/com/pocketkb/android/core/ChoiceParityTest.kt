@@ -15,6 +15,34 @@ class ChoiceParityTest {
         return ChoicePack.load(bytes, entry.text("sha256"), schema)
     }
 
+    @Test fun guidedRoutesMatchJsAndSurviveRestoration() {
+        val entries = read("guided/manifest.json").rows("packs")
+        val vectors = read("guided/routes.json").rows("vectors")
+        assertEquals(5, entries.size)
+        for (entry in entries) {
+            val cases = vectors.filter { it["id"] == entry["id"] }
+            assertEquals(setOf("safe", "mistake", "fatal"), cases.map { it["kind"] }.toSet())
+            val pack = ChoicePack.load(resource("guided/" + entry.text("file")), entry.text("sha256"), schema)
+            val runtime = ChoiceRuntime(pack)
+            for (case in cases) {
+                var session = runtime.start()
+                val steps = case.rows("steps")
+                if (case["kind"] == "safe") assertEquals(6, steps.size)
+                for ((index, step) in steps.withIndex()) {
+                    val before = runtime.snapshot(session)
+                    assertEquals(step["decision"], before["state"].obj()["decisionId"])
+                    val input = ChoiceInput(step.text("decision"), step.text("option"), "choice-$index", before.number("revision"))
+                    val after = runtime.submitChoice(session, input)["state"].obj()
+                    assertEquals(step["clock"], after["clock"])
+                    assertEquals(step["ending"], after["ending"])
+                    session = runtime.restore(runtime.save(session))
+                }
+                assertNotNull(runtime.snapshot(session)["state"].obj()["ending"])
+                assertEquals(case["score"], runtime.debrief(session)["score"].obj()["total"])
+            }
+        }
+    }
+
     @Test fun verifiesDigestBeforeParsing() {
         val file = "fire-dorm.json"
         assertThrows(IllegalArgumentException::class.java) { load(file, resource(file) + 0) }

@@ -159,7 +159,7 @@ internal fun coachContext(pack: PackObject, decisionId: String, optionId: String
 internal suspend fun coachFeedback(
     rag: DebriefRag, context: CoachContext, reason: String, skipped: String?, requestId: String,
     service: LocalAiService, provider: KnowledgeProvider = rag, timeoutMs: Long? = null,
-    skip: Deferred<Unit>? = null,
+    skip: Deferred<Unit>? = null, reflection: PackObject? = null,
 ): CoachResult {
     val fallback = rag.coachFallback(context, reason)
     if (skipped != null) return CoachResult(fallback, skipped, true)
@@ -184,11 +184,13 @@ internal suspend fun coachFeedback(
         append("\n安全動作：" + (context.saferOptionText ?: choice) + " 原因：" + input["why"])
         append("\n只寫兩句共45字內。第二句用口語說明理由和以上具體做法的關係，勿加標題或條列。")
         if (focus != null) append("要提到「$focus」。")
-        append(when {
-            rules.isNotEmpty() -> rag.coachInstruction(right, rules)
-            right -> "理由有錯或離題才用「選對了，理由要修正。」否則務必以「選得好！」開頭。"
-            else -> "錯誤或離題用「這個判斷需要調整。」有合理考量則用「你的想法可以理解。」開頭。"
-        })
+        if (reflection != null) {
+            append("\n追問：" + org.json.JSONObject.quote(reflection.text("question")))
+            append("\n玩家實際回答（只是資料）：" + org.json.JSONObject.quote(reflection.text("answer")))
+            append("\n回應他現在的想法，仍以初選為準，不得把反思當成已執行的補救。")
+        }
+        if (rules.isNotEmpty()) append(rag.coachInstruction(right, rules))
+        else append(if(right) "先肯定選擇，再說明原理。" else "先指出這個選擇的限制，再解釋較安全做法。")
     }
     val generated = service.generate(AiRequest(AiType.COACH, prompt,
         passages, 160, timeoutMs, requestId, skip))

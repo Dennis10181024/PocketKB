@@ -26,6 +26,24 @@ internal fun citationNumbers(text: String) = citation.findAll(text).map { it.gro
 internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
     private fun PackObject.strings(key: String) = (getValue(key) as List<*>).map { it as String }
     val hazard = spec["hazard"] as? String ?: "fire"
+    // 原包與研究短版可以共存，僅讓本次摘要對應的決策及選項參與查詢。
+    fun scopedTo(data: PackObject): DebriefRag {
+        val decisions = data.rows("decisions")
+        val ids = decisions.map { it.text("id") }.toSet()
+        val options = decisions.flatMap { d -> d.rows("options").map { it.text("id") } }.toSet()
+        val scoped = spec.toMutableMap()
+        scoped["anchors"] = spec["anchors"].obj().filterKeys { it in ids }
+        scoped["optionAnchors"] = spec["optionAnchors"]?.obj().orEmpty().filterKeys { it in options }
+        if (spec["keyDecisions"] != null) scoped["keyDecisions"] = spec["keyDecisions"].list().filter { it in ids }
+        spec["branchNotes"]?.let {
+            scoped["branchNotes"] = spec.rows("branchNotes").mapNotNull { note ->
+                val at = note["at"].list().filter { it in ids }
+                if (at.isEmpty()) null else note + ("at" to at)
+            }
+        }
+        return DebriefRag(scoped)
+    }
+
     val profile = spec["keyDecisions"]?.let { spec }
     private val passageRows = spec.rows("passages")
     private val passages = passageRows.associate { row -> row.text("id") to
@@ -106,8 +124,10 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
             answer.startsWith(phrase) && answer.getOrNull(phrase.length)?.let { ch -> ch in "。！？，!?," } == true
         }?.key
         if (Regex("119報警|隔絕煙霧和人|封鎖空氣流通|體力訊號").containsMatchIn(answer)) return "scene_mismatch"
+        if (correct && Regex("^(你應該|你選錯|你不該)").containsMatchIn(answer)) return "wrong_verdict"
         if (correct && verdict == "right_wrong" && normalize(reason) == normalize(context.input.text("why"))) return "wrong_verdict"
-        if (verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last()) return "wrong_verdict"
+        if (verdict != null && verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last() ||
+            !correct && Regex("^(選得好|判斷正確|做得好|完全正確|選對了|你選對)").containsMatchIn(answer)) return "wrong_verdict"
         return "pass"
     }
     fun coachTips(decisionId: String) = spec.getValue("coachTips").obj()[decisionId]
