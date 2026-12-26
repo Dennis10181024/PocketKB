@@ -35,7 +35,7 @@ class ChoiceScreenTest {
     }
 
     private fun choose(id: String, expectCoach: Boolean = false) {
-        val list = rule.onNode(hasScrollAction())
+        val list = rule.onNode(hasScrollToIndexAction())
         val option = hasTestTag("choice_$id")
         val reveal = hasText("我想好了", substring = false)
         list.performScrollToNode(reveal.or(option))
@@ -44,47 +44,32 @@ class ChoiceScreenTest {
         }
         list.performScrollToNode(option)
         rule.onNode(option).performClick()
-        rule.waitUntil(10_000) { rule.onAllNodes(option).fetchSemanticsNodes().isEmpty() }
-        if (expectCoach || id in dormOptions || id == "take_cover" || id == "flood_power_ok") {
-            val skip = hasTestTag("choice_coach_skip")
-            val reason = hasTestTag("choice_coach_reason")
-            list.performScrollToNode(skip.or(reason))
-            if (rule.onAllNodes(skip).fetchSemanticsNodes().isNotEmpty()) rule.onNode(skip).performClick()
-            else {
-                if (id == "elevator") {
-                    list.performScrollToNode(hasTestTag("choice_coach_send"))
-                    rule.onNodeWithTag("choice_coach_send").performClick()
-                    rule.onNodeWithText("請用一句話說說你的想法").assertExists()
-                    rule.onNodeWithTag("choice_coach_continue").assertDoesNotExist()
-                }
-                rule.onNode(reason).performTextInput(if (expectCoach) "我先確認身邊的情況。" else "我看到走廊有煙。")
+        list.performScrollToNode(hasTestTag("choice_confirm"))
+        rule.onNodeWithTag("choice_confirm").performClick()
+        val next = hasTestTag("choice_coach_continue")
+        val suggestion = hasTestTag("suggestion_0")
+        repeat(2) {
+            list.performScrollToNode(next.or(suggestion))
+            if (rule.onAllNodes(suggestion).fetchSemanticsNodes().isNotEmpty()) {
+                rule.onNode(suggestion).performClick()
+                val field = if (it==0) "choice_coach_reason" else "choice_answer"
+                list.performScrollToNode(hasTestTag(field))
+                if (InstrumentationRegistry.getArguments().getString("route") == null) rule.onNodeWithTag(field).performTextInput("。")
                 list.performScrollToNode(hasTestTag("choice_coach_send"))
                 rule.onNodeWithTag("choice_coach_send").performClick()
             }
-            val follow = hasTestTag("reflect_$id")
-            if (rule.onAllNodes(follow).fetchSemanticsNodes().isNotEmpty()) {
-                val action = if (id == "elevator") hasTestTag("reflect_close_warn") else follow
-                if (id == "elevator") rule.onNodeWithText("教練追問").assertExists()
-                list.performScrollToNode(action)
-                rule.onNode(action).performClick()
-                if (id == "elevator") {
-                    rule.waitUntil(10_000) { rule.onAllNodesWithText("你這次抓到重點了", substring = true).fetchSemanticsNodes().isNotEmpty() }
-                }
-            }
-            val next = hasTestTag("choice_coach_continue")
-            rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
-            list.performScrollToNode(next)
-            rule.onNode(next).performClick()
-            rule.waitUntil(10_000) { rule.onAllNodes(next).fetchSemanticsNodes().isEmpty() }
         }
+        list.performScrollToNode(next)
+        rule.onNode(next).performClick()
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[com.pocketkb.android.ChoiceViewModel::class.java]
+        rule.waitUntil(10_000) { vm.state.value.coach == null && !vm.state.value.busy }
+        rule.waitForIdle()
+        rule.onNode(next).assertDoesNotExist()
     }
-
-    private val dormOptions = setOf("partial_call", "operator_ok", "elevator", "elevator_d1_ok", "elevator_d2_risk", "close_warn",
-        "help_roommate", "full_call", "seal_gap", "window_signal", "keep_line", "stay_ready", "answer_rescuer")
 
     @Test fun backendSwitchAndOfflineComparisonGate() {
         rule.onNodeWithText("開始情境演練").performClick()
-        val list = rule.onNode(hasScrollAction())
+        val list = rule.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("演練設定"))
         rule.onNodeWithText("演練設定").performClick()
         for (backend in listOf("GPU", "CPU")) {
@@ -103,7 +88,7 @@ class ChoiceScreenTest {
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         val download = hasTestTag("choice_model_download")
-        val list = rule.onNode(hasScrollAction())
+        val list = rule.onNode(hasScrollToIndexAction())
         list.performScrollToNode(download.or(hasText("載入已下載的 Gemma 4 E2B")))
         if (rule.onAllNodes(download).fetchSemanticsNodes().isEmpty()) return
         val network = rule.runOnIdle { ChoiceModelServices.get(rule.activity.applicationContext).controls.modelNetwork() }
@@ -146,7 +131,7 @@ class ChoiceScreenTest {
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
             for (id in listOf("elevator", "elevator_d1_ok", "elevator_d2_risk")) choose(id)
             val button = hasTestTag("choice_perf_export")
-            rule.onNode(hasScrollAction()).performScrollToNode(button)
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(button)
             rule.onNode(button).performClick()
             rule.waitUntil(10_000) { runCatching { JSONObject(fixture.readText()).has("responses") }.getOrDefault(false) }
             val raw = fixture.readText()
@@ -213,7 +198,7 @@ class ChoiceScreenTest {
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
         for (id in listOf("elevator", "elevator_d1_ok", "elevator_d2_risk")) choose(id)
-        val list = rule.onNode(hasScrollAction())
+        val list = rule.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("回到情境清單"))
         rule.onNodeWithText("回到情境清單").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
@@ -237,14 +222,16 @@ class ChoiceScreenTest {
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
-        val list = rule.onNode(hasScrollAction())
-        val close = hasTestTag("choice_close_warn")
+        val list = rule.onNode(hasScrollToIndexAction())
+        val close = hasTestTag("choice_elevator")
         val reveal = hasText("我想好了", substring = false)
         list.performScrollToNode(reveal.or(close))
         if (rule.onAllNodes(reveal).fetchSemanticsNodes().isNotEmpty()) rule.onNode(reveal).performClick()
         list.performScrollToNode(close)
         val start = android.os.SystemClock.elapsedRealtime()
         rule.onNode(close).performClick()
+        list.performScrollToNode(hasTestTag("choice_confirm"))
+        rule.onNodeWithTag("choice_confirm").performClick()
         val reason = hasTestTag("choice_coach_reason")
         list.performScrollToNode(reason)
         rule.onNode(reason).performTextInput("我想把走廊的煙隔開")
@@ -256,7 +243,12 @@ class ChoiceScreenTest {
         }
         list.performScrollToNode(hasTestTag("choice_coach_send"))
         rule.onNodeWithTag("choice_coach_send").performClick()
+        list.performScrollToNode(hasTestTag("choice_answer"))
+        rule.onNodeWithTag("choice_answer").performTextInput("想要快點離開")
+        list.performScrollToNode(hasTestTag("choice_coach_send"))
+        rule.onNodeWithTag("choice_coach_send").performClick()
         val next = hasTestTag("choice_coach_continue")
+        list.performScrollToNode(next)
         rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
         val elapsed = android.os.SystemClock.elapsedRealtime() - start
         rule.runOnIdle {
@@ -274,23 +266,31 @@ class ChoiceScreenTest {
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
         rule.onNodeWithTag("choice_start").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
-        val list = rule.onNode(hasScrollAction())
-        val close = hasTestTag("choice_close_warn")
+        val list = rule.onNode(hasScrollToIndexAction())
+        val close = hasTestTag("choice_elevator")
         val reveal = hasText("我想好了", substring = false)
         list.performScrollToNode(reveal.or(close))
         if (rule.onAllNodes(reveal).fetchSemanticsNodes().isNotEmpty()) rule.onNode(reveal).performClick()
         list.performScrollToNode(close)
         rule.onNode(close).performClick()
+        list.performScrollToNode(hasTestTag("choice_confirm"))
+        rule.onNodeWithTag("choice_confirm").performClick()
         val reason = hasTestTag("choice_coach_reason")
         list.performScrollToNode(reason)
         rule.onNode(reason).performTextInput("我想把走廊的煙隔開")
         list.performScrollToNode(hasTestTag("choice_coach_send"))
         rule.onNodeWithTag("choice_coach_send").performClick()
+        list.performScrollToNode(hasTestTag("choice_answer"))
+        rule.onNodeWithTag("choice_answer").performTextInput("想要快點離開")
+        list.performScrollToNode(hasTestTag("choice_coach_send"))
+        rule.onNodeWithTag("choice_coach_send").performClick()
         val next = hasTestTag("choice_coach_continue")
+        list.performScrollToNode(next)
         rule.waitUntil(12_000) { rule.onAllNodes(next).fetchSemanticsNodes().isNotEmpty() }
-        list.performScrollToNode(hasText("你的理由"))
-        rule.onNodeWithText("你的理由").assertExists()
-        rule.onNodeWithText("我想把走廊的煙隔開").assertExists()
+        val statement = hasText("你的理由　我想把走廊的煙隔開")
+        list.performScrollToNode(statement)
+        rule.onNode(statement).assertExists()
+        list.performScrollToNode(hasTestTag("choice_coach_reply"))
         rule.onNodeWithText("尚未載入本地模型", substring = true).assertExists()
         rule.onNodeWithText("系統預設回饋").assertExists()
         rule.onNodeWithTag("choice_coach_reply").assertExists()
@@ -332,7 +332,7 @@ class ChoiceScreenTest {
         await("choice_prompt")
         rule.onNodeWithText("消防隊是不是已經知道了", substring = true).assertExists()
         capture("step52-choice")
-        val list = rule.onNode(hasScrollAction())
+        val list = rule.onNode(hasScrollToIndexAction())
         list.performScrollToNode(hasText("先看看四周"))
         rule.onNodeWithText("先看看四周").performScrollTo().performClick()
         rule.onNodeWithTag("choice_inspection").assertTextContains("房門還開著一條縫", substring = true)
@@ -375,17 +375,56 @@ class ChoiceScreenTest {
         rule.onNodeWithText("開始情境演練").performClick()
         rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_pack_drill_fire_dorm").fetchSemanticsNodes().isNotEmpty() }
         for (id in listOf("typhoon_outage_draft", "earthquake_home_trapped_draft", "landslide_mountain_road_draft", "barrier_lake_downstream_draft")) {
-            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_$id"))
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("choice_pack_$id"))
             rule.onNodeWithTag("choice_pack_$id").assertIsDisplayed()
         }
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_flood_low_home_draft"))
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("choice_pack_flood_low_home_draft"))
         rule.onNodeWithTag("choice_pack_flood_low_home_draft").assertTextContains("待審查", substring = true)
-        rule.onNode(hasScrollAction()).performScrollToNode(hasText("自主練習"))
-        rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_pack_metro_attack_draft"))
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("自主練習"))
+        rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("choice_pack_metro_attack_draft"))
         rule.onNodeWithTag("choice_pack_metro_attack_draft").performClick()
         rule.onNodeWithText("包含突發攻擊", substring = true).assertIsDisplayed()
         rule.onNodeWithText("跳過此情境").performClick()
         rule.onNodeWithTag("choice_pack_drill_fire_dorm").assertIsDisplayed()
+    }
+
+    @Test fun fiveStudyRoutesWithNoKeyboard() {
+        rule.onNodeWithText("開始情境演練").performClick()
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[com.pocketkb.android.ChoiceViewModel::class.java]
+        rule.waitUntil(10000) { vm.state.value.study.size == 5 && !vm.state.value.busy }
+        val settings = vm.state.value.immersive
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val vectors = context.assets.open("packs/guided/routes.json").bufferedReader().use {
+            JSONObject(it.readText()).getJSONArray("vectors")
+        }
+        val list = rule.onNode(hasScrollToIndexAction())
+        try {
+            rule.runOnIdle { vm.setImmersive(settings.copy(formal=true, buffer=0, audio=false)) }
+            var count = 0
+            for (i in 0 until vectors.length()) {
+                val vector = vectors.getJSONObject(i)
+                if (vector.getString("kind") != (InstrumentationRegistry.getArguments().getString("route") ?: "safe")) continue
+                val tag = hasTestTag("choice_pack_" + vector.getString("id"))
+                list.performScrollToNode(tag)
+                rule.onNode(tag).performClick()
+                list.performScrollToNode(hasTestTag("choice_start"))
+                rule.onNodeWithTag("choice_start").performClick()
+                rule.waitUntil(10000) { vm.state.value.view != null && !vm.state.value.busy }
+                val steps = vector.getJSONArray("steps")
+                for (j in 0 until steps.length()) {
+                    choose(steps.getJSONObject(j).getString("option"))
+                    rule.waitUntil(10000) { vm.state.value.chat.size == j+1 && !vm.state.value.busy }
+                }
+                check(vm.state.value.review != null)
+                list.performScrollToNode(hasText("回到情境清單"))
+                rule.onNodeWithText("回到情境清單").performClick()
+                rule.waitUntil(10000) { vm.state.value.view == null && !vm.state.value.busy }
+                count++
+            }
+            check(count == 5)
+        } finally {
+            rule.runOnIdle { vm.setImmersive(settings) }
+        }
     }
 
     @Test fun allEightPracticeRoutesCanRecoverOffline() {
@@ -401,7 +440,7 @@ class ChoiceScreenTest {
             "earthquake_fire_draft" to listOf("quakefire_cover_myth", "quakefire_cover_repair_ok"),
         )
         for ((pack, path) in paths) {
-            val list = rule.onNode(hasScrollAction())
+            val list = rule.onNode(hasScrollToIndexAction())
             val tag = hasTestTag("choice_pack_$pack")
             rule.waitForIdle()
             list.performScrollToNode(tag)
@@ -422,7 +461,7 @@ class ChoiceScreenTest {
     @Test fun schoolAndFloodCoachWithoutModel() {
         rule.onNodeWithText("開始情境演練").performClick()
         for ((pack, option) in listOf("earthquake_school" to "take_cover", "flood_low_home_draft" to "flood_power_ok")) {
-            val list = rule.onNode(hasScrollAction())
+            val list = rule.onNode(hasScrollToIndexAction())
             val entry = hasTestTag("choice_pack_$pack")
             rule.waitForIdle()
             list.performScrollToNode(entry)
@@ -431,6 +470,8 @@ class ChoiceScreenTest {
             rule.onNodeWithTag("choice_start").performClick()
             rule.waitUntil(10000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
             choose(option)
+            val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[com.pocketkb.android.ChoiceViewModel::class.java]
+            rule.waitUntil(10000) { vm.state.value.optionsVisible }
             list.performScrollToNode(hasText("停止演練"))
             rule.onNodeWithText("停止演練").performClick()
             rule.onNodeWithText("停止並回到清單").performClick()
@@ -444,6 +485,9 @@ class ChoiceScreenTest {
         assumeTrue(phase == "prepare" || phase == "verify")
         rule.onNodeWithText("開始情境演練").performClick()
         fun await(tag: String) = rule.waitUntil(10_000) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[com.pocketkb.android.ChoiceViewModel::class.java]
+        val list = rule.onNode(hasScrollToIndexAction())
+        val draft = "我想知道走廊有什麼"
         if (phase == "prepare") {
             await("choice_pack_earthquake_school")
             rule.onNodeWithTag("choice_pack_earthquake_school").performClick()
@@ -453,10 +497,30 @@ class ChoiceScreenTest {
             rule.waitUntil(10_000) {
                 rule.onAllNodesWithText("小維說：「我想拉開後門，叫隔壁班一起走。」我怎麼回他？").fetchSemanticsNodes().isNotEmpty()
             }
+            val option = hasTestTag("choice_watch_door")
+            val reveal = hasText("我想好了")
+            list.performScrollToNode(reveal.or(option))
+            if (rule.onAllNodes(reveal).fetchSemanticsNodes().isNotEmpty()) rule.onNode(reveal).performClick()
+            for(tag in listOf("choice_watch_door","choice_confirm","suggestion_0","choice_coach_send")){
+                list.performScrollToNode(hasTestTag(tag))
+                rule.onNodeWithTag(tag).performClick()
+            }
+            list.performScrollToNode(hasTestTag("choice_answer"))
+            rule.onNodeWithTag("choice_answer").performTextInput(draft)
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            rule.waitUntil(10000) { runBlocking {
+                PocketKbDatabase.get(context).drillHistoryDao().choiceResume()?.payload?.contains(draft)==true
+            } }
         } else {
-            await("choice_prompt")
+            rule.waitUntil(10000) { vm.state.value.coach?.answerDraft == draft }
+            check(vm.state.value.chat.size == 1)
+            check(vm.state.value.coach?.input?.optionId == "watch_door")
+            list.performScrollToNode(hasTestTag("choice_answer"))
+            rule.onNodeWithTag("choice_answer").assertTextContains(draft)
+            rule.onNodeWithTag("choice_confirm").assertDoesNotExist()
+            list.performScrollToNode(hasTestTag("choice_prompt"))
             rule.onNodeWithTag("choice_prompt").assertTextContains("小維說：「我想拉開後門", substring = true)
-            rule.onNode(hasScrollAction()).performScrollToNode(hasText("停止演練"))
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("停止演練"))
             rule.onNodeWithText("停止演練").performClick()
             rule.onNodeWithText("停止並回到清單").performClick()
             await("choice_pack_earthquake_school")
@@ -484,12 +548,12 @@ class ChoiceScreenTest {
             check(rule.onNodeWithTag("choice_read_canvas").captureToImage().toPixelMap()[0, 0] == Color.Black)
             check(preferences.getInt("size", 0) == 2 && preferences.getBoolean("contrast", false))
             rule.onNodeWithTag("choice_pack_drill_fire_dorm").performClick()
-            rule.onNode(hasScrollAction()).performScrollToNode(hasTestTag("choice_start"))
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasTestTag("choice_start"))
             rule.onNodeWithTag("choice_start").performClick()
             rule.waitUntil(10_000) { rule.onAllNodesWithTag("choice_prompt").fetchSemanticsNodes().isNotEmpty() }
             rule.onNodeWithTag("choice_prompt")
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
-            rule.onNode(hasScrollAction()).performScrollToNode(hasText("停止演練"))
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("停止演練"))
             rule.onNodeWithText("停止演練").performClick()
             rule.onNodeWithText("停止並回到清單").performClick()
         } finally {

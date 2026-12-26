@@ -48,6 +48,7 @@ import com.pocketkb.android.ChoiceViewModel
 import com.pocketkb.android.ChoiceScreenState
 import com.pocketkb.android.ChoiceImmersiveSettings
 import com.pocketkb.android.CoachTurn
+import com.pocketkb.android.suggestions
 import com.pocketkb.android.ai.CoachResult
 import com.pocketkb.android.ai.ChoiceModelKind
 import com.pocketkb.android.ai.ModelNetwork
@@ -122,11 +123,14 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
         Rq1Route(onClose = { evaluation = false })
         return
     }
-    LaunchedEffect(view?.get("revision"), view?.get("sessionId"), state.preview) { list.scrollToItem(0) }
     val coachTurn = state.coach
-    LaunchedEffect(coachTurn?.request?.requestId, coachTurn?.result != null, coachTurn?.reflecting) {
-        // The coach follows the header and scene. The option reveal row is hidden while coaching.
-        if (coachTurn != null) list.scrollToItem(2)
+    val tail = 1 + state.chat.size
+    LaunchedEffect(view?.get("sessionId"), state.preview, revision, state.previewOption,
+        coachTurn?.request?.requestId, coachTurn?.result != null, coachTurn?.reflecting) {
+        if (view == null) list.scrollToItem(0)
+        else if (list.firstVisibleItemIndex >= (tail - 1).coerceAtLeast(0)) {
+            list.scrollToItem(if (coachTurn != null || state.previewOption != null) tail + 1 else tail)
+        }
     }
     DisposableEffect(lifecycle, model) {
         val observer = LifecycleEventObserver { _, event ->
@@ -232,16 +236,35 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text(review?.text("type") ?: state.preview?.text("title") ?: state.title.takeIf { view != null } ?: "情境演練",
+            Text(state.preview?.text("title") ?: state.title.takeIf { view != null } ?: "情境演練",
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading(); liveRegion = LiveRegionMode.Polite }.testTag("choice_heading"))
             TextButton(onClick = { readingSettings = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("閱讀設定") }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             if (performanceStatus.isNotBlank()) Text(performanceStatus, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
+        items(state.chat, key = { it.text("id") }) { row ->
+            OutlinedCard(Modifier.fillMaxWidth().testTag("history_" + row.text("id"))) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ScenePhoto(row["frame"] as? Int, row.text("prompt"))
+                    row["lines"].list().forEach { Text(it.toString()) }
+                    row["observations"].list().forEach { Text(it.toString(),color=MaterialTheme.colorScheme.primary) }
+                    Text(row.text("prompt"), fontWeight=FontWeight.Bold)
+                    for ((field,label) in listOf("choice" to "我","reason" to "理由","question" to "教練",
+                        "answer" to "我的想法","feedback" to "回饋","principle" to "重點")) {
+                        val text = row[field] as? String ?: continue
+                        if (text.isBlank() || field=="principle" && text==row["feedback"]) continue
+                        Text("$label　$text", modifier=Modifier.fillMaxWidth().background(
+                            if(field in listOf("choice","reason","answer")) MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.surfaceVariant,MaterialTheme.shapes.medium).padding(12.dp))
+                    }
+                }
+            }
+        }
         when {
             review != null -> {
                 item {
+                    SectionTitle(review.text("type"))
                     (review["injury"] as? String)?.let { Text("本人傷勢｜$it", modifier = Modifier.testTag("choice_grade")) }
                     Text(review.text("summary"))
                     if (preferences.showScore) review["score"]?.obj()?.let { EscapeScore(it, review["firstScore"] as? Int) }
@@ -254,9 +277,14 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     }
                     SectionTitle("演練回顧")
                 }
+                scenes?.get("lessons")?.list()?.forEach { lesson -> item { Text(lesson.toString()) } }
                 val episodes = state.transferQuiz?.rows("episodes").orEmpty()
-                if (episodes.isNotEmpty()) item { SectionTitle("換個情況試試看") }
-                items(episodes, key = { "episode_" + it.text("at") }) { StoryPractice(it, false, scenes) }
+                if (episodes.isNotEmpty()) item { SectionTitle("換個情況，哪些原則還適用？") }
+                items(episodes, key = { "episode_" + it.text("at") }) {
+                    Text(it.text("title"), fontWeight=FontWeight.Bold)
+                    Text(it.text("lesson"))
+                    StoryPractice(it, false, scenes)
+                }
                 if (review.rows("mistakes").isNotEmpty()) item { SectionTitle("錯誤逐條解析") }
                 items(review.rows("mistakes")) { mistake ->
                     SectionTitle(mistake.text("topic"))
@@ -418,7 +446,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
             decision != null && progress != null -> {
                 item {
                     SectionTitle("現在發生什麼")
-                    if (state.coach == null) ScenePhoto(scenes?.get("decisions")?.obj()?.get(decision["id"])?.obj()?.get("frame") as? Int, decision.text("prompt"))
+                    ScenePhoto(scenes?.get("decisions")?.obj()?.get(decision["id"])?.obj()?.get("frame") as? Int, decision.text("prompt"))
                     val exposed = progress.getValue("exposure").obj().values.any { (it as? Int ?: 0) > 0 }
                     val cue = if (state.highContrast || !exposed) Color.Transparent else when (profile) {
                         "fire" -> Color.Gray.copy(alpha = .23f)
@@ -427,7 +455,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     }
                     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, cue))).padding(bottom = 8.dp)) {
                         view.getValue("lines").list().forEach { Text(it.toString()) }
-                        val cue = state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == decision["id"] }?.get("cue")
+                        val cue = if (scenes?.get("research") == true) null else state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == decision["id"] }?.get("cue")
                         if (cue is String) Text(cue)
                     }
                     val status = view.getValue("status").list().take(2)
@@ -439,6 +467,23 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 if (!state.optionsVisible && state.coach == null) item {
                     TextButton(onClick = { model.reveal(view.number("revision")) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("我想好了") }
                 }
+                state.previewOption?.let { id ->
+                    item(key="preview") {
+                        OutlinedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Text("我打算這麼做", fontWeight=FontWeight.Bold)
+                                Text(decision.rows("options").first { it["id"]==id }.text("text"))
+                                OutlinedTextField(state.draft,model::editDraft,label={ Text("補充理由（選填）") },
+                                    modifier=Modifier.fillMaxWidth().testTag("choice_note"))
+                                Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick={model.choose(id,view.number("revision"))},enabled=!state.busy,
+                                        modifier=Modifier.testTag("choice_confirm")) { Text("確認行動") }
+                                    TextButton(onClick={model.previewAction(null)}) { Text("取消，重新選擇") }
+                                }
+                            }
+                        }
+                    }
+                }
                 val coach = state.coach
                 if (coach != null) item(key = "coach") {
                     OutlinedCard(Modifier.fillMaxWidth()) {
@@ -448,8 +493,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             when {
                                 reply != null -> {
                                     CoachConversation(coach, reply)
-                                    state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == coach.context.decisionId }?.let {
-                                        StoryPractice(it, true, scenes)
+                                    if (scenes?.get("research") != true) state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == coach.context.decisionId }?.let {
+                                        Text(it.text("lesson"))
                                     }
                                     Button(onClick = model::continueCoach, enabled = !state.busy,
                                         modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_continue")) {
@@ -457,18 +502,11 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                                     }
                                 }
                                 coach.reflecting -> {
-                                    Text("你選了「" + coach.optionText + "」")
-                                    Text("你的理由　" + coach.reason)
-                                    Text("教練追問", fontWeight = FontWeight.Bold)
-                                    Text(if (coach.askInfo["source"] == "model") "本地 Gemma" else "劇本引導", style = MaterialTheme.typography.labelMedium)
+                                    Text("我選了「" + coach.optionText + "」")
+                                    Text("我的理由　" + coach.reason)
+                                    Text(if(coach.askInfo["source"]=="model") "本地 Gemma" else "劇本引導")
                                     Text(coach.followQuestion!!)
-                                    Text("再想一次，你會怎麼做？這次回答不改變原本的選擇與分數。", style = MaterialTheme.typography.bodyMedium)
-                                    decision.rows("options").forEach { alternative ->
-                                        OutlinedButton(onClick = { model.reflectOn(alternative.text("id")) },
-                                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("reflect_" + alternative.text("id"))) {
-                                            Text(coach.responseFor(alternative))
-                                        }
-                                    }
+                                    GuidedInput(coach,true,model)
                                 }
                                 coach.generating -> {
                                     GenerationWait(if (coach.asking) "本地模型正在讀你的理由…" else "本地模型正在回應…")
@@ -479,33 +517,15 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                                 }
                                 else -> {
                                     Text(coach.optionText)
-                                    OutlinedTextField(value = coach.reason, onValueChange = model::editCoachReason,
-                                        label = { Text("你為什麼選這個，而不是其他選項？") }, minLines = 3, maxLines = 5,
-                                        isError = coach.invalid, supportingText = {
-                                            if (coach.invalid) Text("請用一句話說說你的想法", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                                            else if (coach.needsReason) Text("至少 4 個字，空白及標點不計。")
-                                        }, modifier = Modifier.fillMaxWidth().testTag("choice_coach_reason"))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Button(onClick = {
-                                            keyboard?.hide()
-                                            focus.clearFocus()
-                                            model.sendCoachReason()
-                                        }, modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_send")) {
-                                            Text("送出理由")
-                                        }
-                                        if (!coach.needsReason) TextButton(onClick = {
-                                            keyboard?.hide()
-                                            focus.clearFocus()
-                                            model.sendCoachReason("skipped")
-                                        }, modifier = Modifier.heightIn(min = 48.dp).testTag("choice_coach_skip")) { Text("略過") }
-                                    }
+                                    Text("你為什麼選這個做法？")
+                                    GuidedInput(coach,false,model)
                                 }
                             }
                         }
                     }
                 }
-                items(if (state.optionsVisible && coach == null) decision.rows("options") else emptyList(), key = { it.text("id") }) { option ->
-                    OutlinedButton(onClick = { model.choose(option.text("id"), view.number("revision")) }, enabled = !state.busy,
+                items(if (state.optionsVisible && coach == null && state.previewOption == null) decision.rows("options") else emptyList(), key = { it.text("id") }) { option ->
+                    OutlinedButton(onClick = { model.previewAction(option.text("id")) }, enabled = !state.busy,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("choice_"+option.text("id")),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
                         Box(Modifier.fillMaxWidth()) { Text(option.text("text")) }
@@ -516,7 +536,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                         TextButton(onClick = { model.inspect(false) }, enabled = !state.busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("先看看四周") }
                         TextButton(onClick = { model.inspect(true) }, enabled = !state.busy, modifier = Modifier.heightIn(min = 48.dp)) { Text("問同伴") }
                     }
-                    state.observation?.let {
+                    state.observations.distinct().forEach {
                         Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("choice_inspection"))
                     }
                     TextButton(onClick = { model.setImmersive(preferences.copy(audio = !preferences.audio)) },
@@ -528,7 +548,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 Text("演練中可能出現受傷的結果，你可以隨時停止。")
                 Text("劇情與評分為草稿，待人工審查。")
                 (state.preview?.get("contentNotice") as? String)?.let { Text(it) }
-                Text(if (model.supportsCoach(state.preview?.get("id") as? String)) "關鍵題或有風險的選擇會請你說明理由。教練可能再問一句，原本的決定仍會生效。"
+                Text(if (model.supportsCoach(state.preview?.get("id") as? String)) "確認行動後，部分選擇會請你說明理由。教練可能再問一句，原本的決定仍會生效。"
                     else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
                 OpeningPanel(state.preview!!.text("id"), scenes?.get("opening") as? Int, opening, !preferences.formal)
                 Button(onClick = { opening.clear(); model.start() }, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
@@ -542,10 +562,18 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 }
             }
             else -> {
-                val packs = state.packs.filterNot { it["status"] in setOf("practice_review", "draft") }
+                val packs = if (preferences.formal) state.study else state.packs.filterNot { it["status"] in setOf("practice_review", "draft") }
                 val extras = if (preferences.formal) emptyList() else state.packs.filter { it["status"] == "practice_review" }
                 val drafts = if (showDrafts && !preferences.formal) state.packs.filter { it["status"] == "draft" } else emptyList()
+                item(key = "study_mode") {
+                    OutlinedButton(onClick = { model.setImmersive(preferences.copy(formal = !preferences.formal)) },
+                        enabled = !state.busy && !state.comparing,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("toggle_study")) {
+                        Text(if (preferences.formal) "切換到原版自主練習" else "切換到新版五場研究劇情")
+                    }
+                }
                 items(packs + extras + drafts, key = { it.text("id") }) { pack ->
+                    if (preferences.formal && pack == packs.firstOrNull()) SectionTitle("新版研究劇情・五場（待審查）")
                     if (pack == extras.firstOrNull()) SectionTitle("自主練習")
                     if (pack == drafts.firstOrNull()) SectionTitle("草稿情境")
                     OutlinedButton(onClick = { model.preview(pack) }, enabled = !state.busy && !state.comparing,
@@ -631,15 +659,18 @@ private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
     val bubble = MaterialTheme.shapes.medium
     Surface(Modifier.fillMaxWidth(), shape = bubble, color = colors.secondaryContainer) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("你的選擇", fontWeight = FontWeight.SemiBold)
+            Text(when (coach.context.choiceClass) {
+                "correct" -> "判斷正確"
+                "partial" -> "做對了一部分"
+                else -> "這個選擇有風險"
+            }, fontWeight = FontWeight.SemiBold)
             Text(coach.optionText)
-            Text("你的理由", fontWeight = FontWeight.SemiBold)
-            Text(coach.reason.ifBlank { "（略過）" })
+            if (coach.reason.isNotBlank()) Text("你的理由　" + coach.reason)
             coach.reflection?.let {
                 Text("教練追問　" + it.text("question"), fontWeight = FontWeight.SemiBold)
                 Text("你再想過後　" + it.text("answer"))
-                Text(it.text("reply"))
-                Text("回到你最初的選擇", fontWeight = FontWeight.Bold)
+                if (it.text("reply") != reply.text) Text(it.text("reply"))
+
             }
         }
     }
@@ -650,9 +681,11 @@ private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
                 Text(if (reply.fallback) "系統預設回饋" else "本地模型即時回饋",
                     Modifier.padding(horizontal = 10.dp, vertical = 5.dp), fontWeight = FontWeight.SemiBold)
             }
-            if (reply.fallback) Text(when (reply.validation) {
+            if (reply.fallback && reply.validation != "principle") Text(when (reply.validation) {
                 "model_unavailable", "model_unsupported", "model_memory" ->
                     "尚未載入本地模型，暫時無法針對你的理由個別回應，以下為本題預設回饋。於開場下載並載入模型後即可獲得即時個別回饋。"
+                "interrupted" -> "上次產生回應時中斷，以下是固定教材。"
+                "declined" -> "以下是本題的固定教材。"
                 "user_skipped" -> "你已跳過本次 AI 回應，以下為預設回饋。"
                 "model_error" -> "本地模型生成失敗，以下為預設回饋。"
                 "skipped", "not_asked" -> "已略過理由輸入，以下為本題預設回饋。"
@@ -660,6 +693,8 @@ private fun CoachConversation(coach: CoachTurn, reply: CoachResult) {
             })
             reply.generation?.execution?.let { Text(it.label) }
             reply.generation?.latencyMs?.let { Text("本次耗時 $it 毫秒") }
+            if (!reply.fallback && reply.text != coach.context.fixed && coach.reflection == null)
+                Text(coach.context.fixed)
             Text(reply.text, modifier = Modifier.testTag("choice_coach_reply"))
             reply.saferOptionText?.takeIf(String::isNotBlank)?.let {
                 Text("較安全的選擇", fontWeight = FontWeight.SemiBold)
@@ -904,5 +939,29 @@ private fun StoryPractice(scene: PackObject, inline: Boolean, scenes: PackObject
                 Text("可試兩種做法，不影響主線或分數。", style = MaterialTheme.typography.bodySmall)
             }
         }
+    }
+}
+
+@Composable
+private fun GuidedInput(coach: CoachTurn, answer: Boolean, model: ChoiceViewModel) {
+    val text = if(answer) coach.answerDraft else coach.reason
+    val edit: (String) -> Unit = if(answer) model::editAnswer else model::editCoachReason
+    Text("點選想法後可以修改，再按送出",style=MaterialTheme.typography.bodySmall)
+    coach.suggestions(answer).forEachIndexed { index, suggestion ->
+        OutlinedButton(onClick={model.fillSuggestion(answer,index)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)
+            .testTag("suggestion_$index")) { Text(suggestion) }
+    }
+    OutlinedTextField(text,edit,label={ Text(if(answer) "我的回答" else "我的理由") },
+        modifier=Modifier.fillMaxWidth().testTag(if(answer) "choice_answer" else "choice_coach_reason"))
+    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        Button(enabled=text.isNotBlank(),onClick={if(answer) model.reflectOn() else model.sendCoachReason()},
+            modifier=Modifier.testTag("choice_coach_send")) { Text("送出") }
+        TextButton(onClick={edit("")}) { Text("清空") }
+        TextButton(onClick={if(answer) model.reflectOn("skipped") else model.sendCoachReason("skipped")},
+            modifier=Modifier.testTag("choice_coach_skip")) { Text("略過") }
+    }
+    Row {
+        TextButton(onClick={edit("我不知道")}) { Text("不知道") }
+        TextButton(onClick={if(answer) model.reflectOn("declined") else model.sendCoachReason("declined")}) { Text("不想回答") }
     }
 }

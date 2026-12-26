@@ -26,6 +26,35 @@ internal fun citationNumbers(text: String) = citation.findAll(text).map { it.gro
 internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
     private fun PackObject.strings(key: String) = (getValue(key) as List<*>).map { it as String }
     val hazard = spec["hazard"] as? String ?: "fire"
+    // 原包與研究短版可以共存，僅讓本次摘要對應的決策及選項參與查詢。
+    fun scopedTo(data: PackObject): DebriefRag {
+        val decisions = data.rows("decisions")
+        val ids = decisions.map { it.text("id") }.toSet()
+        val options = decisions.flatMap { d -> d.rows("options").map { it.text("id") } }.toSet()
+        val scoped = spec.toMutableMap()
+        scoped["anchors"] = spec["anchors"].obj().filterKeys { it in ids }
+        scoped["optionAnchors"] = spec["optionAnchors"]?.obj().orEmpty().filterKeys { it in options }
+        if (spec["keyDecisions"] != null) scoped["keyDecisions"] = spec["keyDecisions"].list().filter { it in ids }
+        spec["branchNotes"]?.let {
+            scoped["branchNotes"] = spec.rows("branchNotes").mapNotNull { note ->
+                val at = note["at"].list().filter { it in ids }
+                if (at.isEmpty()) null else note + ("at" to at)
+            }
+        }
+        // 研究版的場景 ID 可能沿用舊題。教練只接收本題原則，勿把摘要當成問答原文。
+        val refs = data.getValue("meta").obj().rows("sources").associateBy { it.text("id") }
+        if (data["coach"] != null) scoped.putAll(data["coach"].obj())
+        return DebriefRag(scoped).also { target ->
+            target.studyNotes = decisions.associate { decision ->
+                val review = decision["review"].obj()
+                val safe = decision.rows("options").first { it["class"] == "correct" }
+                val ref = refs.getValue(safe["sourceIds"].list().first().toString())
+                decision.text("id") to KnowledgePassage("study_" + decision.text("id"),
+                    "演練教材摘要・" + review.text("topic"), ref.text("url"), review.text("why"))
+            }
+        }
+    }
+
     val profile = spec["keyDecisions"]?.let { spec }
     private val passageRows = spec.rows("passages")
     private val passages = passageRows.associate { row -> row.text("id") to
@@ -106,8 +135,10 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
             answer.startsWith(phrase) && answer.getOrNull(phrase.length)?.let { ch -> ch in "。！？，!?," } == true
         }?.key
         if (Regex("119報警|隔絕煙霧和人|封鎖空氣流通|體力訊號").containsMatchIn(answer)) return "scene_mismatch"
+        if (correct && Regex("^(你應該|你選錯|你不該)").containsMatchIn(answer)) return "wrong_verdict"
         if (correct && verdict == "right_wrong" && normalize(reason) == normalize(context.input.text("why"))) return "wrong_verdict"
-        if (verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last()) return "wrong_verdict"
+        if (verdict != null && verdict !in acceptable || rules.isNotEmpty() && verdict != acceptable.last() ||
+            !correct && Regex("^(選得好|判斷正確|做得好|完全正確|選對了|你選對)").containsMatchIn(answer)) return "wrong_verdict"
         return "pass"
     }
     fun coachTips(decisionId: String) = spec.getValue("coachTips").obj()[decisionId]
@@ -121,7 +152,10 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         }.filter { it.second > 0 }.sortedByDescending { it.second }.take(k).map { passages.getValue(it.first) }
     }
 
+    private var studyNotes: Map<String, KnowledgePassage> = emptyMap()
+
     fun anchor(context: CoachContext): KnowledgePassage? {
+        studyNotes[context.decisionId]?.let { return it }
         val byOption = spec["optionAnchors"]?.obj()?.get(context.optionId)
         val id = byOption ?: spec["anchors"]?.obj()?.get(context.decisionId)
         return passages[id]

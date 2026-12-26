@@ -1,5 +1,6 @@
 # Published scenario pack SHA-256 hashes are computed from the checked-out bytes.
 web-pwa/scenarios/choice/*.json text eol=lf
+web-pwa/scenarios/choice/guided/*.json text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
 

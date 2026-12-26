@@ -27,6 +27,26 @@ class DebriefRagTest {
         assertEquals("no_match",out["validation"])
     }
 
+    @Test fun offDirectionAndUntrustedReasonUseTheSameTeachingAnchor() = runBlocking {
+        val pack = parsePackJson(asset("choice/guided/fire-dorm.json"))
+        val ctx = coachContext(pack, "window", "elevator", emptyMap())
+        val question = "如果途中停電或進煙，轎廂裡有哪條退路？"
+        for (reason in listOf("我想快點下樓", "電梯還亮就能搭", "我想筷點走", "今天吃飯", "我不知道", "不想回答")) {
+            val out = coachFollowUp(rag, ctx, reason, question, "test", FakeService {
+                assertTrue(it.prompt.contains(reason))
+                AiResult(text="你怎麼想像明天午餐的位置？")
+            })
+            assertEquals(question, out["question"])
+            assertEquals("script", out["source"])
+        }
+        val answer = "我剛剛只看了電梯的亮燈"
+        val feedback = coachFeedback(rag, ctx, "怕走太慢", null, "test", FakeService {
+            assertTrue(it.prompt.contains(question) && it.prompt.contains(answer))
+            AiResult(text="你應該搭電梯下樓。")
+        }, reflection=mapOf("question" to question,"answer" to answer))
+        assertTrue(feedback.fallback)
+    }
+
     @Test fun photoEndpointRequiresTrustedHttpsOrDebugLoopback() {
         fun endpoint(s: String, usb: Boolean = false) = com.pocketkb.android.ui.photoEndpoint(s,usb).toString()
         assertEquals("https://test.example:4173/opening-image",endpoint("https://test.example:4173/"))
