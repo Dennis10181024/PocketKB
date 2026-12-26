@@ -41,7 +41,18 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
                 if (at.isEmpty()) null else note + ("at" to at)
             }
         }
-        return DebriefRag(scoped)
+        // 研究版的場景 ID 可能沿用舊題。教練只接收本題原則，勿把摘要當成問答原文。
+        val refs = data.getValue("meta").obj().rows("sources").associateBy { it.text("id") }
+        if (data["coach"] != null) scoped.putAll(data["coach"].obj())
+        return DebriefRag(scoped).also { target ->
+            target.studyNotes = decisions.associate { decision ->
+                val review = decision["review"].obj()
+                val safe = decision.rows("options").first { it["class"] == "correct" }
+                val ref = refs.getValue(safe["sourceIds"].list().first().toString())
+                decision.text("id") to KnowledgePassage("study_" + decision.text("id"),
+                    "演練教材摘要・" + review.text("topic"), ref.text("url"), review.text("why"))
+            }
+        }
     }
 
     val profile = spec["keyDecisions"]?.let { spec }
@@ -141,7 +152,10 @@ internal class DebriefRag(private val spec: PackObject) : KnowledgeProvider {
         }.filter { it.second > 0 }.sortedByDescending { it.second }.take(k).map { passages.getValue(it.first) }
     }
 
+    private var studyNotes: Map<String, KnowledgePassage> = emptyMap()
+
     fun anchor(context: CoachContext): KnowledgePassage? {
+        studyNotes[context.decisionId]?.let { return it }
         val byOption = spec["optionAnchors"]?.obj()?.get(context.optionId)
         val id = byOption ?: spec["anchors"]?.obj()?.get(context.decisionId)
         return passages[id]

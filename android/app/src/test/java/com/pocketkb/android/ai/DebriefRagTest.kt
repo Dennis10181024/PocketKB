@@ -29,8 +29,8 @@ class DebriefRagTest {
 
     @Test fun offDirectionAndUntrustedReasonUseTheSameTeachingAnchor() = runBlocking {
         val pack = parsePackJson(asset("choice/guided/fire-dorm.json"))
-        val ctx = coachContext(pack, "door", "elevator", emptyMap())
-        val question = "想到門邊的煙，你當時在意的是哪一點？"
+        val ctx = coachContext(pack, "window", "elevator", emptyMap())
+        val question = "如果途中停電或進煙，轎廂裡有哪條退路？"
         for (reason in listOf("我想快點下樓", "電梯還亮就能搭", "我想筷點走", "今天吃飯", "我不知道", "不想回答")) {
             val out = coachFollowUp(rag, ctx, reason, question, "test", FakeService {
                 assertTrue(it.prompt.contains(reason))

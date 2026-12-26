@@ -1,39 +1,50 @@
-﻿# GCS 第一階段 Android 研究試玩候選
+# GCS 第一階段 Android 研究試玩候選
 
-草稿，待人工審查。SELF_REVIEW。Git 基準為 `76c2ed0aee985a257d0fd55cc9dd815564aa9070`。依 #22 契約草案聯測，整合與另一人審查仍待完成。
+草稿，待人工審查。以共同分支 76c2ed0 為基準，延續 #23 的 52f6f91。研究版與原版使用各自的情境包和摘要值。請勿拿原版的故事或原版的存檔驗收新版。
 
-## 手機試玩
+## 怎麼確認有開對版本
 
-使用內部 ARM64 測試機。請避開已有同套件試玩紀錄的手機，先備份紀錄。APK 僅在 Dennis 的本機 dist 保存，未上傳 GitHub。安裝後開啟「開始情境演練」→「演練設定」→「正式實驗模式」。清單會標示研究試玩，五場內容仍待審。關閉模式回到原包。捷運保留提醒與跳過，跳過不算完成。
+先備份試玩紀錄，完成或退出舊版進行中的場次。到「開始情境演練」→「切換到新版五場研究劇情」，或在演練設定開啟正式實驗模式。清單應顯示「新版研究劇情・五場（待審查）」。要回到九個原包，可選「切換到原版自主練習」。捷運保留內容提醒與跳過。請使用內部試玩機，勿填個資。
 
-1. 先在飛航模式且無模型下測試。點選後允許取消、改選與補充。按「確認行動」後鎖定首次選擇。正確直接看原理。錯誤或缺少核心步驟時，點一個想法，可改寫或清空，按送出。回應追問後，檢查執行的仍是初選。
-2. 回看先前的情境與對話。離開前景再回來、關閉程式再開，核對反思草稿、回合與分數。無模型或略過仍看得到固定教材。回顧保留該次的回答。不要輸入個資。
-3. 另以實機測 CPU、GPU 或自動回退、跳過等待、退出後晚到結果與耗時。問卷核對留在有權限的位置，不放在公開分支。
+|劇本|開場辨識與主線實際要做的事|試玩時可刻意選錯的地方|
+|---|---|---|
+|宿舍火災|搬入宿舍先看兩條路，半夜聽到警報、通報、改走西梯、隔空協助受困學姊，再處理失聯|把手機定位當房號，接線員追問。搭電梯會走受困線|
+|學校地震|上課收到警報，自己有桌、小維沒桌，餘震重做防護，解釋兩地震度、選路、點名|請小維靠櫃子後處理掉落物。在操場問同伴，應談阿廷缺席|
+|低窪淹水|租屋處先對照潛勢與警戒，再處理濕地電箱、地下車庫、步行風險、垂直避難和復水|在坡道觀望，下一題要帶人退回。車仍在地下室，巷口判斷一律步行|
+|板南線突發騷動|車廂遠離、通知司機員、隧道停車、月臺分流、物品落軌及站外求助|報案缺車號會再問。站外觀察應看到二號出口與接應廣場|
+|震後火災|清晨聞焦味、辨別瓦斯風險、核對樓梯、區分目擊與傳聞、返家管制及復電|靠近牆面查原因後可重新判斷。進入濃煙東梯會轉受困線|
 
-## 五場內容與測例
+每場六題主線，另有一個指定補救節點和一條兩題的危急支線。提早進入支線會錯過後續主線，未遇到的原則於回顧補充。原版分支數和舊版存檔不適用於這份試玩包。選錯後出現可編輯理由及反思建議，選了仍須送出。原選擇決定後果。
 
-|劇本|主線變更|安全路線|一次失誤後補救|危急路線|
+## 審查重點
+
+- 五場共 30 道主線題、90 個主線選項，逐一比對同劇本前版，沒有逐字沿用的題幹或選項。各題字數差最多 4 字。含同長時正解最長 7/30，最短 6/30。這不代表難度已經過盲測。
+- 每個決策有獨立的觀察和同伴文字，按目前 decisionId 讀取。每場 18 個非正確選項有不同追問，無模型時沿用該選項的問題。模型追問若偏題或無檢索結果，就用固定問題。教材摘要僅供演練教練，與知識庫原文分開。自編情境和受傷分支屬教學設計，非事故預測。
+- 共用資料來源為已公開的 transfer-v1 與原情境包。依原信任清單過濾來源，台電非 gov.tw 的連結僅保留在原補充資料，未放寬驗證器。圖格沿用既有素材，僅供示意。請複核圖文、指引版本及用語。試題對照與答案不在此分支。
+- [逐回合機器試玩紀錄](GCS_PLAY.md)含選項、當下可得線索、事件結算。safe 全對，mistake 一次誤判後補救，fatal 進入危急路線後採較佳應變，reckless 連續採迷思。記錄是 JS 引擎的實際輸出，不是受試者資料或 Gemma 的回答。
+
+|劇本|全對|補救|危急後求援|連續誤判|
 |---|---|---|---|---|
-|學校地震|小維想離開座位，主震結束再遇餘震，集合與點名合併|6／100|7／71|5／35|
-|宿舍火災|移除獨立電量題，依定位時點接應。另一翼出口仍以跨情境教材補充，未增加獨立撤離結局|6／100|7／66|3／15|
-|低窪淹水|乾濕變化、自己的車與退路、樓層和通報，退水復電移至回顧|6／100|7／71|5／35|
-|捷運|車廂到月臺、避開人流再到站外，區分親見及轉述|6／100|7／71|3／15|
-|震後火災|停搖後的氣味、通道再判、煙封路及餘震|6／100|7／71|6／40|
+|宿舍火災|6／100|7／76|6／40|7／25|
+|學校地震|6／100|7／76|7／40|7／25|
+|低窪淹水|6／100|7／76|5／35|7／25|
+|板南線突發騷動|6／100|7／76|5／35|7／25|
+|震後火災|6／100|7／76|5／35|7／25|
 
-欄內為合成路徑的選擇次數／引擎分數。補救、下坡與延誤分支會改變長度。未量測受試者完成時間。原始九包及網頁流程保留。執行 `node scripts/gcs-packs.js` 僅從五個原包衍生 guided 子目錄。請一併審查摘要、素材、來源與 routes.json 差異。原包不套用研究包摘要。重用原有圖格，按保留的決策 ID 對應。未走到的必要教材固定列在回顧，不依賴生成。實際教學成效與情境正確性待審。
+表內為決策次數／引擎分數。補救仍計首次錯誤與延誤，危急後求援保留傷勢與分數上限。分數僅用於功能核對。
 
 ## 重現與限制
 
-- 在 android 目錄執行 `gradle --offline -PpocketkbParallelTrial=true :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest`。Gradle 8.13，llama.cpp 本機版本 `45cac7ca703fb9085eae62b9121fca01d20177f6`。不提交原生依賴和簽章。
-- JS 與 Kotlin 共用 15 條路徑，逐步核對決策、時鐘、結局和傷勢，並對照最後總分。Kotlin 每步存取後再繼續。未作每個欄位的窮舉等價證明。
-- `node --test` 加上 online-coach/test 內全部 *.test.js 路徑。原包另跑 `node scripts/pack-lint --strict-narration`。研究包由 gcs-guided.test.js 及 ChoiceParityTest 檢查，未把原包 lint 的結果算給衍生包。
-- Android 裝置測試用獨立唯讀 API 35 模擬器及 `com.pocketkb.android.dennisTrial.test/androidx.test.runner.AndroidJUnitRunner`，指定 com.pocketkb.android.ui.ChoiceScreenTest。恢復測例需另外以 `-e choiceRestart prepare`、強制停止測試 App、`-e choiceRestart verify` 執行。只對隔離的測試機操作。
-- 模型採用替身或未載入回退。歷史以回合為單位存入本機續玩資料，未另建研究匯出。需人工檢查生成品質、各類追問與建議是否一致、畫面長度、長字級和 TalkBack。正式內容 Gate S 及研究 Gate R 未核准。
+- 用 `node scripts/gcs-packs.js` 從手寫資料 scripts/gcs-stories.js 和原版危急路線編譯 guided 資料與紀錄。以 `node --test online-coach/test/gcs-guided.test.js` 驗證主線概念、現場一致性、追問及全部可見選項。九個原包另跑 `node scripts/pack-lint --strict-narration`，不以原包檢查代替研究版驗收。
+- Gradle 8.13，llama.cpp 本機版本 45cac7ca703fb9085eae62b9121fca01d20177f6。在 android 目錄執行 `gradle --offline -PpocketkbParallelTrial=true :app:assembleDebug :app:testDebugUnitTest :app:assembleDebugAndroidTest`。JS 與 Kotlin 比對 20 條路徑、128 次決策的選擇、觀察、同伴、旁白、時鐘、結局和最後分數，Kotlin 逐回合儲存恢復。
+- API 35 隔離模擬器，使用 com.pocketkb.android.dennisTrial.test/androidx.test.runner.AndroidJUnitRunner 執行 ChoiceScreenTest。另以 choiceRestart prepare／verify 分開測強制停止。對 fiveStudyRoutesWithNoKeyboard 額外指定 `-e route mistake`、`fatal`、`reckless` 即可跑其他三條操作路線。
+- 未驗證實機飛航、Gemma 真機生成品質、CPU／GPU 耗時、真人完成時間與學習成效。沒有呼叫雲端生成服務。需其他開發者複核、內容及研究審查，不能當正式研究核准依據。
 
-## 本次結果
+## 此次工程驗收
 
-- PASS（exit 0）Gradle 建置、JVM 103 項。Node 745 項、嚴格 pack-lint。
-- PASS（各 exit 0）在 web-pwa 下以 node 執行 guided-browser-test.js、choice-browser-test.js、play-browser-test.js、rag-cache-browser-test.js、fire-app-test.js、fire-engine-test.js、scenario-engine-v3-test.js、scenario-v3-contract-test.js、step21-test.js。
-- PASS（exit 0 且檢查 instrumentation 結果）ChoiceScreenTest 顯示 OK (15 tests)，含五場免鍵盤安全路線、八包補救、原版宿舍結局與重來。恢復測例另跑 prepare、verify 各 OK (1 test)，在學校地震第二題追問輸入草稿後強制停止，重開核對已鎖定的行動、歷史和未送出草稿。DrillResearchRoomTest 和 ModelDownloadDialogTest 合計 OK (7 tests)。早期重裝與恢復測試重疊導致程序中斷，該輪無效。最終串行重跑。
-- PASS（exit 0）apksigner verify。com.pocketkb.android.dennisTrial，0.1.14-professor（15），arm64-v8a，90,325,786 bytes。SHA-256 為 `366832591bb2ce64214d233bda453c4f5817e4a17ccf2faa6c16eee34572ba82`。
-- NOT RUN 全套真機、生成中強制停止、五場真人耗時、真實模型引導效果及獨立內容審查。BLOCKED 整合後 T12、T13–16。候選不代表已驗收。未修改 main、未自行合併。
+- 通過 748 項 Node 測試、原包嚴格 lint、103 項 Kotlin JVM 測試。另以 node 逐一執行 web-pwa 下的 guided-browser-test、choice-browser-test、play-browser-test、rag-cache-browser-test、fire-app-test、fire-engine-test、scenario-engine-v3-test、scenario-v3-contract-test、step21-test 各 .js 程式，結束碼皆為 0。研究版這次在 Android 試玩，網頁回歸沿用原有入口。
+- 研究版驗證器及新測例通過。送出五場所有 135 個選項，在每場危急入口測兩步應變的九種組合，共 45 組，皆未回到一般安全結局。這不是所有路徑排列的窮舉。
+- 每場四條路線以 Compose 實際點選試玩，五場全對及另外三條路線各自走完。補救、危急、連續誤判的測試執行時間分別為 48.034、38.612、70.036 秒（每組含五場自動操作，不得作為真人時間估計）。另以 prepare／verify 兩階段強制停止再恢復通過。
+- 首輪 JVM 失敗兩項，修正空檢索時的追問回退與不相關生成被採納後重跑通過。畫面套件曾出現一次找不到 backend_GPU 的失敗，保留這項穩定性風險。
+- APK 使用 com.pocketkb.android.dennisTrial，0.1.14-professor（15），arm64-v8a。大小 90,786,855 bytes，SHA-256 為 `d09cb4a6528a67cdfd89ad795f9aff359ae1ef871fd4989e63abafeabef8d315`。核對五份情境、清單、畫面資料、路線等八個封裝檔與本機逐位元相同。
+- 同一 APK 串行重跑 ChoiceScreenTest 顯示 OK (15 tests)，包含 GPU 設定切換。Room 與下載對話框另跑 OK (7 tests)。apksigner verify 結束碼 0。

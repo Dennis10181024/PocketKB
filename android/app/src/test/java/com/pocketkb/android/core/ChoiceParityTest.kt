@@ -21,7 +21,7 @@ class ChoiceParityTest {
         assertEquals(5, entries.size)
         for (entry in entries) {
             val cases = vectors.filter { it["id"] == entry["id"] }
-            assertEquals(setOf("safe", "mistake", "fatal"), cases.map { it["kind"] }.toSet())
+            assertEquals(setOf("safe", "mistake", "fatal", "reckless"), cases.map { it["kind"] }.toSet())
             val pack = ChoicePack.load(resource("guided/" + entry.text("file")), entry.text("sha256"), schema)
             val runtime = ChoiceRuntime(pack)
             for (case in cases) {
@@ -32,7 +32,12 @@ class ChoiceParityTest {
                     val before = runtime.snapshot(session)
                     assertEquals(step["decision"], before["state"].obj()["decisionId"])
                     val input = ChoiceInput(step.text("decision"), step.text("option"), "choice-$index", before.number("revision"))
-                    val after = runtime.submitChoice(session, input)["state"].obj()
+                    assertEquals(step["look"], runtime.observe(session))
+                    assertEquals(step["ask"], runtime.ask(session))
+                    assertEquals(before, runtime.snapshot(session))
+                    val result = runtime.submitChoice(session, input)
+                    assertEquals(step["lines"], result["lines"])
+                    val after = result["state"].obj()
                     assertEquals(step["clock"], after["clock"])
                     assertEquals(step["ending"], after["ending"])
                     session = runtime.restore(runtime.save(session))

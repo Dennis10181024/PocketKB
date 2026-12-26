@@ -455,7 +455,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                     }
                     Column(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, cue))).padding(bottom = 8.dp)) {
                         view.getValue("lines").list().forEach { Text(it.toString()) }
-                        val cue = state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == decision["id"] }?.get("cue")
+                        val cue = if (scenes?.get("research") == true) null else state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == decision["id"] }?.get("cue")
                         if (cue is String) Text(cue)
                     }
                     val status = view.getValue("status").list().take(2)
@@ -493,7 +493,7 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                             when {
                                 reply != null -> {
                                     CoachConversation(coach, reply)
-                                    state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == coach.context.decisionId }?.let {
+                                    if (scenes?.get("research") != true) state.transferQuiz?.rows("episodes")?.firstOrNull { it["at"] == coach.context.decisionId }?.let {
                                         Text(it.text("lesson"))
                                     }
                                     Button(onClick = model::continueCoach, enabled = !state.busy,
@@ -565,8 +565,15 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 val packs = if (preferences.formal) state.study else state.packs.filterNot { it["status"] in setOf("practice_review", "draft") }
                 val extras = if (preferences.formal) emptyList() else state.packs.filter { it["status"] == "practice_review" }
                 val drafts = if (showDrafts && !preferences.formal) state.packs.filter { it["status"] == "draft" } else emptyList()
+                item(key = "study_mode") {
+                    OutlinedButton(onClick = { model.setImmersive(preferences.copy(formal = !preferences.formal)) },
+                        enabled = !state.busy && !state.comparing,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("toggle_study")) {
+                        Text(if (preferences.formal) "切換到原版自主練習" else "切換到新版五場研究劇情")
+                    }
+                }
                 items(packs + extras + drafts, key = { it.text("id") }) { pack ->
-                    if (preferences.formal && pack == packs.firstOrNull()) SectionTitle("研究試玩・五場短版（待審查）")
+                    if (preferences.formal && pack == packs.firstOrNull()) SectionTitle("新版研究劇情・五場（待審查）")
                     if (pack == extras.firstOrNull()) SectionTitle("自主練習")
                     if (pack == drafts.firstOrNull()) SectionTitle("草稿情境")
                     OutlinedButton(onClick = { model.preview(pack) }, enabled = !state.busy && !state.comparing,

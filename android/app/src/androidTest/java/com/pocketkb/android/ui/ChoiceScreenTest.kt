@@ -54,7 +54,7 @@ class ChoiceScreenTest {
                 rule.onNode(suggestion).performClick()
                 val field = if (it==0) "choice_coach_reason" else "choice_answer"
                 list.performScrollToNode(hasTestTag(field))
-                rule.onNodeWithTag(field).performTextInput("。")
+                if (InstrumentationRegistry.getArguments().getString("route") == null) rule.onNodeWithTag(field).performTextInput("。")
                 list.performScrollToNode(hasTestTag("choice_coach_send"))
                 rule.onNodeWithTag("choice_coach_send").performClick()
             }
@@ -403,7 +403,7 @@ class ChoiceScreenTest {
             var count = 0
             for (i in 0 until vectors.length()) {
                 val vector = vectors.getJSONObject(i)
-                if (vector.getString("kind") != "safe") continue
+                if (vector.getString("kind") != (InstrumentationRegistry.getArguments().getString("route") ?: "safe")) continue
                 val tag = hasTestTag("choice_pack_" + vector.getString("id"))
                 list.performScrollToNode(tag)
                 rule.onNode(tag).performClick()
