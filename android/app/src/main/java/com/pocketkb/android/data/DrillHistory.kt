@@ -88,7 +88,9 @@ interface DrillHistoryDao {
     @Transaction
     suspend fun persistChoice(
         resume: ChoiceResumeEntity, sessionId: String, turnJson: String?, summary: DrillSessionEntity? = null,
+        openingRows: List<String> = emptyList(),
     ) {
+        openingRows.forEach { appendChoiceTurn(sessionId, it) }
         if (turnJson != null) appendChoiceTurn(sessionId, turnJson)
         if (summary != null) upsertChoiceSession(summary)
         saveChoice(resume)

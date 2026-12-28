@@ -45,7 +45,7 @@ function storage(bucket, send=fetch) {
 function createQuota(env,store=storage(env.PK_BUCKET)){
   const hashes=(env.PK_INVITES||'').split('.');
   const per=Number(env.PK_PER_INVITE),total=Number(env.PK_TOTAL);
-  if(![per,total].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=1000)||
+  if(![per,total].every(n=>Number.isSafeInteger(n)&&n>=1&&n<=30)||
      !hashes.every(s=>/^[0-9a-f]{64}$/.test(s))||new Set(hashes).size!==hashes.length)
     throw Error('邀請或額度設定錯誤');
   const members=hashes.map(h=>Buffer.from(h,'hex'));

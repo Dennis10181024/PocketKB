@@ -28,8 +28,8 @@ android {
         applicationId = "com.pocketkb.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 15
-        versionName = "0.1.14"
+        versionCode = 16
+        versionName = "0.1.15"
         val coachUrl = providers.gradleProperty("pocketkbCoachUrl").getOrElse("http://127.0.0.1:5175")
         require(Regex("https://[^\\s\"\\\\]+|http://127\\.0\\.0\\.1:5175").matches(coachUrl)) { "Coach URL must be HTTPS or the local demo endpoint" }
         buildConfigField("String", "COACH_URL", "\"$coachUrl\"")
@@ -62,7 +62,7 @@ android {
             // Separate app data when the partner build uses a different debug certificate.
             val parallelTrial = providers.gradleProperty("pocketkbParallelTrial").orNull == "true"
             applicationIdSuffix = if (parallelTrial) ".dennisTrial" else ".professor015"
-            manifestPlaceholders["professorLabel"] = if (parallelTrial) "PocketKB 分支試玩 0.1.14" else "PocketKB 教授版 0.1.14"
+            manifestPlaceholders["professorLabel"] = if (parallelTrial) "PocketKB 分支試玩 0.1.15" else "PocketKB 教授版 0.1.15"
             versionNameSuffix = "-professor"
         }
     }
@@ -105,6 +105,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3")
     val composeBom = platform("androidx.compose:compose-bom:2026.04.01")
     implementation(composeBom)
     androidTestImplementation(composeBom)

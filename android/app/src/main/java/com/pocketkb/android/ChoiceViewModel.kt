@@ -258,12 +258,12 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
             .putBoolean("formalOptionalReasons", value.formalOptionalReasons).apply()
         mutableState.update { it.copy(immersive = value) }
     }
-    fun start() = execute {
+    fun start(photos: List<PackObject> = emptyList()) = execute {
         val entry = state.value.preview ?: return@execute
         val loaded = load(entry)
         val fresh = loaded.start()
         mutableState.update { it.copy(chat = emptyList(), observations = emptyList(), coachRecords = emptyList()) }
-        persist(loaded, fresh)
+        persist(loaded, fresh, photos = photos)
         display(loaded, fresh)
     }
 
@@ -431,14 +431,17 @@ internal class ChoiceViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false, chat: List<PackObject> = state.value.chat) {
+    private suspend fun persist(engine: ChoiceRuntime, target: ChoiceRuntime.Session, record: Boolean = false, chat: List<PackObject> = state.value.chat, photos: List<PackObject> = emptyList()) {
         stopSaving()
         val (payload, rows) = withContext(Dispatchers.Default) { engine.save(target) to engine.records(target) }
         val turn = if (record) rows.lastOrNull()?.json()?.toString() else null
         val saved = dialoguePayload(payload,mapOf("version" to 1,"chat" to chat,"draft" to "","observations" to emptyList<String>()))
         writes.withLock {
             dao.persistChoice(ChoiceResumeEntity(scenarioId = engine.pack.id, payload = saved),
-                target.id, turn, historySummary(engine, target, rows))
+                target.id, turn, historySummary(engine, target, rows), photos.map { row ->
+                    (row + mapOf("sessionId" to target.id, "attempt" to 1, "scenarioId" to engine.pack.id,
+                        "packDigest" to engine.pack.digest, "packVersion" to engine.pack.meta["version"])).json().toString()
+                })
         }
     }
 

@@ -235,12 +235,15 @@ class ChoiceLocalAssistantTest {
         val data = choicePerformanceReport("Test", "Phone", "15", 35, 8_000, 4_000,
             "0.1.1", 2, "pinned-model", 61.2, listOf(
                 "not JSON",
+                """{"eventType":"opening_photo","sessionId":"$secret","invitation":"$secret","source":"$secret","status":"success","requestMs":325,"totalMs":400}""",
                 """{"eventType":"choice","reason":"$secret"}""",
                 """{"eventType":"coach_feedback","sessionId":"$secret","requestId":"$secret","reason":"$secret","modelAnswer":"$secret","ttftMs":15,"tokensPerSecond":9.5,"totalMs":420,"modelLoadMs":61.2,"validation":"pass","fallback":false}""",
                 """{"eventType":"rag_qa","question":"$secret","validation":"$secret","fallback":true,"ttftMs":-1,"totalMs":30}""",
                 """{"eventType":"coach_feedback","totalMs":0,"validation":"skipped"}""",
                 """{"eventType":"coach_feedback_late","totalMs":9200,"response":"$secret"}""",
             ))
+        assertEquals(325.0, data.rows("openingPhotos").single()["requestMs"])
+        assertFalse(data.toString().contains(secret))
         val responses = data.rows("responses")
         assertEquals(listOf("coach_feedback", "rag_qa", "coach_feedback", "coach_feedback_late"), responses.map { it["kind"] })
         assertEquals(15.0, responses[0]["ttftMs"])

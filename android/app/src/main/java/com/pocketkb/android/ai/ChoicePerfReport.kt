@@ -15,11 +15,18 @@ internal fun choicePerformanceReport(
         "bad_citation", "missing_citation", "spoiler", "personal_attack", "wrong_choice_approval",
         "contradiction", "fact_conflict", "missing_correction", "wrong_verdict",
     )
+    val photos = mutableListOf<PackObject>()
     val responses = researchRows.mapNotNull { encoded ->
         val row = runCatching { parsePackJson(encoded) }.getOrNull() ?: return@mapNotNull null
         val type = row["eventType"] as? String ?: return@mapNotNull null
-        if (type !in responseTypes) return@mapNotNull null
         fun metric(key: String) = (row[key] as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= 0 }
+        if (type == "opening_photo") {
+            photos.add(mapOf("status" to row["status"]?.takeIf { it in setOf("success","cancelled","failed","http_error") },
+                "httpStatus" to metric("httpStatus"), "preflightMs" to metric("preflightMs"),
+                "requestMs" to metric("requestMs"), "totalMs" to metric("totalMs"),
+                "jpegBytes" to metric("jpegBytes"), "receivedBytes" to metric("receivedBytes")))
+        }
+        if (type !in responseTypes) return@mapNotNull null
         val validation = (row["validation"] as? String)?.takeIf(validationCodes::contains)
         mapOf(
             "kind" to type,
@@ -38,6 +45,6 @@ internal fun choicePerformanceReport(
             "apiLevel" to sdk, "totalRamBytes" to totalRam, "availableRamBytesAtExport" to availableRam,
         ),
         "localModel" to mapOf("version" to modelVersion, "lastLoadMsInProcess" to lastLoadMs),
-        "responses" to responses,
+        "responses" to responses, "openingPhotos" to photos,
     )
 }

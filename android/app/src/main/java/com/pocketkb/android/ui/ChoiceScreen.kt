@@ -100,12 +100,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
     var question by rememberSaveable { mutableStateOf("") }
     val view = state.view
     var researchStatus by rememberSaveable(view?.get("sessionId")) { mutableStateOf("") }
-    val opening = remember { OpeningPhoto() }
+    val opening = remember(state.preview?.get("id"), state.immersive.formal) { OpeningPhoto() }
     val scenes = (view?.get("scenarioId") as? String ?: state.preview?.get("id") as? String)?.let { model.scenesFor(it) }
-    LaunchedEffect(state.preview,view,state.immersive.formal) {
-        if (state.immersive.formal || state.preview == null) opening.clear()
-        if (state.immersive.formal) opening.invitation = ""
-    }
     val progress = view?.get("state")?.obj()
     val decision = view?.get("decision")?.obj()
     val review = state.review
@@ -550,8 +546,8 @@ private fun ChoiceScreenContent(state: ChoiceScreenState, model: ChoiceViewModel
                 (state.preview?.get("contentNotice") as? String)?.let { Text(it) }
                 Text(if (model.supportsCoach(state.preview?.get("id") as? String)) "確認行動後，部分選擇會請你說明理由。教練可能再問一句，原本的決定仍會生效。"
                     else "點一個做法就會送出。想先取得線索，可以看看四周或問同伴。")
-                OpeningPanel(state.preview!!.text("id"), scenes?.get("opening") as? Int, opening, !preferences.formal)
-                Button(onClick = { opening.clear(); model.start() }, enabled = !state.busy, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
+                OpeningPanel(state.preview!!.text("id"), scenes?.get("opening") as? Int, opening, preferences.formal)
+                Button(onClick = { model.start(opening.records.toList()); opening.clear() }, enabled = !state.busy && !opening.pending, modifier = Modifier.testTag("choice_start").heightIn(min = 48.dp)) { Text("開始演練") }
                 TextButton(onClick = { model.preview(null) }, enabled = !state.busy) {
                     Text(if (state.preview?.get("status") == "draft" || state.preview?.get("contentNotice") != null) "跳過此情境" else "回到情境清單")
                 }

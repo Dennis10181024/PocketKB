@@ -31,7 +31,10 @@ class DeployTest(unittest.TestCase):
                     elif args[0] == "billing":
                         result = "True"
                     elif args[:3] == ["run", "services", "describe"]:
-                        result = "images"
+                        result = json.dumps({"spec":{"template":{"spec":{"containers":[{"env":[
+                            {"name":"PK_INVITES","value":hashes},{"name":"PK_TOTAL","value":"30"},
+                            {"name":"PK_PER_INVITE","value":"1"},{"name":"PK_BUCKET","value":"pocketkb-usage-123456789"}
+                        ]}]}}}}) if "--format=json" in args else "images"
                     elif args[:3] == ["storage", "buckets", "describe"]:
                         result = json.dumps({"projectNumber": "123456789", "iamConfiguration": {
                             "publicAccessPrevention": "enforced"}})
@@ -50,14 +53,14 @@ class DeployTest(unittest.TestCase):
                         self.assertNotIn("PK14.", str(args))
                     return subprocess.CompletedProcess(cmd, status, result)
 
+                hashes = ".".join(f"{x:064x}" for x in range(30))
                 with patch("subprocess.run", side_effect=run), patch("builtins.input", return_value="example-project"), \
-                        patch("getpass.getpass", return_value=secret) as key, patch("deploy.probe", return_value=5) as probe, \
+                        patch("getpass.getpass", return_value=secret) as key, patch("pathlib.Path.read_text", return_value=hashes), \
                         contextlib.redirect_stdout(io.StringIO()) as output:
                     deploy.deploy("example-project")
                 self.assertEqual(key.call_count, int(not existing))
                 self.assertNotIn(secret, output.getvalue())
-                self.assertEqual(probe.call_count, 2)
-                self.assertEqual(probe.call_args.args[0], "https://pocketkb-images-123456789.asia-east1.run.app")
+                self.assertTrue(any("PK_PER_INVITE=1," in str(a) and hashes in str(a) for a in calls))
                 self.assertEqual(sum(a[:2] == ["storage", "cp"] for a in calls), int(not existing))
                 self.assertEqual(sum(a[:2] == ["run", "deploy"] for a in calls), 1)
 

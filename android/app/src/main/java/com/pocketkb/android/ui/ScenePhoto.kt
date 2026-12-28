@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.*
@@ -44,7 +45,7 @@ internal fun ScenePhoto(frame: Int?, description: String, custom: Bitmap? = null
             }
         }
         bitmap?.let {
-            Image(it.asImageBitmap(), "AI 情境示意圖，" + description, contentScale = ContentScale.Crop,
+            Image(it.asImageBitmap(), "情境示意圖，" + description, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 188.dp).aspectRatio(2.1f))
             Text(if (custom == null) "AI 情境示意圖" else "你的情境示意圖 · 僅限本次開場", style = MaterialTheme.typography.labelMedium)
         }
@@ -59,7 +60,15 @@ internal class OpeningPhoto {
     var message by mutableStateOf("")
     var job: Job? = null
     @Volatile var connection: HttpURLConnection? = null
+    val records = mutableListOf<Map<String, Any?>>()
+    var attempt: PhotoAttempt? = null
+    fun finish(result: String) {
+        attempt?.let { records.add(it.record(result)) }
+        attempt = null
+    }
     fun clear() {
+        finish("cancelled")
+        invitation = ""
         job?.cancel()
         job = null
         val old = connection
@@ -125,13 +134,13 @@ private fun photoMessage(status: Int) = when (status) {
     else -> "沒有取得圖片，請檢查伺服器連線或改用內建圖。"
 }
 
-private fun readPreview(context: Context, uri: Uri) =
+internal fun readPreview(context: Context, uri: Uri) =
     if (android.os.Build.VERSION.SDK_INT >= 28)
         decodePhoto(ImageDecoder.createSource(context.contentResolver, uri), 1024)
     else legacyBitmap({ requireNotNull(context.contentResolver.openInputStream(uri)) }, 1024)
 
 private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: String,
-                                  photo: OpeningPhoto): Bitmap = withContext(Dispatchers.IO) {
+                                  photo: OpeningPhoto, metrics: PhotoAttempt): Bitmap = withContext(Dispatchers.IO) {
     fun connect(): HttpURLConnection {
         val connection = url.openConnection() as HttpURLConnection
         check(connection is HttpsURLConnection || (BuildConfig.DEBUG && url.toString() == "$USB_ROOT/opening-image"))
@@ -149,8 +158,10 @@ private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: St
     try {
         probe.requestMethod = "HEAD"
         ensureActive()
+        metrics.http = probe.responseCode
         if (probe.responseCode != 204) throw PhotoError(probe.responseCode)
     } finally {
+        metrics.checked = android.os.SystemClock.elapsedRealtime()
         probe.disconnect()
         if (photo.connection === probe) photo.connection = null
     }
@@ -170,7 +181,11 @@ private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: St
             setRequestProperty("Content-Type", "image/jpeg")
             setRequestProperty("X-Photo-Consent", "one-opening")
             ensureActive()
+            metrics.sent = android.os.SystemClock.elapsedRealtime()
+            metrics.http = 0
+            metrics.upload = jpeg.size
             outputStream.use { it.write(jpeg) }
+            metrics.http = responseCode
             if (responseCode != 200) throw PhotoError(responseCode)
             check(contentType?.startsWith("image/") == true)
             val data = inputStream.use { stream ->
@@ -185,6 +200,7 @@ private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: St
                 }
                 out.toByteArray()
             }
+            metrics.received = data.size
             if (android.os.Build.VERSION.SDK_INT >= 28)
                 decodePhoto(ImageDecoder.createSource(java.nio.ByteBuffer.wrap(data)), 1280)
             else legacyBitmap({ data.inputStream() }, 1280)
@@ -196,36 +212,75 @@ private suspend fun renderOpening(bitmap: Bitmap, url: URL, code: String, id: St
 }
 
 @Composable
-internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled: Boolean) {
-    ScenePhoto(frame, "故事開場", if (enabled) photo.image else null)
-    if (!enabled) return
+internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, formal: Boolean) {
+    key(photo) { PhotoContent(id, frame, photo, formal) }
+}
+
+@Composable
+private fun PhotoContent(id: String, frame: Int?, photo: OpeningPhoto, formal: Boolean) {
+    if (photo.image != null) ScenePhoto(frame, "故事開場", photo.image)
+    var consent by remember { mutableStateOf(false) }
+    if (formal && photo.image == null) {
+        Text("選填・個人化開場")
+        Text("可直接開始演練，拒絕拍照不影響參與或評分。請拍空景，避開人臉、證件、門牌及研究碼。")
+        Text("按下上傳後，PocketKB 會核對研究碼，把重編碼的照片縮圖與情境交給 Google Gemini 生成示意圖。雲端處理依服務商政策，圖片可能失真。紀錄只保留同意版本、來源類型、耗時、大小和結果，不含照片或研究碼。")
+        Row {
+            Checkbox(consent, modifier = Modifier.testTag("photo_consent"), enabled = !photo.pending, onCheckedChange = { consent = it; if (!it) photo.clear() })
+            Text("我同意為這次開場拍照或選圖並上傳處理", Modifier.padding(top = 12.dp))
+        }
+        if (!consent) {
+            ScenePhoto(frame, "故事開場")
+            return
+        }
+    }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var uri by remember(id) { mutableStateOf<Uri?>(null) }
+    var capture by remember(id) { mutableStateOf<Bitmap?>(null) }
+    var cloud by remember(id) { mutableStateOf(false) }
     var server by remember(id) { mutableStateOf("") }
     var manual by remember(id) { mutableStateOf(false) }
     var usb by remember(id) { mutableStateOf(false) }
     var code by remember(id) { mutableStateOf("") }
     var open by remember(id) { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
-        if (it != null) { uri = it; open = true; photo.clear() }
+        if (it != null) { capture = null; uri = it; open = true; cloud = formal; photo.clear() }
+    }
+    // A camera preview stays in memory. No storage permission or shared photo file.
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) {
+        if (it != null) { uri = null; capture = it; open = true; cloud = formal; photo.clear() }
     }
     DisposableEffect(id) { onDispose { photo.clear() } }
-    val preview by key(uri) { produceState<Bitmap?>(null) {
+    val preview by key(uri, capture) { produceState<Bitmap?>(capture) {
         val source = uri ?: return@produceState
         value = withContext(Dispatchers.IO) { runCatching { readPreview(context, source) }.getOrNull() }
         if (value == null) photo.message = "無法讀取這張照片，請重新選擇。"
     } }
-    if (!photo.pending) TextButton(onClick = { picker.launch("image/*") }) {
-        Text(if (uri == null) "用自己的照片生成開場（選填）" else "重新選擇照片")
+    if (photo.image == null) {
+        if (preview == null) ScenePhoto(frame, "故事開場")
+        else if (!formal) LocalOpening(id, requireNotNull(preview))
     }
-    if (open && !photo.pending && photo.image == null) {
+    if (!photo.pending) {
+        Text("請避開人臉與個資。拍照會使用相機縮圖，想要較清楚的畫面可從相簿選圖。")
+        OutlinedButton(onClick = {
+            try { camera.launch(null) }
+            catch (_: android.content.ActivityNotFoundException) { photo.message = "找不到相機，請從相簿選圖。" }
+            catch (_: SecurityException) { photo.message = "相機無法使用，請從相簿選圖。" }
+        }) { Text(if (formal) "拍攝情境照片" else "拍照預覽開場（離線）") }
+        TextButton(onClick = { picker.launch("image/*") }) {
+            Text(if (!open) "用自己的照片生成開場（選填）" else "重新選擇照片")
+        }
+        if (!formal && preview != null && photo.image == null) TextButton(onClick = { cloud = !cloud }) {
+            Text(if (cloud) "收起雲端設定" else "另用雲端 AI 生成（需邀請碼）")
+        }
+    }
+    if (open && cloud && !photo.pending && photo.image == null) {
         Text("請避開人臉、門牌和私人資訊。僅使用研究團隊提供的可信網址。")
         preview?.let {
             Image(it.asImageBitmap(), "尚未上傳的照片", modifier = Modifier.fillMaxWidth().heightIn(max = 180.dp))
             Text("上傳前預覽 · 請確認整張照片都不含個資。")
         }
-        Row {
+        if (!formal) Row {
             FilterChip(selected = !manual, onClick = { manual = false; usb = false; code = "" },
                 label = { Text("雲端邀請碼") })
             Spacer(Modifier.width(8.dp))
@@ -245,8 +300,9 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
             OutlinedTextField(code, { code = it.trim() }, singleLine = true,
                 visualTransformation = PasswordVisualTransformation(), label = { Text("試玩配對碼") })
         } else {
-            Text("貼上研究團隊私下提供的 PK14 邀請碼。可用行動網路，無須電腦。請勿輸入 API 金鑰。")
-            OutlinedTextField(photo.invitation, { photo.invitation = it.trim().take(64) },
+            StudyQr(photo)
+            if (!formal) Text("貼上研究團隊私下提供的 PK14 邀請碼。可用行動網路，無須電腦。請勿輸入 API 金鑰。")
+            if (!formal) OutlinedTextField(photo.invitation, { photo.invitation = it.trim().take(64) },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 isError = photo.invitation.isNotEmpty() && endpoint == null,
@@ -255,29 +311,34 @@ internal fun OpeningPanel(id: String, frame: Int?, photo: OpeningPhoto, enabled:
             else if (photo.invitation.isNotEmpty()) Text("格式不符，請貼上完整的 PK14 邀請碼。")
             if (photo.invitation.isNotEmpty()) TextButton(onClick = { photo.invitation = "" }) { Text("清除邀請碼") }
         }
-        Text("同意後，照片縮圖會經試玩伺服器送至 Google Gemini，生成一張開場圖。照片不寫入演練紀錄，外部處理由服務商政策規範。送出後即使用一次額度，取消無法撤回已送出的照片。可直接用內建圖開始。")
+        Text("同意後，照片縮圖會經試玩伺服器送至 Google Gemini，生成一張開場圖。照片不寫入演練紀錄，外部處理由服務商政策規範。送達服務後即使用一次額度，生成失敗也可能扣次，取消無法撤回已送出的照片。可直接用內建圖開始。")
         val credential = if (manual) code else photo.invitation
         OutlinedButton(enabled = preview != null && endpoint != null && credential.length >= 12, onClick = {
             val input = preview ?: return@OutlinedButton
             val url = endpoint ?: return@OutlinedButton
+            val metrics = PhotoAttempt(capture != null, formal)
+            photo.attempt = metrics
             photo.pending = true
             photo.message = "正在生成開場圖…"
             photo.job = scope.launch {
                 try {
-                    photo.image = renderOpening(input, url, credential, id, photo)
+                    photo.image = renderOpening(input, url, credential, id, photo, metrics)
+                    photo.finish("success")
+                    photo.invitation = ""
+                    capture = null
                     uri = null
                     code = ""
                     photo.message = "已生成，接下來使用內建場景。"
                 } catch (cancel: CancellationException) { throw cancel }
-                catch (error: PhotoError) { ensureActive(); photo.message = photoMessage(error.status) }
-                catch (_: Exception) { ensureActive(); photo.message = "生成未完成，請檢查照片、連線及配對碼。仍可用預設圖開始。" }
+                catch (error: PhotoError) { ensureActive(); photo.finish("http_error"); photo.message = photoMessage(error.status) }
+                catch (_: Exception) { ensureActive(); photo.finish("failed"); photo.message = "生成未完成，請檢查照片、連線及配對碼。仍可用預設圖開始。" }
                 finally { if (isActive) photo.pending = false }
             }
         }) { Text("同意上傳並生成一張") }
     }
     if (photo.pending) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     if (photo.message.isNotEmpty()) Text(photo.message)
-    if (open) TextButton(onClick = { photo.clear(); uri = null; open = false; code = "" }) {
+    if (open) TextButton(onClick = { photo.clear(); uri = null; capture = null; open = false; cloud = false; code = "" }) {
         Text(if (photo.pending) "停止等待，改用內建圖" else "改用預設圖")
     }
 }

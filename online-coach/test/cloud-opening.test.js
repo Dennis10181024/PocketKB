@@ -26,6 +26,27 @@ test('two instances cannot spend the last reservation twice; restart retains the
   assert.deepEqual(results.sort(),[false,true]);
   assert.equal(await start().remaining('member2'),0);
 });
+test('30 individual cards reject retired tokens and concurrent duplicate uses across restarts',async()=>{
+  const store=counters(), cards=Array.from({length:30},(_,i)=>'fixture-'+i);
+  const config={...env,PK_TOTAL:30,PK_INVITES:cards.map(t=>createHash('sha256').update(t).digest('hex')).join('.')};
+  const start=()=>createQuota(config,store);
+  assert.equal(start().identify(tokens[0]),null);
+  for(const code of cards){
+    const id=start().identify(code);
+    assert.equal(await start().remaining(id),1);
+    assert.deepEqual((await Promise.all([start().reserve(id),start().reserve(id)])).sort(),[false,true]);
+    assert.equal(await start().remaining(id),0);
+  }
+});
+test('two invites share 30 lifetime requests even across restarts',async()=>{
+  const store=counters(), config={...env,PK_TOTAL:30,PK_PER_INVITE:30};
+  const start=()=>createQuota(config,store);
+  for(let i=0;i<29;i++)assert.equal(await start().reserve('member1'),true);
+  assert.equal(await start().remaining('member2'),1);
+  assert.equal(await start().reserve('member2'),true);
+  for(const id of ['member1','member2'])assert.equal(await start().reserve(id),false);
+  assert.throws(()=>createQuota({...config,PK_TOTAL:31},store));
+});
 test('missing, corrupted or persistently conflicting state cannot reset quota',async()=>{
   for(const counts of [null,{version:1,used:{member1:-1}},{version:1,used:[]}]){
     await assert.rejects(createQuota(env,{read:async()=>({counts})}).reserve('member1'));

@@ -1,23 +1,17 @@
 """Run from a private Google Cloud Shell terminal, in a dedicated test project."""
 import argparse
 import getpass
-import hashlib
 import json
 from pathlib import Path
 import re
-import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.error
-import urllib.request
 
 REGION = "asia-east1"
 SERVICE = "pocketkb-images"
 API_SECRET = "pocketkb-gemini"
-TEAM_SECRET = "pocketkb-invites"
 SCRIPTS = Path(__file__).resolve().parent.parent
 
 
@@ -28,32 +22,6 @@ def stage(out):
     for name in ("quota.js", "service.js"):
         shutil.copyfile(SCRIPTS / "cloud-run" / name, out / "cloud-run" / name)
     shutil.copyfile(SCRIPTS / "cloud-run/Dockerfile", out / "Dockerfile")
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
-
-
-def probe(url, token):
-    # Only a HEAD, no JPEG, no Gemini charge. Never place an invitation in a URL.
-    req = urllib.request.Request(url + "/opening-image", method="HEAD",
-        headers={"X-Play-Code": token, "X-Scenario": "drill_fire_dorm"})
-    client = urllib.request.build_opener(NoRedirect())
-    for attempt in range(5):
-        try:
-            with client.open(req, timeout=30) as res:
-                if res.status == 204 and res.headers.get("X-Photo-Remaining", "").isdigit():
-                    return int(res.headers["X-Photo-Remaining"])
-        except urllib.error.HTTPError as err:
-            if err.code == 429 and err.headers.get("X-Photo-Remaining") == "0":
-                return 0
-            if attempt == 4:
-                raise RuntimeError("配對測試失敗，HTTP " + str(err.code)) from None
-        except urllib.error.URLError:
-            pass
-        time.sleep(4)
-    raise RuntimeError("無法驗證 Cloud Run，請確認網址、網路與 IAM。")
 
 
 def deploy(project, replace_key=False):
@@ -85,6 +53,17 @@ def deploy(project, replace_key=False):
                    "--format=value(metadata.labels.pocketkb)")
         if owner != "images":
             raise RuntimeError("指定名稱已有其他服務，已停止。請使用新的專案。")
+
+        spec = json.loads(gc("run", "services", "describe", SERVICE, "--region", REGION, "--format=json"))
+        env = {v["name"]: v.get("value") for v in spec["spec"]["template"]["spec"]["containers"][0]["env"]}
+        if env.get("PK_PER_INVITE") != "1" or env.get("PK_TOTAL") != "30" or env.get("PK_BUCKET") != "pocketkb-usage-" + number:
+            raise RuntimeError("既有服務的研究額度設定不符，請先人工核對。")
+        hashes = env.get("PK_INVITES", "")
+    else:
+        hashes = Path(input("請輸入 StudyCards 產出的私人 hashes.txt 路徑：").strip()).expanduser().read_text().strip()
+    entries = hashes.split(".")
+    if len(entries) != 30 or len(set(entries)) != 30 or not all(re.fullmatch("[0-9a-f]{64}", h) for h in entries):
+        raise RuntimeError("必須有 30 組相異的研究碼摘要。")
 
     def account(name):
         email = name + "@" + project + ".iam.gserviceaccount.com"
@@ -125,13 +104,6 @@ def deploy(project, replace_key=False):
         del key
     gc("secrets", "add-iam-policy-binding", API_SECRET,
        "--member=serviceAccount:" + runtime, "--role=roles/secretmanager.secretAccessor", "--format=none")
-    if not gc("secrets", "describe", TEAM_SECRET, exists=True):
-        write_secret(TEAM_SECRET, json.dumps([secrets.token_hex(16) for _ in range(2)]), False)
-    codes = json.loads(gc("secrets", "versions", "access", "latest", "--secret", TEAM_SECRET))
-    if len(codes) != 2 or not all(re.fullmatch("[a-f0-9]{32}", code) for code in codes):
-        raise RuntimeError("邀請碼資料格式不符。")
-    tokens = [f"PK14.{number}.{code}" for code in codes]
-    hashes = ".".join(hashlib.sha256(t.encode()).hexdigest() for t in tokens)
     with tempfile.TemporaryDirectory() as tmp:
         stage(Path(tmp))
         gc("run", "deploy", SERVICE, "--source", tmp, "--region", REGION, "--port", "8080",
@@ -139,13 +111,9 @@ def deploy(project, replace_key=False):
            "--concurrency=1", "--cpu=1", "--memory=512Mi", "--timeout=90s",
            "--service-account", runtime, "--build-service-account",
            f"projects/{project}/serviceAccounts/{builder}", "--set-secrets=GEMINI_API_KEY=" + API_SECRET + ":latest",
-           "--set-env-vars=PK_TOTAL=10,PK_PER_INVITE=5,PK_BUCKET=" + bucket + ",PK_INVITES=" + hashes,
+           "--set-env-vars=PK_TOTAL=30,PK_PER_INVITE=1,PK_BUCKET=" + bucket + ",PK_INVITES=" + hashes,
            stream=True)
-    url = f"https://{SERVICE}-{number}.{REGION}.run.app"
-    left = [probe(url, token) for token in tokens]
-    print("已完成服務配對檢查，尚未付費生成。請勿公開邀請碼或分享終端機截圖。")
-    for i, token in enumerate(tokens):
-        print(f"第 {i+1} 組（剩餘 {left[i]} 次）  {token}")
+    print("已部署，每碼一次。請用 VerifyCards 核對剩餘次數。")
 
 
 if __name__ == "__main__":
